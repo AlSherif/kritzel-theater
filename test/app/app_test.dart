@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart';
+import 'package:kritzel_theater/app/one_tap_wiring.dart';
 import 'package:kritzel_theater/app/settings_screen.dart';
 import 'package:kritzel_theater/app/sound_and_speech_screen.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
@@ -19,6 +20,9 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/stories/stories.dart'
     show StoriesTab, storyLibraryProvider;
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart'
@@ -27,6 +31,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/carry_on.dart';
 import '../support/real_io.dart';
 import '../support/parent_gate.dart';
 import '../support/stage_sound.dart';
@@ -53,6 +58,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(overrides: [
       // The theater opened from the app: its sound as lib/main.dart wires it.
       ...stageSoundOverrides(),
+      // "Carry on" is tested with libraries in carry_on_test.dart.
+      ...nothingToCarryOn(),
       ...overrides,
     ], child: const KritzelTheaterApp()));
     await tester.pumpAndSettle();
@@ -245,9 +252,17 @@ void main() {
         DrawingFiles(() async => Directory.systemTemp),
       );
       addTearDown(library.close);
-      await pumpApp(tester,
-          size: size,
-          overrides: [drawingLibraryProvider.overrideWithValue(library)]);
+      // … and the stage sets whether there is one ("From a stage set" needs one).
+      final stageSets = DriftStageSetLibrary(
+          StoriesDatabase(NativeDatabase.memory()),
+          () async => Directory.systemTemp);
+      addTearDown(stageSets.close);
+      await pumpApp(tester, size: size, overrides: [
+        drawingLibraryProvider.overrideWithValue(library),
+        stageSetLibraryProvider.overrideWithValue(stageSets),
+        // As `appOverrides()` wires it: without the pick door the way is not offered.
+        ...oneTapOverrides(),
+      ]);
       await tester.tap(find.byKey(const ValueKey('homeCreateStory')));
       await settleRealIo(tester, quietRounds: 10);
       expect(find.byType(CreateStoryScreen), findsOneWidget);
@@ -255,6 +270,16 @@ void main() {
       expect(find.byKey(const ValueKey('createFromIdea-disabled')),
           findsOneWidget);
       expect(find.byKey(const ValueKey('createFromLibrary')), findsOneWidget);
+      // The fourth way, wired by the app (plan one-tap-from-anywhere): no stage set yet.
+      await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('createFromStageSet')), 100,
+          scrollable: find
+              .descendant(
+                  of: find.byKey(const ValueKey('createStoryWays')),
+                  matching: find.byType(Scrollable))
+              .first);
+      expect(find.byKey(const ValueKey('createFromStageSet-disabled')),
+          findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -36,6 +36,9 @@ void main() {
       final l10n = lookupAppLocalizations(locale);
       expect(find.text(l10n.appTitle), findsOneWidget);
       expect(find.text(l10n.homeTagline), findsOneWidget);
+      // A new install has no draft and no picture of the family's: no "Carry on" (plan
+      // made-together; with a draft: made_together_test).
+      expect(find.byKey(const ValueKey('homeCarryOn')), findsNothing);
       await takeScreenshot(tester, 'start-${locale.languageCode}');
     });
   }

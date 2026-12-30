@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -35,12 +34,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
 import 'fixtures/test_photos.dart';
-import 'fixtures/photo_scan_answers.dart';
+import 'support/made_together.dart';
+import 'support/one_tap_gateway.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
-import 'support/pipeline_answers.dart';
 
 /// "One picture, one tap" on a device (plan one-tap-story) with the real OpenCV, the cut-out
 /// model the build carries and a fake AI (no key, no request leaves the device): the scan
@@ -129,7 +128,7 @@ void main() {
   late StoriesDatabase db;
   late DriftStageSetLibrary stageSets;
   late DriftStoryLibrary stories;
-  late _Gateway gateway;
+  late OneTapGateway gateway;
   late _Source source;
 
   Future<void> start(WidgetTester tester, Locale locale,
@@ -150,7 +149,7 @@ void main() {
       addTearDown(stageSets.close);
       stories = DriftStoryLibrary(db, closeDatabase: false);
       addTearDown(stories.close);
-      gateway = _Gateway();
+      gateway = OneTapGateway();
       source = _Source();
       await binding.convertFlutterSurfaceToImage();
     }
@@ -225,8 +224,17 @@ void main() {
       await binding.takeScreenshot('one-tap-playbill-${locale.languageCode}');
       gateway.holdStage!.complete();
       gateway.holdStage = null;
-      await waitFor(tester, find.byKey(const ValueKey('storyReview')),
-          limit: const Duration(seconds: 240));
+      // The run ends on "Made together" of the picture: what was made, each a row; the
+      // story's row opens the review.
+      await waitForChainStory(tester);
+      for (final step in ['picture', 'figures', 'stageSet', 'story']) {
+        expect(chainRow(step), findsOneWidget, reason: step);
+      }
+      expect(chainAction('oneTap'), findsNothing,
+          reason: 'the story is written: nothing left to make in one tap');
+      await binding
+          .takeScreenshot('one-tap-made-together-${locale.languageCode}');
+      await reviewFromChain(tester);
       await settle(tester);
       expect(find.byKey(const ValueKey('writingBusy')), findsNothing);
       await binding.takeScreenshot('one-tap-review-${locale.languageCode}');
@@ -258,8 +266,11 @@ void main() {
       await waitFor(tester, find.byType(TheaterScreen));
       await closeTheater(tester);
 
-      // Back home; the library lists the story, the figures and the stage set.
-      await tester.tap(find.byType(BackButton).first);
+      // Back home (past "Made together"); the library lists the story, the figures and
+      // the stage set.
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .popUntil((route) => route.isFirst);
       await settle(tester);
       await tapKey(tester, 'library');
       await tapKey(tester, 'libraryTab-stories');
@@ -291,7 +302,9 @@ void main() {
     // The writing row's spinner never settles: tap without pumpAndSettle.
     await tester.tap(find.byKey(const ValueKey('oneTapStop')));
     await tester.pump();
-    await waitFor(tester, find.byKey(const ValueKey('oneTapStopped')));
+    // A stopped run says so and leaves for "Made together" of its picture.
+    await waitFor(tester, find.byKey(const ValueKey('oneTapEndNote')));
+    await waitFor(tester, find.byType(MadeTogetherScreen));
     expect(await stageSets.stageSets(), hasLength(1));
     expect(await library.figures(), isNotEmpty);
     expect(await stories.stories(), isEmpty);
@@ -303,7 +316,9 @@ void main() {
       await tester.pump();
     }
     expect((await stories.stories()).single.isDraft, isTrue);
-    await tapKey(tester, 'oneTapClose');
+    // The page follows the library: the late story's row is there, one tap from its review.
+    await waitForChainStory(tester, limit: const Duration(seconds: 30));
+    expect(chainRowOpen('stageSet'), findsOneWidget);
     expect(find.byType(OneTapScreen), findsNothing);
   });
 
@@ -316,8 +331,7 @@ void main() {
       ..failParts = true;
     await openOneTap(tester);
     await pickDog(tester);
-    await waitFor(tester, find.byKey(const ValueKey('storyReview')),
-        limit: const Duration(seconds: 240));
+    await reviewFromChain(tester);
     expect(gateway.scans, 1);
     expect(gateway.writes, 1);
     expect(await library.figures(), isNotEmpty);
@@ -376,151 +390,6 @@ void main() {
         find.byKey(const ValueKey('createFromLibrary-last')), findsOneWidget);
     expect(find.byKey(const ValueKey('createFromPicture-last')), findsNothing);
   });
-}
-
-/// The AI: a scan answers with the default model's recorded answer for the dog photo (or fails
-/// with [failScans]); a drawing's parts request (the one-tap chain asks per drawing, plan
-/// mouths) with a head and a mouth for every actor it lists (or fails with [failParts]); a story
-/// casts the first figure, named after the prompt's "heißt …": first its play (the pipeline's
-/// playwright, counted in [writes]), then its staging.
-class _Gateway implements AiGateway {
-  var scans = 0, writes = 0, parts = 0, partsActors = 0;
-  var _name = 'the dog';
-  var failParts = false;
-  final scanTexts = <String>[];
-  var failScans = false;
-  Completer<void>? holdWrites;
-
-  /// Holds the staging (the request after the play) until completed: the playbill shows.
-  Completer<void>? holdStage;
-
-  @override
-  Future<CostEstimate?> estimate(AiRequest request) async =>
-      const CostEstimate(minUsd: 0.001, maxUsd: 0.004);
-
-  @override
-  Future<AiResult> complete(AiRequest request) async {
-    final text = request.parts.whereType<AiText>().map((t) => t.text).join();
-    if (request.schemaName == 'drawing_parts') {
-      parts++;
-      if (failParts) throw const AiOffline();
-      // One entry per listed actor ("1: box [x0, y0, x1, y1], …"), in the actor's box.
-      final listed = RegExp(
-              r'^(\d+): box \[([\d.]+), ([\d.]+), ([\d.]+), ([\d.]+)\]',
-              multiLine: true)
-          .allMatches(text)
-          .toList();
-      partsActors += listed.length;
-      List<double> inBox(Match m, double x0, double y0, double x1, double y1) {
-        final b = [for (var i = 2; i <= 5; i++) double.parse(m.group(i)!)];
-        return [
-          b[0] + x0 * (b[2] - b[0]),
-          b[1] + y0 * (b[3] - b[1]),
-          b[0] + x1 * (b[2] - b[0]),
-          b[1] + y1 * (b[3] - b[1]),
-        ];
-      }
-
-      return AiResult(
-          json: {
-            'figures': [
-              for (final m in listed)
-                {
-                  'figure': int.parse(m.group(1)!),
-                  'parts': [
-                    {
-                      'label': 'head',
-                      'summary': '',
-                      'box': inBox(m, 0.2, 0.0, 0.8, 0.4),
-                      'attach': inBox(m, 0.5, 0.4, 0.5, 0.4).sublist(0, 2),
-                      'attachedTo': -1,
-                      'link': 'joint',
-                    },
-                  ],
-                  'mouth': inBox(m, 0.4, 0.25, 0.6, 0.32),
-                },
-            ],
-          },
-          model: 'fake/parts',
-          usage: const AiUsage(
-              inputTokens: 1500, outputTokens: 300, costUsd: 0.0005));
-    }
-    if (request.slot == AiModelSlot.vision) {
-      scans++;
-      scanTexts.add(text);
-      if (failScans) throw const AiOffline();
-      final recorded = photoScanAnswers['dog-on-a-rug-sideways']!;
-      return AiResult(
-          json: jsonDecode(recorded.raw) as Map<String, Object?>,
-          model: recorded.model,
-          usage: const AiUsage(
-              inputTokens: 1500, outputTokens: 700, costUsd: 0.002));
-    }
-    final play = isPlayRequest(request);
-    if (play) {
-      writes++;
-      final hold = holdWrites;
-      if (hold != null) await hold.future;
-      // The wish goes to the playwright only.
-      _name = RegExp(r'heißt (\w+)').firstMatch(text)?.group(1) ?? 'the dog';
-    }
-    final name = _name;
-    Map<String, Object?> step(String who, String line) => {
-          'action': 'say',
-          'who': who,
-          'text': line,
-          'x': 0,
-          'y': 0,
-          'side': 'none',
-          'seconds': 0,
-          'amount': 0,
-          'parts': [],
-        };
-    final story = <String, Object?>{
-      'title': '$name im Garten',
-      'mood': 'cheerful',
-      'look': 'crayon',
-      'outline': [
-        {'scene': 1, 'id': '', 'place': 'p1', 'summary': '$name spielt.'},
-      ],
-      'cast': [
-        {'role': 'dog', 'name': name, 'figure': 'f1', 'voice': 'normal'},
-      ],
-      'scenes': [
-        {
-          'scene': 1,
-          'id': '',
-          'place': 'p1',
-          'transition': 'fade',
-          'journey': false,
-          'start': [
-            {
-              'role': 'dog',
-              'figure': 'f1',
-              'x': 0.5,
-              'y': 0.85,
-              'size': 1,
-              'looks': 'right',
-            },
-          ],
-          'steps': [
-            step('narrator', 'Es war einmal $name.'),
-            step('dog', 'Wuff!'),
-          ],
-          'stageWish': '',
-        },
-      ],
-    };
-    if (play) return playAnswerOf(story);
-    final stage = holdStage;
-    if (stage != null) await stage.future;
-    return AiResult(
-      json: story,
-      model: 'fake/story',
-      usage:
-          const AiUsage(inputTokens: 1000, outputTokens: 500, costUsd: 0.001),
-    );
-  }
 }
 
 class _Photo implements PickedPhoto {

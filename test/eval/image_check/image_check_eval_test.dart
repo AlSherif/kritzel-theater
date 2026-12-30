@@ -29,6 +29,10 @@ import 'image_check_eval.dart';
 /// run writes to `KRITZEL_IMAGE_CHECK_OUT` (default `build/eval/photos-dir/image_check`), which
 /// must not lie in `docs/` or `test/`; only the summary's numbers may be copied out.
 ///
+/// On the committed sets alone it also writes `committed_scores.json`, the shipped model's
+/// score of every committed picture, which `test/fixtures/drawings/image_check/` keeps for the
+/// host test of the image check (plan image-check, T2).
+///
 /// Optional: `KRITZEL_IMAGE_CHECK_MODELS` (comma-separated model ids), `KRITZEL_EVAL_PYTHON`
 /// (default `build/image_check_venv/bin/python`).
 void main() {
@@ -88,6 +92,13 @@ void main() {
         .writeAsStringSync(const JsonEncoder.withIndent('  ').convert(summary));
     File('$out/summary.md').writeAsStringSync(summaryMarkdown(summary));
     stdout.writeln('wrote $out/summary.md');
+    if (!private) {
+      if (committedScores(scores) case final committed?) {
+        File('$out/committed_scores.json').writeAsStringSync(committed);
+        stdout.writeln('wrote $out/committed_scores.json (copy it to '
+            '$committedScoresPath when the committed sets or the model change)');
+      }
+    }
   },
       skip: run ? false : 'Local only: set KRITZEL_EVAL_IMAGE_CHECK=1',
       timeout: const Timeout(Duration(minutes: 60)));

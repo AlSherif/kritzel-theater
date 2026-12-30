@@ -246,6 +246,25 @@ Widget storySendNotice(Future<double?> Function() estimate, Object key) =>
       },
     );
 
+/// The switch "Everyone plays" (ADR-0035; plan one-tap-from-anywhere): on the one-tap screen
+/// and in the story maker; a choice while creating, never a setting.
+Widget everyonePlaysSwitch(BuildContext context,
+    {required String key,
+    required bool value,
+    required ValueChanged<bool> onChanged}) {
+  final l10n = AppLocalizations.of(context);
+  return SwitchListTile(
+    key: ValueKey(key),
+    contentPadding: EdgeInsets.zero,
+    minTileHeight: 64,
+    secondary: const Icon(Icons.groups, size: 32),
+    title: Text(l10n.everyonePlays),
+    subtitle: Text(l10n.everyonePlaysLine),
+    value: value,
+    onChanged: onChanged,
+  );
+}
+
 /// The switch "The AI may add more from the library" (plan story-types-b-c): on "One picture,
 /// one tap" and in the story maker; a choice while creating, never a setting.
 Widget withLibrarySwitch(BuildContext context,

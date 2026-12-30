@@ -10,6 +10,9 @@ generated: { by: claude-code/claude-fable-5-2, at: 2026-12-25T18:00:00Z }
 Status: **accepted** 2026-12-26 by the owner with revision 2 of the batch "Themes & design" ("7. till 8. as
 recommended"); proposed 2026-12-25 (usability round 5, questions A2, A3
 and A4; the owner's answers 1 and 4 of the same day). Checked with `isaqb-software-architect` in planning mode.
+**Built** 2026-12-30 by plan item-pages-and-links (the doors, the five pages, the shell's `openItem` and
+`previewItem`; `stories` uses `drawings`' `ItemLinks` type for its own provider, since both barrels are imported
+side by side, and `audio` has its own).
 Built by the plans [item-pages-and-links](../../plans/m5-themes-design-7-item-pages-and-links.md),
 [one-tap-from-anywhere](../../plans/m5-themes-design-8-one-tap-from-anywhere.md) and
 [made-together](../../plans/m5-themes-design-9-made-together.md). Under [ADR-0002](0002-module-layout.md),
@@ -38,7 +41,8 @@ used" (`ResourceUsage`).
    (`openPicture`, `openFigure`, `openStageSet`, `openStory`, `openSound`; two exist since plan language-check).
 2. **`ItemLinks`: two doors per module, filled by the shell.** Each module with pages declares a provider of
    - `open(BuildContext, ResourceRef)`: opens that thing's page; opening one that is already on the stack returns to
-     it instead of stacking a second copy;
+     it instead of stacking a second copy (as built: only when nothing but other things' pages lies above it, so a
+     flow's screen in between, e.g. the story maker, is never closed unasked);
    - `preview(ResourceRef, {double size})`: a small picture of it, built by its owner.
    The shell's one implementation (`lib/app/item_links.dart`) switches on `ResourceKind` and calls the owners'
    openers and preview widgets. Default when unwired: the row shows the title without a picture and does not open
@@ -62,6 +66,20 @@ used" (`ResourceUsage`).
    pictures were scanned in one go, and a run's cost and failed steps, cannot be shown. When wanted: a scan round id
    on a picture is new data of `drawings`; a run record (when, what it started from, each step's end, cost) is new
    data of `stories/one_tap`, in the stories database. Both are persisted schema changes and need their own decision.
+
+## As built (decisions 5 and 6)
+Plan [made-together](../../plans/m5-themes-design-9-made-together.md), 2026-12-30:
+- The use case is `MadeTogether` (`chainOf`, `carryOn`, `changes`); the page is `MadeTogetherScreen`, opened by
+  `openMadeTogether(context, ref)`. Its route is named like a thing's page, so the shell returns to one that is open.
+- **The doors are one provider per module that shows the row or the buttons**, as the one-tap doors are:
+  `drawingsMadeTogetherProvider`, `storiesMadeTogetherProvider` (in `stage_sets`, for the pages of the parts below
+  `one_tap`) and the theater's `showEndDoorsProvider` ("Edit" and "Made together" after a stored story's show), all
+  filled in `lib/app/made_together_wiring.dart` with the one `openMadeTogetherPage`.
+- **The recordings are counted from the story's script** (`SayStep.recording`), not from the recordings' usage: a
+  story the page reads already holds every line's clip, and `stories/one_tap` needs no call into `audio`.
+- A done step leads to its things' pages (tiles and the row itself), not to a library tab filtered by the picture:
+  only the Figures tab has such a view.
+- Decision 6 stands: nothing is stored; the outline of the session records is a "Later" line in `TASKS.md`.
 
 ## Consequences
 - No new module dependency, no cycle, no new persisted data, no format change.

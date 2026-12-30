@@ -233,7 +233,22 @@ String describeStaging(StoryRequest request) {
   }
   out.writeln('The play is in ${_languageName(request.language)}: a role\'s '
       'name is the name the play gives the figure.');
+  _writeEveryonePlays(out, request);
   return out.toString();
+}
+
+/// "Everyone plays" (ADR-0035): the figures that must be on stage at least once
+/// ([requiredCast]), by id and name; nothing when the family didn't ask.
+void _writeEveryonePlays(StringBuffer out, StoryRequest request) {
+  final required = requiredCast(request);
+  if (required.isEmpty) return;
+  out.writeln('Everyone plays: the family asks that each of these figures is '
+      'on stage at least once in the story (cast it and place it in a scene '
+      'or let it enter; it need not speak, it can simply be there, be looked '
+      'at or do something small): '
+      '${[
+    for (final f in required) '${f.alias} ${_quote(f.facts?.name)}'
+  ].join('; ')}.');
 }
 
 /// The family's wish as the request's last lines: the prompt (or that there is none), the own
@@ -279,6 +294,7 @@ String describeWish(StoryRequest request) {
         'tell it in two or three scenes on this place, for example as time '
         'passes (morning to evening or night), so each scene has its own look.');
   }
+  _writeEveryonePlays(out, request);
   out.writeln('Write every text of the story in $language, whatever the '
       'language of the names and descriptions above (keep the figures\' names '
       'as the family wrote them).');

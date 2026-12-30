@@ -478,3 +478,89 @@ explicit picture.
 
 Revision 1 — self-review (stranger test) and the architecture check in planning mode done; submitted for the owner's
 approval; approved on 2026-12-30 as recommended.
+
+## Execution notes (nonbinding)
+
+- Start 2026-12-30 (Opus, worktree `kritzel-theater-image`, branch `feat/image-check` from `origin/main` `11109aaa`;
+  the plan's baseline `5672425c`). Working tree clean before the first edit. Since the baseline: module model entries
+  (ADR-0040, `audio_model.dart`, `stories_model.dart`, the boundary check knows model entries) and plans only; nothing
+  the plan relies on changed. ADR-0040 is now taken, so T6 uses the next free number.
+- T1 done: lock `assets/image_check/image_check.lock.json` (pack `marqo-nsfw-384`: `model.onnx` with the spike's pin,
+  `LICENSE-APACHE-2.0.txt` 8243 B, `MODEL_NOTICES.md` 1149 B, both from the export at `8edc47ee…`), committed
+  `credits.txt`, `fetch_assets.py`, `.gitignore`, `pubspec.yaml`, the four cache steps in `platform.yml`,
+  `fdroid/README.md`; test `test/eval/image_check/image_check_pack_test.dart`; the asset list of
+  `developer_build_guard_test.dart` gets the two entries. Stop condition checked: both texts exist at the revision and
+  the licence is Apache-2.0; `MODEL_NOTICES.md` names the export's source as `KanariKanaru/nsfw-image-detection-384`
+  at `dcbee2f0…` (a copy of Marqo's card and weights, Apache-2.0), recorded as is. `fetch_assets.py` + `--check`: 23
+  files verified; `flutter test test/eval/image_check test/architecture/developer_build_guard_test.dart`: 14 passed, 1
+  skipped (the local eval).
+- T2 done: `image_check/domain/` (`picture_check.dart`, `check_pictures_use_case.dart` with
+  `CheckPicturesCancelled`, `share_decision.dart`), the entry `image_check.dart`, `parts.drawings.image_check:
+  ["library"]`, the part's node and arrow in the level-2 diagram (the boundary check compares it, so it came forward
+  from T6). Refinement: `PictureChecker.check` takes an optional `onProgress` (the use case's progress needs it; the
+  shape otherwise as bound). A checker that throws leaves its pictures to the others (not checked if none). Recorded
+  scores: the spike's venv recreated in `build/image_check_venv` (onnxruntime 1.32.0), the pack's `model.onnx` cloned
+  into the spike's cache; the eval harness now also writes `committed_scores.json` on committed sets
+  (`committedScores` in `image_check_eval.dart`); 170 pictures, highest 0.627 (synthetic), none at 0.8; copied to
+  `test/fixtures/drawings/image_check/`. Tests: 18 in `test/features/drawings/image_check` green, boundary check 0
+  violations (the `stories/writing` size mark was already past at the baseline).
+- T3 done: `data/bundled_image_check_model.dart` (`file()`, `licence()`, `registerLicence()`),
+  `data/imaging/opencv_check_input.dart` (`checkRgbSync`, `checkInputSync`, `checkTensorOf`; the alpha blend reads
+  through `bytesOf`/`matFromBytes`, so the memory guard holds), `data/onnx_picture_scorer.dart` (`OnnxPictureScorer`,
+  `nsfwScore`; a build without the file scores every picture null instead of throwing), `presentation/
+  image_check_providers.dart` (`pictureCheckersProvider`, `checkPicturesProvider`), `image_check_model_licence.dart`;
+  `drawings.dart` exports, `run_kritzel_theater.dart` registers the licence. Tests: the parity with the spike's
+  `modelInput` for the 17 made-up photos, a sample-pack cut-out with alpha, a transparent and a grey picture; one
+  pixel's floats; unreadable → null; the softmax; the pack without the model; the copy and its check; the licence
+  entry. `flutter test test/features/drawings/image_check` 29 passed, `test/architecture` 72 passed, boundaries 0.
+- T4 code done: `integration_test/image_check_test.dart` (the provider's real `CheckPictures` through
+  `kritzelAppContainer()` on the six device photos plus the sample pack's pictures from the build, none flagged or
+  unchecked at 0.8, the highest score reported; `flagAt: 0` flags every photo; skipped with a message without the
+  model) and `tool/image_check_bench_main.dart`. Deviation: `integration_test/fixtures/test_photos.dart` holds six
+  photos, not 17, so the device set is those six plus the bundled sample pack (drawings, cut-outs, plates). Real set
+  locally (numbers only, output deleted): 251 pictures, highest 0.630 (a real cut-out), none at 0.8 with the pack's
+  file. Bench on simulators not run yet: booting the iPhone simulator alone took the disk from 15 to 11 GB (the rule
+  is 10 GB free), so an iOS or Android build on top was not safe; the CI Android device jobs report the per-picture
+  time of the made-up set in the job summary instead. Pending.
+- T5 done: `presentation/share_pictures_flow.dart` (`sharePicturesAfterCheck`, `ShareAfterCheck`, and the result type
+  `ShareCheckResult` with `gateNote` for the unchecked export, the executor's choice the plan left open; an optional
+  `check` stand-in for the developer row), `lib/app/developer/image_check_row.dart` on the developer screen, the
+  strings in both ARB files; widget tests at four sizes, two languages and 320 × 568 German, and the developer row's
+  test. Decision: an upload whose pictures could not be checked shows a short note with one "Close" (no gate, no
+  picture: nothing is revealed), since the child's warning would be untrue there. Fable subagent: final wording
+  (warning without any hint of what is wrong, "A grown-up is here", page title "Flagged pictures" / "Auffällige
+  Bilder", note title "This stays on the device"), drawn icons beside the dialog texts, the note surface and white
+  picture cards on the grown-ups' page, a screen-reader label per picture (`imageCheckPictureLabel`), and
+  `developerImageCheck` = "Picture check" (the English word check forbids "image"). Reviewed: keys, getters and
+  rules kept, no sound, no new asset; 73 tests green. Note: the subagent ran `git stash`/`stash pop` once in this
+  worktree; nothing of the executor's was lost (checked: committed and untracked files intact).
+- T6 done: `test/architecture/image_check_guard_test.dart` (a: nothing in `ai_access`, `ai_scan`, `scanning`,
+  `review` reaches the check; b: the part imports no `ai_access`, HTTP, `shared_preferences`, drift, `dart:io` only
+  in the model's opener; `no_logging_guard_test.dart` already covers all of `lib/`, no change);
+  [ADR-0042](../architecture/adr/0042-pictures-are-checked-on-the-device-before-sharing.md) (0041 is reserved by
+  plan module-model-entries) and the ADR index; `docs/modules/drawings.md` (seven parts, the bullet, the table row,
+  the diagram from T2); `architecture.md` (constraints, bundled models, the `drawings` row, §8 privacy, the ADR list);
+  `CLAUDE.md` (the part and the one clause in "Kids' privacy", both listed in this plan); the evaluation ("Decided",
+  "Device numbers"); `FIRST_DRAFT.md` (Q1–Q4 answers); `TASKS.md` (the line ticked, the owner's check and the bench
+  as open items, the export's duty on its line); `docs/log.md`; `docs/plans/index.md`. Impact check done by hand
+  against `document-with-okf`'s list (module page, architecture, ADR, index, log; no other page names the parts of
+  `drawings`); OKF validator conformant (5 old warnings), boundaries 0 violations.
+- T7 local gates: format clean; `flutter analyze` no issues; `flutter test` 6027 passed, 174 skipped (local evals);
+  `check_boundaries.py` 0 violations (the `stories/writing` size mark was past at the baseline); `check_spdx.py`,
+  `check_licenses.sh` (no new package), `check_website.py`, `check_store_texts.py`, `check_release_texts.py` (5
+  Impressum placeholders, not strict), `fetch_assets.py --check` (23 files), `build_runner` (no change), OKF validator
+  conformant. `/code-review` at medium: one confirmed finding fixed (a 16-bit PNG was read byte by byte; now scaled
+  to 8 bits, other depths not checked; test added). Device tests use no text field (the `typeInto` rule n/a).
+- Intent: push `feat/image-check` and open the PR (the coordinator watches CI and merges; this session does not).
+- Pushed `feat/image-check` at `20134f94`, PR #291 (https://github.com/AlSherif/kritzel-theater/pull/291); runs CI
+  52682026631, Platform 52682026675, CLA 52682026753. Handed back to the coordinator for CI and the merge (this
+  commit is local only: no notes-only push).
+- Merged `origin/main` (`0d77ef3c`, PR #288 "item pages and links") into `feat/image-check` at the coordinator's
+  request; conflicts resolved by keeping both sides (`run_kritzel_theater.dart`'s `show` list, both ARB files' new
+  keys, `docs/log.md`; `docs/modules/drawings.md`: seven parts plus plan 7's `library` line). `flutter pub get`,
+  format, analyze, `flutter test` (6162 passed, 174 skipped), `check_boundaries.py` (0 violations) and the OKF
+  validator pass. Pushed merge `21ebf7ec`; runs CI 52693830763, Platform 52693830741, CLA 52693826788 (this commit is
+  local only: no notes-only push).
+- Result: CI 52693830763 and Platform 52693830741 on `21ebf7ec` green; merged by the coordinator as PR #291, merge commit
+  `567e7030`; `feat/image-check` deleted remotely and locally, worktree removed.
+- Done: PR #291 merged on 2026-12-30 (`567e7030`). Not to be resumed.

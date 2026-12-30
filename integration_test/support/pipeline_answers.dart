@@ -44,3 +44,13 @@ AiResult playAnswerOf(Map<String, Object?> story,
       usage:
           const AiUsage(inputTokens: 800, outputTokens: 300, costUsd: 0.0005));
 }
+
+/// The figures "Everyone plays" (ADR-0035) asks for in the stager's request [text], as the
+/// request names them (`f1`, `f2`, …); empty when the family didn't ask.
+List<String> everyonePlaysAliases(String text) {
+  final line = RegExp(r'^Everyone plays: .*$', multiLine: true)
+      .firstMatch(text)
+      ?.group(0);
+  if (line == null) return const [];
+  return [for (final m in RegExp(r'(f\d+) "').allMatches(line)) m.group(1)!];
+}

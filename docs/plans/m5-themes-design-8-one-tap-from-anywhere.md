@@ -200,6 +200,138 @@ schema, fixtures and the v6 → v7 migration (the owner's decision of 2026-12-26
 AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions: none (the format is decided).
 
 ## Execution notes (nonbinding)
+- Start (2026-12-30): branch `feat/one-tap-from-anywhere` from `origin/main` `0d77ef3c` (the plan's baseline was
+  `06016929`); no uncommitted work in the planned paths; `storyFormatVersion` on `main` is still 6, so the bump is v7.
+  Executed on Fable (the plan holds writer and layout tasks).
+- Deviation, the owner's rule of 2026-12-30 (`CLAUDE.md`, hard rules; "Dont waste work on migration etc. Outdated
+  stories can also just be thrown away."): format v7 gets its version, schema and fixtures, but **no v6 → v7
+  migration and no reader for older versions**; an older story is skipped and reported, never misread. The
+  acceptance lines "the v6 → v7 migration", "every v1 to v6 fixture still loads" and T4's migration tests are
+  dropped; the fixtures used only by migration tests go away.
+- T1 done: `FigureCatalog.progress` → `PictureProgress` (`aiLooked`, `figures`, `actorsWithoutParts`), implemented
+  by `DriftDrawingLibrary`; the rule "whose parts are asked for" is one function, `isPartsActor`, in `library`
+  (`FindParts.actorsOf` uses it). Adjustment: the chain needed two small additions the plan's diagram calls
+  "unchanged": `FindFigures.run(look: false)` (the cut and the parts without a second AI look, for a picture that
+  was looked at but not cut) and `FindFigures.findParts` (only the parts of a saved picture's actors that have
+  none, `FindParts.actorsWithoutParts`); reason: skipping needs a way to run the later steps alone, and the rule
+  belongs to `drawings`. Tests: `picture_progress_test.dart` (6), `find_figures_use_case_test.dart` (+3).
+- T4 (format part) done: story format **v7** (`storyFormatVersion = 7`, `story.v7.schema.json`, the brief's
+  `everyonePlays` and `leftOut`, `StoryBrief`, `MakerInputs`, `briefOf`). By the owner's rule of 2026-12-30 the
+  migrations and every older reader went: `story_format_migrations.dart`, the readers' `strict` and `fromVersion`
+  paths, the schemas v1 to v6, the fixtures `test/fixtures/stories/v1` to `v5` (v6's became `v7/`), the v4
+  compatibility test with its copied reader. An older document is `StoryFormatProblem.olderVersion`; the library
+  lists it as `StoryRowProblem.outdated` ("From an older app version…", new string `storyOutdated`), never loads
+  it, lets the family delete it and lets a save with its id replace it; an outdated sample story is deleted and
+  installed again. Rebuilt in v7: the fixtures, the sample pack's 22 stories (manifest sizes and hashes, **pack 3 →
+  4** so installed samples are refreshed), the 17 test stories and the two recorded answers of the test pack (these
+  were still version 5 and were brought forward once with the old migration before it was deleted). The "newer
+  version" fixtures are v8. Decision: the stories database's own drift migrations stay as they are (not part of
+  this plan; their test now builds its "older" row from the v7 fixture).
+- T2 done: `OneTapStart` (`FromNewPhotos`, `FromPictures` 1 to 6, `FromStageSet`), the skip rule, the estimate of
+  what runs, the session's row state `alreadyThere` and each row's `made` (`ResourceRef`). Adjustment to the plan's
+  signature: reading what a start has is asynchronous and the screen needs it before anything is sent (the tiles,
+  the figure row, the cost), so the use case has `material(OneTapStart)` → `OneTapMaterial` (pictures with their
+  `PictureProgress`, or the stage set, and the players) and `start(OneTapMaterial, …)`, `estimate(OneTapMaterial,
+  …)`; `run(pictures)` and `estimateUsd` stay for new photos. `OneTapStory` takes the `StageSetLibrary` (inside
+  `stories`, no new dependency). Decisions: a picture's rows open the picture's page (its look, figures and parts
+  are all there); a stage set start is marked `made-from-picture` like every one-tap story from pictures (no new
+  mark or way id); the parts budget is the bound times the pictures whose parts step runs. Checks:
+  `one_tap_start_test.dart` (15 tests), `one_tap_story_test.dart` unchanged and green.
+- T4 (writer part) done: `requiredCast`, `beyondRequiredCast`, `castMissing`, `missingCast` in
+  `writing/domain/required_cast.dart`; the request text and the play's commission name who must play
+  (`CommissionFigure.mustPlay`, the cast sheet's paragraph); `WriteStory` asks once for a repair when a required
+  figure is on stage in no scene, and the review names who is still missing with "Write again"
+  (`reviewEveryoneMissing`, `WriteStory.missingIn`). Adjustments and decisions: `requiredCast` takes the
+  `StoryRequest` (it holds the brief, the figures in order and how they stand on the stage sets), not `(brief,
+  chosen)`; the sentence is part of the request's text (`story_request_text.dart`), so
+  `story_llm_instructions.dart` needed no change; with the writer pipeline the repair is a restaging of the same
+  play (no spoken word changes); the repaired story is taken only when fewer figures are missing, and it keeps the
+  first answer's title, outline, background figures, wishes and cost; a failed repair keeps the first story; the
+  cost estimate and the one-tap bound count the possible repair. **Stop condition checked, not met:** six pictures
+  with 4 figures each give a request of 7,727 characters with the required list (7,403 without), with 8 figures
+  each 11,759 (11,435 without), limit 12,000; the list adds 324 characters whatever the pictures hold (it names at
+  most six figures). Six pictures with 24 figures each were too much before this plan (27,821) and still end as
+  "too much" on the screen. Checks: `required_cast_test.dart` (13), the writer's repair in `write_story_test.dart`
+  (6) and `write_story_pipeline_test.dart` (1); all 241 writing tests green.
+- T3 done: the one-tap screen takes `from` (`OneTapScreen(from:)`, `openOneTap(context, OneTapStart)`), shows the
+  tiles of what it starts from, the row "Who plays" (a tap leaves a figure out, struck through, named for a screen
+  reader), the switch "Everyone plays", the note above six with the six named, and every step as the look's
+  `StepRow`; a row that is done or was there opens what it made through `storiesItemLinksProvider` while the run
+  goes on, and the rows stay after the run, "Stop" and a failure. Doors: `drawingStoryInOneTap` (a picture's primary
+  action; "Make a stage set" and "Cut out more" follow), `imagesStoryInOneTap` (pick bar, 1 to 6),
+  `whatNextStoryInOneTap`, `stageSetStoryInOneTap`, "From my pictures" on the one-tap screen and the fourth way
+  `createFromStageSet`. Decisions and adjustments, each with its reason:
+  - **The doors are providers the shell fills** (`drawings`' `storyInOneTapProvider`, `stage_sets`'
+    `stageSetOneTapProvider`, `one_tap`'s `pickForOneTapProvider`; `lib/app/one_tap_wiring.dart` in
+    `appOverrides()`), following `libraryDoorsProvider`, so none shows on a trip from the story maker: the pages
+    open through links from anywhere, a callback handed down the tabs would not reach them; no new module
+    dependency.
+  - **The pickers are the library's own tabs** in a picker form (`ImagesTab(pickForStory:)`,
+    `StageSetsTab(pickForStory:)`: pick mode only, one action, no delete, no scan), hosted by the shell on a plain
+    screen with their own search state (Decision 9: no second picker).
+  - **"Last time" is kept by card** (`CreateStoryChoices.lastWay`), because the fourth way shares
+    `StoryMaking.picture` with "One picture, one tap"; the way itself is still remembered for the switches.
+  - **The end of a run:** the review still takes the screen's place when the one-tap screen is on top (plan 9 turns
+    that into "Made together"); when the family is on a page a row opened, nothing moves under it, and back on the
+    screen the rows show "The story is written." with "Open the story". While the story is written the playbill
+    lies over the rows, as before.
+  - **"Everyone plays" is on for new photos too** (the plan: on for a start from a picture or a stage set); the
+    figures are then the ones the run cuts. Not shown for "One idea, one tap"; off in the builder; remembered per way.
+  - **The note above six** names the first six of the row "Who plays" without those left out
+    (`OneTapController.castWhenTooMany`); the writer's `requiredCast` takes the same figures in the request's order.
+  - **The progress list builds every row and follows the running one** (found by the widget tests at text scale
+    2.0 on a phone: the running step was below the fold): a `SingleChildScrollView` with at most twenty rows, and
+    the running row is scrolled into view.
+  - Wording: a failed step that the run passes reads "Failed · Going on without it", a step not reached after
+    "Stop" "Open · Stopped before this step" (the `StepRow` names the state itself).
+  - No new UI sound. No new icon id: the screen's own controls stay Material until plan 12.
+  Tests: `one_tap_from_screen_test.dart` (16: from two pictures at four sizes × text scale 1.0 and 2.0 in English
+  and German, from a stage set at four sizes, above six, a row opens its item and the run goes on, the review's
+  note, a start that is gone), `story_in_one_tap_doors_test.dart` (18: the page, the pick bar, the picker form,
+  "What next?"), the chooser's fourth way and "From my pictures" in `one_tap_screen_test.dart` (5), the stage set's
+  page and picker in `stage_sets_tab_test.dart` (4), the builder's switch in `story_types_screen_test.dart`, the
+  shell's pickers in `test/app/one_tap_wiring_test.dart` (4), `app_overrides_test.dart`, `create_story_choices_test.dart`
+  (+2). Adapted: `one_tap_screen_test.dart` (the fake writer casts one figure, so "Everyone plays" asks once more;
+  the step's detail is part of the row's text), `app_test.dart` (the chooser reads the stage sets).
+  Size marks: `lib/features/stories/writing` 9,363 lines (mark 9,000; 9,124 before this plan, + 239 for
+  `required_cast.dart` and the repair), next cut as named: the part `translation`; `lib/features/stories/stage_sets`
+  10,515 by the check's count (mark 10,500; + 61 for the tab's picker form and the page's action), next cut as
+  named: the stage set editor's screens. Both recorded in `TASKS.md`.
+- T5 (tests, docs, review) done, delivery open: device test `integration_test/one_tap_from_library_test.dart` (a
+  scanned picture → "Story in one tap" on its page with its steps "already there", one player left out, the brief's
+  `everyonePlays` and `leftOut`; the made stage set's page → a second story; the chooser's fourth way and its
+  picker); the one-tap fake AI moved to `integration_test/support/one_tap_gateway.dart` and keeps to "Everyone
+  plays" (it casts and places every figure the stager's request names), because the switch is on by default and
+  `one_tap_story_test` expects one write. Docs: `document-with-okf` as an impact check (stories and drawings pages,
+  ADR-0035, ADR-0022, ADR-0006, architecture, glossary, design system §12, log; the validator is conformant).
+  Decision: the sample pack is **pack 4** (the same stories in format v7).
+- `/code-review` at medium on the branch: 4 findings, all confirmed and fixed. (1) A device with pack 3 kept its
+  sample stories as "From an older app version" for good: `SampleStories.replaceOutdated` and `installSamples`
+  replace installed samples stored in an older format when a newer pack arrives (never a deleted one), and remember
+  the pack only once none is left. (2) `OneTapController.reload` kept the old material when the picture or stage
+  set had been deleted on its page: it now shows "isn't there any more". (3) A second run could start on the picture
+  a run was working on, from the page its row opens: `oneTapRunningProvider`, and the shell's doors offer no "Story
+  in one tap" while a run goes on. Not changed: "Delete" and "Cut out more" stay on that page during a run (the run
+  then fails or goes on with what it read; noted as a follow-up in `TASKS.md`), and the write callbacks stay fields
+  of the one use case (one run at a time now). (4) A stage set's "Who plays" row follows the writer's rule
+  (`requiredCast`: the library's role or how the figure stands), so the row and the request name the same figures.
+- Device run before the push (own emulator `kt_plan8_phone`, API 34 phone, cold boot, animations off, CI's settle
+  hook, `--flavor play`, the suite built once; the AVD is deleted again): the new `one_tap_from_library_test` and the
+  14 files that touch the changed screens or the story format (`one_tap_story`, `one_tap_idea`,
+  `stage_sets_from_image`, `plates`, `make_story`, `story_trip`, `screen_hints`, `ai_scan`, `ai_wishes`,
+  `language_check`, `item_pages`, `stories`, `sample_stories`, `app`) all pass. No tablet emulator run and no iOS
+  run (no native change): CI's tablet legs and the nightly run cover them.
+- `origin/main` moved while the plan ran (PR #291, the image check): merged into the branch (one conflict, the two
+  entries of `docs/log.md`, both kept); `drawings` now has seven parts, nothing of the plan changed by it.
+- Intent (2026-12-30): after the local gates on the merged branch, push `feat/one-tap-from-anywhere` and open the
+  pull request; no merge by this session.
+- Result (2026-12-30): local gates green on the merged branch (`flutter test` 5,902 passed); pushed head `235547ec`;
+  pull request https://github.com/AlSherif/kritzel-theater/pull/292; runs CI 52704824302 and Platform 52704824259
+  started. Not merged by this session: the coordinator watches the checks and merges. (This note is a local,
+  unpushed commit: carried to the next plan's branch after the merge.)
+- Result: CI 52704824302 and Platform 52704824259 on `235547ec` green; merged by the coordinator as PR #292, merge
+  commit `9c5ac6af`; `feat/one-tap-from-anywhere` deleted remotely and locally.
+- Done: PR #292 merged on 2026-12-30 (`9c5ac6af`). Not to be resumed.
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner

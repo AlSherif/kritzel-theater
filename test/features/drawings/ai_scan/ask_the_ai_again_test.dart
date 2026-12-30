@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/reassess_figure_use_case.dart';
+import 'package:kritzel_theater/features/drawings/ai_scan/domain/sent_texts.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_results_pager.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/figure_assessment_run.dart';
@@ -15,7 +16,7 @@ import 'package:kritzel_theater/features/drawings/library/domain/description_voc
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
-    show TagCategory, TagSet;
+    show ResourceKind, ResourceRef, TagCategory, TagSet;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -282,6 +283,73 @@ void main() {
       expect((await stored(tester, knight)).name, 'Puff',
           reason: 'no name of the family\'s: the AI\'s is taken');
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('the language check blocks a figure\'s name (review G9)', () {
+    for (final (size, label) in [librarySizes.first, librarySizes.last]) {
+      testWidgets(
+          '"Show where" offers "Rename the figure", which opens the figure '
+          'through the door; back, "Try again" sends the new name ($label)',
+          (tester) async {
+        final knight = await addKnight(tester);
+        await tester
+            .runAsync(() => h.library.updateFigure(knight.id, name: 'Rex'));
+        final l10n = lookupAppLocalizations(const Locale('en'));
+        final analyzer = FakeAnalyzer(const [], assessmentAnswers: [
+          AnalysisUnsuitableInput([
+            (kind: ScanTextKind.figureName, ref: null, words: ['Rex']),
+          ], audience: 'child'),
+          dragonAnswer('en'),
+        ]);
+        final opened = <ResourceRef>[];
+        await h.pump(tester, size, const FiguresTab(), extra: [
+          drawingAnalyzerProvider.overrideWithValue(analyzer),
+          drawingsItemLinksProvider.overrideWithValue(ItemLinks(
+              open: (context, item) async {
+                opened.add(item);
+                // What the family does on the figure's page.
+                await h.library.updateFigure(knight.id, name: 'Rumpel');
+              },
+              preview: (item, {double size = 72}) => const SizedBox.shrink())),
+        ]);
+        await h.tapKey(tester, 'figure-${knight.id.value}');
+        await h.tapKey(tester, 'figureAskAgain');
+        await h.tapKey(tester, 'askAgainConfirm');
+        expect(find.byKey(const ValueKey('askAgainError-0')), findsOneWidget);
+        await h.tapKey(tester, 'askAgainShowWhere-0');
+        expect(find.text(l10n.unsuitablePlaceFigure('Rex')), findsOneWidget);
+        expect(find.text(l10n.unsuitableFixFigure), findsOneWidget);
+        await tester.runAsync(() async {
+          await tester.tap(find.byKey(const ValueKey('unsuitableFix-0-0')));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        });
+        await h.settle(tester);
+        expect(opened, [ResourceRef(ResourceKind.figure, knight.id.value)]);
+
+        // The run read the figure again: the next try sends the new name.
+        await h.tapKey(tester, 'askAgainRetry-0');
+        expect(analyzer.assessmentsSent.last.name, 'Rumpel');
+        expect(find.byKey(const ValueKey('askAgainError-0')), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('unwired, the place is named without a fix', (tester) async {
+      final knight = await addKnight(tester);
+      final analyzer = FakeAnalyzer(const [], assessmentAnswers: [
+        AnalysisUnsuitableInput([
+          (kind: ScanTextKind.figureName, ref: null, words: ['Rex']),
+        ], audience: 'child'),
+      ]);
+      await h.pump(tester, const Size(390, 844), const FiguresTab(),
+          extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
+      await h.tapKey(tester, 'figure-${knight.id.value}');
+      await h.tapKey(tester, 'figureAskAgain');
+      await h.tapKey(tester, 'askAgainConfirm');
+      await h.tapKey(tester, 'askAgainShowWhere-0');
+      expect(find.byKey(const ValueKey('unsuitablePlace-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('unsuitableFix-0-0')), findsNothing);
     });
   });
 

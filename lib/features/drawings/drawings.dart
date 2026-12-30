@@ -11,7 +11,7 @@
 /// `FigureRef`/`DrawingRef` with the same string). The family's tag rules come from `resources`.
 ///
 /// Inside, the module has parts (`library`, `rendering`, `ai_scan`, `review`, `scanning`,
-/// `library_tabs`), each a folder with its own layers and an entry `<part>/<part>.dart` that the
+/// `library_tabs`, `image_check`), each a folder with its own layers and an entry `<part>/<part>.dart` that the
 /// other parts use; `scripts/check_boundaries.py` enforces them. See docs/modules/drawings.md,
 /// "Structure (level 2)".
 library;
@@ -31,7 +31,8 @@ export 'library/domain/drawing.dart'
     show BackdropImage, Drawing, DrawingOrigin, Scanned, WithoutActors;
 export 'library/domain/drawing_clouds.dart' show DrawingCloud;
 export 'library/domain/drawing_lights.dart' show DrawingLight;
-export 'library/domain/figure_catalog.dart' show FigureCatalog, FigureEntry;
+export 'library/domain/figure_catalog.dart'
+    show FigureCatalog, FigureEntry, PictureProgress, isPartsActor;
 export 'rendering/domain/contact_sheets.dart' show ContactSheets;
 export 'rendering/domain/flat_images.dart'
     show FlatArea, FlatImageItem, FlatImages, containedInFlat;
@@ -92,6 +93,31 @@ export 'scanning/domain/straighten_photo_use_case.dart'
 export 'review/domain/segmenter.dart' show Segmenter, maxCandidates;
 export 'review/presentation/cut_out_model_licence.dart'
     show registerCutOutModelLicence;
+export 'image_check/domain/check_pictures_use_case.dart'
+    show
+        CheckPictures,
+        CheckPicturesCancelled,
+        PictureCheckOutcome,
+        PicturesClear,
+        PicturesFlagged,
+        PicturesNotChecked;
+export 'image_check/domain/picture_check.dart'
+    show
+        ImageCheckRules,
+        PictureChecker,
+        PictureFinding,
+        PictureScorer,
+        PictureToCheck,
+        ScoreChecker,
+        noPictureChecker;
+export 'image_check/domain/share_decision.dart'
+    show ShareDecision, ShareWay, decideShare;
+export 'image_check/presentation/image_check_model_licence.dart'
+    show registerImageCheckModelLicence;
+export 'image_check/presentation/image_check_providers.dart'
+    show checkPicturesProvider, pictureCheckersProvider;
+export 'image_check/presentation/share_pictures_flow.dart'
+    show ShareAfterCheck, ShareCheckResult, sharePicturesAfterCheck;
 export 'library/presentation/library_providers.dart'
     show
         backdropHandoverProvider,
@@ -110,14 +136,30 @@ export 'library/presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'ai_scan/presentation/ai_labels.dart' show fixedTagWordLabels;
 export 'ai_scan/presentation/figure_fields.dart' show AiTagChips;
 export 'library/presentation/figure_sprite.dart' show FigureSprite;
+export 'library/presentation/item_links.dart'
+    show
+        ItemLinks,
+        ItemPreview,
+        OpenItem,
+        StoryInOneTap,
+        drawingsItemLinksProvider,
+        drawingsMadeTogetherProvider,
+        storyInOneTapProvider;
 export 'library_tabs/presentation/figures_tab.dart' show FiguresTab, openFigure;
 export 'library_tabs/presentation/images_tab.dart' show ImagesTab;
+export 'library_tabs/presentation/picture_page.dart'
+    show PictureDoors, PicturePage, openPicture;
+export 'library_tabs/presentation/picture_flows.dart'
+    show cutFiguresOf, findPartsOf;
+export 'library/presentation/picture_preview.dart' show PicturePreview;
+export 'library/presentation/new_marks.dart'
+    show NewMark, markOpened, newSinceProvider, openedItemsProvider;
+export 'library/presentation/put_figure_back.dart' show putFigureBack;
 export 'library/presentation/library_widgets.dart'
     show
         MakeStageSet,
         MakeStageSetDrafts,
         MakeStory,
-        ShowFromDrawing,
         TryOnStage,
         askLibraryName,
         libraryActionTile,
@@ -127,8 +169,7 @@ export 'library/presentation/library_widgets.dart'
         libraryGridOf,
         libraryLabelHeader,
         librarySection,
-        scannedDrawings,
-        showFiguresOf;
+        scannedDrawings;
 export 'library/domain/figure_fields.dart'
     show FigureListing, FigureFind, figureFields;
 export 'library/presentation/library_find.dart'
@@ -147,8 +188,8 @@ export 'library/presentation/library_find.dart'
         picturesFindProvider;
 export 'library_tabs/presentation/figure_find_labels.dart'
     show figureFindLabels, pictureLabelsOf, tagSpelling;
-export 'library/presentation/role_tiles.dart' show ChoiceTile;
-export 'library/presentation/tag_editor.dart' show TagEditor;
+export 'library/presentation/role_tiles.dart' show ChoiceTile, roleLabel;
+export 'library/presentation/tag_editor.dart' show TagEditor, TagEditorState;
 export 'scanning/presentation/scan_screen.dart' show ScanScreen;
 export 'scanning/presentation/find_figures_step.dart' show findFiguresIn;
 export 'scanning/presentation/paper_crop_screen.dart' show askPaperCorners;

@@ -127,6 +127,8 @@ void main() {
         'seed': null,
         'stageSets': <Object?>[],
         'figures': <Object?>[],
+        'everyonePlays': false,
+        'leftOut': <Object?>[],
       };
       (json['story'] as Map<String, Object?>)['brief'] = empty;
       final story = decodeStory(json);
@@ -205,7 +207,7 @@ void main() {
       expect(withUnknown.runtimeType, known.runtimeType);
     });
 
-    test('a known step that doesn\'t read is rejected in a version 6 document',
+    test('a known step that doesn\'t read is rejected in a version 7 document',
         () {
       final json = good('minimal.json') as Map<String, Object?>;
       final wait = _objects(json).firstWhere((o) => o['type'] == 'wait');
@@ -219,7 +221,7 @@ void main() {
     test('a newer document reads as far as this version understands it', () {
       final json = good(newerFixture);
       final story = decodeStory(json);
-      expect(story.newerFormatVersion, 7);
+      expect(story.newerFormatVersion, 8);
       expect(story.madeByNewerVersion, isTrue);
       expect(story.marks.map((m) => m.name), ['favourite']);
       // A well-formed audience this version doesn't know is kept.
@@ -253,154 +255,9 @@ void main() {
     });
   });
 
-  group('version 5 (migration to version 6)', () {
-    for (final name in v5GoodFixtures) {
-      test('$name migrates to the version 6 fixture of the same name', () {
-        expect(encodeStory(decodeStory(good(name, version: 5))), good(name));
-      });
-    }
-
-    for (final MapEntry(key: name, value: (problem, path))
-        in v5BadFixtures.entries) {
-      test('$name is rejected as before: ${problem.name} at $path', () {
-        expect(() => decodeStory(bad(name, version: 5)),
-            throwsA(_formatError(problem, path)));
-      });
-    }
-
-    test('a version 5 story claiming version 6 is a broken version 6 document',
-        () {
-      expect(
-          () => decodeStory(good('newer_version.json', version: 5)),
-          throwsA(_formatError(StoryFormatProblem.invalid,
-              r'$.story.content.script.scenes[0].timeline[1].effect')));
-    });
-
-    test(
-        'effect kinds become ids, intensity strength; the new keys get defaults',
-        () {
-      final story = decodeStory(good('every_feature_v5.json', version: 5));
-      final steps = [
-        for (final scene in _script(story).scenes) ...scene.timeline,
-      ];
-      final stage = steps.whereType<StageEffectStep>().toList();
-      expect(stage.map((s) => s.effect).toSet(), {
-        EffectIds.magicSparkle,
-        EffectIds.weatherRain,
-        EffectIds.weatherThunder,
-        EffectIds.weatherRainbow,
-      });
-      final sparkle =
-          stage.firstWhere((s) => s.effect == EffectIds.magicSparkle);
-      expect(sparkle.strength, 0.3);
-      expect(stage.map((s) => s.source), everyElement(isNull));
-      expect(stage.map((s) => s.settings), everyElement(EffectSettings.empty));
-      expect(steps.whereType<FigureEffectStep>().map((s) => s.effect),
-          [EffectIds.figureFallOver, EffectIds.figureRest]);
-      expect(steps.whereType<StageEffectEnd>().map((e) => e.effect), [
-        EffectIds.weatherRain,
-        null,
-        EffectIds.weatherRainbow,
-      ]);
-      expect(steps.whereType<EnterStep>().map((e) => e.peek),
-          everyElement(isFalse));
-      expect(steps.whereType<MoveStep>().map((m) => (m.arc, m.roll)),
-          everyElement((0.0, false)));
-      expect(steps.whereType<LightStep>().map((l) => (l.flicker, l.edge)),
-          everyElement((null, null)));
-    });
-
-    test('every old effect kind has its id', () {
-      const kinds = {
-        'sparkle': 'magic:sparkle',
-        'night': 'transition:day-to-night',
-        'day': 'transition:night-to-day',
-        'light': 'light:warm',
-        'rain': 'weather:rain',
-        'wind': 'weather:wind',
-        'clouds': 'weather:clouds',
-        'snow': 'weather:snow',
-        'thunder': 'weather:thunder',
-        'rainbow': 'weather:rainbow',
-      };
-      for (final MapEntry(key: kind, value: id) in kinds.entries) {
-        final json = good('minimal.json', version: 5) as Map<String, Object?>;
-        final timeline = _objects(json)
-            .firstWhere((o) => o.containsKey('timeline'))['timeline'] as List;
-        timeline
-          ..add({
-            'type': 'stageEffect',
-            'kind': kind,
-            'target': null,
-            'intensity': 0.5,
-            'colour': null,
-            'at': null,
-            'direction': null,
-            'durationMs': null,
-            'variant': null,
-          })
-          ..add({'type': 'stageEffectEnd', 'kind': kind});
-        final steps = _script(decodeStory(json)).scenes[0].timeline;
-        expect((steps[1] as StageEffectStep).effect, EffectId(id),
-            reason: kind);
-        expect((steps[2] as StageEffectEnd).effect, EffectId(id), reason: kind);
-      }
-    });
-
-    test('a version 5 key with a version 6 name moves aside and is kept', () {
-      final json = good('minimal.json', version: 5) as Map<String, Object?>;
-      final timeline = _objects(json)
-          .firstWhere((o) => o.containsKey('timeline'))['timeline'] as List;
-      timeline.add({
-        'type': 'move',
-        'role': 'cat',
-        'to': {'x': 0.5, 'y': 0.5},
-        'durationMs': 1000,
-        'arc': 'high',
-      });
-      final story = decodeStory(json);
-      final move = _script(story).scenes[0].timeline[1] as MoveStep;
-      expect(move.arc, 0);
-      expect(move.extras['arcV5'], 'high');
-    });
-
-    test('the migration leaves the given document as it is', () {
-      final json = good('every_feature_v5.json', version: 5);
-      final before = jsonEncode(json);
-      decodeStory(json);
-      expect(jsonEncode(json), before);
-    });
-  });
-
-  group('version 4 (migration to version 5)', () {
-    for (final name in v4GoodFixtures) {
-      test('$name migrates to the version 5 fixture of the same name', () {
-        expect(encodeStory(decodeStory(good(name, version: 4))), good(name));
-      });
-    }
-
-    for (final MapEntry(key: name, value: (problem, path))
-        in v4BadFixtures.entries) {
-      test('$name is rejected as before: ${problem.name} at $path', () {
-        expect(() => decodeStory(bad(name, version: 4)),
-            throwsA(_formatError(problem, path)));
-      });
-    }
-
-    test('a version 4 story claiming version 5 is a broken version 5 document',
-        () {
-      expect(() => decodeStory(good('newer_version.json', version: 4)),
-          throwsA(isA<StoryFormatException>()));
-      // Its unknown effect kind is rejected by the migration to version 6, before the reader
-      // meets the broken title.
-      expect(
-          () => decodeStory(bad('newer_broken.json', version: 4)),
-          throwsA(_formatError(StoryFormatProblem.invalid,
-              r'$.story.content.script.scenes[0].timeline[1].kind')));
-    });
-
+  group('format v7', () {
     test('a story for the little ones round-trips with its audience', () {
-      final every = decodeStory(good('every_feature.json', version: 4));
+      final every = decodeStory(good('every_feature.json'));
       final little = every.copyWith(audience: StoryAudience.little);
       final json = encodeStory(little);
       expect((json['story'] as Map)['audience'], 'little');
@@ -409,279 +266,37 @@ void main() {
           StoryAudience.little);
     });
 
-    test('the audience is child; the mood picks the story look and weather',
+    test('the brief holds "Everyone plays" and who was left out (ADR-0035)',
         () {
-      final every = decodeStory(good('every_feature.json', version: 4));
-      expect(every.audience, StoryAudience.child);
-      final script = _script(every);
-      // spookyButKind: a spooky look in fog.
-      expect(script.look, const StoryLook(mood: LookIds.spooky));
-      expect(script.scenes.map((s) => s.look.weather).toSet(), {LookIds.foggy});
-      expect(script.opening, Change.opening);
-      expect(script.closing, Change.closing);
+      final story = decodeStory(good('every_feature_v7.json'));
+      expect(story.brief!.everyonePlays, isTrue);
+      expect(story.brief!.leftOut, const [FigureRef('f-dog')]);
+      // Not asked: false and nobody left out.
+      final plain = decodeStory(good('every_feature_v3.json')).brief!;
+      expect(plain.everyonePlays, isFalse);
+      expect(plain.leftOut, isEmpty);
     });
 
-    test(
-        'the first scene cuts; a curtain becomes a night fade, a fade a paper one',
-        () {
-      final json = good('every_feature.json', version: 4);
-      final scenes = _script(decodeStory(json)).scenes;
-      expect(scenes[0].transition, isA<Cut>());
-      // A 1.5 s fade: the nearest pace is slow (1.8 s), through paper.
-      expect(scenes[1].transition,
-          const Change(pace: ChangePace.slow, colour: ChangeColour.paper));
-      // A curtain: the default night fade.
-      expect(scenes[2].transition, Change.between);
-      expect(scenes[3].transition, isA<Pan>());
+    test('a v7 brief keeps a key it doesn\'t know (ADR-0026)', () {
+      final json = good('every_feature_v7.json') as Map<String, Object?>;
+      final brief = (json['story'] as Map<String, Object?>)['brief']
+          as Map<String, Object?>;
+      brief['understudies'] = ['f-owl'];
+      final story = decodeStory(json);
+      expect(story.brief!.extras['understudies'], ['f-owl']);
+      expect(encodeStory(story), json);
     });
 
-    test('the scene look comes from the stage effects before its first line',
-        () {
-      Map<String, Object?> effect(String kind) => {
-            'type': 'stageEffect',
-            'kind': kind,
-            'target': null,
-            'intensity': 0.6,
-            'colour': null,
-            'at': null,
-            'direction': null,
-            'durationMs': null,
-          };
-      SceneLook lookOf(List<Object?> timeline) {
-        final json = good('minimal.json', version: 4) as Map<String, Object?>;
-        _objects(json).firstWhere((o) => o['id'] == 'only')['timeline'] =
-            timeline;
-        return _script(decodeStory(json)).scenes.single.look;
-      }
-
-      const line = {
-        'type': 'say',
-        'speaker': {'type': 'narrator'},
-        'text': 'Hello',
-        'recording': null,
-      };
-      expect(lookOf([effect('rain'), effect('night')]),
-          SceneLook(weather: LookIds.rainy, time: LookIds.night));
-      expect(lookOf([effect('clouds'), effect('snow'), effect('day')]).weather,
-          LookIds.snowy);
-      expect(
-          lookOf([
-            {
-              'type': 'together',
-              'steps': [effect('day'), effect('night')],
-            },
-          ]).time,
-          LookIds.day);
-      // After the first line the effects are moments of the scene, not its look.
-      expect(lookOf([line, effect('rain'), effect('night')]),
-          SceneLook(weather: LookIds.sunny));
-    });
-
-    test('thunder, unknown to version 4, opens in a version 4 document now',
-        () {
-      final story = decodeStory(bad('unknown_effect_kind.json', version: 4));
-      expect(
-          (_script(story).scenes[0].timeline.single as StageEffectStep).effect,
-          EffectIds.weatherThunder);
-    });
-
-    test('a v4 story with a stage effect gets its variant: none', () {
-      final story = decodeStory(good('every_feature.json', version: 4));
-      final effects = _script(story)
-          .scenes[0]
-          .timeline
-          .whereType<StageEffectStep>()
-          .toList();
-      expect(effects, isNotEmpty);
-      expect(effects.map((e) => e.variant), everyElement(isNull));
-    });
-
-    test('the migration leaves the given document as it is', () {
-      final json = good('unknown_parts.json', version: 4);
-      final before = jsonEncode(json);
-      decodeStory(json);
-      expect(jsonEncode(json), before);
-    });
-  });
-
-  group('version 3 (migration through version 4 to version 5)', () {
-    for (final name in v3GoodFixtures) {
-      test('$name migrates to the version 4 and 5 fixtures of the same name',
-          () {
-        final story = decodeStory(good(name, version: 3));
-        expect(encodeStory(story), good(name));
-        expect(encodeStory(story),
-            encodeStory(decodeStory(good(name, version: 4))));
-      });
-    }
-
-    for (final MapEntry(key: name, value: (problem, path))
-        in v3BadFixtures.entries) {
-      test('$name is rejected as before: ${problem.name} at $path', () {
-        expect(() => decodeStory(bad(name, version: 3)),
-            throwsA(_formatError(problem, path)));
-      });
-    }
-
-    test('a version 3 story claiming version 4 is a version 4 document now',
-        () {
-      final story = decodeStory(bad('newer_version.json', version: 3));
-      expect(encodeStory(story), good('minimal.json'));
-    });
-
-    test('a version 5 key, step or effect is rejected at its path', () {
-      for (final name in v3BadFixtures.keys.where((n) => n.startsWith('v5_'))) {
-        expect(() => decodeStory(bad(name, version: 3)),
-            throwsA(isA<StoryFormatException>()),
-            reason: name);
+    test('an older version is not read: reported, never migrated', () {
+      for (var version = 1; version < storyFormatVersion; version++) {
+        final json = good('minimal.json') as Map<String, Object?>;
+        json['version'] = version;
+        expect(
+            () => decodeStory(json),
+            throwsA(
+                _formatError(StoryFormatProblem.olderVersion, r'$.version')));
       }
     });
-  });
-
-  group('version 2 (migration through versions 3 and 4 to version 5)', () {
-    for (final name in v2GoodFixtures) {
-      test('$name migrates to the version 5 fixture of the same name', () {
-        expect(encodeStory(decodeStory(good(name, version: 2))), good(name));
-      });
-    }
-
-    test('no marks, no based on, no brief; every role enters at its size', () {
-      final story = decodeStory(good('every_feature.json', version: 2));
-      expect(story.marks, isEmpty);
-      expect(story.basedOn, isNull);
-      expect(story.brief, isNull);
-      final enter =
-          _script(story).scenes[0].timeline.whereType<EnterStep>().single;
-      expect((enter.from, enter.scale), (StageDirection.right, 1.0));
-      expect(
-          validateScript(_script(decodeStory(good('full.json', version: 2)))),
-          isA<ValidScript>());
-    });
-
-    test('a role enters at the size the version 2 stage gave it', () {
-      // In version 2 a role re-entered at its scene size: its placement's scale or its last
-      // scale step in the scene before.
-      final json = good('minimal.json', version: 2) as Map<String, Object?>;
-      final scene = _objects(json).firstWhere((o) => o['id'] == 'only');
-      Map<String, Object?> enter(String role) => {
-            'type': 'enter',
-            'role': role,
-            'to': {'x': 0.5, 'y': 0.8},
-            'from': 'left',
-            'durationMs': 1000,
-          };
-      Map<String, Object?> exit(String role) => {
-            'type': 'exit',
-            'role': role,
-            'toward': 'right',
-            'durationMs': 1000,
-          };
-      scene['onStage'] = [
-        {
-          'role': 'fox',
-          'at': {'x': 0.3, 'y': 0.8},
-          'facing': 'right',
-          'scale': 0.5,
-          'figure': null,
-        },
-      ];
-      scene['travel'] = {
-        'tile': {'type': 'image', 'drawing': 'd-tile'},
-        'screens': 1,
-        'toward': 'right',
-        'durationMs': 3000,
-        'travellers': ['fox'],
-        'during': [
-          {'type': 'scale', 'role': 'fox', 'factor': 2, 'durationMs': 500},
-        ],
-      };
-      scene['timeline'] = [
-        exit('fox'),
-        enter('fox'), // 2: the travel's scale step
-        enter('owl'), // never sized: 1.0
-        {
-          'type': 'together',
-          'steps': [
-            {'type': 'scale', 'role': 'owl', 'factor': 0.25, 'durationMs': 1},
-            exit('fox'),
-          ],
-        },
-        exit('owl'),
-        enter('owl'), // 0.25
-      ];
-      final timeline = _script(decodeStory(json)).scenes[0].timeline;
-      expect([for (final s in timeline.whereType<EnterStep>()) s.scale],
-          [2.0, 1.0, 0.25]);
-    });
-
-    test('the migration leaves the given document as it is', () {
-      final json = good('every_feature.json', version: 2);
-      final before = jsonEncode(json);
-      decodeStory(json);
-      expect(jsonEncode(json), before);
-    });
-
-    for (final MapEntry(key: name, value: (problem, path))
-        in v2BadFixtures.entries) {
-      test('$name is rejected: ${problem.name} at $path', () {
-        expect(() => decodeStory(bad(name, version: 2)),
-            throwsA(_formatError(problem, path)));
-      });
-    }
-  });
-
-  group('version 1 (migration through versions 2 to 4 to version 5)', () {
-    for (final name in v1GoodFixtures) {
-      test('$name migrates to the version 2 and 5 fixtures of the same name',
-          () {
-        final story = decodeStory(good(name, version: 1));
-        expect(encodeStory(story), good(name));
-        expect(encodeStory(story),
-            encodeStory(decodeStory(good(name, version: 2))));
-      });
-    }
-
-    test('every placed role journeys; old values and texts stay', () {
-      final story = decodeStory(good('full.json', version: 1));
-      expect(story.sources, isEmpty);
-      expect(story.origin, ResourceOrigin.madeHere);
-      final script = _script(story);
-      expect(script.mood, StoryMood.cheerful);
-      expect(script.style, StoryStyle.paper);
-      for (final scene in script.scenes) {
-        expect(scene.stageWish, isNull);
-        for (final placement in scene.onStage) {
-          expect(placement.scale, 1.0);
-          expect(placement.figure, isNull);
-        }
-      }
-      expect(script.scenes[2].travel!.travellers, const [RoleId('fox')]);
-      expect(validateScript(script), isA<ValidScript>());
-    });
-
-    test('a role placed twice journeys once', () {
-      final json = good('full.json', version: 1) as Map<String, Object?>;
-      final woods = _objects(json).firstWhere((o) => o['id'] == 'woods');
-      final onStage = woods['onStage'] as List<Object?>;
-      onStage.add(onStage.first);
-      final travel = _script(decodeStory(json)).scenes[2].travel!;
-      expect(travel.travellers, const [RoleId('fox')]);
-    });
-
-    test('the migration leaves the given document as it is', () {
-      final json = good('full.json', version: 1);
-      final before = jsonEncode(json);
-      decodeStory(json);
-      expect(jsonEncode(json), before);
-    });
-
-    for (final MapEntry(key: name, value: (problem, path))
-        in v1BadFixtures.entries) {
-      test('$name is rejected: ${problem.name} at $path', () {
-        expect(() => decodeStory(bad(name, version: 1)),
-            throwsA(_formatError(problem, path)));
-      });
-    }
   });
 
   group('bad fixtures', () {
@@ -722,28 +337,18 @@ void main() {
           throwsA(_formatError(StoryFormatProblem.invalid, r'$.version')));
     });
 
-    test('keeps an unknown top-level key of a version 5 document', () {
+    test('keeps an unknown top-level key', () {
       final json = good('minimal.json') as Map<String, Object?>;
       json['extra'] = true;
       expect(decodeStory(json).documentExtras.values, {'extra': true});
       expect(encodeStory(decodeStory(json)), json);
     });
 
-    test('rejects an unknown top-level key of a version 3 document at its path',
-        () {
-      final json = good('minimal.json', version: 3) as Map<String, Object?>;
-      json['extra'] = true;
-      expect(() => decodeStory(json),
-          throwsA(_formatError(StoryFormatProblem.invalid, r'$.extra')));
-    });
-
-    test('writes a non-identifier unknown key as a bracketed path', () {
-      final json = good('minimal.json', version: 3) as Map<String, Object?>;
+    test('keeps a non-identifier unknown key', () {
+      final json = good('minimal.json') as Map<String, Object?>;
       (json['story'] as Map<String, Object?>)['two words'] = 1;
-      expect(
-          () => decodeStory(json),
-          throwsA(_formatError(
-              StoryFormatProblem.invalid, r'$.story["two words"]')));
+      expect(decodeStory(json).extras['two words'], 1);
+      expect(encodeStory(decodeStory(json)), json);
     });
 
     test('accepts lowercase colors', () {
@@ -853,6 +458,8 @@ void main() {
         'seed',
         'stageSets',
         'figures',
+        'everyonePlays',
+        'leftOut',
       ]);
       final enters = _objects(json).where((o) => o['type'] == 'enter');
       expect(enters.map((e) => (e['from'], e['scale'], e['peek'])).take(2),

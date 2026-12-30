@@ -297,7 +297,7 @@ void main() {
     });
   }
 
-  testWidgets('a single screen has no badge and no "Play through"',
+  testWidgets('a single screen has no badge; its page plays it all the same',
       (tester) async {
     await h.fill(tester);
     await tester.runAsync(() => h.stageSets.save(wide([
@@ -306,6 +306,8 @@ void main() {
     await h.pump(tester, const Size(390, 844), const StageSetsTab());
     expect(find.byKey(const ValueKey('stageSetScreenCount')), findsNothing);
     await h.tapKey(tester, 'stageSet-wide');
-    expect(find.byKey(const ValueKey('stageSetPlayThrough')), findsNothing);
+    expect(find.byKey(const ValueKey('stageSetScreenCount')), findsNothing);
+    // One play button on every stage set's page (round 5, R5-13).
+    expect(find.byKey(const ValueKey('stageSetPlayThrough')), findsOneWidget);
   });
 }

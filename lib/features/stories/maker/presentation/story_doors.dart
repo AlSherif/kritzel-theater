@@ -45,6 +45,7 @@ Future<void> openStoryMaker(BuildContext context,
     if (!sets.contains(set)) sets.add(set);
   }
   final library = withLibrary ?? await choices.withLibrary(StoryMaking.picks);
+  final everyone = await choices.everyonePlays(StoryMaking.picks);
   await navigator.push(MaterialPageRoute<void>(
     builder: (_) => StoryMakerScreen(
       inputs: MakerInputs(
@@ -54,6 +55,7 @@ Future<void> openStoryMaker(BuildContext context,
         prompt: prompt,
         language: language,
         withLibrary: library,
+        everyonePlays: everyone,
       ),
     ),
   ));
@@ -127,7 +129,9 @@ Future<StageSetId?> _stageSetOf(BuildContext context, DrawingId picture) async {
     if (choice.isNotEmpty) return StageSetId(choice);
     if (!context.mounted) return null;
   }
-  return (await makeStageSetDrafts(context, [picture], onePerPhoto: false))?.id;
+  return (await makeStageSetDrafts(context, [picture],
+          onePerPhoto: false, showPage: false))
+      ?.id;
 }
 
 /// Opens the stored draft [id] in the review where the family left it (the Stories tab).

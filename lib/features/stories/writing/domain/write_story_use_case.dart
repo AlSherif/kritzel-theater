@@ -19,6 +19,7 @@ import '../../playwright/playwright_model.dart' as pw;
 import '../../script/script.dart' show DrawingRef, StoryScript, storyTexts;
 import 'own_lines.dart';
 import 'play_commission_source.dart';
+import 'required_cast.dart';
 import 'script_author.dart';
 import 'sent_texts.dart';
 import 'story_making.dart';
@@ -216,9 +217,12 @@ final class WriteStory {
       pw.PlayLength? length}) async {
     final request = await _forAudience(asked);
     final playwright = _playwright;
+    // "Everyone plays" may cost one more send: the repair when a figure is missing.
+    final repair = changing == null && requiredCast(request).isNotEmpty;
     if (playwright == null || (changing != null && !_reruns(changing))) {
-      return _author.estimateCostUsd(request,
+      final cost = await _author.estimateCostUsd(request,
           changing: changing, changes: changes);
+      return cost == null || !repair ? cost : cost * 2;
     }
     // A change round's play is asked without facts (see [change]).
     final commission =
@@ -232,16 +236,88 @@ final class WriteStory {
         await _author.estimateStageUsd(request, commission.askedLength);
     final play = await playwright.estimateCostUsd(commission,
         steps: _steps, revising: changing != null);
-    return stage == null || play == null ? null : stage + play;
+    return stage == null || play == null
+        ? null
+        : stage * (repair ? 2 : 1) + play;
   }
 
-  /// What the writer's largest requests in [language] may cost; null when unknown.
-  Future<double?> maxCostUsd(String language) async {
+  /// What the writer's largest requests in [language] may cost; null when unknown. With
+  /// [everyonePlays] the repair that brings a missing figure on stage is counted too.
+  Future<double?> maxCostUsd(String language,
+      {bool everyonePlays = false}) async {
     final playwright = _playwright;
-    if (playwright == null) return _author.maxCostUsd(language);
+    final repairs = everyonePlays ? 2 : 1;
+    if (playwright == null) {
+      final cost = await _author.maxCostUsd(language);
+      return cost == null ? null : cost * repairs;
+    }
     final play = await playwright.maxCostUsd(language, steps: _steps);
     final stage = await _author.maxStageUsd(language);
-    return stage == null || play == null ? null : stage + play;
+    return stage == null || play == null ? null : stage * repairs + play;
+  }
+
+  /// "Everyone plays" (ADR-0035; plan one-tap-from-anywhere, Decision 7): when a figure the
+  /// family asked for is on stage in no scene of [authored], the writer is asked once to bring
+  /// it on; a story of the pipeline is only restaged (no spoken word changes). The repaired
+  /// story is taken when fewer figures are missing in it; otherwise, and when the repair
+  /// fails, [authored] stays as it is (the review names who is missing). [waiting] false: no
+  /// further send.
+  Future<AuthoredStory> _withEveryone(
+      StoryRequest request, AuthoredStory authored,
+      {bool Function()? waiting, List<pw.StepReceipt>? paid}) async {
+    final missing = missingCast(request, authored.script);
+    if (missing.isEmpty || !(waiting?.call() ?? true)) return authored;
+    final changes = [ChangeRequest(null, everyonePlaysRepair(missing))];
+    try {
+      final restage = _playwright != null && _reruns(authored.script);
+      final repaired = await _author.change(request, authored.script, changes,
+          title: authored.title,
+          play: restage
+              ? pw.playOf(authored.script, title: authored.title)
+              : null);
+      paid?.add(
+          pw.StepReceipt(costUsd: repaired.costUsd, sends: repaired.sends));
+      final better =
+          missingCast(request, repaired.script).length < missing.length;
+      final receipt =
+          pw.StepReceipt(costUsd: repaired.costUsd, sends: repaired.sends);
+      if (!better) return authored.after(receipt);
+      // The repaired staging with everything the first answer brought: its title and
+      // outline (a restaging returns none), the figures it took from the background, what
+      // its AI asked for, what it cost.
+      return AuthoredStory(
+        script: repaired.script,
+        title: authored.title,
+        language: authored.language,
+        outline: repaired.outline.isEmpty ? authored.outline : repaired.outline,
+        takenFromBackground: [
+          ...authored.takenFromBackground,
+          for (final taken in repaired.takenFromBackground)
+            if (!authored.takenFromBackground.contains(taken)) taken,
+        ],
+        answer: repaired.answer,
+        needs: {...authored.needs, ...repaired.needs},
+        asked: [
+          ...authored.asked,
+          for (final wish in repaired.asked)
+            if (!authored.asked.contains(wish)) wish,
+        ],
+        model: repaired.model ?? authored.model,
+        costUsd: authored.costUsd == null && repaired.costUsd == null
+            ? null
+            : (authored.costUsd ?? 0) + (repaired.costUsd ?? 0),
+        sends: authored.sends + repaired.sends,
+        audience: authored.audience,
+        extraRules: authored.extraRules || repaired.extraRules,
+      );
+    } on AuthorProblem catch (problem) {
+      final receipt =
+          pw.StepReceipt(costUsd: problem.costUsd, sends: problem.sends);
+      paid?.add(receipt);
+      return authored.after(receipt);
+    } on Object {
+      return authored;
+    }
   }
 
   /// [request] with its cards as the story's audience reads them, for every writer of it
@@ -382,7 +458,7 @@ final class WriteStory {
       return const WriteFailed(WriteFailure.tooMuch);
     }
     final paid = <pw.StepReceipt>[];
-    final AuthoredStory authored;
+    AuthoredStory authored;
     try {
       if (playwright == null) {
         authored = await _author.write(ready);
@@ -395,6 +471,8 @@ final class WriteStory {
         }
         authored = staged;
       }
+      authored =
+          await _withEveryone(ready, authored, waiting: waiting, paid: paid);
       _recordWishes(authored);
     } on AuthorProblem catch (problem) {
       if (problem case AuthorOwnLinesLost(story: final lost?)) {
@@ -583,6 +661,12 @@ final class WriteStory {
   /// [story] ([newVersionOf]), stored; null when it couldn't be.
   Future<Story?> newVersion(Story story) => saveAgain(
       newVersionOf(story, id: StoryId(_newId()), now: _clock().toUtc()));
+
+  /// The figures "Everyone plays" asked for that [story] doesn't bring on stage, as [request]
+  /// (built from the story's brief) names them; none when the family didn't ask, and for a
+  /// story without a brief.
+  static List<StoryFigure> missingIn(Story story, StoryRequest request) =>
+      story.brief == null ? const [] : missingCast(request, _scriptOf(story));
 
   /// The story's base sources: the [StoryToWrite.pictures], then the drawings behind the
   /// brief's stage sets, each once.

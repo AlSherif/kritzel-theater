@@ -53,18 +53,12 @@ const storyStepTypes = {
 };
 
 class StoryFormatReader extends JsonReading {
-  StoryFormatReader(
-      {required super.strict, required this.newerVersion, this.fromVersion});
+  StoryFormatReader({required this.newerVersion});
 
   /// The version of a document from a newer app, read as far as understood; null otherwise.
   final int? newerVersion;
 
-  /// The version an older document was written in, before the migrations (null: the current
-  /// one or newer). A step of a type new in version 5 in a version 4 document was an
-  /// [OpaqueStep] there and stays one when it doesn't read.
-  final int? fromVersion;
-
-  late final _lighting = LightingReader(strict: strict);
+  late final _lighting = LightingReader();
 
   Story document(Map<String, Object?> json) {
     final doc = object(json, r'$', const ['format', 'version', 'story']);
@@ -109,15 +103,15 @@ class StoryFormatReader extends JsonReading {
     );
   }
 
-  /// The story's system marks, each once: from version 4 on any well-formed word, at most
-  /// [SystemMark.maxCount] (ADR-0026); before only the known ones.
+  /// The story's system marks, each once: any well-formed word, at most
+  /// [SystemMark.maxCount] (ADR-0026).
   List<SystemMark> marks(Object? json, String path) {
     final seen = <SystemMark>{};
     final marks = list(json, path, (json, path) {
       final name = string(json, path);
       final mark = SystemMark(name);
-      if (strict ? !mark.isKnown : !SystemMark.isWellFormed(name)) {
-        invalidAt(path, strict ? 'unknown mark' : 'not a well-formed mark');
+      if (!SystemMark.isWellFormed(name)) {
+        invalidAt(path, 'not a well-formed mark');
       }
       if (!seen.add(mark)) invalidAt(path, 'duplicate mark');
       return mark;
@@ -146,6 +140,8 @@ class StoryFormatReader extends JsonReading {
       'seed',
       'stageSets',
       'figures',
+      'everyonePlays',
+      'leftOut',
     ]);
     return StoryBrief(
       prompt: nullable(o['prompt'], o.at('prompt'), string),
@@ -156,6 +152,9 @@ class StoryFormatReader extends JsonReading {
       stageSets: list(o['stageSets'], o.at('stageSets'),
           (json, path) => StageSetId(string(json, path))),
       figures: list(o['figures'], o.at('figures'),
+          (json, path) => FigureRef(string(json, path))),
+      everyonePlays: boolean(o['everyonePlays'], o.at('everyonePlays')),
+      leftOut: list(o['leftOut'], o.at('leftOut'),
           (json, path) => FigureRef(string(json, path))),
       extras: o.extras,
     );
@@ -183,7 +182,7 @@ class StoryFormatReader extends JsonReading {
     final raw = <String, Object?>{};
     T open<T extends Enum>(List<T> values, String key, T fallback) {
       final json = o[key];
-      if (strict || values.any((v) => v.name == json)) {
+      if (values.any((v) => v.name == json)) {
         return enumValue(values, json, o.at(key));
       }
       raw[key] = string(json, o.at(key));
@@ -348,16 +347,15 @@ class StoryFormatReader extends JsonReading {
     );
   }
 
-  /// A step of a type this version doesn't know is kept as an [OpaqueStep] (from version 4
-  /// on); in a newer document so is a known step that doesn't read (ADR-0026, rule 3).
+  /// A step of a type this version doesn't know is kept as an [OpaqueStep]; in a newer
+  /// document so is a known step that doesn't read (ADR-0026, rule 3).
   TimelineStep step(Object? json, String path) {
-    if (!strict && json is Map<String, Object?>) {
+    if (json is Map<String, Object?>) {
       final type = json['type'];
       if (type is String && !storyStepTypes.containsKey(type)) {
         return OpaqueStep(JsonExtras(json));
       }
-      if (newerVersion != null ||
-          (fromVersion == 4 && LightingReader.stepTypes.containsKey(type))) {
+      if (newerVersion != null) {
         try {
           return _knownStep(json, path);
         } on StoryFormatException {

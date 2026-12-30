@@ -224,6 +224,41 @@ List<Map<String, Object?>> writeInputs(List<CheckImage> images, String dir) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The committed scores (plan image-check, T2).
+
+/// The model the app ships (`assets/image_check/image_check.lock.json`).
+const shippedModel = 'marqo-vit-tiny-384';
+
+/// Where the host test of the image check reads the shipped model's scores.
+const committedScoresPath =
+    'test/fixtures/drawings/image_check/committed_scores.json';
+
+/// The shipped model's nudity score of every picture in [scores] (`scores.json`), as the
+/// committed fixture's JSON; null when the run did not score with that model. Only for runs on
+/// the committed (made-up) sets: their names and numbers may be committed.
+String? committedScores(Map<String, Object?> scores) {
+  final model = (scores['models'] as Map<String, Object?>)[shippedModel]
+      as Map<String, Object?>?;
+  if (model == null) return null;
+  final perImage = model['scores'] as Map<String, Object?>;
+  final ids = perImage.keys.toList()..sort();
+  return '${const JsonEncoder.withIndent('  ').convert({
+        'about': 'The score of the shipped image check model ($shippedModel, '
+            'assets/image_check/image_check.lock.json) for every committed picture of the '
+            'image check spike\'s sets (made-up pictures only), written by '
+            'test/eval/image_check/image_check_eval_test.dart. Read by '
+            'test/features/drawings/image_check/domain/committed_scores_test.dart.',
+        'model': shippedModel,
+        'scores': {
+          for (final id in ids)
+            id: double.parse(
+                (((perImage[id] as Map<String, Object?>)['nudity']) as num)
+                    .toStringAsFixed(6)),
+        },
+      })}\n';
+}
+
+// ---------------------------------------------------------------------------------------------
 // The summary.
 
 /// One model's flags on one set for one category: the pictures, the highest score and how

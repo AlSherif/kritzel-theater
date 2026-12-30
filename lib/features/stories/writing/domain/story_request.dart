@@ -20,6 +20,7 @@ import '../../stage_sets/stage_sets.dart'
 import 'effect_menu_text.dart';
 import 'look_choices_text.dart';
 import 'own_lines.dart';
+import 'required_cast.dart';
 import 'sent_texts.dart';
 import '../../playwright/playwright_model.dart'
     show CardPicks, CraftCard, CraftDeck, FactDeck, ToneLooks, dealCards;

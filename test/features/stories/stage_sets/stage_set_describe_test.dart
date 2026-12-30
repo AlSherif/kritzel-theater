@@ -180,6 +180,9 @@ void main() {
             .maybePop();
         await h.settle(tester);
         expect(find.byType(StageSetEditorScreen), findsNothing);
+        // Back on its page, then on the tab, which marks it.
+        expect(find.byKey(const ValueKey('stageSetPage')), findsOneWidget);
+        await h.closeSheet(tester);
         expect(find.byKey(const ValueKey('stageSetAnalysedMark-a')),
             findsOneWidget);
         expect(tester.takeException(), isNull);
@@ -207,11 +210,12 @@ void main() {
     await h.tapKey(tester, 'stageSetDescribeCancel');
     expect(analyzer.sent, isEmpty);
 
-    await h.tapKey(tester, 'stageSet-a');
+    // Still on the stage set's page.
     await h.tapKey(tester, 'stageSetDescribe');
     await h.tapKey(tester, 'stageSetDescribeConfirm');
     await h.tapKey(tester, 'stageSetDescribeClose');
     expect(analyzer.sent, hasLength(1));
+    await h.closeSheet(tester);
     expect(find.text('Our room'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -239,6 +243,7 @@ void main() {
     expect(analyzer.sent, hasLength(2));
     expect(find.byKey(const ValueKey('stageSetDescribeError')), findsNothing);
     await h.tapKey(tester, 'stageSetDescribeClose');
+    await h.closeSheet(tester);
     expect(find.text('On the meadow'), findsOneWidget);
     expect(
         find.byKey(const ValueKey('stageSetAnalysedMark-a')), findsOneWidget);

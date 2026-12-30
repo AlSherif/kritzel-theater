@@ -155,6 +155,114 @@ new module dependency (`architecture-rules.json` unchanged), no AI spend (0 USD)
 describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- 2026-12-30, start: executed on Fable (a design and one-tap plan). Baseline `06016929` → `c2c42bb8` (`origin/main`
+  `9c5ac6af` plus three notes commits of plan 8 and the image check); working tree clean, nothing of the owner's to
+  preserve. Since the plan was written main gained the model entries (ADR-0040), `drawings/image_check` (ADR-0042),
+  plan 8's `OneTapStart`, the door providers of `lib/app/one_tap_wiring.dart` and `oneTapRunningProvider`; the plan is
+  adapted to them, each adjustment below. No persisted field, so the rule "no migrations until the public release"
+  changes nothing here; the `TASKS.md` outline of the session records is written without a migration.
+- T1 done: `MadeTogether` (`stories/one_tap/domain/made_together_use_case.dart`), `madeTogetherProvider`, 19 unit
+  tests on the harness's real libraries with made-up items (`test/features/stories/one_tap/made_together_test.dart`).
+  Adjustments and decisions:
+  - **No call into `audio`:** a line's recording is in the story's script (`SayStep.recording`), so the recorded
+    lines are counted from the story itself; `audio` stays untouched.
+  - **`ChainDone` carries more than the sketch:** `made` are `ChainThing`s (ref, own name, a picture's day) so the page
+    names things without reading the libraries again; `count`/`total` (figures with parts, lines recorded); and for a
+    partly done step the `action` that does the rest. `ChainOpen.ready` is false while an earlier step comes first
+    (no parts before figures, no voices before a story): the row then offers nothing.
+  - **`drawings` exports `isPartsActor`** (existing rule, one more name in the barrel): "parts for some" needs the
+    number of a picture's actors, which `PictureProgress` doesn't give.
+  - **A picture's stage sets** are those that show it (`stageSetsShowing`, the existing rule); **its stories** those
+    that use it, something cut from it or one of those stage sets (`StoryLibrary.allUses`).
+  - **"Story in one tap" on a picture with a stage set starts on that stage set** (`FromStageSet`): a run from the
+    picture would make a second stage set.
+  - **A story's chain** leaves a row out when the story has nothing of that kind left in the library; its pictures
+    are its sources and the pictures its figures were cut from (a story from an idea shows those).
+  - **"Carry on" counts figures, stage set and story as open steps, not parts or voices:** nearly every picture lacks
+    recorded voices, so the button would never leave home otherwise. A draft wins; then the newest of the last 20
+    scanned pictures.
+- T2 done: the page `MadeTogetherScreen` (`stories/one_tap/presentation/made_together_screen.dart`), its row on the
+  four things' pages, the end of a one-tap run and the end of a show; widget tests at phone and tablet sizes, portrait
+  and landscape, in English and German, at text scale 1.0 and 2.0 (`made_together_screen_test.dart` 30 tests,
+  `test/features/stories/made_together_rows_test.dart` 18, `show_end_doors_test.dart` 6, the end of a show in
+  `theater_screen_test.dart`, the wiring in `test/app/made_together_wiring_test.dart` and `app_overrides_test.dart`).
+  Adjustments and decisions:
+  - **Deviation from decision 7 (for the owner):** a done row shows its things as small tiles, each opening its page,
+    and a row with one thing opens that thing; it does not jump to a library tab with a "from this picture" filter.
+    Only the Figures tab has such a view as built, and a tab opened from a page would be a second library on top.
+  - **The doors are providers, one per module** (as plan 8's): `drawingsMadeTogetherProvider`,
+    `storiesMadeTogetherProvider` (in `stage_sets`, the part every page of `stories` may use) and
+    `showEndDoorsProvider` (`theater/performance`), filled in the new `lib/app/made_together_wiring.dart`
+    (`openMadeTogetherPage`, part of `appOverrides()`); unwired, no page has the row and a show ends with "Play
+    again" alone. `architecture-rules.json` is unchanged. The row itself (`MadeTogetherLink`) is in
+    `lib/core/widgets`, as `LinkTile` is.
+  - **The page's route is named like a thing's page** (`item/madeTogether/<kind>/<id>`), so it is returned to
+    instead of opened twice.
+  - **Two openers exported from `drawings`** (`cutFiguresOf`, `findPartsOf` in
+    `library_tabs/presentation/picture_flows.dart`): the existing review and find-parts screens had no exported way
+    in from another module. "Make a stage set" uses `makeStageSetFromImages(showPage: false)`, "Record voices" the
+    story editor (`StoryEditing`).
+  - **"Story in one tap" on the page** is offered only where the app's doors offer it (not on a trip from the story
+    maker, not while a run goes on); a run started from the page comes back to it (`OneTapScreen.returnsToChain`).
+  - **The end of a one-tap run:** after done, "Stop" and a stage set that couldn't be made the screen is replaced by
+    "Made together" of the run's first picture (a run from an idea or on a stage set: of the story it wrote); a
+    stopped or failed run says so in a note on the way. **After a writing problem the screen stays** (deviation):
+    only it offers "try again" on the same stage set, "Show where" and "Show anyway"; it has a "Made together"
+    button beside "Done". When the family is on a page a row opened, nothing moves under it (as plan 8 left it).
+    This settles plan 8's follow-up in `TASKS.md`.
+  - **The end of a show:** `TheaterScreen.endActions` (`ShowEndAction`); "Edit" and "Made together" only for a stored
+    story (a draft played from its review and a stage set tried on stage have neither); each closes the theater and
+    opens its screen where the show was started. The key `replay` is kept.
+  - **A stage set's page** opens the chain of the first story that plays on it, without a story that of its first
+    picture; a stage set on paper alone that no story plays on has no row. **A figure's page** opens its picture's.
+  - **No new UI sound:** the rows use the look's existing tap sound (`StepRow`).
+  - The page builds every row (at most six) instead of a lazy list, so a search and a screen reader find a step
+    without scrolling.
+  - Existing one-tap tests that expected the review at the end of a run now open it from the story's row
+    (`test/support/made_together.dart`).
+  - **Size marks:** `lib/features/stories/stage_sets` is at 10,536 lines (mark 10,500); it was past its mark before
+    this plan (10,515), which adds the door provider and the page's row (21 lines). `stories/writing` (9,363, mark
+    9,000) is untouched. Next cut as named by review "Lights & stage" H8; no mark changed.
+- T3 done: "Carry on" on home (`_CarryOn` in `lib/app/app.dart`), 13 widget tests on in-memory libraries with the
+  app's own wiring (`test/app/carry_on_test.dart`: neither, an open picture, a draft; four sizes, English and German,
+  text scale 1.0 and 2.0; it comes and goes with the library). Decisions:
+  - **It sits in home's app bar, on the left** (the title slot, beside the hint and the settings): the main actions
+    below never move when it comes or goes, which the tests check. A tonal button, 56 high; at a large text size the
+    word shrinks to the room the bar leaves, the button stays finger-high.
+  - A draft opens through the things' doors (`openItem`: a draft's page is its review); a picture opens its "Made
+    together" page (`openMadeTogetherPage`).
+  - It listens to the three libraries' changes and reads again; a library that can't be read shows no button.
+  - Home tests without the family's libraries use `test/support/carry_on.dart` (`nothingToCarryOn`).
+- T4, tests and docs done: the device test `integration_test/made_together_test.dart` (scan with the fake AI on the
+  made-up photo `dog-on-a-rug-sideways`, the picture's page → "Made together", "Make a stage set" and back on the
+  page, "Story in one tap" on that stage set and back on the page, the story's row → the review, home's "Carry on"
+  for the draft and, the draft deleted, for the picture; screenshots `made-together-open-en`,
+  `made-together-done-en`, `home-carry-on-en`), helpers in `integration_test/support/made_together.dart`;
+  `app_test.dart` checks a new install has no "Carry on". The one-tap device tests (`one_tap_story_test`,
+  `one_tap_from_library_test`, `one_tap_idea_test`, `ai_wishes_test`) open the review from the story's row, and the
+  stopped run's test follows the page. Docs: `docs/modules/stories.md` ("Made together"), `theater.md`,
+  `drawings.md`, the architecture text (§8, navigation), ADR-0033 ("As built"), the glossary, design system §12,
+  `TASKS.md`, `docs/log.md`; `document-with-okf` impact check run (it added the review fixes to the stories page).
+  - **Not done:** the optional small diagram in architecture §6; the text in §8 says it.
+  - The session records' line in `TASKS.md` was there already; it now says "a version bump without a migration
+    until the public release".
+  - Local device run on an own Android emulator (API 34, Pixel 7 profile, cold boot, animations off, `--flavor
+    play`): `made_together_test` passed; the other changed files below.
+- Code review (`/code-review` at medium on the branch), three findings, all confirmed and fixed: the changed device
+  tests were not committed yet (committed); the page waited for ever when its first read failed (now "The library
+  can't be read right now." with "Try again", new string `madeTogetherUnread`); a run started from a picture's page
+  above an open "Made together" page ended on a second page of the same picture (the run now ends through the
+  shell's door from the screen below). Tests for both in `made_together_screen_test.dart` and
+  `one_tap_from_screen_test.dart`.
+- Gates on the final state: `dart format` (0 changed), `flutter analyze` (no issues), `flutter test` (6,005 passed,
+  174 skipped), `check_boundaries.py` (0 violations; the two size marks above), `check_spdx.py`,
+  `check_licenses.sh`, the website, store and release text checks, the runner script's self-test, the docs validator
+  (conformant). Device tests on the own Android phone emulator (API 34, cold boot, animations off, `--flavor play`),
+  all passed: `made_together_test`, `one_tap_story_test`, `one_tap_from_library_test`, `one_tap_idea_test`,
+  `ai_wishes_test`, `app_test`, `sample_show_test`. The emulator is deleted. Tablet runs: the pull request's checks.
+  iOS: no native change, left to the nightly run.
+- Intent: push `feat/made-together` and open the pull request "feat(stories): \"Made together\" and \"Carry on\""
+  against `main`. Not merged by this session.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +18,10 @@ import '../features/themes/themes.dart'
         PresetId,
         kritzelRouteObserver,
         lookMemoryProvider;
+import '../features/resources/resources.dart' show ResourceKind, ResourceRef;
 import 'app_language.dart';
+import 'item_links.dart';
+import 'made_together_wiring.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
 import 'library_home_screen.dart';
@@ -33,7 +38,8 @@ import 'settings_screen.dart';
 /// sample show (the first sample story in the app language once the sample pack is installed,
 /// else the built-in crayon show); the home's spoken hint (`audio`'s [ScreenHint], plan
 /// screen-hints) next to the settings hub (language, stage, sound and speech, AI, licences),
-/// which is behind the parent gate. The app's language follows [appLanguageProvider]. The look
+/// which is behind the parent gate; in the same bar "Carry on" while there is unfinished work
+/// (plan made-together). The app's language follows [appLanguageProvider]. The look
 /// (plan theme-components): [KritzelThemeScope] wraps the app and gives it the family's preset
 /// as its Material theme (ground, ink, palette, reading font), so every screen shows it without
 /// being touched, and screens change the way the theme says (plan motion-and-sound: the
@@ -62,7 +68,11 @@ class KritzelTheaterApp extends ConsumerWidget {
           // fade from one look's colours and fonts to the other's
           themeAnimationDuration: Duration.zero,
           // a screen come back to draws in again, faster (plan motion-and-sound)
-          navigatorObservers: [kritzelRouteObserver(context)],
+          // and the open pages are known, so a link returns to one below (ADR-0033)
+          navigatorObservers: [
+            kritzelRouteObserver(context),
+            ref.watch(itemRoutesProvider),
+          ],
           home: const _Home(),
         ),
       ),
@@ -147,6 +157,11 @@ class _StartScreenState extends ConsumerState<_StartScreen> {
       appBar: AppBar(
         toolbarHeight: 80,
         backgroundColor: Colors.transparent,
+        // "Carry on" sits with the small actions, in the bar: it comes and goes without
+        // moving the main actions below.
+        centerTitle: false,
+        titleSpacing: 12,
+        title: const _CarryOn(),
         actions: [
           ScreenHint(id: 'home', text: l10n.hintHome),
           const SizedBox(width: 8),
@@ -216,6 +231,88 @@ class _StartScreenState extends ConsumerState<_StartScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Carry on" (plan made-together; usability round 5, P10): shown while there is something to
+/// carry on with, as `stories`' [MadeTogether.carryOn] decides (the newest draft story, else
+/// the newest of the last pictures with an open step); a draft opens its review, a picture
+/// its "Made together" page. Home only shows it: the rule is the chain's.
+class _CarryOn extends ConsumerStatefulWidget {
+  const _CarryOn();
+
+  @override
+  ConsumerState<_CarryOn> createState() => _CarryOnState();
+}
+
+class _CarryOnState extends ConsumerState<_CarryOn> {
+  late final MadeTogether _chain = ref.read(madeTogetherProvider);
+  StreamSubscription<void>? _changes;
+  ResourceRef? _target;
+
+  /// A read goes on; [_again]: something changed meanwhile, so it reads once more.
+  var _reading = false;
+  var _again = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _changes = _chain.changes.listen((_) => _read());
+    _read();
+  }
+
+  @override
+  void dispose() {
+    _changes?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _read() async {
+    if (_reading) {
+      _again = true;
+      return;
+    }
+    _reading = true;
+    try {
+      do {
+        _again = false;
+        ResourceRef? target;
+        try {
+          target = await _chain.carryOn();
+        } on Object {
+          // The libraries can't be read: nothing is offered.
+        }
+        if (!mounted) return;
+        if (target != _target) setState(() => _target = target);
+      } while (_again);
+    } finally {
+      _reading = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final target = _target;
+    if (target == null) return const SizedBox.shrink();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: FilledButton.tonalIcon(
+        key: const ValueKey('homeCarryOn'),
+        onPressed: () => target.kind == ResourceKind.story
+            ? openItem(context, target)
+            : openMadeTogetherPage(context, target),
+        icon: const Icon(Icons.arrow_circle_right_outlined, size: 32),
+        // Never wider than the bar leaves it: at a large text size the word shrinks, the
+        // button stays as high as a finger needs.
+        label: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(AppLocalizations.of(context).carryOn, maxLines: 1)),
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 56),
+          textStyle: Theme.of(context).textTheme.titleMedium,
         ),
       ),
     );

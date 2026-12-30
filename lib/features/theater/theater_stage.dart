@@ -37,4 +37,4 @@ export 'stage/presentation/show_audience.dart'
 export 'stage/presentation/stage_sound.dart'
     show StagePlayback, StageSound, stageSoundProvider;
 export 'stage/presentation/theater_screen.dart'
-    show TheaterProbe, TheaterScreen;
+    show ShowEndAction, TheaterProbe, TheaterScreen;

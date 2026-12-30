@@ -13,20 +13,52 @@
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "One tap (part)".
 library;
 
+export 'domain/made_together_use_case.dart'
+    show
+        ChainAction,
+        ChainDone,
+        ChainOpen,
+        ChainRow,
+        ChainStep,
+        ChainThing,
+        MadeTogether;
 export 'domain/one_tap_session.dart'
-    show OneTapRow, OneTapSession, OneTapState, OneTapStep;
+    show OneTapPicture, OneTapRow, OneTapSession, OneTapState, OneTapStep;
 export 'domain/one_tap_story_use_case.dart'
     show
+        FromNewPhotos,
+        FromPictures,
+        FromStageSet,
         OneTapDone,
         OneTapEnd,
         OneTapFailed,
+        OneTapMaterial,
         OneTapRun,
+        OneTapStart,
         OneTapStopped,
         OneTapStory,
         OneTapWriteFailed,
         OneTapWriteFailure;
 export 'presentation/create_story_screen.dart'
     show CreateStoryScreen, CreateStoryWay, createStoryWays, openCreateStory;
-export 'presentation/library_doors.dart' show LibraryStoryDoors;
+export 'presentation/library_doors.dart'
+    show
+        LibraryStoryDoors,
+        openOneTap,
+        openOneTapFromPictures,
+        openOneTapOnStageSet;
+export 'presentation/made_together_screen.dart'
+    show
+        MadeTogetherScreen,
+        madeTogetherRoute,
+        madeTogetherRouteName,
+        openMadeTogether;
 export 'presentation/one_tap_screen.dart' show OneTapScreen;
-export 'presentation/one_tap_providers.dart' show oneTapStoryProvider;
+export 'presentation/one_tap_providers.dart'
+    show
+        PickForOneTap,
+        madeTogetherProvider,
+        oneTapRunningProvider,
+        oneTapStoryProvider,
+        pickForOneTapOverrides,
+        pickForOneTapProvider;

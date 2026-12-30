@@ -32,6 +32,9 @@ void main() {
       doors.makeNewFrom,
       doors.translate,
       doors.withPictures,
+      // "Story in one tap" from pictures and on a stage set (plan one-tap-from-anywhere).
+      doors.oneTapFromPictures,
+      doors.oneTapOnStageSet,
     ], everyElement(isNotNull));
   });
 
@@ -47,6 +50,8 @@ void main() {
       doors.makeNewFrom,
       doors.translate,
       doors.withPictures,
+      doors.oneTapFromPictures,
+      doors.oneTapOnStageSet,
     ], everyElement(isNull));
   });
 }

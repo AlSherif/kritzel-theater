@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 6,
+ "version": 7,
  "story": {
   "id": "sample-story-voyage-en",
   "title": "The Brave Ride to the Lake",
@@ -27,7 +27,9 @@
    "stageSets": [
     "sample-set-voyage"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",

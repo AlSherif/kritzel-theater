@@ -294,6 +294,9 @@ format change, no new dependency, no new module dependency (`architecture-rules.
   release texts (5 placeholders, as before), the runner's self-test and the docs validator (conformant, 5 known
   warnings) passed. After the rebase seven files ran again on the tablet emulator and passed; both own AVDs deleted.
 - Intent: push the goldens and these notes, open the pull request (not merged here: the coordinator merges).
+- Result: pushed, head `4d9aa1b5`; pull request #276 (https://github.com/AlSherif/kritzel-theater/pull/276) opened,
+  not merged. Runs on that head: CI 52624848543 (passed), Goldens 52624848525 (passed), CLA 52624848616 (passed),
+  Platform 52624848565 (failed, see below).
 - 2026-12-30: Platform run 52624848565 failed in `android-test (phone 1/3)`, `stories_test.dart:264`: after "Save as
   a new copy" the stage sets' titles were the set `{Meadow}`, not `{Meadow, Meadow at night}` (the other eight device
   jobs and `checks` passed). Cause, from the code and the job's log, not reproduced here (10 runs of the file on an
@@ -309,6 +312,14 @@ format change, no new dependency, no new module dependency (`architecture-rules.
   twice and `library_find_test` passed. Both AVDs deleted. `origin/main` `559412e6` (#277, the image check spike)
   merged in: one conflict in `docs/log.md`, both sides kept.
 - Intent: push the fix and the merge to `feat/library-filter-sort`.
+- Result: pushed, head `f87b3f6c`; the pull request's body refreshed. Runs on that head: CI 52635901124, Platform
+  52635901021, Goldens 52635901018, CLA 52635894174 (passed). This note is not pushed (a push reruns the platform
+  run); it goes onto the next plan's branch after the merge.
+- Result: tablet 1/3 failed on the emulator's screenshot glitch ("Could not copy the pixels", `lights_samples_test`),
+  rerun once: green. Merged by the coordinator as PR #276, merge commit `86a4d684`; `feat/library-filter-sort` deleted
+  remotely and locally. Follow-ups in `TASKS.md`: the seven remaining raw `tester.enterText` calls move to `typeInto`;
+  the `ai_settings_test` cost-gate stall flake.
+- Done: PR #276 merged on 2026-12-30 (`86a4d684`). Not to be resumed.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and

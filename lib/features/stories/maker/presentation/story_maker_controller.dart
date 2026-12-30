@@ -218,6 +218,8 @@ class StoryMakerController extends ChangeNotifier {
         b.seed,
         b.stageSets.map((s) => s.value).join(','),
         b.figures.map((f) => f.id).join(','),
+        b.everyonePlays,
+        b.leftOut.map((f) => f.id).join(','),
       ].join('\u0002');
 
   static String _usesKey(StoryScript script) {

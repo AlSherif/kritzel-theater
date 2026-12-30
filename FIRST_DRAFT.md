@@ -2310,7 +2310,7 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Plan B's other answers (2026-12-30):** the new library tab is "Theater box" / "Theaterkiste"; "ours" means exactly
   the figures marked for a piece; a mark the scan sets counts without a tap; the writer check stays within 1.00 USD.
 
-### The image check: option C, step 1 the local model (owner, 2026-12-30: "Image check as recommended"): **DECIDED, planned**
+### The image check: option C, step 1 the local model (owner, 2026-12-30: "Image check as recommended"): **DECIDED, built**
 - **Decision (owner, 2026-12-30, verbatim):** "Image check as recommended". That is option C of the image check
   spike ([image-check](docs/evaluations/image-check.md#recommendation)), in two steps.
 - **Step 1, the local model** (plan [image-check](docs/plans/m5-single-image-check.md)): Marqo's
@@ -2327,9 +2327,12 @@ owner's requirements of the day and the answers to the round's ten questions:
 - **Step 2, later:** Apple's SensitiveContentAnalysis on iOS, once the owner has enabled the entitlement in the paid
   developer account. Step 1 does not wait for it.
 - **Waits:** Android's ContentSafetyManager, until Android 17 QPR2 is common and the role holder is clear.
-- **Open in the plan, with recommendations (Q1–Q4):** the unchanged 22.5 MB file bundled now; an export whose
-  pictures could not be checked goes on with a note at the parent gate, an upload is blocked; the flagged pictures
-  are shown only to a grown-up after the gate; whether imported stories are checked is decided with the export plan.
+- **Answers to the plan's questions (owner, 2026-12-30: "image check plan: approved as recommended", the defaults
+  of Q1–Q4):** Q1, the unchanged 22.5 MB fp32 file is bundled now, no int8; Q2, an export whose pictures could not be
+  checked goes on with the note "The pictures could not be checked on this device." at the parent gate, an upload is
+  blocked; Q3, the flagged pictures are shown only to a grown-up after the gate (the child's warning shows no picture
+  and names no reason); Q4, whether the pictures of an imported `.story` are checked is decided in the export and
+  import plan. Built by plan [image-check](docs/plans/m5-single-image-check.md), [ADR-0042](docs/architecture/adr/0042-pictures-are-checked-on-the-device-before-sharing.md).
 
 ### No migrations until the public release; outdated stories are thrown away (owner, 2026-12-30): **DECIDED**
 - **Decision (owner, 2026-12-30, verbatim):** "And again: backwards compatibility is irrelevant until release" (on

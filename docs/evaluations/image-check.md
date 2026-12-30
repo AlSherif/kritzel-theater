@@ -8,6 +8,11 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-29T23:30:00Z }
 
 # On-device image content check: local models and the platforms' own checks
 
+**Decided** (owner, 2026-12-30: "Image check as recommended"): option C, step 1 built by plan
+[image-check](../plans/m5-single-image-check.md) as the part `drawings/image_check`
+([ADR-0042](../architecture/adr/0042-pictures-are-checked-on-the-device-before-sharing.md)); step 2 (Apple's check)
+and Android's check follow later. Device numbers: [below](#device-numbers).
+
 The owner, 2026-12-21: "scanning pictures: I think we can postpone it and only execute it when trying to upload or
 export. But it'S okay to have a spike to assess the option to use a local model and the effectiveness and decide
 afterwards. check if ios and android offer anything in that regard." This page is that spike
@@ -285,6 +290,20 @@ score 0.31). Its recall is unpublished and its ONNX file should then be converte
 - **Owner steps for B:** enable the Sensitive Content Analysis capability on the paid team and accept the agreement;
   download Apple's test profile and QR code from the developer account; for Android, a device on Android 17 QPR2 with
   content safety on.
+
+## Device numbers
+
+Plan image-check, T4, with the pack's own file (`assets/image_check/marqo-nsfw-384/model.onnx`, the spike's pin):
+- **Host, the committed sets** (170 pictures, recorded in `test/fixtures/drawings/image_check/committed_scores.json`):
+  highest score 0.627 (a synthetic drawing), none at 0.8; load 75 ms, median 32 ms per picture (M2 Pro, default
+  threads), peak 94 MB.
+- **Host, the real set** (251 pictures with the made-up ones, numbers only, run locally on 2026-12-30): highest score
+  0.630 (a real cut-out), none at 0.8.
+- **Devices:** `integration_test/image_check_test.dart` runs the model through the app's own `CheckPictures` on the
+  six device photos and the sample pack in the build and reports the time per picture and the highest score in the
+  Android device jobs' summaries; the bench `tool/image_check_bench_main.dart` (load time, input and run per picture,
+  peak memory for 30 pictures) on an iPhone simulator and an Android tablet emulator is still to run (the disk did not
+  allow a simulator build during the plan), and a real phone is the owner's check.
 
 ## Reproduce
 

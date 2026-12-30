@@ -36,15 +36,21 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the drawing sheet offers the drawing actions ($label)',
+    testWidgets('a tap opens the picture\'s page with its actions ($label)',
         (tester) async {
       DrawingId? tried;
       await h.fill(tester);
       await h.pump(tester, size,
           ImagesTab(onTryOnStage: (_, drawing) => tried = drawing));
       await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      expect(find.byKey(const ValueKey('picturePage')), findsOneWidget);
+      // Without its door there is no "Make a stage set": "Cut more" comes first.
+      expect(find.byKey(const ValueKey('drawingMakeStageSet')), findsNothing);
+      expect(find.byKey(const ValueKey('drawingCutMore')), findsOneWidget);
+      // The 11-action sheet is gone (exploration U24): the rest sits under "more".
+      expect(find.byType(BottomSheet), findsNothing);
+      await h.openMore(tester);
       for (final key in [
-        'drawingCutMore',
         'drawingReview',
         'drawingTryOnStage',
         'drawingDelete',
@@ -53,8 +59,6 @@ void main() {
       }
       // "Open as scene" (the role-based original setup) is gone (plan default-roles).
       expect(find.byKey(const ValueKey('drawingOpenAsScene')), findsNothing);
-      // Without its callback there is no "Make a stage set".
-      expect(find.byKey(const ValueKey('drawingMakeStageSet')), findsNothing);
       await h.tapKey(tester, 'drawingTryOnStage');
       expect(tried, h.room.id);
       expect(tester.takeException(), isNull);
@@ -67,16 +71,18 @@ void main() {
       await h.pump(tester, size,
           ImagesTab(onMakeStageSet: (_, drawings) => made = drawings));
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
+      expect(actionLabel(tester, 'drawingMakeStageSet'), 'Make a stage set');
+      await h.openMore(tester);
       expect(find.byKey(const ValueKey('drawingTryOnStage')), findsNothing);
-      expect(find.text('Make a stage set'), findsOneWidget);
+      await h.closeMore(tester);
       await h.tapKey(tester, 'drawingMakeStageSet');
       expect(made, [h.sheet.id]);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets(
-        'the actions are grouped; "Make a story" hands the picture on ($label)',
-        (tester) async {
+        'the less used actions keep their order; "Make a story" hands the '
+        'picture on ($label)', (tester) async {
       List<DrawingId>? made;
       await h.fill(tester);
       await h.pump(
@@ -84,26 +90,25 @@ void main() {
           size,
           ImagesTab(
               onTryOnStage: (_, __) {},
-              onShowFigures: (_, __) {},
               onMakeStory: (_, {pictures = const [], figures = const []}) =>
                   made = pictures));
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
-      for (final key in [
-        'drawingGroupLook',
-        'drawingGroupCut',
-        'drawingGroupAi',
-        'drawingGroupStage',
-      ]) {
-        expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
-      }
+      await h.openMore(tester);
       double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
-      // In their groups' order, delete last.
-      expect(top('drawingShowFigures') < top('drawingCutMore'), isTrue);
-      expect(top('drawingCutMore') < top('drawingAnalyze'), isTrue);
-      await tester.ensureVisible(find.byKey(const ValueKey('drawingDelete')));
-      await tester.pumpAndSettle();
-      expect(top('drawingAnalyze') < top('drawingTryOnStage'), isTrue);
-      expect(top('drawingMakeStory') < top('drawingDelete'), isTrue);
+      // The cut-outs, the AI's look, the name, the stage, and delete last.
+      final order = [
+        'drawingReview',
+        'drawingAnalyze',
+        'drawingFindParts',
+        'drawingRename',
+        'drawingTryOnStage',
+        'drawingMakeStory',
+        'drawingDelete',
+      ];
+      for (var i = 1; i < order.length; i++) {
+        expect(top(order[i - 1]) < top(order[i]), isTrue,
+            reason: '${order[i - 1]} above ${order[i]}');
+      }
       await h.tapKey(tester, 'drawingMakeStory');
       expect(made, [h.sheet.id]);
       expect(tester.takeException(), isNull);

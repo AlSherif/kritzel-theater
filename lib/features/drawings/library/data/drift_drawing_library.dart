@@ -544,6 +544,27 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
   }
 
   @override
+  Future<PictureProgress> progress(DrawingId drawing) async {
+    if (await _rows.drawingRow(drawing) == null) {
+      return PictureProgress(drawing);
+    }
+    final figures = [
+      for (final figure in await _rows.readFigures(drawing: drawing))
+        if (!figure.isPlate) figure,
+    ];
+    var withoutParts = 0;
+    for (final figure in figures) {
+      if (isPartsActor(figure) && await _parts.record(figure.id) == null) {
+        withoutParts++;
+      }
+    }
+    return PictureProgress(drawing,
+        aiLooked: await _scan.analysis(drawing) != null,
+        figures: [for (final figure in figures) figure.id],
+        actorsWithoutParts: withoutParts);
+  }
+
+  @override
   Future<FigureDescription> setFigureDescription(
           FigureId id, FigureDescription description, {bool byFamily = true}) =>
       _onFigure(
