@@ -10,7 +10,8 @@ import 'package:flutter/animation.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../../effects/effects.dart';
-import '../../lighting/lighting.dart' show FigureLightGlow, LitSprite;
+import '../../lighting/lighting.dart'
+    show FigureLightGlow, LitSprite, SpriteArt;
 import '../domain/sprite_turn.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
@@ -59,7 +60,7 @@ class FigureComponent extends PositionComponent implements LitSprite {
       ..size = artSize;
     _art = artComponent;
     _glow = _Glow(artComponent, artSize);
-    lightGlow = FigureLightGlow(artComponent, artSize);
+    lightGlow = FigureLightGlow(SpriteArt(artComponent, artSize));
     _mouth = _MouthLayer.of(artComponent, artSize, mouth);
     _lit = _LitLayer(this);
     final pose = spritePose(orientation, facing);

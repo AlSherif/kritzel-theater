@@ -25,6 +25,7 @@ export 'presentation/lighting_steps.dart' show LightingSteps;
 export 'presentation/lit_backdrop.dart' show LitBackdrop;
 export 'presentation/lit_sprite.dart' show LitSprite;
 export 'presentation/scene_look_layer.dart' show SceneLookLayer;
+export 'presentation/sprite_light.dart' show SpriteArt, SpriteLight;
 export 'presentation/stage_lighting.dart' show StageLighting;
 export 'presentation/stage_lights.dart' show StageLights;
 export 'presentation/stage_shadows.dart' show FigureShadow, StageShadows;

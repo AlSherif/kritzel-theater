@@ -21,7 +21,7 @@ class _Figure implements LitSprite {
       : artComponent = RectangleComponent(
             size: Vector2(80, 160), paint: ui.Paint()..color = _ink),
         artSize = Vector2(80, 160) {
-    lightGlow = FigureLightGlow(artComponent, artSize);
+    lightGlow = FigureLightGlow(SpriteArt(artComponent, artSize));
   }
 
   static const _ink = ui.Color(0xFF333333);
