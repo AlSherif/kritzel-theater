@@ -200,6 +200,8 @@ describes. Blocking questions: none.
   reports the bundle conformant. Gates on the final state: `dart format`, `flutter analyze` (no issues), the full
   `flutter test` (passes; goldens are compared on Linux only), `check_boundaries.py` (0 violations; the one `PAST
   MARK`, `stories/writing`, is not this plan's), `check_spdx.py`.
+- Intent (remote writes): push `feat/design-scan` (with the coordinator's four commits under it), run `goldens.yml`
+  on the branch, commit its pictures after looking at them, push, open the pull request. No merge by this session.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
