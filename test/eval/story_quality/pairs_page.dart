@@ -612,23 +612,128 @@ List<({String input, String picked})> decodeFivePicks(
 
 /// The page for [sets] of [round]: per input its five texts in the order they stand (A to E;
 /// the caller shuffles them per input and keeps that in the key), as [trioPage].
+///
+/// With [play] (the ids, [playId], of the stories the web stage's bundle holds; plan
+/// web-stage-spike, Decision 8) every such story gets a play button ([withPlayButtons]);
+/// without it the page is the page it always was.
 TrioPage fivePage(
-        {required String round,
-        required List<({String input, List<JudgedText> texts})> sets,
-        required List<PairInput> inputs,
-        required String differs,
-        int samples = 1,
-        FiveReveal? reveal}) =>
-    _setsPage(
-        round: round,
-        sets: sets,
-        inputs: inputs,
-        differs: differs,
-        samples: samples,
-        letters: fiveLetters,
-        prefix: fiveCodePrefix,
-        template: _fiveTemplate,
-        reveal: reveal);
+    {required String round,
+    required List<({String input, List<JudgedText> texts})> sets,
+    required List<PairInput> inputs,
+    required String differs,
+    int samples = 1,
+    FiveReveal? reveal,
+    Set<String>? play}) {
+  final page = _setsPage(
+      round: round,
+      sets: sets,
+      inputs: inputs,
+      differs: differs,
+      samples: samples,
+      letters: fiveLetters,
+      prefix: fiveCodePrefix,
+      template: _fiveTemplate,
+      reveal: reveal);
+  if (play == null) return page;
+  return TrioPage(
+      withPlayButtons(page.html, [for (final s in sets) s.input], play),
+      page.key);
+}
+
+// The web stage's play buttons (plan web-stage-spike, Decision 8): a story the web stage's
+// bundle holds gets a button that opens the player on it in a layer over the page (an iframe of
+// the player's own file, `player/index.html#story-<id>`), so the picks and the scroll place
+// stay; the layer also offers the player in its own tab. Nothing names the writer: a story's
+// id is its input and its letter, as on the page.
+
+/// The id of the story at [letter] of [input] on a five-way page, as the web stage's bundle and
+/// the player's address (`#story-<id>`) name it: lower case, letters, digits and hyphens only
+/// (what an artifact host lets through an address's fragment).
+String playId(String input, String letter) =>
+    '${input.toLowerCase()}-${letter.toLowerCase()}'
+        .replaceAll(RegExp(r'[^a-z0-9-]+'), '-');
+
+final _pickButton = RegExp(
+    r'<button type="button" class="pick" data-n="(\d+)" data-side="([A-E])" '
+    r'aria-pressed="false"><span data-t="pick"></span> \2</button>');
+
+/// [html] (a five-way page of [inputs], in the page's order) with a play button beside the pick
+/// of every story whose [playId] is in [play], and the player's layer; [player] is the player
+/// page's path relative to the page.
+String withPlayButtons(String html, List<String> inputs, Set<String> play,
+    {String player = 'player/index.html'}) {
+  var buttons = 0;
+  final out = html.replaceAllMapped(_pickButton, (m) {
+    final n = int.parse(m[1]!);
+    final letter = m[2]!;
+    if (n >= inputs.length) return m[0]!;
+    final id = playId(inputs[n], letter);
+    if (!play.contains(id)) return m[0]!;
+    buttons++;
+    return '${m[0]}<button type="button" class="play" data-play="$id">'
+        '<span data-pt="play"></span> $letter</button>';
+  });
+  if (buttons == 0 && play.isNotEmpty) {
+    throw ArgumentError('none of the stories to play is on this page');
+  }
+  return out.replaceFirst('</style>', '$_playStyle</style>').replaceFirst(
+      '</body>', '${_playLayer.replaceAll('{{player}}', player)}</body>');
+}
+
+const _playStyle = '''
+.play { margin-top: 8px; border-style: dashed; }
+#stage-layer { position: fixed; inset: 0; z-index: 10; background: #000c; display: flex; flex-direction: column; padding: 12px; gap: 8px; }
+#stage-layer[hidden] { display: none; }
+#stage-bar { display: flex; gap: 12px; align-items: center; justify-content: flex-end; color: #fff; }
+#stage-bar a { color: #fff; }
+#stage-bar button { color: #fff; border-color: #fff; min-height: 44px; }
+#stage-frame { flex: 1; width: 100%; border: 0; border-radius: 10px; background: #000; }
+''';
+
+const _playLayer = r'''
+<div id="stage-layer" hidden>
+<div id="stage-bar"><a id="stage-tab" href="#" target="_blank" rel="noopener"><span data-pt="tab"></span></a> <button type="button" id="stage-close"><span data-pt="close"></span></button></div>
+<iframe id="stage-frame" title="Story player" allow="autoplay"></iframe>
+</div>
+<script>
+(function () {
+  var PLAYER = '{{player}}';
+  var T = {
+    en: { play: 'Play on stage', tab: 'Open in its own tab', close: 'Close' },
+    de: { play: 'Auf der Bühne spielen', tab: 'In eigenem Tab öffnen', close: 'Schließen' }
+  };
+  function texts() {
+    var t = T[document.documentElement.lang === 'de' ? 'de' : 'en'];
+    var all = document.querySelectorAll('[data-pt]');
+    for (var i = 0; i < all.length; i++) all[i].textContent = t[all[i].getAttribute('data-pt')];
+  }
+  var layer = document.getElementById('stage-layer');
+  var frame = document.getElementById('stage-frame');
+  var tab = document.getElementById('stage-tab');
+  function close() {
+    layer.hidden = true;
+    frame.src = 'about:blank';
+  }
+  document.addEventListener('click', function (event) {
+    var el = event.target.closest ? event.target.closest('button, a') : null;
+    if (!el) return;
+    if (el.hasAttribute('data-lang')) { setTimeout(texts, 0); return; }
+    if (el.hasAttribute('data-play')) {
+      var src = PLAYER + '#story-' + el.getAttribute('data-play');
+      frame.src = src;
+      tab.href = src;
+      layer.hidden = false;
+      return;
+    }
+    if (el.id === 'stage-close') close();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !layer.hidden) close();
+  });
+  texts();
+})();
+</script>
+''';
 
 /// One reading of a judge on one input: its places best first (by letter) and its reason per
 /// letter.

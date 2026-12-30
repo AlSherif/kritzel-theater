@@ -501,3 +501,20 @@ check is the coordinator's; how the voices sound is the owner's ear.
   PR 2 (`spike/web-stage`) is the next run's, from `main` after #284 merges.
 - PR 1 result: CI green on `9c1a3f6a`; merged by the coordinator as PR #284, merge commit `db46938c` (2026-12-30).
   `refactor/stage-ports` deleted remotely and locally; PR 2 continues on `spike/web-stage` from `db46938c`.
+- T5 done (PR 2): the package `webplayer/webstage` (`kritzel_web_stage`; `flutter pub get` there resolved to the
+  root lockfile's versions, nothing new: S3 clear) and the bundle builder `test/eval/web_stage/` (dry run on the
+  committed made-up fixture `knights-dry-run.story.json` and the refusal test in `flutter test`; the full build
+  opt-in). Decisions: the drawings are cut per **story language** (the de and en scan answers of a photo differ in
+  boxes and sometimes counts, and each story names the findings of its own language's answer), so one pack per
+  drawing and language (12 packs); the cut-out model's recorded masks are matched to a scan's boxes by box overlap
+  (IoU ≥ 0.5 with the German finding they were recorded on), and mouths (parts answers) only for the German
+  findings; each story is pre-resolved on the host by the app's own `PlayableStories` (`resolveScreens` is not in
+  a model entry, and the stage plays a `ScreenBackdrop` as paper), so the bundle holds the stories as the stage
+  plays them; the pictures come from the app's own `StageTheaterImages`. **Finding (read the inputs):** the
+  five-way page's run files of writers-A and writers-G are gone (they lived in a `build/eval/story-quality/
+  eval-inputs` folder that no longer exists; only the five-way page itself keeps their texts), and writers-H2's
+  `teen-pair-unbearablyBoring-rhyme` was never written there; so 71 of the 120 stories are bundled (writers-S 24,
+  writers-C 24, writers-H2 23), every one valid, none refused, no picture missing. Publish bundle: 35 MB of packs,
+  544 KB of stories, 5 minutes. The ratings page is the owner's existing `five-inputs.html` with the play buttons
+  added by `withPlayButtons` (the same function `fivePage(..., play:)` uses), because the page cannot be made again
+  without the A and G texts.

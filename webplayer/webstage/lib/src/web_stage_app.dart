@@ -93,8 +93,9 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       setState(() => _index = index);
       _follow(_page.fragment, firstFrameMs: firstFrame);
     } on Object catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() => _problem = 'The bundle could not be read: $e');
+      }
     }
   }
 
@@ -110,7 +111,8 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     setState(() {
       _selected = story;
       _missing = story == null ? id : null;
-      _listShown = story == null;
+      // The chosen panel: the story, or the message that names the unknown id.
+      _listShown = false;
     });
     if (bench != null && story != null) {
       _bench = BenchRecorder(id)..firstFrameMs = firstFrameMs;
