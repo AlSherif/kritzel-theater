@@ -298,6 +298,15 @@ format, no new dependency, no AI spend. VCS writes as the batch pipeline describ
   drift's `ConnectionClosedException` (the library was closed at the test's end while its start-up work still
   waited for the database to open; the test ends four seconds after the start). Not from a converted screen; left
   as it is and reported in the PR (a rerun passes). The tablet runs in CI only. The emulator's AVD is deleted.
+- Local gates on the final code (`9fca5c0e`): `flutter test` 6,097 passed, 223 skipped (the goldens' comparison,
+  off Linux), 0 failed; `dart format --set-exit-if-changed` clean; `flutter analyze` no issues;
+  `check_boundaries.py` 0 violations (size marks: `stories/stage_sets` at 10,525 lines, mark 10,500, 10,536
+  before this plan, its named next cut stays the stage set editor's screens; `stories/writing` unchanged);
+  `check_spdx.py`, `check_licenses.sh`, `check_website.py`, `check_store_texts.py` and the docs validator pass.
+  `document-with-okf` as an impact check: the pages of `themes`, `drawings`, `stories` and `audio`, the
+  architecture's section 8, the design system (sections 9, 10 and 12), `TASKS.md` and `docs/log.md` updated.
+- Intent: push `feat/design-home-library`, run `goldens.yml` on it for the new goldens (home's and the library's),
+  commit them, open the pull request. No merge by this session.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
