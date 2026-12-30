@@ -595,3 +595,10 @@ check is the coordinator's; how the voices sound is the owner's ear.
   story and pack files, `build/web_stage/shots/app-little-tone-funny-c-9s.png`) shows the same sizes. Publish site
   rebuilt: 118 files, 54.2 MiB; story C and five more render with their backgrounds and one sun
   (`build/web_stage/shots/c-after-9s.png`, `after-*-9s.png`).
+- Gates after the owner's-check fixes: `dart format` clean, `flutter analyze` no issues (root and
+  `webplayer/webstage`), `flutter test test/architecture test/features/theater test/eval/web_stage` 1,030 passed
+  (1 skipped: the by-hand bundle), `webplayer/webstage` 24 passed (`web_decode_test.dart` runs only with
+  `--platform chrome`: passed), boundary check 0 violations (the known `PAST MARK`), `check_spdx.py`, OKF validator
+  conformant (5 known warnings). The evaluation's screenshots 4 to 6 taken again on the fixed build; follow-ups for
+  the writer's start sizes and the eval inputs' balancing in `TASKS.md`. Intent: push `spike/web-stage` (PR #290);
+  the coordinator watches CI and merges.
