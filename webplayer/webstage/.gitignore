@@ -1,0 +1,8 @@
+# The app's files copied in by scripts/build_web_stage.py --prepare (never edited here)
+/assets/
+/shaders/
+# Flutter
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies

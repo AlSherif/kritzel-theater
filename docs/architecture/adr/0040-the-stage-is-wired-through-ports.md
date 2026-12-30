@@ -9,7 +9,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-30T20:00:00Z }
 # ADR-0040: The stage is wired through ports and also runs in a browser
 Status: **accepted** 2026-12-30 with plan [web-stage-spike](../../plans/m5-single-web-stage-spike.md), revision 3
 (the owner: "1. yes"), and **built** in its first pull request (branch `refactor/stage-ports`). The web stage itself,
-the second composition root, follows in the plan's second pull request, which adds the measured result here. An
+the second composition root, is built in the plan's second pull request (branch `spike/web-stage`); its result is below. An
 amendment to [ADR-0002](0002-module-layout.md) (one public entry per module) for `stories` and `audio`; it takes up
 the alternative [ADR-0023](0023-theater-performs-stories-keep-formats.md) rejected ("a second, pure public entry per
 module … revisit if domain code must run under plain `dart test`") for these two modules. Prompted by the
@@ -87,6 +87,16 @@ the web until the web stage is on a deployed website); no change to what the app
   audio wiring. Rejected for the provider a root fills, the pattern of `showAudienceProvider`.
 - *A model entry for every module now, and wiring entries:* the review's full target; left to the plans
   `module-model-entries` (ADR-0041) and `wiring-entries`, which the owner approved as follow-ups.
+
+## Result (2026-12-30, the second pull request)
+The web stage (`webplayer/webstage`) is built: a Flutter package of its own whose `main.dart` wires the stage's
+ports for a browser (`FetchedBundleImages`, `BrowserVoice` over `speechSynthesis` with local voices only, a silent
+`AudioPlayback`) and imports the app only through `theater_stage.dart`, the model entries and the generated strings
+(guard part (c) in `test/architecture/stage_closure_guard_test.dart`). Nothing in `lib/` changed for it. The real
+stage plays the stored stories in headless Chrome at 60 Hz (mean frame interval 16.7 to 17.1 ms on three stories,
+first frame 0.33 to 0.55 s locally), from its own origin only; the default build is dart2js with CanvasKit, and
+`--wasm` works but makes the site too big for an artifact. Numbers, voices and what does not work on the web:
+[evaluation](../../evaluations/web-stage.md).
 
 ## Consequences
 - The level-1 building block view keeps its blocks and arrows: `theater` still depends on `stories`, `audio` and

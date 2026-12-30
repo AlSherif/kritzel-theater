@@ -11,6 +11,8 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/backdrop_component.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/placeholder_sprite.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/stage_image_loading.dart'
+    show fittedSize;
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 
@@ -97,6 +99,21 @@ void main() {
       expect(sprite.srcSize.x, TheaterGame.maxDrawingSide);
       expect(view.drawingRect!.width, 1600);
       expect(view.drawingRect!.height, closeTo(1600 / 3, 1));
+    });
+
+    test('a drawing is decoded at its longer side\'s limit, never enlarged',
+        () {
+      // The size comes from `instantiateImageCodecWithSize`, which the web engine answers too.
+      (int?, int?) sized(int w, int h) {
+        final size = fittedSize(w, h, 2048);
+        return (size.width, size.height);
+      }
+
+      expect(sized(3000, 1000), (2048, 683));
+      expect(sized(1000, 4096), (500, 2048));
+      expect(sized(2048, 1152), (2048, 1152));
+      expect(sized(640, 360), (640, 360));
+      expect(sized(1, 9000), (1, 2048));
     });
 
     testWithGame<TheaterGame>(
