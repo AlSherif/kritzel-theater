@@ -30,6 +30,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import '../test/support/finding.dart' show actionEnabled;
 import '../test/support/synthetic_photo.dart';
 import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
@@ -273,10 +274,7 @@ void main() {
         ..sort((a, b) => a.box.x.compareTo(b.box.x));
       expect(second, isNotEmpty);
       var putBack = false;
-      while (tester
-              .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
-              .onPressed !=
-          null) {
+      while (actionEnabled(tester, 'aiResultsNext')) {
         final atSecondPicture = find
             .text(l10n.aiScanPicture(2))
             .hitTestable()
@@ -437,8 +435,7 @@ void main() {
     for (var i = 0; i < 30; i++) {
       if (badge.evaluate().isNotEmpty) pagesWithBadge++;
       final next = find.byKey(const ValueKey('aiResultsNext'));
-      if (next.evaluate().isEmpty ||
-          tester.widget<FilledButton>(next).onPressed == null) {
+      if (next.evaluate().isEmpty || !actionEnabled(tester, 'aiResultsNext')) {
         break;
       }
       await tapKey(tester, 'aiResultsNext');

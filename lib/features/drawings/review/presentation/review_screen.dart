@@ -451,8 +451,11 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
     );
     final hint = _HintLine(controller: controller);
     return LayoutBuilder(builder: (context, constraints) {
-      final landscape = constraints.maxWidth > constraints.maxHeight * 1.2;
-      final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+      // By the screen's own shape, not the room left over: the keyboard takes height away,
+      // and a layout that changed with it would replace the name field being typed into.
+      final screen = MediaQuery.sizeOf(context);
+      final landscape = screen.width > screen.height * 1.2;
+      final tablet = screen.shortestSide >= 600;
       if (landscape) {
         return Row(
           children: [
@@ -477,10 +480,12 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
           hint,
           const Divider(height: 1),
           if (tablet)
-            // A fixed height: choosing a figure never moves or resizes the picture.
+            // A fixed height: choosing a figure never moves or resizes the picture (a fifth
+            // of the screen; with the keyboard up at most six tenths of what is left).
             SizedBox(
               key: const ValueKey('figurePanelBelow'),
-              height: constraints.maxHeight * 0.24,
+              height:
+                  math.min(screen.height * 0.2, constraints.maxHeight * 0.6),
               child: FigurePanel(controller: controller),
             )
           else

@@ -36,6 +36,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 import '../test/fixtures/drawings/synthetic.dart';
+import '../test/support/finding.dart' show actionEnabled;
 import '../test/support/synthetic_photo.dart';
 import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
@@ -170,10 +171,7 @@ void main() {
       await tapKey(tester, 'reviewSave');
     }
     await waitFor(tester, find.byKey(const ValueKey('aiResultsNext')));
-    while (tester
-            .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
-            .onPressed !=
-        null) {
+    while (actionEnabled(tester, 'aiResultsNext')) {
       await tapKey(tester, 'aiResultsNext');
     }
     await waitFor(tester, find.byKey(const ValueKey('aiResultsEnd')));

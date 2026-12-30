@@ -573,8 +573,10 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
           )
         : fields;
     return LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth > constraints.maxHeight ||
-          constraints.maxWidth >= 720;
+      // By the screen's own shape, not the room left over: the keyboard takes height away,
+      // and a layout that changed with it would replace the field being typed into.
+      final screen = MediaQuery.sizeOf(context);
+      final wide = screen.width > screen.height || constraints.maxWidth >= 720;
       if (wide) {
         return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
