@@ -233,7 +233,11 @@ frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/p
   - `askToLeave` with `LeaveChoice` (`leave_dialog.dart`, moved here from `lib/core/widgets`): "Save", "Discard" or
     "Cancel" as a `PaperDialog`, which scrolls as a whole when its column of actions is higher than the screen.
   - `DrawnIcon` answers intrinsic and dry layout with its size, so it is safe inside Material's dialogs, menus and
-    list tiles.
+    list tiles, and keeps its size in the middle of a place that is larger.
+  - `DrawnTabs` in a row: equal shares where every name has room at four fifths of its size (`smallestLabel`) or
+    more; else each tab as wide as its name needs, the rest shared out; and where even that has no room (a narrow
+    phone, large text, a long word) the row scrolls and brings the chosen tab into view. A name is never broken.
+  - `CutOutFrame` takes a `placeholder` for a picture that can't be read.
   - The shared widgets of `lib/core/widgets` draw their marks as `Glyph`s: `themes` puts a `GlyphLook` (a
     `ThemeExtension`) into its `ThemeData` that draws each `GlyphId` as a `DrawnIcon`; without it a Material glyph
     shows. `lib/core` imports no module.

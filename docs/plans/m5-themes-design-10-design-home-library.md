@@ -256,6 +256,48 @@ format, no new dependency, no AI spend. VCS writes as the batch pipeline describ
     (`library_golden_test.dart`: the five tabs and seven pages in kids at phone and tablet, the Figures tab in the
     other presets, per preset the filter sheet as bottom sheet and side panel, two filter marks, the empty result;
     made-up drawings only).
+- T3 and T4, found while checking the goldens and the tests (Fable's judgement, each also in the PR):
+  - **A story's tile:** its name and date stand above its row of actions (edit, more, delete) and the tile is
+    higher (0.78 instead of 0.9): on the look's card three 48-point actions left the name no room (the old tile
+    gave it 28 points). The round "Play" button stands on a disc of the card's paper, so it reads on any picture.
+    For the owner: keep this, or move "Edit" and "Delete" into the tile's menu (`TASKS.md`).
+  - **A picture has no frame of its own** (`DrawingThumbnail` was a grey Material card with a dark line): it lies
+    on the card or page it is shown on.
+  - **The library's cards grow with the screen** (`libraryGridOf`: the component scale, up to 1.4 ×): on a tablet
+    the tiles were a phone's size under headings and tabs 1.7 × as large.
+  - `LookChoiceTile` is as high as its icon and two lines of label need at the screen's component scale (a
+    tablet overflowed by 2 points).
+  - Tests: `screen_parts_test.dart` (`PaperScreen`, `PaperCard`, `IconAction`, `LinkTile` at four sizes, four
+    presets, German, text scale 2.0), `colour_swatches_test.dart` (U31), `library_golden_test.dart`; a `backMark()`
+    finder for tests that leave a screen converted or not.
+- Local device run before the review (own Android emulator `kt_plan10_phone`, Pixel 7 profile, API 34, cold boot,
+  animations off, `--flavor play`, one build): 24 of 26 affected files passed; `made_together_test` and
+  `stage_sets_from_image_test` failed with a `RangeError` in `makeStageSetFromImages`: the step's route builder read
+  the loop's counter, and the route builds its page once more while it leaves, after the counter moved on (it did
+  not show on `main`, where nothing rebuilt the leaving page). Fixed in
+  `stories/stage_sets/presentation/stage_set_from_images.dart`: each step keeps its own picture and number.
+- `/code-review` at medium on `c6d72d3a`: seven findings, all confirmed and fixed, each with a test:
+  1. turning the phone threw away the library's tab states and read home's figures again (the tree changed its
+     shape): one state both ways round (`GlobalKey`s on the tabs' bodies and on `HomeFigures`);
+  2. a `DrawnIcon` in a place larger than itself was stretched (the model picker's search mark, the picture
+     page's placeholder, a recording's tile): it keeps its size, in the middle;
+  3. the library's tab names shrank without a limit (German, a narrow phone, large text) where the old tab bar
+     scrolled: `DrawnTabs` gives every tab an equal share where each name has room at four fifths of its size or
+     more, else each tab the width its name needs with the rest shared out, and where even that has no room the
+     row scrolls and brings the chosen tab into view. Checked with the looks' real fonts in German at 390 points
+     for all four presets (`library_golden_test.dart`); the other tests measure the test font;
+  4. home's figures overflowed on a 320-point phone with three wide figures: the row shrinks to fit;
+  5. a `PaperCard` was two stops for the screen reader: its gesture detector is out of the semantics;
+  6. a framed figure whose picture can't be read showed nothing: `CutOutFrame` takes a `placeholder`;
+  7. home's "Carry on" was scaled down as a whole on a narrow phone at text scale 2.0 (below 48 points): the
+     button fits its label itself and keeps its height.
+- Local device run after the fixes (the same emulator, the app built again): `made_together_test`,
+  `stage_sets_from_image_test`, `library_find_test`, `library_views_test`, `item_pages_test`, `stories_test`,
+  `one_tap_from_library_test`, `wide_stage_sets_test`, `stage_set_drafts_test`, `look_setting_test` and
+  `look_motion_test` passed. `app_test` passed 6 of 7 runs; once it failed after both its tests had passed, with
+  drift's `ConnectionClosedException` (the library was closed at the test's end while its start-up work still
+  waited for the database to open; the test ends four seconds after the start). Not from a converted screen; left
+  as it is and reported in the PR (a rerun passes). The tablet runs in CI only. The emulator's AVD is deleted.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
