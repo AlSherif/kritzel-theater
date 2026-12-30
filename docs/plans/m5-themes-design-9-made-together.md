@@ -267,6 +267,9 @@ describes. Blocking questions: none.
   (https://github.com/AlSherif/kritzel-theater/pull/293). Runs on that head: CI 52725478486, Platform 52725478448,
   CLA 52725478459 (completed). This note is committed locally only (no notes-only push); the orchestrator watches
   the runs and merges.
+- Result: CI 52725478486 and Platform 52725478448 on `1e5b87e7` green; merged by the coordinator as PR #293, merge
+  commit `c02a91ca`; `feat/made-together` deleted remotely and locally.
+- Done: PR #293 merged on 2026-12-30 (`c02a91ca`). Not to be resumed.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
