@@ -100,15 +100,7 @@ export 'domain/stage_detail.dart'
         startDetail;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/star_sky.dart'
-    show
-        StarNumber,
-        StarShine,
-        StarSky,
-        askedStarSky,
-        darkSky,
-        defaultStarSky,
-        moreStars,
-        variantStarSky;
+    show StarSky, askedStarSky, defaultStarSky, variantStarSky;
 export 'domain/stage_opening.dart' show OpeningRect, restInOpening, wholeStage;
 export 'domain/toolkit.dart'
     show
@@ -143,4 +135,4 @@ export 'presentation/stage_opening_mask.dart' show StageOpeningMask;
 export 'presentation/stage_transition.dart'
     show StageTransition, TransitionPhase, loadTransitionShader;
 export 'presentation/stage_tween.dart' show StageTween;
-export 'presentation/star_lights.dart' show StarLights, StarPoint;
+export 'presentation/star_lights.dart' show StarLights;

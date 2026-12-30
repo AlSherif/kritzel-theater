@@ -71,6 +71,9 @@ final class StarSky {
   /// tenths, a little more for a sky full of stars (the stage knows no sky area of a picture).
   double get skyShare => count > 40 ? 0.35 : 0.3;
 
+  /// The most the stars may lift the scene's light.
+  static const double mostStarlight = 0.3;
+
   /// How much the stars lift the scene's light (0: not at all; at most about a quarter, a
   /// sky full of shining stars): a faint light, never a second moon.
   double get starlight => !lightsScene
@@ -82,7 +85,7 @@ final class StarSky {
                 StarShine.shining => 1.0,
               } *
               level)
-          .clamp(0.0, 0.3);
+          .clamp(0.0, mostStarlight);
 
   /// This sky with [count] stars (the detail level's and the weather's fewer).
   StarSky withCount(int count) => StarSky(
@@ -142,12 +145,6 @@ StarSky? variantStarSky(String? variant) => switch (variant) {
         StarSky(count: StarNumber.many.count, shine: StarShine.twinkling),
       _ => null,
     };
-
-/// The more of two asked-for skies (the fuller one; of two as full, the brighter).
-StarSky moreStars(StarSky a, StarSky b) =>
-    b.count > a.count || (b.count == a.count && b.shine.index > a.shine.index)
-        ? b
-        : a;
 
 /// Whether [time] has a dark sky (stars may stand in it by themselves): a night, or a time
 /// of the day's course whose sun is down (blue hour, dusk). The neutral time (no definitions,

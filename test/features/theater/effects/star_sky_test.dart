@@ -73,15 +73,6 @@ void main() {
       expect(variantStarSky('stars.dull'), isNull);
       expect(variantStarSky(null), isNull);
     });
-
-    test('of two skies the fuller one plays, then the brighter', () {
-      const few = StarSky(count: 12, shine: StarShine.shining);
-      const many = StarSky(count: 80, shine: StarShine.faint);
-      const bright = StarSky(count: 80, shine: StarShine.shining);
-      expect(moreStars(few, many), many);
-      expect(moreStars(many, few), many);
-      expect(moreStars(many, bright), bright);
-    });
   });
 
   group('the night\'s own stars', () {

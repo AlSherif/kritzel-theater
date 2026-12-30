@@ -308,6 +308,14 @@ void main() {
           (stars: 'many', shine: 'shining', starlight: 'yes'));
       expect(read('viele Sterne').stars, 'many');
       expect(read('stars'), (stars: null, shine: null, starlight: null));
+      // A text that names the night keeps turning the scene to night (the night brings its
+      // own stars): no alias of the stars holds a time's word.
+      for (final text in ['starry night', 'night stars', 'Sternennacht']) {
+        expect(resolveEffect(text, v)?.entry?.id,
+            isNot(const EffectId('light:star')),
+            reason: text);
+      }
+      expect(resolveEffect('starry night', v)!.entry?.id.id, contains('night'));
       // The other star words keep their effects.
       expect(resolveEffect('rising stars', v)!.entry?.id,
           const EffectId('magic:rising-stars'));

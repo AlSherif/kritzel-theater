@@ -193,6 +193,7 @@ class StageLights extends PositionComponent {
   /// its light sources glow over it and follow it.
   void attach(LitBackdrop view) {
     if (identical(view, _view)) return;
+    _detached = false;
     _view = view;
     _clearSources();
     _sources.addAll(_sourcesOf(view));
@@ -409,6 +410,7 @@ class StageLights extends PositionComponent {
 
   /// Detaches from the scene's view (a travel scrolls a strip): its glows fade out.
   void detach() {
+    _detached = true;
     _view = null;
     _clearSources();
     _dirty = true;
@@ -908,6 +910,13 @@ class StageLights extends PositionComponent {
   final Map<String, StarSky> _effectStars = {};
   StarLights? _stars;
 
+  /// The skies that are fading out (replaced or ended), until they are gone.
+  final List<StarLights> _leavingStars = [];
+
+  /// Whether the view was taken away ([detach]: a travel's strip scrolls): no stars of the
+  /// night's own then, since the pictures passing by may have drawn ones.
+  bool _detached = false;
+
   /// The detail level's factor on the stars' number and whether they keep their halos
   /// (ADR-0037).
   double starFactor = 1;
@@ -917,7 +926,9 @@ class StageLights extends PositionComponent {
   StarLights? get starLights => _stars;
 
   /// Plays the stars [sky] for the light effect [key] (`light:star`) until [endStars].
-  void addStars(String key, StarSky sky) => _effectStars[key] = sky;
+  void addStars(String key, StarSky sky) => _effectStars
+    ..remove(key)
+    ..[key] = sky;
 
   /// Ends the stars of the light effect [key].
   void endStars(String key) => _effectStars.remove(key);
@@ -938,26 +949,29 @@ class StageLights extends PositionComponent {
   /// The light the stars give the scene now (a `light:star` with `starlight yes`): its colour
   /// and how much it lifts the ambient; null for none.
   ({int colour, double strength})? get starlight {
-    final stars = _stars;
-    if (stars == null) return null;
-    final strength = stars.sky.starlight * stars.brightness;
+    // A sky that fades out still lights while the next fades in, so the scene's light
+    // doesn't jump when one replaces another.
+    var strength = 0.0;
+    for (final stars in [..._leavingStars, if (_stars case final now?) now]) {
+      strength += stars.sky.starlight * stars.brightness;
+    }
+    strength = math.min(strength, StarSky.mostStarlight);
     return strength <= 0.005
         ? null
         : (colour: StarSky.starlightColour, strength: strength);
   }
 
   /// The stars wanted now and their weather's and time's dimming:
-  /// - asked for (a light effect's or the scene's `stars` variant's, the fullest sky): while
-  ///   stars show at the time ([skyBodyShown]), beside drawn stars too;
+  /// - asked for (the light effect's that was asked last, else the scene's `stars` variant's:
+  ///   a step is the later, named wish): while stars show at the time ([skyBodyShown]), beside
+  ///   drawn stars too;
   /// - else the night's own ([defaultStarSky]): a few faint ones when the picture shows no
   ///   drawn stars, by the weather and the time.
   ({StarSky sky, double dim})? _wantedStars() {
     final time = _look.timeLook;
     final asDrawn = _scene.skyBodies == SkyBodies.asDrawn;
-    var asked = variantStarSky(_scene.variants['stars']?.id);
-    for (final sky in _effectStars.values) {
-      asked = asked == null ? sky : moreStars(asked, sky);
-    }
+    final asked = _effectStars.values.lastOrNull ??
+        variantStarSky(_scene.variants['stars']?.id);
     if (asked != null) {
       return skyBodyShown('star', time, asDrawn: asDrawn)
           ? (
@@ -966,6 +980,7 @@ class StageLights extends PositionComponent {
             )
           : null;
     }
+    if (_detached) return null;
     final own = defaultStarSky(
       time: time,
       weather: _look.stars,
@@ -986,8 +1001,20 @@ class StageLights extends PositionComponent {
     final picture = _picture(offset);
     if (_stars case final stars? when sky == null || stars.sky != sky) {
       stars.stop();
+      _leavingStars.add(stars);
       _stars = null;
     }
+    // A cut takes the old skies along at once; a fading one stays in its picture.
+    for (final leaving in _leavingStars) {
+      if (_snap) {
+        leaving.removeFromParent();
+      } else {
+        leaving
+          ..picture = picture
+          ..reduceMotion = _reduceMotion;
+      }
+    }
+    _leavingStars.removeWhere((s) => _snap || s.gone);
     if (sky == null) return;
     final bodies = _look.bodies.clamped();
     final stars = _stars ??= () {

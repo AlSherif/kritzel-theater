@@ -10,6 +10,8 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/star_sky.dart'
+    show StarShine;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/backdrop_component.dart';
@@ -1173,6 +1175,59 @@ void main() {
       expect(game.lights.starLights!.sky.count, 12);
       expect(game.lights.starlight, isNull);
       expect(game.grade.groundLift, before);
+    });
+
+    test(
+        'one sky follows another without a jump of the light; a cut takes '
+        'the old stars along at once; a step wins over the scene\'s variant',
+        () async {
+      final scenes = [
+        night(SceneLook(
+            time: const LookId('night'),
+            variants: {'stars': const LookId('stars.many')})),
+        lightScene('day', SceneLook(time: const LookId('noon'))),
+      ];
+      final game = await stage(scenes, sources: noDrawnStars);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.starLights!.sky.count, 80);
+      // The step is the later, named wish: fewer stars than the variant's, and they light.
+      game.effect(StageEffectStep(const EffectId('light:star'),
+          settings: EffectSettings(const {
+            'stars': 'some',
+            'shine': 'shining',
+            'starlight': 'yes'
+          })));
+      await advance(game, const Duration(seconds: 4));
+      expect(game.lights.starLights!.sky.count, 30);
+      expect(game.lights.starLights!.sky.lightsScene, isTrue);
+      final settled = game.lights.starlight!.strength;
+      // The detail level thins the sky (ADR-0037): another sky, the same light.
+      game.lights.starFactor = 0.6;
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.lights.starLights!.sky.count, 18);
+      expect(game.lights.children.whereType<StarLights>(), hasLength(2));
+      expect(game.lights.starlight!.strength,
+          inInclusiveRange(settled * 0.85, settled * 1.05));
+      // Its end fades the light out with the stars.
+      await game.effect(const StageEffectEnd(category: 'light'));
+      await advance(game, const Duration(milliseconds: 300));
+      expect(game.lights.starlight, isNotNull);
+      // A cut to the day: no star of the night fades over the new picture.
+      await play(game, 1, scenes[1]);
+      expect(game.lights.starLights, isNull);
+      expect(game.lights.children.whereType<StarLights>(), isEmpty);
+      expect(game.lights.starlight, isNull);
+    });
+
+    test('no stars of the night\'s own while the view is away (a travel)',
+        () async {
+      final scenes = [night()];
+      final game = await stage(scenes, sources: noDrawnStars);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.starLights, isNotNull);
+      game.lights.detach();
+      await advance(game, const Duration(milliseconds: 100));
+      expect(game.lights.starLights, isNull);
     });
 
     test('asked-for stars play beside drawn stars and with the lights off',

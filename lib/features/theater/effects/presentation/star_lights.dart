@@ -104,6 +104,9 @@ class StarLights extends PositionComponent {
   /// Whether they are fading out.
   bool get stopping => _stopping;
 
+  /// Whether they have faded out (and removed themselves).
+  bool get gone => _stopping && _fade <= 0;
+
   /// Fades them out, then removes them.
   void stop() => _stopping = true;
 

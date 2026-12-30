@@ -1322,9 +1322,7 @@
      "starlight",
      "starshine",
      "stars",
-     "night stars",
      "starry sky",
-     "starry night",
      "sky full of stars",
      "twinkling stars",
      "shining stars",
@@ -1337,7 +1335,6 @@
      "sterne",
      "sternenhimmel",
      "sternenzelt",
-     "sternennacht",
      "funkelnde sterne",
      "leuchtende sterne",
      "die sterne kommen heraus",
@@ -1352,8 +1349,13 @@
       "many"
      ],
      "words": {
+      "few": "few",
+      "many": "many",
+      "lots": "many",
+      "wenig": "few",
       "wenige": "few",
       "einige": "some",
+      "viel": "many",
       "viele": "many"
      },
      "hint": "how many: few, some, many (about 12, 30 and 80); without it the strength picks"
