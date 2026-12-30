@@ -415,3 +415,25 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   `editor_session.dart` back at `stories.dart` gives "domain/ file's compile closure holds
   'lib/features/stories/library/presentation/stories_tab.dart' (through … -> lib/features/stories/stories.dart);
   import a model entry", reverted. The check runs in 1.8 s.
+- T6 done. `test/architecture/port_providers_test.dart` (Decision 7) reads every barrel's exports and the provider
+  declarations under `lib/features` (also through a helper such as `findProvider()` and its typedef); value type =
+  the last type argument (the first for `.family`), a function type's return type, a collection's element type, `?`
+  dropped; declared in `data/` always fails; an unused exception fails too. 74 providers are shown by the barrels
+  now (52 when the plan was written); none is typed by a `data/` class. Named exceptions, 20 (the plan's 7 plus 13,
+  each a flag, a time mark or a port in `presentation/`): the flags `aiAccountConnectedProvider`,
+  `aiAllowanceInUseProvider`, `aiNeedsSetUpProvider`, `oneTapRunningProvider` (new, `bool`); the screen ports
+  `storyEditingProvider`, `storyStageProvider`, `visitLibraryProvider`, `showAudienceProvider` and the new
+  `showEndDoorsProvider` (`ShowEndDoors`), `pickForOneTapProvider` (`PickForOneTap?`), `stageSetOneTapProvider`
+  (`StoryOnStageSetInOneTap?`), `storyInOneTapProvider` (`StoryInOneTap?`), `drawingsItemLinksProvider`,
+  `soundItemLinksProvider`, `storiesItemLinksProvider` (`ItemLinks`), `drawingsMadeTogetherProvider`,
+  `storiesMadeTogetherProvider` (`OpenItem?`); deviations from "only flags and screen ports": `stageSoundProvider`
+  (`StageSound`, ADR-0040's sound port, declared in `presentation/`) and the time marks `newSinceProvider`,
+  `newSoundsSinceProvider` (`DateTime`), recorded with their reasons in the test. Decision 7's "every export of a
+  part entry carries a `show` list" would fail on `stories.dart`'s `export 'script/script.dart';` (a main entry the
+  plan may not change): the guard lets a part entry go without one when it exports no `presentation/` file (pure as
+  a whole). `test/architecture/model_entries_test.dart` (Decision 8): every model entry's export has a `show` list,
+  except a part entry pure as a whole that the barrel also exports whole (`stories_model.dart`'s `script/script.dart`);
+  a module model entry shows only its barrel's names. A8's finding: `stories_model.dart` shows `decodeStory`,
+  `StoryFormatException` and `StoryFormatProblem`, which `stories.dart` does not (named exceptions, the
+  stage-ports PR's reader). Both guards with failure cases (7 and 5). `flutter test test/architecture`: 98 passed;
+  `flutter analyze test/architecture`: no issues.
