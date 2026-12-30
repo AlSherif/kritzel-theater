@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/drawings/library/data/plate_backfill.da
 import 'package:kritzel_theater/features/drawings/library/data/plate_refresh_file.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/actor_free.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/figure_deleter.dart';
+import 'package:kritzel_theater/features/drawings/rendering/domain/flat_images.dart';
 
 import 'actor_free_test.dart' show fakeInspect;
 
@@ -31,6 +32,13 @@ class _SwitchRemover implements ActorRemover {
     calls++;
     return Uint8List.fromList([0xFF, 0xD8, 0xFF, calls]);
   }
+}
+
+/// A renderer nothing here asks to paint (the flat image's stamp reads the library only).
+class _NoRenderer implements BackdropRenderer {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 /// Marks that can't be read or written.
@@ -226,6 +234,102 @@ void main() {
     final plate = (await hooked.figures(drawing: drawing.id, withPlates: true))
         .singleWhere((f) => f.isAutomaticPlate);
     expect(await hooked.spriteBytes(plate.id), [0xFF, 0xD8, 0xFF, 2]);
+  });
+
+  // ADR-0034: a figure put back or deleted shows again on every plate that had painted it out.
+  group('plates made on request', () {
+    test(
+        'one that named the figure is painted again under its id and names '
+        'it no longer; one that did not is untouched', () async {
+      final (drawing, figures, _) = await drawingWithPlate();
+      final [first, second] = figures;
+      final withFirst = (await plates.makePlate(drawing.id, {first.id}))!;
+      final withSecond = (await plates.makePlate(drawing.id, {second.id}))!;
+      final firstBefore = await library.spriteBytes(withFirst.id);
+      final secondBefore = await library.spriteBytes(withSecond.id);
+
+      await deleter.putBackIntoBackground(first);
+      await until(() async => (await marked()).isEmpty);
+
+      final again = (await library.figure(withFirst.id))!;
+      expect(again.id, withFirst.id, reason: 'the same plate, in place');
+      expect(again.plate, ChosenRemoved(const {}));
+      // Nothing is painted out of it any more: it shows the whole drawing.
+      expect(await library.spriteBytes(withFirst.id),
+          await library.drawingBytes(drawing.id));
+      expect(await library.spriteBytes(withFirst.id), isNot(firstBefore));
+      final other = (await library.figure(withSecond.id))!;
+      expect(other.plate, ChosenRemoved({second.id}));
+      expect(await library.spriteBytes(withSecond.id), secondBefore);
+    });
+
+    test('one that named two figures keeps the other painted out', () async {
+      final drawing =
+          await library.addDrawing(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0]));
+      final [a, b, _] = await library
+          .saveFigures(drawing.id, [draft(10), draft(40), draft(70)]);
+      await plates.refresh(drawing.id);
+      final plate = (await plates.makePlate(drawing.id, {a.id, b.id}))!;
+      final before = await library.spriteBytes(plate.id);
+
+      await deleter.delete(a);
+      await until(() async => (await marked()).isEmpty);
+
+      expect((await library.figure(plate.id))!.plate, ChosenRemoved({b.id}));
+      expect(await library.spriteBytes(plate.id), isNot(before));
+      expect(await library.spriteBytes(plate.id),
+          isNot(await library.drawingBytes(drawing.id)),
+          reason: 'the other figure is still painted out');
+    });
+
+    test('a failed repaint stays marked and the backfill redoes it', () async {
+      final (drawing, figures, _) = await drawingWithPlate();
+      final chosen = (await plates.makePlate(drawing.id, {figures.first.id}))!;
+      remover.failing = true;
+      await deleter.delete(figures.first);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(await marked(), {drawing.id});
+      expect((await library.figure(chosen.id))!.plate,
+          ChosenRemoved({figures.first.id}),
+          reason: 'not painted again yet');
+
+      // The next start.
+      remover.failing = false;
+      final backfill = PlateBackfill(
+          library, BackgroundPlates(library, remover),
+          marks: library.plateRefreshMarks);
+      expect(await backfill.run(), 2, reason: 'the automatic plate and this');
+      expect(await marked(), isEmpty);
+      expect((await library.figure(chosen.id))!.plate, ChosenRemoved(const {}));
+    });
+
+    test(
+        'a stage set\'s flat image of the picture is painted again: its '
+        'stamp changes with the plate', () async {
+      // What `stories` keys a screen's flat image by (`FlatPainter.stamp`): equal stamps keep
+      // the stored flat, a new one paints it again.
+      final (drawing, figures, _) = await drawingWithPlate();
+      final chosen = (await plates.makePlate(drawing.id, {figures.first.id}))!;
+      final flats = FlatImages(library, _NoRenderer());
+      final before = await flats.stamp(plate: chosen.id, figures: const []);
+      expect(await flats.stamp(plate: chosen.id, figures: const []), before);
+
+      await deleter.putBackIntoBackground(figures.first);
+      await until(() async => (await marked()).isEmpty);
+
+      expect(await flats.stamp(plate: chosen.id, figures: const []),
+          isNot(before));
+    });
+
+    test('forgetGone leaves plates alone while their figures are there',
+        () async {
+      final (drawing, figures, _) = await drawingWithPlate();
+      final chosen = (await plates.makePlate(drawing.id, {figures.first.id}))!;
+      final before = await library.spriteBytes(chosen.id);
+      expect(await plates.forgetGone(drawing.id), isEmpty);
+      expect(await library.spriteBytes(chosen.id), before);
+      expect(await plates.forgetGone(const DrawingId('unknown')), isEmpty);
+    });
   });
 
   group('FilePlateRefreshMarks', () {

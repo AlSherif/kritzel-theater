@@ -76,6 +76,9 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
   var _playing = false;
   Map<StageSetId, StageSet> _sets = const {};
   Map<FigureId, Figure> _figures = const {};
+
+  /// Whether [_figures] was read (until then no role is said to have lost its figure).
+  bool _figuresRead = false;
   StoryRequest? _request;
 
   @override
@@ -136,11 +139,60 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
       setState(() {
         _sets = {for (final s in sets) s.id: s};
         _figures = {for (final f in figures) f.id: f};
+        _figuresRead = true;
         _request = request;
       });
     } on Object {
       // The cards show what they can.
     }
+  }
+
+  /// The cut-out with the library id [id], or null (gone, not read yet, or a plate).
+  Figure? _cutOut(String id) => switch (_figures[FigureId(id)]) {
+        final figure? when !figure.isPlate => figure,
+        _ => null,
+      };
+
+  /// A tap on a role in the cast: open its figure's page, or "Not a figure" (the one way
+  /// everywhere, `putFigureBack`). The draft stays as it is afterwards (Decision 9): the role
+  /// is then said to have no picture.
+  Future<void> _roleActions(CastMember member) async {
+    final figure = _cutOut(member.figure.id);
+    if (figure == null) return;
+    final l10n = AppLocalizations.of(context);
+    final open = ref.read(storiesItemLinksProvider).open;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (open != null)
+            ListTile(
+              key: const ValueKey('reviewRoleOpen'),
+              minTileHeight: 56,
+              leading: const Icon(Icons.open_in_new),
+              title: Text(l10n.reviewRoleOpenFigure),
+              onTap: () => Navigator.of(context).pop('open'),
+            ),
+          ListTile(
+            key: const ValueKey('reviewRoleNotAFigure'),
+            minTileHeight: 56,
+            leading: const Icon(Icons.wallpaper),
+            title: Text(l10n.notAFigure),
+            onTap: () => Navigator.of(context).pop('notAFigure'),
+          ),
+        ]),
+      ),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case 'open':
+        await open!(context, ResourceRef(ResourceKind.figure, figure.id.value));
+      case 'notAFigure':
+        if (!await putFigureBack(context, ref, figure.id)) return;
+    }
+    // Renamed, put back or deleted on its page: read the figures again.
+    if (mounted) await _load();
   }
 
   Future<void> _rename() async {
@@ -478,16 +530,48 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
                       runSpacing: 8,
                       children: [
                         for (final member in script.cast)
-                          Chip(
+                          // A tap: the figure's page, or "Not a figure" (plan
+                          // item-pages-and-links); a role whose figure is gone only shows.
+                          ActionChip(
                             key: ValueKey('reviewRole-${member.id.value}'),
                             avatar: SizedBox.square(
                                 dimension: 28,
                                 child: FigureSprite(
                                     figure: FigureId(member.figure.id))),
                             label: Text(member.name),
+                            onPressed: _cutOut(member.figure.id) == null
+                                ? null
+                                : () => _roleActions(member),
                           ),
                       ],
                     ),
+                    // The draft is the writer's answer and is kept (Decision 9): a role
+                    // whose figure is gone is named, with the way to a story without it.
+                    for (final member in script.cast)
+                      if (_figuresRead &&
+                          !_figures.containsKey(FigureId(member.figure.id)))
+                        Padding(
+                          key: ValueKey(
+                              'reviewRoleNoPicture-${member.id.value}'),
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(l10n.reviewRoleNoPicture(member.name)),
+                              OutlinedButton.icon(
+                                key: ValueKey(
+                                    'reviewRoleWriteAgain-${member.id.value}'),
+                                style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(0, 48)),
+                                onPressed: _c.busy ? null : _writeAgain,
+                                icon: const Icon(Icons.refresh),
+                                label: Text(l10n.reviewWriteAgain),
+                              ),
+                            ],
+                          ),
+                        ),
                   ],
                   // What it was made from, as links to those things' pages (plan
                   // item-pages-and-links): the review is a draft's page.

@@ -279,6 +279,29 @@ AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking q
   Checks: `flutter analyze` clean; `flutter test test/features/stories test/features/audio test/app
   test/architecture` green after the adaptations (new: `test/features/stories/item_pages_test.dart`, the sound
   page's tests in `sounds_tab_test.dart`).
+- T4 done: "Not a figure" paints the plates again and is the one way everywhere. No schema change was needed
+  (the stop condition did not apply): `DrawingLibrary.storePlate(..., replace: id)` already replaces a plate's
+  picture and recipe under its id. Delivered and decided:
+  - `BackgroundPlates.forgetGone(drawing)`: every plate made on request whose recipe names a figure that is no
+    longer a cut-out is painted again in place (same id, the recipe without the gone figures; none left: the
+    whole drawing). Runs per drawing one after another. `FigureDeleter` calls it after the automatic plate's
+    refresh, under the same mark; `PlateBackfill` redoes it for marked drawings. The stage sets' flat images
+    follow by their stamp (it hashes the plate's picture), without any change in `stories`.
+  - the figure review's save calls it too: a cut-out removed there ("Edit cut-outs") leaves the same patch on a
+    chosen plate. Reason: the same defect by another way; ADR-0034 names the figure being gone, not the button.
+  - the AI's results use `putFigureBack` for every cut-out (it was AI-found ones only), with the shared question;
+    the button's key `aiResultsToBackground` stays, the dialog keys are `notAFigure*`, the strings
+    `aiResultsToBackground*` are gone; the review tool's label is "Not a figure" (key `reviewDelete` kept, its
+    string removed);
+  - the stage set editor's figure panel: `stageSetNotAFigure` (cut-outs only); after a yes the figure leaves
+    every screen of the stage set being edited;
+  - the story review's cast (Decision 9): a role's chip opens "Open the figure" (when the door is wired) and
+    "Not a figure"; afterwards the draft is as it was, and under the cast `reviewRoleNoPicture-<role>` says the
+    role has no picture and offers "Write again" (`reviewRoleWriteAgain-<role>`).
+  Checks: `figure_deleter_test.dart` (a chosen plate painted again under its id without the figure, another
+  untouched, two figures of which one stays painted out, a failed repaint marked and redone by the backfill, the
+  flat image's stamp changes), `ai_results_test.dart`, `stage_set_editor_test.dart`,
+  `story_maker_screen_test.dart`, `review_screen_test.dart`: green; `flutter analyze` clean.
 
 ## Review
 Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as

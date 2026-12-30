@@ -233,7 +233,12 @@ final class FigureProposals {
     }
     if (_plates case final plates? when changed) {
       // Not awaited: the plate follows in the background; a failure is left to the backfill.
-      unawaited(plates.refresh(drawing.id).then((_) {}, onError: (_) {}));
+      // A cut-out the review took away shows again on the plates made on request that had
+      // painted it out (ADR-0034).
+      unawaited(plates
+          .refresh(drawing.id)
+          .then((_) => plates.forgetGone(drawing.id))
+          .then((_) {}, onError: (_) {}));
     }
     return SavedFigures(stored);
   }

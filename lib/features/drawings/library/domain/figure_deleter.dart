@@ -7,9 +7,10 @@ import 'drawing_library.dart';
 import 'figure.dart';
 import 'ids.dart';
 
-/// The drawings whose automatic plate (ADR-0015) still has to be painted again because a
-/// cut-out of theirs was deleted (architecture review B9): marked before the delete, cleared once
-/// the plate is painted, and repainted by the plate backfill at the next start while still
+/// The drawings whose plates (ADR-0015: the automatic one, and since ADR-0034 the ones made on
+/// request that had painted the figure out) still have to be painted again because a cut-out
+/// of theirs was deleted (architecture review B9): marked before the delete, cleared once the
+/// plates are painted, and repainted by the plate backfill at the next start while still
 /// marked (the refresh failed or the app ended first).
 abstract interface class PlateRefreshMarks {
   Future<void> mark(DrawingId drawing);
@@ -48,9 +49,11 @@ class FigureDeleter {
   final _running = <DrawingId, int>{};
 
   /// Deletes [figure] (its record, files, tags, metadata and parts record) and, for a cut-out,
-  /// paints its drawing's automatic plate again in the background: one cut-out fewer is painted
-  /// out, so its area shows the drawing again. A refresh that fails (or doesn't finish) is
-  /// redone by the plate backfill at the next start. Stage sets that showed it skip it. Throws
+  /// paints again in the background every plate of its drawing that had painted it out: the
+  /// automatic plate, and each plate made on request whose recipe named it, in place and under
+  /// the same id (ADR-0034), so a stage set made from the picture shows the figure in its
+  /// background again instead of a patch. A refresh that fails (or doesn't finish) is redone
+  /// by the plate backfill at the next start. Stage sets that showed it skip it. Throws
   /// an [ArgumentError] for the automatic plate, which goes only with its drawing.
   Future<void> delete(Figure figure) =>
       _deleting(figure, () => _library.deleteFigure(figure.id));
@@ -86,14 +89,17 @@ class FigureDeleter {
     }
   }
 
-  /// Paints [drawing]'s automatic plate again and clears its mark after the last refresh this
-  /// deleter runs for it; a failed one marks it again (the plate backfill may have cleared the
+  /// Paints [drawing]'s plates again (the automatic one, then those made on request that
+  /// name a figure that is gone) and clears its mark after the last refresh this deleter runs
+  /// for it; a failed one marks it again (the plate backfill may have cleared the
   /// mark meanwhile).
   Future<void> _refresh(DrawingId drawing) async {
     _running[drawing] = (_running[drawing] ?? 0) + 1;
     var failed = false;
     try {
       await _plates.refresh(drawing);
+      // The plates made on request that had painted the figure out, in place (ADR-0034).
+      await _plates.forgetGone(drawing);
     } on Object {
       failed = true;
     }

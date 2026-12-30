@@ -10,7 +10,8 @@ import '../domain/ids.dart';
 
 /// Makes, in the background, the automatic background plate (ADR-0015) of every scanned drawing
 /// that has none, and paints again the plates still marked after a delete ([PlateRefreshMarks],
-/// architecture review B9; the mark is cleared once painted): one drawing at a time (oldest
+/// architecture review B9; the automatic plate and, ADR-0034, the plates made on request that
+/// name a figure that is gone; the mark is cleared once painted): one drawing at a time (oldest
 /// first), off the UI isolate (the remover runs in its own isolate). Idempotent and safe to interrupt: each plate is stored on its own, and a
 /// stopped or failed run leaves the rest for the next start. A drawing whose plate can't be made
 /// is skipped in this run.
@@ -57,7 +58,12 @@ class PlateBackfill {
         // A review save may have made it meanwhile: refresh then just repaints it once.
         final painted = await _plates.refresh(drawing.id);
         if (painted != null) done++;
-        if (marked.contains(drawing.id)) await _marks.clear(drawing.id);
+        if (marked.contains(drawing.id)) {
+          // Marked after a delete: its plates made on request that still name the figure are
+          // painted again as well (ADR-0034), before the mark goes.
+          done += (await _plates.forgetGone(drawing.id)).length;
+          await _marks.clear(drawing.id);
+        }
       } on Object {
         // Unreadable files or a closed library: skipped, tried again on the next start.
       }

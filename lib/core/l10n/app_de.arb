@@ -58,7 +58,6 @@
   "reviewToolLassoNew": "Neue Figur",
   "reviewMerge": "Verbinden",
   "reviewRefine": "Kante anpassen",
-  "reviewDelete": "Entfernen",
   "reviewBrushSmall": "Klein",
   "reviewBrushMedium": "Mittel",
   "reviewBrushLarge": "Groß",
@@ -508,10 +507,6 @@
   "aiResultsNext": "Weiter",
   "aiResultsPage": "Seite {number} von {count}",
   "aiResultsNothing": "Noch keine KI-Ergebnisse. Lass das Bild zuerst von der KI analysieren.",
-  "aiResultsToBackground": "Keine Figur: zurück in den Hintergrund",
-  "aiResultsToBackgroundQuestion": "Diese Figur zurück in den Hintergrund geben?",
-  "aiResultsToBackgroundYes": "Ja",
-  "aiResultsToBackgroundNo": "Nein",
   "drawingAiResults": "KI-Ergebnisse",
   "aiAnalyzeCheckResults": "Ergebnisse prüfen",
   "tagWordRound": "rund",
@@ -1309,5 +1304,7 @@
   "stageSetNoStory": "Hier spielt noch keine Geschichte.",
   "storyPageTitle": "Geschichte",
   "soundPageTitle": "Aufnahme",
-  "soundUsedNowhere": "Noch in keiner Geschichte."
+  "soundUsedNowhere": "Noch in keiner Geschichte.",
+  "reviewRoleNoPicture": "{name} hat kein Bild mehr. Die Geschichte behält ihre Zeilen; „Neu schreiben“ schreibt sie mit den Figuren neu, die da sind.",
+  "reviewRoleOpenFigure": "Figur öffnen"
 }

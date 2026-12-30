@@ -129,6 +129,56 @@ final class BackgroundPlates {
     await _library.deleteFigure(plate);
   }
 
+  /// Paints again, in place, every plate made on request of [drawing] whose recipe names a
+  /// figure that is no longer one of the drawing's cut-outs (ADR-0034): the plate keeps its id
+  /// (stage sets that show it need no change), its recipe loses the gone figures, and its
+  /// picture shows the drawing again where they were; a plate left with no figure painted out
+  /// shows the whole drawing. The snapshot rule stays for everything else: a plate does not
+  /// follow new cut-outs or edited masks. Returns the plates painted again; none for an unknown
+  /// or not scanned drawing. Calls for one drawing run one after another, each reading the
+  /// figures anew, so a figure that went during a run is seen by the next. Throws when a plate
+  /// can't be painted or stored (the caller keeps its mark and it is redone at the next start).
+  Future<List<Figure>> forgetGone(DrawingId drawing) {
+    final before = _forgetting[drawing] ?? Future<void>.value();
+    final run = before.then((_) => _forgetGone(drawing));
+    late final Future<void> settled;
+    settled = run.then<void>((_) {}, onError: (Object _) {}).whenComplete(() {
+      if (identical(_forgetting[drawing], settled)) _forgetting.remove(drawing);
+    });
+    _forgetting[drawing] = settled;
+    return run;
+  }
+
+  /// The runs of [forgetGone] per drawing, one after another.
+  final _forgetting = <DrawingId, Future<void>>{};
+
+  Future<List<Figure>> _forgetGone(DrawingId drawing) async {
+    final source = await _source(drawing);
+    if (source == null) return const [];
+    final all = await _library.figures(drawing: drawing, withPlates: true);
+    final cutOuts = {
+      for (final figure in all)
+        if (!figure.isPlate) figure.id,
+    };
+    final again = <Figure>[];
+    for (final plate in all) {
+      final recipe = plate.plate;
+      if (recipe is! ChosenRemoved) continue;
+      final kept = recipe.removed.intersection(cutOuts);
+      if (kept.length == recipe.removed.length) continue;
+      final painted = await _paint(drawing, source, kept);
+      if (painted == null) {
+        throw StateError('The figures of ${drawing.value} kept changing');
+      }
+      // The recipe names what still exists, also a cut-out whose mask is missing now: only a
+      // figure that is gone leaves it.
+      again.add(await _library.storePlate(
+          drawing, painted.jpeg, ChosenRemoved(kept),
+          replace: plate.id));
+    }
+    return again;
+  }
+
   Future<T> _shared<T>(String key, Future<T> Function() run) {
     _calls[key] = (_calls[key] ?? 0) + 1;
     var future = _pending[key];

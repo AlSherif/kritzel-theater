@@ -470,6 +470,33 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     setState(() => _selected = toFront ? figures.length - 1 : 0);
   }
 
+  /// "Not a figure" on the selected figure: after the question (which names the stage sets
+  /// and stories that use it) the figure is back in its picture, and it leaves every screen
+  /// of this stage set, where it would only be missing.
+  Future<void> _notAFigure(FigureId figure) async {
+    if (!await putFigureBack(context, ref, figure) || !mounted) return;
+    setState(() {
+      _selected = null;
+      for (final (i, screen) in _screens.indexed) {
+        _screens[i] = screen.withChanges(figures: [
+          for (final placed in screen.figures)
+            if (placed.figure.id != figure.value) placed,
+        ]);
+      }
+    });
+  }
+
+  /// "Not a figure" for the library figure [id] when it is a cut-out among [figures]; null
+  /// for a plate or a figure that is gone.
+  VoidCallback? _cutOut(List<Figure> figures, String id) {
+    for (final figure in figures) {
+      if (figure.id.value == id && !figure.isPlate) {
+        return () => _notAFigure(figure.id);
+      }
+    }
+    return null;
+  }
+
   void _remove() {
     final index = _selected;
     if (index == null) return;
@@ -900,6 +927,8 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
                 figure: _screen.figures[selected],
                 suggestions: data.tags,
                 onChanged: (change) => _update(selected, change),
+                onNotAFigure:
+                    _cutOut(data.figures, _screen.figures[selected].figure.id),
               ),
             const SizedBox(height: 16),
           ],

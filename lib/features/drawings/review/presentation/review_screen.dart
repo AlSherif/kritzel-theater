@@ -740,7 +740,8 @@ class _ToolBarState extends State<_ToolBar> {
       _ToolButton(
         key: const ValueKey('reviewDelete'),
         icon: Icons.delete_outline,
-        label: l10n.reviewDelete,
+        // The one wording wherever a cut-out is taken back (plan item-pages-and-links).
+        label: l10n.notAFigure,
         onPressed: selectedCount >= 1 ? controller.delete : null,
       ),
     ];

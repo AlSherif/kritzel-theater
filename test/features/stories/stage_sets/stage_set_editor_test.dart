@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart'
     show DescriptionSource, DrawingDescription;
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
     show startingRole;
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/fake_usage.dart';
 import '../../../support/whole_title.dart';
 import '../../../support/real_io.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
@@ -363,6 +365,73 @@ void main() {
     await h.tapKey(tester, 'stageRole-actor');
     await h.save(tester);
     expect((await onlySet(tester)).screens.single.figures.single.scale, 3.0);
+  });
+
+  // "Not a figure" in the figure panel (plan item-pages-and-links, ADR-0034).
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        '"Not a figure" in the panel asks once, naming who uses the figure, '
+        'without a parent gate, and takes it off the stage set ($label)',
+        (tester) async {
+      await h.fill(tester);
+      final mia = h.figures['Mia']!.id;
+      final usage = FakeUsage({
+        ResourceRef(ResourceKind.figure, mia.value): [
+          ResourceUse(const ResourceRef(ResourceKind.stageSet, 'x'), 'Meadow'),
+        ],
+      });
+      await h.pump(
+          tester,
+          size,
+          Builder(
+              builder: (context) => TextButton(
+                  key: const ValueKey('openEditor'),
+                  onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                          builder: (_) => const StageSetEditorScreen())),
+                  child: const Text('open'))),
+          figureUsage: usage);
+      await h.tapKey(tester, 'openEditor');
+      await h.tapKey(tester, 'stageSetAdd-${h.figures['Ball']!.id.value}');
+      await h.tapKey(tester, 'stageSetAdd-${mia.value}');
+      expect(find.byKey(const ValueKey('stageSetLive-1')), findsOneWidget);
+
+      await h.tapKey(tester, 'stageSetNotAFigure');
+      expect(find.byKey(const ValueKey('parentGate')), findsNothing);
+      expect(
+          tester
+              .widget<Text>(find.byKey(const ValueKey('notAFigureUsedIn')))
+              .data,
+          'Used in “Meadow”.');
+      // "No" keeps it, in the library and on the stage set.
+      await h.tapKey(tester, 'notAFigureNo');
+      expect(await tester.runAsync(() => h.library.figure(mia)), isNotNull);
+      expect(find.byKey(const ValueKey('stageSetLive-1')), findsOneWidget);
+
+      await h.tapKey(tester, 'stageSetNotAFigure');
+      await tester.tap(find.byKey(const ValueKey('notAFigureYes')));
+      await pumpUntilRealIo(tester,
+          () => find.byKey(const ValueKey('stageSetLive-1')).evaluate().isEmpty,
+          what: 'the figure to leave the stage set');
+      await h.settle(tester);
+      expect(await tester.runAsync(() => h.library.figure(mia)), isNull);
+      expect(find.byKey(const ValueKey('stageSetLive-0')), findsOneWidget,
+          reason: 'the ball stays');
+      expect(find.byKey(const ValueKey('stageSetNotAFigure')), findsNothing,
+          reason: 'nothing is selected');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('the panel\'s "Not a figure" is a big touch target',
+      (tester) async {
+    await h.fill(tester);
+    await open(tester, librarySizes.first.$1, const StageSetEditorScreen());
+    await h.tapKey(tester, 'stageSetAdd-${h.figures['Mia']!.id.value}');
+    expect(find.byKey(const ValueKey('stageSetNotAFigure')), findsOneWidget);
+    expect(
+        tester.getSize(find.byKey(const ValueKey('stageSetNotAFigure'))).height,
+        greaterThanOrEqualTo(48));
   });
 
   testWidgets('more than six live figures show the cast hint', (tester) async {

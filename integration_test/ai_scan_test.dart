@@ -283,9 +283,10 @@ void main() {
           expect(find.text(l10n.aiResultsFigure(1, second.length)),
               findsOneWidget);
           await tapVisible(tester, 'aiResultsToBackground');
-          expect(find.text(l10n.aiResultsToBackgroundQuestion), findsOneWidget);
+          expect(
+              find.byKey(const ValueKey('notAFigureDialog')), findsOneWidget);
           expect(find.byKey(const ValueKey('parentGate')), findsNothing);
-          await tapKey(tester, 'aiResultsToBackgroundYes');
+          await tapKey(tester, 'notAFigureYes');
           expect(await library.figure(second.first.id), isNull);
           expect(await library.figures(drawing: drawings.first.id),
               hasLength(second.length - 1));
@@ -486,7 +487,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(toBackground);
     await tester.pumpAndSettle();
-    await tapKey(tester, 'aiResultsToBackgroundYes');
+    await tapKey(tester, 'notAFigureYes');
     await tapKey(tester, 'aiResultsDone');
     final record = (await library.analysis(drawing.id))!;
     expect(await library.figure(putBack), isNull);

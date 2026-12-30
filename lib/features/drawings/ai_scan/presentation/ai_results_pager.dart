@@ -358,47 +358,11 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     );
   }
 
-  /// "Not a figure: back to the background": after a plain confirmation (no parent gate), the
-  /// figure is deleted with its plate painted again, and its page goes.
+  /// "Not a figure" (the one way everywhere, [putFigureBack]): after a question that names
+  /// where the figure is used (no parent gate), the figure is put back into its picture, the
+  /// plates that hid it are painted again, and its page goes.
   Future<void> _toBackground(_FigurePage page) async {
-    final l10n = AppLocalizations.of(context);
-    // Read before waiting: the pager may be gone once the dialog closes.
-    final deleter = ref.read(figureDeleterProvider);
-    const style = ButtonStyle(
-        minimumSize: WidgetStatePropertyAll(Size(96, 56)),
-        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 24)));
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const ValueKey('aiResultsToBackgroundDialog'),
-        content: Text(l10n.aiResultsToBackgroundQuestion,
-            style: Theme.of(context).textTheme.titleMedium),
-        actions: [
-          OutlinedButton(
-            key: const ValueKey('aiResultsToBackgroundNo'),
-            style: style,
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.aiResultsToBackgroundNo),
-          ),
-          FilledButton(
-            key: const ValueKey('aiResultsToBackgroundYes'),
-            style: style,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.aiResultsToBackgroundYes),
-          ),
-        ],
-      ),
-    );
-    if (yes != true || !mounted) return;
-    try {
-      await deleter.putBackIntoBackground(page.figure);
-    } on Object {
-      if (mounted) {
-        ScaffoldMessenger.maybeOf(context)
-            ?.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
-      }
-      return;
-    }
+    if (!await putFigureBack(context, ref, page.figure.id)) return;
     if (mounted) _dropPage(page);
   }
 
@@ -564,8 +528,8 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
     final title = Text(heading,
         key: const ValueKey('aiResultsHeading'),
         style: Theme.of(context).textTheme.titleLarge);
-    final content = page is _FigurePage &&
-            (page.applied != null || page.figure.foundByAi)
+    // Every cut-out can be put back, not only one the AI found (owner, 2026-12-25).
+    final content = page is _FigurePage && !page.figure.isPlate
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -577,8 +541,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
                 onPressed: () => _toBackground(page),
                 icon: const Icon(Icons.wallpaper),
-                label: Text(l10n.aiResultsToBackground,
-                    textAlign: TextAlign.center),
+                label: Text(l10n.notAFigure, textAlign: TextAlign.center),
               ),
             ],
           )
