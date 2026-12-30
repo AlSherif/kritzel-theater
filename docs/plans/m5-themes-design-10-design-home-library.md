@@ -307,6 +307,13 @@ format, no new dependency, no AI spend. VCS writes as the batch pipeline describ
   architecture's section 8, the design system (sections 9, 10 and 12), `TASKS.md` and `docs/log.md` updated.
 - Intent: push `feat/design-home-library`, run `goldens.yml` on it for the new goldens (home's and the library's),
   commit them, open the pull request. No merge by this session.
+- Pushed (`2da64e70`, then `f1f6b49c`). `goldens.yml` run 52770634127 wrote the goldens but three grown-ups' screens
+  did not read back the same: that look's graphite is chosen "at random" per visit, and the screen goldens' visit
+  log was not seeded. Seeded (`screen_golden.dart`); run 52772203692 green. Its artifact `look-goldens` committed:
+  49 new goldens (home's 6, the library's 43) and 15 changed ones, each looked at: the four `comp_icons_common_*`
+  (the new `date` icon), the five `comp_finding_*` (the search mark at its own size, not stretched), the five
+  `comp_tabs_*` (tabs as wide as their names need) and `comp_surfaces_teens_tablet`.
+- Intent: push the goldens and open the pull request; hand back with the run ids. No merge by this session.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
