@@ -495,3 +495,7 @@ check is the coordinator's; how the voices sound is the owner's ear.
   `origin/main` moved to 5672425c meanwhile (docs only: CLAUDE.md's no-migrations rule, plan
   `figure-light-owned-by-lighting`); the branch merges cleanly, so no merge. Intent: push `refactor/stage-ports` to
   `origin` (GitHub AlSherif/kritzel-theater) and open a PR to `main`; the coordinator watches CI and merges.
+- Pushed `refactor/stage-ports` at 9c1a3f6a; PR #284 (https://github.com/AlSherif/kritzel-theater/pull/284), body
+  from `pr-summary`. CI runs on that head: Platform 52658671626, CI 52658671650, CLA 52658671742. Handed back to the
+  coordinator (it watches CI and merges); this note is committed locally only, not pushed (a push would rerun CI).
+  PR 2 (`spike/web-stage`) is the next run's, from `main` after #284 merges.
