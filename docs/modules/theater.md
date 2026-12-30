@@ -22,8 +22,12 @@ and its value types, `TheaterClips`, `StageSound`, `StagePlayback`, `stageSoundP
 and `StageDetail`, exported from the five stage parts, never `performance`. Only code outside `lib/features` imports
 it (`rootEntries` in `architecture-rules.json`); modules use `theater.dart`, which also exports the sound port. The
 stage parts (`stage`, `lighting`, `effects`, `looks`, `weather`) import other modules only through their model entries
-(`stories_model.dart`, `audio_model.dart`, the pure `resources.dart`), so the entry's compile closure (182 files) holds
-no widget, provider or adapter of another module; `test/architecture/stage_closure_guard_test.dart` checks it.
+(`stories_model.dart`, `audio_model.dart`, the pure `resources.dart`), so the entry's compile closure (234 files since
+plan [module-model-entries](../plans/m5-single-module-model-entries.md), which added `drawings`' pure model to
+`stories_model.dart`'s closure; 182 before) holds no widget, provider or adapter of another module;
+`test/architecture/stage_closure_guard_test.dart` checks it. The part `stage` has a model entry
+`stage/stage_model.dart` (`TheaterClips`) for `performance`'s `domain/`, which reaches `stories` and `audio` through
+their model entries too, so every `domain/` file of the theater is pure as compiled.
 
 ## Structure (level 2)
 Refines the `theater` block of the level-1 view ([architecture §5](../architecture/architecture.md#5-building-block-view)).

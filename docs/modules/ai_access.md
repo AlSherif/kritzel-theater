@@ -371,7 +371,11 @@ plan [kritzel-ai-provider](../plans/m5-easy-ai-access-content-safety-6-kritzel-a
 [subscription](../plans/m5-easy-ai-access-content-safety-7-subscription.md); checked by
 `scripts/check_boundaries.py` along `parts.ai_access` in `architecture-rules.json`), each a folder with its own layers
 and an entry `<part>/<part>.dart`; other modules still use only `ai_access.dart`. Plan language-check gave `safety`
-its word check, with `data/` (the lists' and fine words' stores) and `presentation/` (their providers).
+its word check, with `data/` (the lists' and fine words' stores) and `presentation/` (their providers). `safety` also
+has a model entry, `safety/safety_model.dart` (plan [module-model-entries](../plans/m5-single-module-model-entries.md)):
+the audiences, their rules and the word check without the providers, which the gateway's `domain/` files import
+(`AiAudience`, `AudienceRules`, `AudienceSetting`, `FixedAudience`, `WordCheck`, `WordLists`, `WordListSource`,
+`FineWords`), so their whole compile closure is pure Dart.
 
 **Store-only parts:** `kritzel_ai` and `purchases` are reached only through the module's **store entry**
 `lib/features/ai_access/ai_access_store.dart` (`aiAccessStoreOverrides()`), which only `lib/app/store_wiring.dart`
