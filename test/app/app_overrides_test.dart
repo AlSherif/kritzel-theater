@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart' show visitLibrary;
+import 'package:kritzel_theater/app/made_together_wiring.dart'
+    show openMadeTogetherPage;
 import 'package:kritzel_theater/app/one_tap_wiring.dart'
     show pickPicturesForOneTap, pickStageSetForOneTap;
 import 'package:kritzel_theater/app/look_sound_wiring.dart'
@@ -73,6 +75,11 @@ void main() {
     expect(container.read(storyInOneTapProvider), isNull);
     expect(container.read(stageSetOneTapProvider), isNull);
     expect(container.read(pickForOneTapProvider), isNull);
+    // No "Made together": no row on the things' pages, "Play again" alone after a show.
+    expect(container.read(drawingsMadeTogetherProvider), isNull);
+    expect(container.read(storiesMadeTogetherProvider), isNull);
+    expect(container.read(showEndDoorsProvider).edit, isNull);
+    expect(container.read(showEndDoorsProvider).madeTogether, isNull);
     for (final usage in [
       container.read(resourceUsageProvider),
       container.read(stageSetUsageProvider),
@@ -107,6 +114,13 @@ void main() {
         same(pickPicturesForOneTap));
     expect(container.read(pickForOneTapProvider)?.stageSet,
         same(pickStageSetForOneTap));
+    // "Made together": one door for the things' pages, and the end of a show's ways on.
+    expect(container.read(drawingsMadeTogetherProvider),
+        same(openMadeTogetherPage));
+    expect(container.read(storiesMadeTogetherProvider),
+        same(openMadeTogetherPage));
+    expect(container.read(showEndDoorsProvider).edit, isNotNull);
+    expect(container.read(showEndDoorsProvider).madeTogether, isNotNull);
     expect(container.read(resourceUsageProvider), same(answer));
     expect(container.read(stageSetUsageProvider), same(answer));
     expect(container.read(recordingUsageProvider), same(answer));

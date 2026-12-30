@@ -143,11 +143,14 @@ export 'library/presentation/item_links.dart'
         OpenItem,
         StoryInOneTap,
         drawingsItemLinksProvider,
+        drawingsMadeTogetherProvider,
         storyInOneTapProvider;
 export 'library_tabs/presentation/figures_tab.dart' show FiguresTab, openFigure;
 export 'library_tabs/presentation/images_tab.dart' show ImagesTab;
 export 'library_tabs/presentation/picture_page.dart'
     show PictureDoors, PicturePage, openPicture;
+export 'library_tabs/presentation/picture_flows.dart'
+    show cutFiguresOf, findPartsOf;
 export 'library/presentation/picture_preview.dart' show PicturePreview;
 export 'library/presentation/new_marks.dart'
     show NewMark, markOpened, newSinceProvider, openedItemsProvider;

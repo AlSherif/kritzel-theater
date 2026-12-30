@@ -32,6 +32,7 @@ import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/made_together.dart';
 import '../../../support/real_io.dart';
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
@@ -89,6 +90,10 @@ void main() {
 
   /// A page a link opens: the tests see which thing it shows.
   Future<void> open(BuildContext context, ResourceRef item) {
+    // A story opens in its review, as the app opens a draft's page.
+    if (item.kind == ResourceKind.story) {
+      return openStoryReviewOf(context, item);
+    }
     opened.add(item);
     return Navigator.of(context).push(MaterialPageRoute<void>(
         settings: ItemLinks.routeOf(item),
@@ -263,6 +268,8 @@ void main() {
 
         await tapBelow(tester, 'oneTapGo');
         await h.settle(tester);
+        // The run ends on "Made together"; the review is one tap away.
+        await openStoryFromChain(tester, h.settle);
         expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
         // Nothing was looked at or cut again; the second picture got its parts.
         expect(chain.hints, isEmpty);
@@ -302,7 +309,12 @@ void main() {
       await h.settle(tester);
       await tapBelow(tester, 'oneTapGo');
       await h.settle(tester);
+      // The run ends on "Made together"; the review is one tap away.
+      await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+      // Back from the review to "Made together", and from there to where the run started.
+      await tester.tap(find.byType(BackButton));
+      await h.settle(tester);
       await tester.tap(find.byType(BackButton));
       await h.settle(tester);
       final set = (await tester.runAsync(h.stageSets.stageSets))!.single;
@@ -333,6 +345,8 @@ void main() {
 
       await tapBelow(tester, 'oneTapGo');
       await h.settle(tester);
+      // The run ends on "Made together"; the review is one tap away.
+      await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       expect(chain.hints, isEmpty);
       expect((await tester.runAsync(h.stageSets.stageSets))!, hasLength(1));
@@ -376,6 +390,8 @@ void main() {
         isFalse);
     await tapBelow(tester, 'oneTapGo');
     await h.settle(tester);
+    // The run ends on "Made together"; the review is one tap away.
+    await openStoryFromChain(tester, h.settle);
     expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
     expect(author.changes, isEmpty, reason: 'no repair without the switch');
     final story = (await stored(tester)).single;
@@ -472,6 +488,8 @@ void main() {
     await h.settle(tester);
     await tapBelow(tester, 'oneTapGo');
     await h.settle(tester);
+    // The run ends on "Made together"; the review is one tap away.
+    await openStoryFromChain(tester, h.settle);
     expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
     final missing = 'reviewEveryoneMissing-${figures[1].id.value}';
     await tester.scrollUntilVisible(find.byKey(ValueKey(missing)), 100,

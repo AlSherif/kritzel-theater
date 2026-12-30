@@ -270,6 +270,7 @@ class LibraryTabHarness {
       {String? locale,
       double textScale = 1,
       List<Override> extra = const [],
+      List<NavigatorObserver> observers = const [],
       ResourceUsage figureUsage = const NoResourceUsage(),
       ResourceUsage stageSetUsage = const NoResourceUsage()}) async {
     tester.view.physicalSize = size;
@@ -286,6 +287,7 @@ class LibraryTabHarness {
         locale: locale == null ? null : Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        navigatorObservers: observers,
         builder: textScale == 1
             ? null
             : (context, child) => MediaQuery(

@@ -144,7 +144,10 @@ final class MadeTogether {
           _stageSets.changes,
           _stories.changes,
         ]) {
-          subscriptions.add(source.listen((_) => controller.add(null)));
+          // A library that can't be read says so where it is read; here it only has no
+          // changes to report.
+          subscriptions.add(source.listen((_) => controller.add(null),
+              onError: (Object _) {}));
         }
       },
       onCancel: () async {

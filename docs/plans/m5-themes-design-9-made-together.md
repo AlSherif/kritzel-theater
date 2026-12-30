@@ -181,6 +181,48 @@ describes. Blocking questions: none.
   - **"Carry on" counts figures, stage set and story as open steps, not parts or voices:** nearly every picture lacks
     recorded voices, so the button would never leave home otherwise. A draft wins; then the newest of the last 20
     scanned pictures.
+- T2 done: the page `MadeTogetherScreen` (`stories/one_tap/presentation/made_together_screen.dart`), its row on the
+  four things' pages, the end of a one-tap run and the end of a show; widget tests at phone and tablet sizes, portrait
+  and landscape, in English and German, at text scale 1.0 and 2.0 (`made_together_screen_test.dart` 30 tests,
+  `test/features/stories/made_together_rows_test.dart` 18, `show_end_doors_test.dart` 6, the end of a show in
+  `theater_screen_test.dart`, the wiring in `test/app/made_together_wiring_test.dart` and `app_overrides_test.dart`).
+  Adjustments and decisions:
+  - **Deviation from decision 7 (for the owner):** a done row shows its things as small tiles, each opening its page,
+    and a row with one thing opens that thing; it does not jump to a library tab with a "from this picture" filter.
+    Only the Figures tab has such a view as built, and a tab opened from a page would be a second library on top.
+  - **The doors are providers, one per module** (as plan 8's): `drawingsMadeTogetherProvider`,
+    `storiesMadeTogetherProvider` (in `stage_sets`, the part every page of `stories` may use) and
+    `showEndDoorsProvider` (`theater/performance`), filled in the new `lib/app/made_together_wiring.dart`
+    (`openMadeTogetherPage`, part of `appOverrides()`); unwired, no page has the row and a show ends with "Play
+    again" alone. `architecture-rules.json` is unchanged. The row itself (`MadeTogetherLink`) is in
+    `lib/core/widgets`, as `LinkTile` is.
+  - **The page's route is named like a thing's page** (`item/madeTogether/<kind>/<id>`), so it is returned to
+    instead of opened twice.
+  - **Two openers exported from `drawings`** (`cutFiguresOf`, `findPartsOf` in
+    `library_tabs/presentation/picture_flows.dart`): the existing review and find-parts screens had no exported way
+    in from another module. "Make a stage set" uses `makeStageSetFromImages(showPage: false)`, "Record voices" the
+    story editor (`StoryEditing`).
+  - **"Story in one tap" on the page** is offered only where the app's doors offer it (not on a trip from the story
+    maker, not while a run goes on); a run started from the page comes back to it (`OneTapScreen.returnsToChain`).
+  - **The end of a one-tap run:** after done, "Stop" and a stage set that couldn't be made the screen is replaced by
+    "Made together" of the run's first picture (a run from an idea or on a stage set: of the story it wrote); a
+    stopped or failed run says so in a note on the way. **After a writing problem the screen stays** (deviation):
+    only it offers "try again" on the same stage set, "Show where" and "Show anyway"; it has a "Made together"
+    button beside "Done". When the family is on a page a row opened, nothing moves under it (as plan 8 left it).
+    This settles plan 8's follow-up in `TASKS.md`.
+  - **The end of a show:** `TheaterScreen.endActions` (`ShowEndAction`); "Edit" and "Made together" only for a stored
+    story (a draft played from its review and a stage set tried on stage have neither); each closes the theater and
+    opens its screen where the show was started. The key `replay` is kept.
+  - **A stage set's page** opens the chain of the first story that plays on it, without a story that of its first
+    picture; a stage set on paper alone that no story plays on has no row. **A figure's page** opens its picture's.
+  - **No new UI sound:** the rows use the look's existing tap sound (`StepRow`).
+  - The page builds every row (at most six) instead of a lazy list, so a search and a screen reader find a step
+    without scrolling.
+  - Existing one-tap tests that expected the review at the end of a run now open it from the story's row
+    (`test/support/made_together.dart`).
+  - **Size marks:** `lib/features/stories/stage_sets` is at 10,536 lines (mark 10,500); it was past its mark before
+    this plan (10,515), which adds the door provider and the page's row (21 lines). `stories/writing` (9,363, mark
+    9,000) is untouched. Next cut as named by review "Lights & stage" H8; no mark changed.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and

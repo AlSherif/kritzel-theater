@@ -13,6 +13,7 @@ import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../../../core/widgets/close_route.dart';
+import '../../../../core/widgets/made_together_link.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_library.dart';
 import 'item_links.dart';
@@ -294,6 +295,18 @@ class _StageSetPageState extends ConsumerState<StageSetPage> {
           Text(l10n.stageSetNoStory,
               key: const ValueKey('stageSetNoStory'),
               style: theme.textTheme.bodyLarge),
+        // The chain it belongs to (plan made-together): that of the first story listed above,
+        // which shows this stage set; without a story its first picture's. A stage set built on paper alone
+        // that no story plays on has none.
+        if (ref.watch(storiesMadeTogetherProvider) case final together?)
+          if (s.stories.firstOrNull?.user ??
+                  switch (s.pictures.firstOrNull) {
+                    final picture? =>
+                      ResourceRef(ResourceKind.drawing, picture.id.value),
+                    null => null,
+                  }
+              case final subject?)
+            MadeTogetherLink(onOpen: () => together(context, subject)),
         // Below the links (round 5): the tags sort the library, they don't lead anywhere.
         KeyedSubtree(
           key: const ValueKey('stageSetTags'),

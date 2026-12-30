@@ -1357,5 +1357,22 @@
   "oneTapNothingToStart": "Das Bild oder die Kulisse gibt es nicht mehr.",
   "oneTapOpenStory": "Geschichte öffnen",
   "oneTapDoneNote": "Die Geschichte ist geschrieben.",
-  "hintOneTapFrom": "Hier siehst du, womit die Geschichte beginnt. Wenn du magst, sag oder schreib, worum es gehen soll. Tippe auf eine Figur, um sie wegzulassen, und dann auf den großen Knopf."
+  "hintOneTapFrom": "Hier siehst du, womit die Geschichte beginnt. Wenn du magst, sag oder schreib, worum es gehen soll. Tippe auf eine Figur, um sie wegzulassen, und dann auf den großen Knopf.",
+  "madeTogether": "Zusammen entstanden",
+  "madeTogetherLine": "Was damit entstanden ist und was noch offen ist",
+  "madeTogetherGone": "Das gibt es in der Bibliothek nicht mehr.",
+  "carryOn": "Weitermachen",
+  "chainPicture": "Das Bild",
+  "chainStory": "Die Geschichte",
+  "chainParts": "Münder und Teile",
+  "chainVoices": "Eigene Stimmen",
+  "chainPartsNone": "Keine Figur braucht welche",
+  "chainAfterFigures": "Sobald Figuren ausgeschnitten sind",
+  "chainAfterStory": "Sobald es eine Geschichte gibt",
+  "chainCut": "Figuren ausschneiden",
+  "chainFindParts": "Münder und Teile finden",
+  "chainRecord": "Stimmen aufnehmen",
+  "hintMadeTogether": "Hier siehst du Schritt für Schritt, was du mit diesem Bild oder dieser Geschichte gemacht hast. Tippe auf einen fertigen Schritt, um ihn anzusehen. Ein Schritt, der noch offen ist, hat einen Knopf, der ihn erledigt.",
+  "chainPartsCount": "{count} von {total} Figuren",
+  "chainVoicesCount": "{count} von {total} Zeilen"
 }

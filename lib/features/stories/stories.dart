@@ -120,7 +120,8 @@ export 'stage_sets/presentation/item_links.dart'
         OpenItem,
         StoryOnStageSetInOneTap,
         stageSetOneTapProvider,
-        storiesItemLinksProvider;
+        storiesItemLinksProvider,
+        storiesMadeTogetherProvider;
 export 'stage_sets/presentation/show_stage.dart' show ShowStage;
 export 'stage_sets/presentation/stage_set_editor_screen.dart'
     show editStageSetDescription;
@@ -145,9 +146,13 @@ export 'stage_sets/presentation/stage_sets_tab.dart'
     show StageSetsTab, stageSetsFindProvider;
 export 'one_tap/presentation/create_story_screen.dart' show openCreateStory;
 export 'one_tap/presentation/library_doors.dart' show LibraryStoryDoors;
+export 'one_tap/domain/made_together_use_case.dart' show MadeTogether;
+export 'one_tap/presentation/made_together_screen.dart'
+    show MadeTogetherScreen, madeTogetherRouteName, openMadeTogether;
 export 'one_tap/presentation/one_tap_providers.dart'
     show
         PickForOneTap,
+        madeTogetherProvider,
         oneTapRunningProvider,
         pickForOneTapOverrides,
         pickForOneTapProvider;

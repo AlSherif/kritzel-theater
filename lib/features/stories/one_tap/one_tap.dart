@@ -47,6 +47,12 @@ export 'presentation/library_doors.dart'
         openOneTap,
         openOneTapFromPictures,
         openOneTapOnStageSet;
+export 'presentation/made_together_screen.dart'
+    show
+        MadeTogetherScreen,
+        madeTogetherRoute,
+        madeTogetherRouteName,
+        openMadeTogether;
 export 'presentation/one_tap_screen.dart' show OneTapScreen;
 export 'presentation/one_tap_providers.dart'
     show

@@ -14,6 +14,7 @@ import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../../../core/widgets/close_route.dart';
+import '../../../../core/widgets/made_together_link.dart';
 import '../../ai_scan/ai_scan.dart';
 import '../../library/library.dart';
 import '../../review/review.dart';
@@ -69,7 +70,8 @@ typedef _Picture = ({
 /// tap on one opens the figure or puts it back, "Not a figure"), its name, its day and what
 /// the AI wrote about it. What was made of it: its figures, and the stage sets and stories
 /// that use it or something cut from it (read through `ResourceUsage`, opened through
-/// `drawings`' door, ADR-0033). What you can do: "Make a stage set" first, then "Cut more";
+/// `drawings`' door, ADR-0033), and the row "Made together" (the chain, plan made-together).
+/// What you can do: "Make a stage set" first, then "Cut more";
 /// under "more" the cut-outs' edit, the AI's look (analyze, its results, find parts, cut what
 /// it found), rename, "Try on stage", "Make a story" and, last, delete behind the parent
 /// gate. It follows the library: what a flow started here made shows when the flow returns.
@@ -279,6 +281,11 @@ class _PicturePageState extends ConsumerState<PicturePage> {
                 useTile(context, links, use, 'pictureUse'),
             ],
           ),
+        // The chain from this picture to its stories, with what is still open.
+        if (ref.watch(drawingsMadeTogetherProvider) case final together?)
+          MadeTogetherLink(
+              onOpen: () => together(context,
+                  ResourceRef(ResourceKind.drawing, drawing.id.value))),
       ],
       // "Story in one tap" leads when the app wired it (plan one-tap-from-anywhere): the run
       // skips what the picture already has.
