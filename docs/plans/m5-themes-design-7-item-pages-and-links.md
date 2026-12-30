@@ -200,6 +200,43 @@ dependency, no new module dependency (`architecture-rules.json` unchanged), no A
 AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- 2026-12-30, start: executed on Fable in `../kritzel-theater-next`, branch `feat/item-pages-and-links` from
+  `origin/main` 86a4d684 (plan 6 merged as PR #276) with plan 6's two notes commits on top; the plan's baseline
+  06016929 is older (428 files of `lib/` changed since: "Lights & stage", "Story quality", plans 1 to 6), nothing
+  the plan relies on is gone. The worktree was clean; no uncommitted work of the owner's.
+- Adjustments to what plans 1 to 6 delivered (each with its reason):
+  - plan 6 already removed the tab switches' own views: `_showFigures` and `_showStageSets` set the filter
+    "From picture" and switch the tab. They go as planned; the Picture page shows the figures, stage sets and
+    stories themselves.
+  - the pages are routes (a `Scaffold` with `ItemPage` from plan 3), not sheets, so the shell can find a page that
+    is open below: every owner's opener names its route `ItemLinks.routeName(ref)` and the shell's navigator
+    observer (`ItemRoutes`, beside plan 4's `kritzelRouteObserver`) knows the open ones. Reason: Decision 3 needs
+    the stack, and a `NavigatorObserver` reads it without any rule in the shell.
+  - the three `ItemLinks` types have the planned shape with nullable doors (`ItemLinks.unwired()`: both null), so
+    a row can tell "unwired" from "wired" without calling; the providers are named per module
+    (`drawingsItemLinksProvider`, `storiesItemLinksProvider`, `soundItemLinksProvider`) because the shell and the
+    tests import several barrels side by side. `stories`' sits in the part `stage_sets` (the lowest part with
+    screens, every other part with screens may use it), `audio`'s in `recordings`.
+  - G9: only the requests about one figure send a figure's name ("Find parts", "Ask the AI again"); the scan
+    card's request sends the family's hint only (`scan_request.dart`), so it has no figure to rename and stays
+    as it is. After the rename the run reads the figure again (`reread`), so "Try again" sends the new name.
+- T1 before states, recorded as the plan asks (code read at 86a4d684):
+  - **A story whose cast figure is gone, in the theater:** the role plays as a `PlaceholderSprite`, a paper
+    silhouette in a colour made from the figure's id with the role's name on it (`theater_game.dart`, `_figure`);
+    nothing tells the family why.
+  - **The same in the story review:** the cast chip shows the role's name with an empty-picture icon as its
+    avatar (`FigureSprite` without bytes); no note, no way out.
+  - **The scan** ends where it began: scan screen → (replaced by) the figure review → (replaced by, when the AI
+    looked) the AI's results → back on the Pictures tab, without a word about what was made.
+  - **Stage set from an image** ends where it began (the Pictures tab or the AI's results) with a snack bar
+    "Stage set saved" and "Open" (exploration U28); several drafts end with a snack bar only.
+  - **Find parts** (`FindPartsScreen`) and "Find the figures" (`findFiguresIn`) pop back to where they began;
+    from a picture that was the closed action sheet, i.e. the tab.
+  - **The maker** is replaced by the story review; "Done" pops to where the maker began with a snack bar.
+- T1 done: the doors (`ItemLinks` in `drawings/library`, `stories/stage_sets`, `audio/recordings`),
+  `lib/app/item_links.dart` (`openItem`, `previewItem`, `ItemRoutes`), `appOverrides()`, the guard
+  `test/architecture/item_links_guard_test.dart`, `test/app/item_links_test.dart`, G9's "Rename the figure" with
+  its widget tests; `TASKS.md` follow-up ticked. `check_boundaries.py`: 0 violations, `parts.drawings` unchanged.
 
 ## Review
 Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as

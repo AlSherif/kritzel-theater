@@ -17,6 +17,7 @@ import '../features/themes/themes.dart'
         kritzelRouteObserver,
         lookMemoryProvider;
 import 'app_language.dart';
+import 'item_links.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
 import 'library_home_screen.dart';
@@ -62,7 +63,11 @@ class KritzelTheaterApp extends ConsumerWidget {
           // fade from one look's colours and fonts to the other's
           themeAnimationDuration: Duration.zero,
           // a screen come back to draws in again, faster (plan motion-and-sound)
-          navigatorObservers: [kritzelRouteObserver(context)],
+          // and the open pages are known, so a link returns to one below (ADR-0033)
+          navigatorObservers: [
+            kritzelRouteObserver(context),
+            ref.watch(itemRoutesProvider),
+          ],
           home: const _Home(),
         ),
       ),

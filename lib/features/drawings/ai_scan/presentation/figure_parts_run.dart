@@ -141,6 +141,27 @@ class FigurePartsRun extends ChangeNotifier {
     }
   }
 
+  /// Reads figure [index] again with [read] (it was renamed on its page after the language
+  /// check blocked its name; review "Easy AI access & content safety", G9), so "Try again"
+  /// sends it as it is now; its place in the run and its failure stay. Nothing while a request
+  /// runs, for a figure that is done or one that is gone.
+  Future<void> reread(
+      int index, Future<Figure?> Function(FigureId id) read) async {
+    final item = _items[index];
+    if (_running || item.status == PartsStatus.done) return;
+    final Figure? current;
+    try {
+      current = await read(item.figure.id);
+    } on Object {
+      return;
+    }
+    if (current == null || _running || _disposed) return;
+    _inputs.remove(index);
+    _items[index] =
+        PartsItem(current, status: item.status, failure: item.failure);
+    _changed();
+  }
+
   /// Ends the run after the running request; the figures not sent yet are marked stopped.
   void stop() {
     _stopping = true;

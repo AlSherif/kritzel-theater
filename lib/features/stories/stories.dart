@@ -104,7 +104,10 @@ export 'stage_sets/domain/stage_set_catalog.dart'
 export 'stage_sets/domain/stage_set_flats.dart' show PictureArea;
 export 'stage_sets/domain/stage_set_show.dart'
     show ShowFigure, StageSetCasting, stageSetCasting;
+export 'stage_sets/presentation/item_links.dart'
+    show ItemLinks, ItemPreview, OpenItem, storiesItemLinksProvider;
 export 'stage_sets/presentation/show_stage.dart' show ShowStage;
+export 'stage_sets/presentation/stage_set_editor_screen.dart' show openStageSet;
 export 'stage_sets/presentation/screen_chooser.dart' show showScreenChooser;
 export 'stage_sets/presentation/stage_set_canvas.dart'
     show ScreenCountBadge, StageSetCanvas;

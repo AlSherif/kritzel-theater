@@ -47,6 +47,8 @@ export 'recordings/domain/recording.dart'
     show Recording, RecordingId, RecordingKind, RecordingLimits;
 export 'recordings/domain/recording_catalog.dart' show RecordingCatalog;
 export 'recordings/domain/recording_tidier.dart' show RecordingTidier;
+export 'recordings/presentation/item_links.dart'
+    show ItemLinks, ItemPreview, OpenItem, soundItemLinksProvider;
 export 'recordings/presentation/record_sheet.dart'
     show
         RecordSheet,
