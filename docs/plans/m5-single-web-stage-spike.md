@@ -499,3 +499,5 @@ check is the coordinator's; how the voices sound is the owner's ear.
   from `pr-summary`. CI runs on that head: Platform 52658671626, CI 52658671650, CLA 52658671742. Handed back to the
   coordinator (it watches CI and merges); this note is committed locally only, not pushed (a push would rerun CI).
   PR 2 (`spike/web-stage`) is the next run's, from `main` after #284 merges.
+- PR 1 result: CI green on `9c1a3f6a`; merged by the coordinator as PR #284, merge commit `db46938c` (2026-12-30).
+  `refactor/stage-ports` deleted remotely and locally; PR 2 continues on `spike/web-stage` from `db46938c`.
