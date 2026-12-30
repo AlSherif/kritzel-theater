@@ -1306,5 +1306,8 @@
   "stageSetSceneCount": "{count, plural, =1{1 Szene} other{{count} Szenen}}",
   "stageSetPlay": "Abspielen",
   "stageSetTryOthers": "Mit anderen Figuren ausprobieren",
-  "stageSetNoStory": "Hier spielt noch keine Geschichte."
+  "stageSetNoStory": "Hier spielt noch keine Geschichte.",
+  "storyPageTitle": "Geschichte",
+  "soundPageTitle": "Aufnahme",
+  "soundUsedNowhere": "Noch in keiner Geschichte."
 }

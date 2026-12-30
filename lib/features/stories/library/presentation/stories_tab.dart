@@ -5,7 +5,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
-import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,15 +21,11 @@ import '../domain/story_fields.dart';
 import '../domain/story_library.dart';
 import '../domain/story_versions.dart';
 import 'story_audience_chip.dart';
+import 'story_page.dart';
 import 'story_editing.dart';
 import 'report_story.dart';
 import 'story_providers.dart';
 import 'story_stage.dart';
-
-/// Opens story [story] somewhere else (wired by the app: the writer's review, "Make a new story
-/// from this").
-/// Completes when what it opened is closed again (the tab opens one thing at a time).
-typedef OpenStory = Future<void> Function(BuildContext context, StoryId story);
 
 /// The Stories tab's query, kept for the app run (ADR-0032).
 final storiesFindProvider = findProvider();
@@ -71,7 +66,7 @@ FindLabels storyFindLabels(AppLocalizations l10n,
           StoryFind.sample => l10n.storiesFilterSamples,
           _ => l10n.findStateFinished,
         },
-      StoryFind.language => _languageName(l10n, id),
+      StoryFind.language => storyLanguageName(l10n, id),
       StoryFind.madeHow => switch (id) {
           StoryFind.fromPicture => l10n.findBasePicture,
           StoryFind.idea => l10n.findHowIdea,
@@ -133,8 +128,9 @@ enum _VersionAction { open, edit, makeNewFrom, translate, delete }
 /// 3"), a badge with the chain's languages when it has more than one, and "Versions", a sheet
 /// listing every version with its number, language, date and marks, each with the card's
 /// actions; a search or a filter lists every story by itself (the filter "Newest version only"
-/// keeps the others out). Tapping a story or its round "Play" button
-/// plays it in its own language (in the theater, through [StoryStage]); tapping a draft opens it in the review ([onOpenDraft]).
+/// keeps the others out). Tapping a story opens its page ([StoryPage], plan
+/// item-pages-and-links); its round "Play" button plays it in its own language (in the
+/// theater, through [StoryStage]); tapping a draft opens it in the review ([onOpenDraft]).
 /// Every card offers "Edit" (the story editor, through [StoryEditing]; plan record-in-place) and
 /// a menu with "Make a new story from this" ([onMakeNewFrom]) and "Translate into …"
 /// ([onTranslate]); deleting is behind the
@@ -286,7 +282,17 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
       createdAt: story.createdAt,
       updatedAt: story.updatedAt);
 
-  Future<void> _open(StorySummary story) {
+  /// A tap on a story's card: its page ([StoryPage], plan item-pages-and-links); a draft's
+  /// page is its review ([StoriesTab.onOpenDraft]).
+  Future<void> _open(StorySummary story) => _once(() => openStory(
+      context, story.id,
+      doors: StoryDoors(
+          onOpenDraft: widget.onOpenDraft,
+          onMakeNewFrom: widget.onMakeNewFrom,
+          onTranslate: widget.onTranslate)));
+
+  /// The round "Play" button and a version's "Play": the show, or a draft's review.
+  Future<void> _play(StorySummary story) {
     final open = widget.onOpenDraft;
     return _once(story.isDraft && open != null
         ? () => open(context, story.id)
@@ -349,7 +355,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
   Future<void> _act(StorySummary story, _VersionAction action) async {
     switch (action) {
       case _VersionAction.open:
-        await _open(story);
+        await _play(story);
       case _VersionAction.edit:
         await _once(
             () => ref.read(storyEditingProvider).edit(context, story.id));
@@ -481,7 +487,8 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
         // A long press starts picking, with this story.
         onLongPress:
             picked != null ? null : () => setState(() => _picked = [story.id]),
-        onOpen: () => _act(story, _VersionAction.open),
+        onOpen: () => _open(story),
+        onPlay: () => _act(story, _VersionAction.open),
         onDelete: () => _act(story, _VersionAction.delete),
         onEdit: story.problem == null
             ? () => _act(story, _VersionAction.edit)
@@ -627,6 +634,7 @@ class _StoryCard extends StatelessWidget {
   const _StoryCard(
       {required this.story,
       required this.onOpen,
+      required this.onPlay,
       required this.onDelete,
       this.onEdit,
       this.onMakeNewFrom,
@@ -648,7 +656,12 @@ class _StoryCard extends StatelessWidget {
 
   /// "Report this" (plan language-check).
   final VoidCallback? onReport;
+
+  /// A tap on the card: the story's page.
   final VoidCallback onOpen;
+
+  /// The round "Play" button.
+  final VoidCallback onPlay;
   final VoidCallback onDelete;
   final VoidCallback? onEdit;
   final VoidCallback? onMakeNewFrom;
@@ -691,7 +704,7 @@ class _StoryCard extends StatelessWidget {
             Expanded(
               child: Stack(children: [
                 Positioned.fill(
-                  child: _SourcePicture(
+                  child: StoryPicture(
                       key: ValueKey('storyPicture-$id'),
                       source: story.sources.firstOrNull),
                 ),
@@ -720,8 +733,9 @@ class _StoryCard extends StatelessWidget {
                       )
                     else if (languages case final all?)
                       Semantics(
-                        label: l10n.storyLanguages(
-                            all.map((l) => _languageName(l10n, l)).join(', ')),
+                        label: l10n.storyLanguages(all
+                            .map((l) => storyLanguageName(l10n, l))
+                            .join(', ')),
                         excludeSemantics: true,
                         child: Chip(
                           key: ValueKey('storyLanguages-$id'),
@@ -788,7 +802,7 @@ class _StoryCard extends StatelessWidget {
                               iconSize: 40,
                               constraints: const BoxConstraints(
                                   minWidth: 64, minHeight: 64),
-                              onPressed: onOpen,
+                              onPressed: onPlay,
                               icon: const Icon(Icons.play_arrow),
                             ),
                           ),
@@ -855,76 +869,6 @@ class _StoryCard extends StatelessWidget {
   }
 }
 
-/// The story's first source picture as the library shows it, or paper when it has none or the
-/// picture is gone.
-class _SourcePicture extends ConsumerStatefulWidget {
-  const _SourcePicture({super.key, required this.source});
-
-  final DrawingRef? source;
-
-  @override
-  ConsumerState<_SourcePicture> createState() => _SourcePictureState();
-}
-
-class _SourcePictureState extends ConsumerState<_SourcePicture> {
-  late Future<Drawing?> _drawing = _find();
-
-  Future<Drawing?> _find() async {
-    final source = widget.source;
-    if (source == null) return null;
-    try {
-      return await ref
-          .read(figureCatalogProvider)
-          .drawing(DrawingId(source.id));
-    } catch (_) {
-      return null;
-    }
-  }
-
-  @override
-  void didUpdateWidget(_SourcePicture old) {
-    super.didUpdateWidget(old);
-    if (old.source != widget.source) _drawing = _find();
-  }
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<Drawing?>(
-        future: _drawing,
-        builder: (context, snapshot) => switch (snapshot.data) {
-          final drawing? => DrawingThumbnail(drawing: drawing),
-          null => const _Paper(),
-        },
-      );
-}
-
-/// The paper placeholder of a story without a picture.
-class _Paper extends StatelessWidget {
-  const _Paper();
-
-  @override
-  Widget build(BuildContext context) => Card(
-        key: const ValueKey('storyPaper'),
-        color: const Color(0xFFFFF8E7),
-        child: Center(
-          child: Icon(Icons.auto_stories,
-              size: 48, color: Theme.of(context).colorScheme.primary),
-        ),
-      );
-}
-
-/// The language [tag]'s name ("German", "English"), or the tag itself.
-String _languageName(AppLocalizations l10n, String tag) => switch (tag) {
-      'de' => l10n.storyLanguageGerman,
-      'en' => l10n.storyLanguageEnglish,
-      _ => tag.toUpperCase(),
-    };
-
-/// "Translate into English" / "Ins Deutsche übersetzen" for a story in [language].
-String _translateLabel(AppLocalizations l10n, String language) =>
-    translationTargetOf(language) == 'de'
-        ? l10n.translateIntoGerman
-        : l10n.translateIntoEnglish;
-
 /// A story's menu (key `storyMenu-<id>`): "Make a new story from this", "Translate into …" and
 /// "Report this" (plan language-check).
 class _StoryMenu extends StatelessWidget {
@@ -970,7 +914,7 @@ class _StoryMenu extends StatelessWidget {
             child: ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.translate),
-              title: Text(_translateLabel(l10n, language)),
+              title: Text(storyTranslateLabel(l10n, language)),
             ),
           ),
         if (onReport case final report?)
@@ -1101,7 +1045,7 @@ class _VersionsSheet extends StatelessWidget {
                           IconButton(
                             key: ValueKey(
                                 'storyVersionTranslate-${story.id.value}'),
-                            tooltip: _translateLabel(l10n, story.language),
+                            tooltip: storyTranslateLabel(l10n, story.language),
                             constraints: const BoxConstraints(
                                 minWidth: 56, minHeight: 56),
                             icon: const Icon(Icons.translate),

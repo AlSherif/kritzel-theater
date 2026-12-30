@@ -152,7 +152,7 @@ export 'library/presentation/library_find.dart'
 export 'library_tabs/presentation/figure_find_labels.dart'
     show figureFindLabels, pictureLabelsOf, tagSpelling;
 export 'library/presentation/role_tiles.dart' show ChoiceTile, roleLabel;
-export 'library/presentation/tag_editor.dart' show TagEditor;
+export 'library/presentation/tag_editor.dart' show TagEditor, TagEditorState;
 export 'scanning/presentation/scan_screen.dart' show ScanScreen;
 export 'scanning/presentation/find_figures_step.dart' show findFiguresIn;
 export 'scanning/presentation/paper_crop_screen.dart' show askPaperCorners;

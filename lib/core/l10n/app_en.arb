@@ -2616,5 +2616,11 @@
   "stageSetTryOthers": "Try with other figures",
   "@stageSetTryOthers": {"description": "The stage set's page: opens Try on stage with this stage set, to choose other figures."},
   "stageSetNoStory": "No story plays here yet.",
-  "@stageSetNoStory": {"description": "The stage set's page: no story uses it yet."}
+  "@stageSetNoStory": {"description": "The stage set's page: no story uses it yet."},
+  "storyPageTitle": "Story",
+  "@storyPageTitle": {"description": "The story's page: its title in the app bar."},
+  "soundPageTitle": "Sound",
+  "@soundPageTitle": {"description": "The sound's page: its title in the app bar."},
+  "soundUsedNowhere": "Not in a story yet.",
+  "@soundUsedNowhere": {"description": "The sound's page: no story uses it yet."}
 }

@@ -29,10 +29,12 @@ class TagEditor extends StatefulWidget {
   final Future<List<String>> Function(List<String> tags) onChanged;
 
   @override
-  State<TagEditor> createState() => _TagEditorState();
+  State<TagEditor> createState() => TagEditorState();
 }
 
-class _TagEditorState extends State<TagEditor> {
+/// [TagEditor]'s state; a page that goes on to another screen while it stays open [commit]s
+/// first.
+class TagEditorState extends State<TagEditor> {
   late List<String> _tags = widget.tags;
 
   /// The tags as last stored (shown again if a write fails).
@@ -83,6 +85,10 @@ class _TagEditorState extends State<TagEditor> {
     _controller.clear();
     await _write([..._tags, text]);
   }
+
+  /// Adds a tag that is typed but not added yet, as closing does; completes once it is
+  /// stored. For a screen that stays open under the next one (a page that opens an editor).
+  Future<void> commit() => _add(_controller.text);
 
   List<String> _suggested() {
     final own = {for (final tag in _tags) tagKey(tag)};

@@ -1106,8 +1106,10 @@ final class _UsedChoice {
 }
 
 /// Opens the stage set [id] in its editor with its description shown (plan language-check:
-/// "Change the stage set" from the language check's fixes); nothing when it is gone.
-Future<void> openStageSet(BuildContext context, StageSetId id) async {
+/// "Change the stage set" from the language check's fixes); nothing when it is gone. The
+/// stage set's page is `openStageSet`'s.
+Future<void> editStageSetDescription(
+    BuildContext context, StageSetId id) async {
   final library = ProviderScope.containerOf(context, listen: false)
       .read(stageSetLibraryProvider);
   final set = await library.stageSet(id);

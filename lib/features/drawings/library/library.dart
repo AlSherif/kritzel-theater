@@ -113,4 +113,4 @@ export 'presentation/leave_unreviewed.dart' show askToLeaveUnreviewed;
 export 'presentation/orientation_choice.dart' show OrientationChoice;
 export 'presentation/role_tiles.dart'
     show DefaultRoleTiles, roleIcon, roleLabel;
-export 'presentation/tag_editor.dart' show TagEditor;
+export 'presentation/tag_editor.dart' show TagEditor, TagEditorState;

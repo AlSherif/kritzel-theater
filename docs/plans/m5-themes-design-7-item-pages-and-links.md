@@ -259,6 +259,26 @@ AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking q
     keeps its own of the same shape.
   Checks: `flutter analyze` clean; `flutter test test/features/drawings test/app test/features/themes
   test/architecture` green after the adaptations (the image menu's tests reach their actions under "more").
+- T3 done: the Stage set page (`stage_set_page.dart`: `openStageSet`, `StageSetDoors`, `StageSetPreview`) in
+  place of the tab's action sheet, the Story page (`story_page.dart`: `openStory`, `StoryDoors`, `StoryPage`,
+  `StoryMadeFrom`, `StoryPreview`), "Made from" in the story review, the Sound page (`sound_page.dart`:
+  `openSound`), and every kind in the shell's `openItem` and `previewItem`. Decisions and deviations:
+  - the Stage set page: "Make a story" first (on a trip "Add to my story", which then leads back to the
+    library, where the trip's bar is), one "Play" for every stage set (it was "Play through", for several scenes
+    only) with "Try with other figures" beside it and "Edit"; describe, duplicate, rename and delete under
+    "more"; rows "Made from" (the pictures of its plates and figures), "Figures" and "Stories", the tags below;
+  - the language check's "Change the stage set" keeps opening the editor at the description: that opener is
+    `editStageSetDescription` now, `openStageSet` is the page's;
+  - a story's card opens its page; the round "Play" button still plays; a draft's page is its review (the
+    tab's and the shell's `openStory` both go there), which shows "Made from" as well. The card's key stays
+    `playStory-<id>` (tests and device tests name it); `playStoryButton-<id>` is the round button;
+  - a sound's card opens its page (a tap did nothing before): "Listen" first, rename and tags, "Used in" as
+    links to the stories;
+  - `TagEditor` got `commit()`: a page stays open under the editor it opens, so a typed tag is stored before
+    (the sheet stored it when it closed).
+  Checks: `flutter analyze` clean; `flutter test test/features/stories test/features/audio test/app
+  test/architecture` green after the adaptations (new: `test/features/stories/item_pages_test.dart`, the sound
+  page's tests in `sounds_tab_test.dart`).
 
 ## Review
 Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as

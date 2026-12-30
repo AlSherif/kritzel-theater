@@ -87,6 +87,20 @@ drawings.PictureDoors pictureDoors(stories.LibraryStoryDoors doors) =>
         onMakeStageSetDrafts: stories.makeStageSetDrafts,
         onMakeStory: doors.withPictures);
 
+/// The doors of a stage set's page: the same ones the Stage sets tab gets.
+stories.StageSetDoors stageSetDoors(stories.LibraryStoryDoors doors) =>
+    stories.StageSetDoors(
+        onTry: tryStageSet,
+        onMakeStory: doors.onStageSet,
+        addToStory: doors.addToStory);
+
+/// The doors of a story's page: the same ones the Stories tab gets.
+stories.StoryDoors storyDoors(stories.LibraryStoryDoors doors) =>
+    stories.StoryDoors(
+        onOpenDraft: doors.openDraft,
+        onMakeNewFrom: doors.makeNewFrom,
+        onTranslate: doors.translate);
+
 /// The thing whose page shows [item]: a plate's is its figure page, a screen's its stage
 /// set's (a screen's reference is `<stageSetId>/<screenId>`).
 ResourceRef pageOf(ResourceRef item) => switch (item.kind) {
@@ -116,9 +130,15 @@ Future<void> openItem(BuildContext context, ResourceRef item) async {
     case ResourceKind.figure:
       await drawings.openFigure(context, drawings.FigureId(page.id));
     case ResourceKind.stageSet:
-      await stories.openStageSet(context, stories.StageSetId(page.id));
+      await stories.openStageSet(context, stories.StageSetId(page.id),
+          doors: stageSetDoors(doors));
+    case ResourceKind.story:
+      await stories.openStory(context, stories.StoryId(page.id),
+          doors: storyDoors(doors));
+    case ResourceKind.recording:
+      await audio.openSound(context, audio.RecordingId(page.id));
     default:
-      // No page of its own yet.
+      // A kind this version doesn't know (ADR-0026): nothing to open.
       break;
   }
 }
@@ -133,6 +153,11 @@ Widget previewItem(ResourceRef item, {double size = 72}) {
         drawings.PicturePreview(picture: drawings.DrawingId(page.id)),
       ResourceKind.figure =>
         drawings.FigureSprite(figure: drawings.FigureId(page.id)),
+      ResourceKind.stageSet =>
+        stories.StageSetPreview(stageSet: stories.StageSetId(page.id)),
+      ResourceKind.story =>
+        stories.StoryPreview(story: stories.StoryId(page.id)),
+      ResourceKind.recording => const Icon(Icons.mic),
       _ => const SizedBox.shrink(),
     },
   );

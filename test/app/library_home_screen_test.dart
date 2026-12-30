@@ -326,11 +326,13 @@ void main() {
       expect(find.byKey(const ValueKey('tripAdded')), findsOneWidget);
       expect(find.byKey(const ValueKey('tripBar')), findsOneWidget);
 
-      // Stage sets: the sheet's "Add to my story".
+      // Stage sets: the page's "Add to my story", which leads back to the library.
       await h.tapKey(tester, 'libraryTab-stageSets');
       await h.tapKey(tester, 'stageSet-garden');
-      expect(find.text(l10n.tripAddToStory), findsOneWidget);
+      expect(actionLabel(tester, 'stageSetMakeStory'), l10n.tripAddToStory);
       await h.tapKey(tester, 'stageSetMakeStory');
+      expect(find.byKey(const ValueKey('stageSetPage')), findsNothing);
+      expect(find.byKey(const ValueKey('tripBar')), findsOneWidget);
 
       // No door that would start a second story.
       await h.tapKey(tester, 'libraryTab-stories');

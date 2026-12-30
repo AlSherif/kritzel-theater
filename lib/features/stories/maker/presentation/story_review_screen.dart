@@ -489,6 +489,12 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
                       ],
                     ),
                   ],
+                  // What it was made from, as links to those things' pages (plan
+                  // item-pages-and-links): the review is a draft's page.
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: StoryMadeFrom(story: story),
+                  ),
                   if (_c.outline.isNotEmpty) ...[
                     writingHeading(context, l10n.reviewOutline),
                     for (final (i, entry) in _c.outline.indexed)
