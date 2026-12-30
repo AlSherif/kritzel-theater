@@ -26,7 +26,7 @@ bool lookIsStill(BuildContext context) =>
 
 /// Gives a route's content the look of the place it was opened from (the parents' area keeps
 /// its look in its sheets and dialogs).
-Widget _inLook(KritzelLook look, double scale, Widget child) => LookScope(
+Widget inLook(KritzelLook look, double scale, Widget child) => LookScope(
     look: look,
     themed: true,
     child: ComponentScale(scale: scale, child: child));
@@ -40,7 +40,7 @@ Future<T?> showPaperSheet<T>(BuildContext context,
   final look = KritzelThemeScope.of(context);
   final scale = componentScaleOf(context);
   final still = lookIsStill(context);
-  Widget content(BuildContext context) => _inLook(
+  Widget content(BuildContext context) => inLook(
       look,
       scale,
       Material(
@@ -105,7 +105,7 @@ Future<T?> showPaperDialog<T>(BuildContext context,
     context: context,
     barrierDismissible: barrierDismissible,
     animationStyle: lookIsStill(context) ? AnimationStyle.noAnimation : null,
-    builder: (context) => _inLook(look, scale, Builder(builder: builder)),
+    builder: (context) => inLook(look, scale, Builder(builder: builder)),
   );
 }
 
@@ -141,24 +141,28 @@ class PaperDialog extends StatelessWidget {
           constraints: BoxConstraints(maxWidth: 480 * math.min(k, 1.4)),
           child: look.shapes.surface(
             SurfaceKind.dialog,
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                    header: true,
-                    label: title,
-                    excludeSemantics: true,
-                    child: WrittenText(title, size: WrittenSize.title)),
-                if (body != null) ...[
-                  SizedBox(height: 10 * k),
-                  Flexible(child: SingleChildScrollView(child: body)),
+            // On a short screen (a phone held sideways, a large text size) the whole dialog
+            // scrolls: its actions in a column can be higher than the screen.
+            SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                      header: true,
+                      label: title,
+                      excludeSemantics: true,
+                      child: WrittenText(title, size: WrittenSize.title)),
+                  if (body != null) ...[
+                    SizedBox(height: 10 * k),
+                    body!,
+                  ],
+                  if (actions.isNotEmpty) ...[
+                    SizedBox(height: 16 * k),
+                    ActionsRowOrColumn(actions: actions),
+                  ],
                 ],
-                if (actions.isNotEmpty) ...[
-                  SizedBox(height: 16 * k),
-                  ActionsRowOrColumn(actions: actions),
-                ],
-              ],
+              ),
             ),
           ),
         ),

@@ -9,7 +9,6 @@ import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
 import '../domain/stage_set.dart';
@@ -496,7 +495,10 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
           [for (final id in ids) ResourceRef(ResourceKind.stageSet, id.value)],
           failOnUnknown: true);
     } on UsageUnknown {
-      if (mounted) showUsageUnknown(context);
+      if (mounted) {
+        showNote(context, AppLocalizations.of(context).usageUnknown,
+            key: const ValueKey('usageUnknown'));
+      }
       return;
     }
     if (!mounted) return;

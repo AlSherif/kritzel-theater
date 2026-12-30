@@ -205,7 +205,7 @@ class _SoundPageState extends ConsumerState<SoundPage> {
                       ValueKey('soundUse-${use.user.kind.name}-${use.user.id}'),
                   title: use.title ?? l10n.storyUnnamed,
                   picture: links.preview?.call(use.user),
-                  icon: Icons.auto_stories,
+                  placeholder: const DrawnIcon(KIcons.stories, size: 36),
                   onOpen: switch (links.open) {
                     final open? => () => open(context, use.user),
                     null => null,

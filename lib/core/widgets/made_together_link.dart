@@ -2,6 +2,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'glyph.dart';
+
 import '../l10n/app_localizations.dart';
 
 /// The row "Made together" on a thing's page (ADR-0033, decision 5; plan made-together): it
@@ -31,8 +33,7 @@ class MadeTogetherLink extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(children: [
-                Icon(Icons.account_tree_outlined,
-                    size: 32, color: theme.colorScheme.primary),
+                const Glyph(GlyphId.madeTogether, size: 32),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -46,7 +47,7 @@ class MadeTogetherLink extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, size: 28),
+                const Glyph(GlyphId.chevron, size: 28),
               ]),
             ),
           ),

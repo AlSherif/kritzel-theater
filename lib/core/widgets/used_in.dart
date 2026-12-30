@@ -3,6 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'glyph.dart';
 
 /// How many users a "Used in" line names before it says "and N more".
 const usedInShown = 2;
@@ -34,13 +35,16 @@ class LinkTile extends StatelessWidget {
     super.key,
     required this.title,
     this.picture,
-    this.icon = Icons.image_outlined,
+    this.placeholder,
     this.onOpen,
   });
 
   final String title;
   final Widget? picture;
-  final IconData icon;
+
+  /// What stands for the thing without a [picture] (the look's drawn icon of its kind);
+  /// null: the mark of a picture.
+  final Widget? placeholder;
   final VoidCallback? onOpen;
 
   @override
@@ -52,7 +56,8 @@ class LinkTile extends StatelessWidget {
         Expanded(
           child: Center(
             child: picture ??
-                Icon(icon, size: 36, color: theme.colorScheme.onSurfaceVariant),
+                placeholder ??
+                const Glyph(GlyphId.picture, size: 36),
           ),
         ),
         Text(title,

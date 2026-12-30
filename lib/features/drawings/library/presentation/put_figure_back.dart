@@ -2,10 +2,10 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../domain/figure.dart';
 import '../domain/ids.dart';
@@ -42,7 +42,10 @@ Future<bool> putFigureBack(
         usage, [ResourceRef(ResourceKind.figure, figure.value)],
         failOnUnknown: true);
   } on UsageUnknown {
-    if (context.mounted) showUsageUnknown(context);
+    if (context.mounted) {
+      showNote(context, AppLocalizations.of(context).usageUnknown,
+          key: const ValueKey('usageUnknown'));
+    }
     return false;
   }
   if (!context.mounted) return false;

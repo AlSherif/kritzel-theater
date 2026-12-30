@@ -156,6 +156,10 @@ export 'components/components.dart'
         showPaperDialog,
         PaperDialog,
         sheetIsSidePanel,
+        LeaveChoice,
+        askToLeave,
+        showNote,
+        hideNote,
         CutOutFrame,
         CutOutEdge,
         // finding and pages

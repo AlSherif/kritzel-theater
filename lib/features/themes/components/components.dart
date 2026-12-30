@@ -42,6 +42,8 @@ export 'presentation/finding.dart'
         showSortDialog,
         PickBar;
 export 'presentation/kritzel_look.dart' show KritzelLook;
+export 'presentation/leave_dialog.dart' show LeaveChoice, askToLeave;
+export 'presentation/notes.dart' show showNote, hideNote;
 export 'presentation/kritzel_theme_scope.dart'
     show
         KritzelThemeScope,

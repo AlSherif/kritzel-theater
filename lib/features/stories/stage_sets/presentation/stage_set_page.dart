@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
-import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../../../core/widgets/close_route.dart';
 import '../../../../core/widgets/made_together_link.dart';
@@ -220,7 +219,7 @@ class _StageSetPageState extends ConsumerState<StageSetPage> {
           key: ValueKey('$prefix-${item.id}'),
           title: title,
           picture: links.preview?.call(item),
-          icon: Icons.image_outlined,
+          placeholder: const DrawnIcon(KIcons.pictures, size: 36),
           onOpen: switch (links.open) {
             final open? => () => open(context, item),
             null => null,
@@ -444,7 +443,10 @@ class _StageSetPageState extends ConsumerState<StageSetPage> {
           _usage, [ResourceRef(ResourceKind.stageSet, set.id.value)],
           failOnUnknown: true);
     } on UsageUnknown {
-      if (mounted) showUsageUnknown(context);
+      if (mounted) {
+        showNote(context, AppLocalizations.of(context).usageUnknown,
+            key: const ValueKey('usageUnknown'));
+      }
       return;
     }
     if (!mounted) return;

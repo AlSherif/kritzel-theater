@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
-import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../../../core/widgets/close_route.dart';
 import '../../../../core/widgets/made_together_link.dart';
@@ -413,7 +412,10 @@ class _PicturePageState extends ConsumerState<PicturePage> {
           ],
           failOnUnknown: true);
     } on UsageUnknown {
-      if (mounted) showUsageUnknown(context);
+      if (mounted) {
+        showNote(context, AppLocalizations.of(context).usageUnknown,
+            key: const ValueKey('usageUnknown'));
+      }
       return;
     }
     if (!mounted) return;

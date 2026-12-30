@@ -13,7 +13,6 @@ import '../../../../core/widgets/close_route.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
 import '../../../../core/widgets/tile_label.dart';
-import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
 import 'figure_find_labels.dart';
@@ -359,7 +358,10 @@ class FiguresTab extends ConsumerWidget {
           ],
           failOnUnknown: true);
     } on UsageUnknown {
-      if (context.mounted) showUsageUnknown(context);
+      if (context.mounted) {
+        showNote(context, AppLocalizations.of(context).usageUnknown,
+            key: const ValueKey('usageUnknown'));
+      }
       return;
     }
     if (!context.mounted) return;
@@ -520,7 +522,10 @@ Future<bool> deleteFigureByParent(BuildContext context,
         ],
         failOnUnknown: true);
   } on UsageUnknown {
-    if (context.mounted) showUsageUnknown(context);
+    if (context.mounted) {
+      showNote(context, AppLocalizations.of(context).usageUnknown,
+          key: const ValueKey('usageUnknown'));
+    }
     return false;
   }
   if (!context.mounted) return false;
