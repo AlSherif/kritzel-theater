@@ -52,9 +52,9 @@ List<Override> webStageOverrides(StagePage page) {
   return [
     stagePageProvider.overrideWithValue(page),
     stageSoundProvider.overrideWith((ref) => StageSound(
-          voice: () => BrowserVoice(
+          voice: () => BrowserVoice.live(
               page.speech,
-              ref.read(browserVoicesProvider).value ?? const [],
+              () => ref.read(browserVoicesProvider).value ?? const [],
               ref.read(voiceSettingsProvider)),
           focus: focus,
           playback: () =>

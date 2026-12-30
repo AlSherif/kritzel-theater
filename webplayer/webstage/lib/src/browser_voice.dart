@@ -26,10 +26,15 @@ final class VoiceSettings {
 /// or no local voice for the line's language, it is unavailable ([VoiceUnavailable]) and the
 /// stage plays the captions at its reading pace.
 final class BrowserVoice implements VoiceSource {
-  BrowserVoice(this._engine, this._voices, this._settings);
+  BrowserVoice(this._engine, List<BrowserVoiceInfo> voices, this._settings)
+      : _voices = (() => voices);
+
+  /// A voice that looks the browser's list up at every line ([voices]), so a list that
+  /// arrives after the show started (Chrome lists the system's voices late) still speaks.
+  BrowserVoice.live(this._engine, this._voices, this._settings);
 
   final SpeechEngine _engine;
-  final List<BrowserVoiceInfo> _voices;
+  final List<BrowserVoiceInfo> Function() _voices;
   final VoiceSettings _settings;
 
   @override
@@ -40,7 +45,7 @@ final class BrowserVoice implements VoiceSource {
     if (!_settings.sound) throw const VoiceUnavailable('sound off');
     final code = line.language.toLowerCase().split(RegExp('[-_]')).first;
     final voice =
-        chooseVoice(_voices, line.language, picked: _settings.picked[code]);
+        chooseVoice(_voices(), line.language, picked: _settings.picked[code]);
     if (voice == null) {
       throw VoiceUnavailable('no voice on this computer for ${line.language}');
     }

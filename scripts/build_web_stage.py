@@ -87,7 +87,9 @@ def build_bundle(mode: str, out: Path, writers: bool):
     if writers:
         env["KRITZEL_WEB_STAGE_WRITERS"] = "1"
     if mode == "publish":
+        # The made-up set only: no real-drawing pack, no other photo folder (Decision 9).
         env.pop("KRITZEL_REAL_DRAWINGS", None)
+        env.pop("KRITZEL_PHOTOS_DIR", None)
     subprocess.run(
         ["flutter", "test", "test/eval/web_stage/web_stage_bundle_test.dart", "--plain-name", "by hand"],
         cwd=ROOT, env=env, check=True,
@@ -191,6 +193,19 @@ def check_site(site: Path, publish: bool, made_up: set) -> list:
             found = WRITER_WORDS.search(p.read_text())
             if found:
                 problems.append(f"{p.relative_to(site)}: names a writer ({found.group(0)})")
+        # The ratings page (its search line aside) and the packs' names and aliases.
+        if index_html.exists():
+            page = index_html.read_text().replace(SEARCH_META, "")
+            found = WRITER_WORDS.search(page)
+            if found:
+                problems.append(f"index.html: names a writer ({found.group(0)})")
+        for p in (bundle / "packs").glob("*.json"):
+            pack = json.loads(p.read_text())
+            names = " ".join([str(pack.get("name", "")), *map(str, (pack.get("aliases") or {}).keys()),
+                              *map(str, (pack.get("aliases") or {}).values()), *map(str, (pack.get("figures") or {}).keys())])
+            found = WRITER_WORDS.search(names)
+            if found:
+                problems.append(f"{p.relative_to(site)}: names a writer ({found.group(0)})")
         for p in (bundle / "packs").glob("*.json"):
             if not any(p.stem in (f"{d}-de", f"{d}-en") for d in made_up):
                 problems.append(f"{p.relative_to(site)}: not a made-up drawing's pack")
@@ -258,6 +273,8 @@ def self_test():
         # The local build may hold other drawings.
         assert check_site(site, False, made_up) == []
         (bundle / "packs" / "cat-by-tree-de.json").unlink()
+        (site / "index.html").write_text(with_search_meta("<html><head></head><body>writers-G</body></html>"))
+        assert any("index.html: names a writer" in p for p in check_site(site, True, made_up))
         (site / "index.html").write_text("<html><head></head></html>")
         assert any("claude:search" in p for p in check_site(site, True, made_up))
         (site / "index.html").write_text(with_search_meta('<html><head><script src="https://x/y.js"></script></head></html>'))

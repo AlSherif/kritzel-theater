@@ -490,6 +490,9 @@ void main() {
         expect(html, contains(text), reason: text);
       }
       expect(html, isNot(contains('{{')));
+      // Without its reveal the page is the page made without one (web stage, Decision 8).
+      expect(withoutReveal(html), five().html);
+      expect(withoutReveal(html), isNot(contains('Writer &lt;')));
       expect(five().html, isNot(contains('class="reveal"')));
       expect(five().html, isNot(contains('{{')));
     });

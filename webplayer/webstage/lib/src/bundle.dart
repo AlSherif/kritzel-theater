@@ -39,7 +39,13 @@ final class FetchedBundle {
   Future<FetchedBundleImages> images(IndexedStory entry) async =>
       FetchedBundleImages([
         for (final path in entry.packs)
-          await (_packs[path] ??= _json(path).then(StagePack.fromJson)),
+          await (_packs[path] ??= _json(path)
+              .then(StagePack.fromJson)
+              .catchError((Object e, StackTrace st) {
+            // A failed fetch is tried again at the next Play, not kept.
+            _packs.remove(path);
+            return Future<StagePack>.error(e, st);
+          })),
       ]);
 }
 

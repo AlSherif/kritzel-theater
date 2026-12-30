@@ -88,6 +88,19 @@ void main() {
     expect(playableScript(story).script, isNotNull);
   });
 
+  test('a pack whose fetch failed is fetched again at the next Play', () async {
+    final page = FakePage({
+      'bundle/index.json': indexOf([('s-a', 'input', 'A', 'T', 'en')]),
+      'bundle/stories/s-a.json': paperStory('s-a', 'T'),
+    });
+    final bundle = FetchedBundle(page.fetch);
+    final entry = (await bundle.index()).stories.single;
+    await expectLater(bundle.images(entry), throwsA(isA<StateError>()));
+    page.files['bundle/packs/p.json'] = pack.toJson();
+    final images = await bundle.images(entry);
+    expect((await images.figure(const FigureRef('drawing/0')))!.bytes, png);
+  });
+
   test('a file of another format or version is refused', () {
     expect(() => StagePack.fromJson({'format': 'x'}),
         throwsA(isA<StagePackException>()));

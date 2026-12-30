@@ -161,9 +161,20 @@ final class _BrowserSpeech implements SpeechEngine {
           event.error == 'interrupted' || event.error == 'canceled';
       if (!done.isCompleted) done.complete(cancelled);
     }).toJS;
+    // Held until it is done: Chrome may otherwise collect a speaking utterance and never
+    // fire its end. A line that never ends is given up after a generous reading time.
+    _speaking.add(utterance);
     _synthesis.speak(utterance);
-    return done.future;
+    final limit = Duration(
+        milliseconds:
+            10000 + (text.length * 200 / rate.clamp(0.25, 4)).round());
+    return done.future.timeout(limit, onTimeout: () {
+      _synthesis.cancel();
+      return false;
+    }).whenComplete(() => _speaking.remove(utterance));
   }
+
+  final _speaking = <web.SpeechSynthesisUtterance>{};
 
   @override
   void cancel() => _synthesis.cancel();

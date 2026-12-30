@@ -60,6 +60,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
 
   StoryIndex? _index;
   String? _problem;
+  bool? _soundBeforeBench;
   String _query = '';
   IndexedStory? _selected;
   String? _missing;
@@ -146,8 +147,15 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
         return;
       }
       if (bench) {
+        // Measured silently; the family's switch comes back when the run ends.
+        _soundBeforeBench = ref.read(voiceSettingsProvider).sound;
         ref.read(voiceSettingsProvider.notifier).sound(false);
         _startBench();
+      } else if (ref.read(voiceSettingsProvider).sound) {
+        // The voice list may still be coming (Chrome lists the system's voices late).
+        await ref
+            .read(browserVoicesProvider.future)
+            .timeout(const Duration(seconds: 3), onTimeout: () => const []);
       }
       if (!mounted) return;
       await navigator.push(MaterialPageRoute<void>(
@@ -191,6 +199,11 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
       if (!ended && !tooLong) return;
       timer.cancel();
       bench.end(_page.now());
+      if (mounted) {
+        ref
+            .read(voiceSettingsProvider.notifier)
+            .sound(_soundBeforeBench ?? true);
+      }
       final json = bench.result(
           browser: _page.browser,
           renderer: _renderer,

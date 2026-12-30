@@ -640,6 +640,18 @@ TrioPage fivePage(
       page.key);
 }
 
+/// [html] (a five-way page) without its reveal (plan web-stage-spike, Decision 8): no writer
+/// beside a letter, no "show writers" or ranking block per input, no overall table; the page a
+/// five-way page without `reveal:` is. For sharing a page whose texts can't be made again.
+String withoutReveal(String html) => html
+    .replaceAll(RegExp(r'<span class="wn">[^<]*</span>'), '')
+    .replaceAll(
+        RegExp(r'<div class="reveals">.*?</div><div class="rank">.*?</div>',
+            dotAll: true),
+        '')
+    .replaceAll(
+        RegExp(r'<section id="overall">.*?</section>', dotAll: true), '');
+
 // The web stage's play buttons (plan web-stage-spike, Decision 8): a story the web stage's
 // bundle holds gets a button that opens the player on it in a layer over the page (an iframe of
 // the player's own file, `player/index.html#story-<id>`), so the picks and the scroll place

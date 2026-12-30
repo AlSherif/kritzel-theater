@@ -15,7 +15,9 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 // The pack format's one codec, shared with the player (see web_stage_bundle.dart).
 // ignore: avoid_relative_lib_imports
 import '../../../webplayer/webstage/lib/src/stage_pack.dart';
-import '../story_quality/pairs_page.dart' show playId, withPlayButtons;
+import '../story_quality/pairs_page.dart'
+    show playId, withPlayButtons, withoutReveal;
+import '../../support/test_photos.dart' show onCommittedPhotos;
 import 'web_stage_bundle.dart';
 
 /// The web stage's bundle (plan web-stage-spike, T5). In `flutter test`: a dry run of the
@@ -108,6 +110,11 @@ void main() {
     final out =
         Directory(env['KRITZEL_WEB_STAGE_OUT'] ?? 'build/web_stage/$mode');
     final publish = mode == 'publish';
+    if (publish && !onCommittedPhotos) {
+      fail(
+          'The publish build reads the committed made-up photos only: unset KRITZEL_PHOTOS_DIR '
+          '(plan web-stage-spike, Decision 9)');
+    }
     final withWriters = !publish && env['KRITZEL_WEB_STAGE_WRITERS'] == '1';
     final keyFile = '$evaldata/claude-judges-2026-12-29/five-inputs.key.json';
     final key =
@@ -183,8 +190,11 @@ void main() {
     // The ratings page with a play button on every bundled story (Decision 8).
     final fiveHtml =
         File('$evaldata/claude-judges-2026-12-29/five-inputs.html');
-    File('${out.path}/ratings.html')
-        .writeAsStringSync(withPlayButtons(fiveHtml.readAsStringSync(), [
+    // The published page is blind: the owner's page keeps a hidden reveal of the writers and
+    // the judge's readings, which only the local build with the writers keeps.
+    final page = fiveHtml.readAsStringSync();
+    File('${out.path}/ratings.html').writeAsStringSync(
+        withPlayButtons(withWriters ? page : withoutReveal(page), [
       for (final trio in key['trios']! as List)
         (trio as Map)['input']! as String
     ], {

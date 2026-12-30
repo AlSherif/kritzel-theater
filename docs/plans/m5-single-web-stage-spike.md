@@ -547,3 +547,11 @@ check is the coordinator's; how the voices sound is the owner's ear.
   format 1 and the app reads format 2 (no migrations before the release), so it does not install; the builder now
   counts what it skips in its report (1,760 files: 1,432 older story formats, 328 figures not in a library).
   Recorded in the evaluation and as a `TASKS.md` follow-up (make the local pack again); not fixed here.
+- `/code-review` at medium on the branch: six findings, all fixed. (1) The publish build now also drops
+  `KRITZEL_PHOTOS_DIR`, and the builder refuses publish mode off the committed photos. (2) The publish check also
+  scans the ratings page and the packs for writer names; it found that the owner's `five-inputs.html` carries a
+  hidden reveal (writers, the judge's readings, the overall table), so the published page is made with
+  `withoutReveal` (tested: equal to a page made without a reveal); the local build with `--writers` keeps it.
+  (3) The voice looks the browser's list up at every line (`BrowserVoice.live`) and Play waits up to 3 s for the
+  list. (4) A speaking utterance is held until it ends, with a timeout from the text's length. (5) A failed pack
+  fetch is not cached. (6) A bench run restores the sound switch when it ends.

@@ -85,6 +85,19 @@ void main() {
         throwsA(isA<VoiceUnavailable>()));
   });
 
+  test('a live voice speaks with a list that arrived after the show started',
+      () async {
+    final speech = FakeSpeech();
+    var listed = const <BrowserVoiceInfo>[];
+    final voice =
+        BrowserVoice.live(speech, () => listed, const VoiceSettings());
+    await expectLater(
+        voice.speak(line('de-DE')), throwsA(isA<VoiceUnavailable>()));
+    listed = voices;
+    await voice.speak(line('de-DE'));
+    expect(speech.spoken.single.uri, 'anna-better');
+  });
+
   test('stop cancels the browser\'s speech', () async {
     final speech = FakeSpeech();
     await BrowserVoice(speech, voices, const VoiceSettings()).stop();
