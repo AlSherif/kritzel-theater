@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/library_home_screen.dart';
+import 'package:kritzel_theater/app/usage_wiring.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show SoundsTab;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
@@ -27,7 +28,9 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final scope = container ?? ProviderContainer(overrides: h.overrides);
+    // "Where is this used" wired as in the app: the things' pages read it.
+    final scope = container ??
+        ProviderContainer(overrides: [...usageOverrides(), ...h.overrides]);
     if (container == null) addTearDown(scope.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(
       container: scope,
@@ -203,10 +206,10 @@ void main() {
 
   for (final (size, label) in librarySizes) {
     testWidgets(
-        '"Existing figures" and "Existing stage sets" open that tab by image, '
-        'at the image ($label)', (tester) async {
+        'a picture\'s page shows what was made of it, with the library\'s '
+        'doors ($label)', (tester) async {
       await h.fill(tester);
-      // Stage sets on the room (its Tree), on the sheet (its Sun) and on paper.
+      // A stage set on the sheet (its Sun), one on the room, one on paper.
       await tester.runAsync(() async {
         for (final (id, base) in [
           ('onRoom', PlateScreenBase(FigureRef(h.figures['Tree']!.id.value))),
@@ -222,63 +225,35 @@ void main() {
         }
       });
       await pump(tester, size);
-      final sheet = h.sheet.id.value, room = h.room.id.value;
-
-      Future<void> imageAction(String action) async {
-        await h.tapKey(tester, 'libraryTab-images');
-        await h.tapKey(tester, 'openDrawing-$sheet');
-        await h.tapKey(tester, action);
-      }
-
-      await imageAction('drawingShowFigures');
-      expect(tabBar(tester).controller!.index, 2);
-      // Narrowed to the sheet's figures by a filter the family sees and can take back.
-      expect(find.byKey(ValueKey('filterMark-picture-$sheet')), findsOneWidget);
-      expect(find.byKey(ValueKey('figure-${h.figures['Sun']!.id.value}')),
-          findsOneWidget);
-      expect(find.byKey(ValueKey('figure-${h.figures['Tree']!.id.value}')),
-          findsNothing);
-
-      await imageAction('drawingShowStageSets');
-      expect(tabBar(tester).controller!.index, 3);
-      expect(find.byKey(ValueKey('filterMark-picture-$sheet')), findsOneWidget);
-      expect(find.byKey(const ValueKey('stageSet-onSheet')), findsOneWidget);
-      expect(find.byKey(const ValueKey('stageSet-onRoom')), findsNothing);
-      expect(find.byKey(const ValueKey('stageSet-onPaper')), findsNothing);
-      // Taking the filter back shows them all again.
-      await h.tapKey(tester, 'filterMark-picture-$sheet');
-      expect(find.byKey(const ValueKey('stageSet-onRoom')), findsOneWidget);
-
-      // The room's figures: the other picture's filter replaces the first.
       await h.tapKey(tester, 'libraryTab-images');
-      await h.tapKey(tester, 'openDrawing-$room');
-      await h.tapKey(tester, 'drawingShowFigures');
-      expect(find.byKey(ValueKey('filterMark-picture-$room')), findsOneWidget);
-      expect(find.byKey(ValueKey('filterMark-picture-$sheet')), findsNothing);
+      await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
+      // The page took the place of the tab switches "Existing figures" and "Existing stage
+      // sets" (plan item-pages-and-links): the sheet's figures and its stage set, linked.
+      expect(find.byKey(const ValueKey('picturePage')), findsOneWidget);
+      expect(
+          find.byKey(ValueKey('pictureFigure-${h.figures['Sun']!.id.value}'),
+              skipOffstage: false),
+          findsOneWidget);
+      expect(
+          find.byKey(ValueKey('pictureFigure-${h.figures['Tree']!.id.value}'),
+              skipOffstage: false),
+          findsNothing);
+      expect(
+          find.byKey(const ValueKey('pictureUse-stageSet-onSheet'),
+              skipOffstage: false),
+          findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('pictureUse-stageSet-onRoom'),
+              skipOffstage: false),
+          findsNothing);
+      // The library's doors: a stage set first, a show and a story under "more".
+      expect(find.byKey(const ValueKey('drawingMakeStageSet')), findsOneWidget);
+      await h.openMore(tester);
+      expect(find.byKey(const ValueKey('drawingTryOnStage')), findsOneWidget);
+      expect(find.byKey(const ValueKey('drawingMakeStory')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets(
-      'a picture no stage set was made from: nothing found, and one tap '
-      'shows all again', (tester) async {
-    await h.fill(tester);
-    await tester.runAsync(() => h.stageSets.save(StageSet(
-          id: const StageSetId('onPaper'),
-          screens: [StageScreen(base: const PaperScreenBase())],
-          createdAt: DateTime.utc(2026),
-          updatedAt: DateTime.utc(2026),
-        )));
-    await pump(tester, const Size(1024, 1366));
-    await h.tapKey(tester, 'libraryTab-images');
-    await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
-    await h.tapKey(tester, 'drawingShowStageSets');
-    expect(find.byKey(const ValueKey('nothingFound')), findsOneWidget);
-    expect(find.byKey(const ValueKey('stageSet-onPaper')), findsNothing);
-    await h.tapKey(tester, 'nothingFoundClear');
-    expect(find.byKey(const ValueKey('stageSet-onPaper')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
 
   testWidgets('the tab bar scrolls when side insets leave too little room',
       (tester) async {

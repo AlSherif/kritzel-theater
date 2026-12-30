@@ -13,10 +13,7 @@ import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
 import '../domain/picture_fields.dart';
 import 'figure_find_labels.dart';
-import '../../ai_scan/ai_scan.dart';
-import 'analyze_drawing.dart';
-import 'find_parts_screen.dart';
-import '../../review/review.dart';
+import 'picture_page.dart';
 import '../../scanning/scanning.dart';
 
 typedef _Contents = ({List<Drawing> scanned, List<PictureListing> pictures});
@@ -26,10 +23,8 @@ typedef _Contents = ({List<Drawing> scanned, List<PictureListing> pictures});
 /// library-filter-sort, ADR-0032): one bar with the search field, its targets, the filters,
 /// the sort and the door "Scan a drawing", the filters in use as marks, and the groupings "by
 /// day" and "by tag"; while nothing is searched or grouped a big "Scan a drawing" tile comes
-/// first. Tapping a drawing opens its actions, grouped under headings (exploration U24): look
-/// (what was made of it), cut out (cut more, edit the cut-outs), AI (analyze it, once analysed
-/// check the AI's results, find parts, cut what the AI found), stage (try it on stage, make a
-/// stage set from it, make a story with it), and last delete it behind the parent gate.
+/// first. Tapping a drawing opens its page ([PicturePage], plan item-pages-and-links: what was
+/// made of it, and everything that can be done with it), with the doors this tab was given.
 ///
 /// Pick mode (a long press or "Pick"): taps pick, numbered in tap order, and the one pick bar
 /// makes a stage set from up to [maxImagesPerStageSet] of them (the scenes' order; plan
@@ -40,8 +35,6 @@ class ImagesTab extends ConsumerStatefulWidget {
       this.onTryOnStage,
       this.onMakeStageSet,
       this.onMakeStageSetDrafts,
-      this.onShowFigures,
-      this.onShowStageSets,
       this.onMakeStory,
       this.maxImagesPerStageSet = 6});
 
@@ -54,12 +47,6 @@ class ImagesTab extends ConsumerStatefulWidget {
   /// Makes stage set drafts after the AI scan (the scan's and an analysed image's AI results end
   /// with it, plan stage-set-drafts). Null: they don't.
   final MakeStageSetDrafts? onMakeStageSetDrafts;
-
-  /// "Existing figures": the Figures tab, narrowed to this picture. Null: no such action.
-  final ShowFromDrawing? onShowFigures;
-
-  /// "Existing stage sets": the Stage sets tab, narrowed to this picture. Null: no such action.
-  final ShowFromDrawing? onShowStageSets;
 
   /// "Make a story" with this picture (plan prompt-screen). Null: no such action.
   final MakeStory? onMakeStory;
@@ -234,7 +221,7 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
           borderRadius: BorderRadius.circular(12),
           onTap: selecting
               ? () => _toggle(drawing.id)
-              : () => _drawingActions(context, drawing),
+              : () => _openPicture(context, drawing),
           // A long press starts picking, with this picture.
           onLongPress: selecting
               ? null
@@ -377,152 +364,15 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     );
   }
 
-  Future<void> _drawingActions(BuildContext context, Drawing drawing) async {
-    final onTryOnStage = widget.onTryOnStage;
-    final onMakeStageSet = widget.onMakeStageSet;
-    final onShowFigures = widget.onShowFigures;
-    final onShowStageSets = widget.onShowStageSets;
-    final onMakeStory = widget.onMakeStory;
-    final l10n = AppLocalizations.of(context);
-    // Read before waiting: the tab may be gone once the sheet closes.
-    final library = ref.read(drawingLibraryProvider);
-    final analyzer = ref.read(drawingAnalyzerProvider);
-    final usage = ref.read(resourceUsageProvider);
-    // The AI's findings no figure shows yet (plan ai-cut-assist).
-    final toCut = await aiFoundToCut(library, drawing);
-    if (!context.mounted) return;
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (onShowFigures != null || onShowStageSets != null)
-                _groupHeading(
-                    context, 'drawingGroupLook', l10n.drawingGroupLook),
-              if (onShowFigures != null)
-                libraryActionTile(context, 'drawingShowFigures',
-                    Icons.emoji_people, l10n.drawingShowFigures),
-              if (onShowStageSets != null)
-                libraryActionTile(context, 'drawingShowStageSets',
-                    Icons.view_carousel, l10n.drawingShowStageSets),
-              _groupHeading(context, 'drawingGroupCut', l10n.drawingGroupCut),
-              libraryActionTile(context, 'drawingCutMore', Icons.library_add,
-                  l10n.drawingCutMore),
-              libraryActionTile(context, 'drawingReview', Icons.content_cut,
-                  l10n.drawingReview),
-              _groupHeading(context, 'drawingGroupAi', l10n.drawingGroupAi),
-              libraryActionTile(context, 'drawingAnalyze', Icons.auto_awesome,
-                  l10n.drawingAnalyze),
-              if (drawing.analysedAt != null)
-                libraryActionTile(context, 'drawingAiResults', Icons.fact_check,
-                    l10n.drawingAiResults),
-              libraryActionTile(context, 'drawingFindParts', Icons.extension,
-                  l10n.drawingFindParts),
-              if (toCut > 0)
-                libraryActionTile(context, 'drawingCutAiFound',
-                    Icons.auto_fix_high, l10n.drawingCutAiFound(toCut)),
-              if (onTryOnStage != null ||
-                  onMakeStageSet != null ||
-                  onMakeStory != null)
-                _groupHeading(
-                    context, 'drawingGroupStage', l10n.drawingGroupStage),
-              if (onTryOnStage != null)
-                libraryActionTile(context, 'drawingTryOnStage', Icons.theaters,
-                    l10n.tryOnStage),
-              if (onMakeStageSet != null)
-                libraryActionTile(context, 'drawingMakeStageSet',
-                    Icons.landscape, l10n.drawingMakeStageSet),
-              if (onMakeStory != null)
-                libraryActionTile(context, 'drawingMakeStory',
-                    Icons.auto_stories, l10n.makeStory),
-              const Divider(),
-              libraryActionTile(context, 'drawingDelete', Icons.delete_outline,
-                  l10n.drawingDelete),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (!context.mounted) return;
-    switch (action) {
-      case 'drawingShowFigures':
-        onShowFigures?.call(context, drawing.id);
-      case 'drawingShowStageSets':
-        onShowStageSets?.call(context, drawing.id);
-      case 'drawingCutMore':
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => FigureReviewScreen(
-                drawings: [drawing], mode: ReviewMode.more)));
-      case 'drawingReview':
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => FigureReviewScreen(drawings: [drawing])));
-      case 'drawingCutAiFound':
-        await cutAiFound(context, drawing);
-      case 'drawingFindParts':
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => FindPartsScreen(drawing: drawing)));
-      case 'drawingAiResults':
-        await checkAiResults(context, [drawing],
-            onMakeStageSet: widget.onMakeStageSetDrafts);
-      case 'drawingAnalyze':
-        // The latest record: the drawing in the grid may be older than its analysis.
-        final current = await library.drawing(drawing.id);
-        if (current == null || !context.mounted) return;
-        await analyzeDrawingWithAi(context,
-            drawing: current,
-            analyzer: analyzer,
-            library: library,
-            onMakeStageSet: widget.onMakeStageSetDrafts);
-      case 'drawingTryOnStage':
-        onTryOnStage?.call(context, drawing.id);
-      case 'drawingMakeStageSet':
-        onMakeStageSet?.call(context, [drawing.id]);
-      case 'drawingMakeStory':
-        onMakeStory?.call(context, pictures: [drawing.id]);
-      case 'drawingDelete':
-        // Its figures and plates go with it: their users are named too.
-        final List<ResourceUse> uses;
-        try {
-          uses = await usesOfAll(
-              usage,
-              [
-                ResourceRef(ResourceKind.drawing, drawing.id.value),
-                for (final f in await library.figures(
-                    drawing: drawing.id, withPlates: true))
-                  ResourceRef(
-                      f.isPlate ? ResourceKind.plate : ResourceKind.figure,
-                      f.id.value),
-              ],
-              failOnUnknown: true);
-        } on UsageUnknown {
-          // Not deleted without knowing who uses it (review D6).
-          if (context.mounted) showUsageUnknown(context);
-          return;
-        }
-        if (!context.mounted) return;
-        if (await confirmByParent(context,
-            action: l10n.deleteDrawingQuestion,
-            detail:
-                usedInText(l10n, [for (final u in uses) useName(l10n, u)]))) {
-          await library.deleteDrawing(drawing.id);
-        }
-    }
-  }
+  /// The picture's page, with the doors this tab was given.
+  Future<void> _openPicture(BuildContext context, Drawing drawing) =>
+      openPicture(context, drawing.id,
+          doors: PictureDoors(
+              onTryOnStage: widget.onTryOnStage,
+              onMakeStageSet: widget.onMakeStageSet,
+              onMakeStageSetDrafts: widget.onMakeStageSetDrafts,
+              onMakeStory: widget.onMakeStory));
 }
-
-/// A heading of a group in an image's actions (exploration U24).
-Widget _groupHeading(BuildContext context, String key, String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Text(text,
-          key: ValueKey(key),
-          style: Theme.of(context)
-              .textTheme
-              .labelLarge
-              ?.copyWith(color: Theme.of(context).colorScheme.primary)),
-    );
 
 /// An image's place in the selection, 1 first.
 class _OrderBadge extends StatelessWidget {

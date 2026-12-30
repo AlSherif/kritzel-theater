@@ -1265,6 +1265,8 @@ void main() {
     await pump(tester, const Scaffold(body: ImagesTab()));
     await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
     await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('itemPageMore')));
+    await settle(tester);
     await tester.tap(find.byKey(const ValueKey('drawingReview')));
     await settle(tester);
     expect(find.byType(FigureReviewScreen), findsOneWidget);

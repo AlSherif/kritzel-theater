@@ -237,6 +237,28 @@ AI and made-up drawings). VCS writes as the batch pipeline describes. Blocking q
   `lib/app/item_links.dart` (`openItem`, `previewItem`, `ItemRoutes`), `appOverrides()`, the guard
   `test/architecture/item_links_guard_test.dart`, `test/app/item_links_test.dart`, G9's "Rename the figure" with
   its widget tests; `TASKS.md` follow-up ticked. `check_boundaries.py`: 0 violations, `parts.drawings` unchanged.
+- T2 done: the Picture page (`picture_page.dart`, `openPicture`, `PictureDoors`) in place of the 11-action sheet,
+  the Figure page (today's sheet on `ItemPage`, a route), `LinkTile` in `lib/core/widgets/used_in.dart`,
+  `PicturePreview`, `putFigureBack` (in the part `library`, so `ai_scan`, `review` and `library_tabs` reach it; T4
+  adds its other callers and the plates), the shell's `libraryDoorsProvider` (the home's or the trip's story doors,
+  so a page opened through a link has the doors of the library it was opened from) and the picture kind in
+  `openItem` and `previewItem`. Decisions and deviations:
+  - the page's actions keep the sheet's keys (`drawingMakeStageSet`, `drawingCutMore`, `drawingReview`, …) and
+    add `drawingRename`; "Make a stage set" is the filled action when its door is wired, else "Cut more";
+  - no "tags" entry under "more": a picture has no tags of its own (the words the AI wrote are edited in "AI
+    results"), so there is nothing to open; rename gives the picture its title (`DrawingDescription.title`,
+    which the tabs already show);
+  - "Existing figures" and "Existing stage sets" are gone with the sheet (their strings and
+    `showFiguresOf` / `showStageSetsOf` removed): the page shows both as rows of links;
+  - a flow started from the page returns to the page (the AI's results, "Cut more", "Find parts"), which follows
+    the library and shows what the flow made;
+  - `ItemPage.primary` is optional now (a plate's page has no first action) and `RelationRow` builds every item
+    (a short row; a screen reader and a test find a link without scrolling first);
+  - `FigureSprite` shows its empty mark when its file is going while it shows (a figure being put back);
+  - `stories`' `ItemLinks` is `drawings`' type re-exported (one type for a file that reads both entries), `audio`
+    keeps its own of the same shape.
+  Checks: `flutter analyze` clean; `flutter test test/features/drawings test/app test/features/themes
+  test/architecture` green after the adaptations (the image menu's tests reach their actions under "more").
 
 ## Review
 Revision 2 (2026-12-26): finding G9 of the architecture review of "Easy AI access & content safety" (merged as

@@ -407,6 +407,7 @@ void main() {
               locale: locale,
               extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
           await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+          await h.openMore(tester);
           expect(find.text(l10n.drawingFindParts), findsOneWidget);
           await h.tapKey(tester, 'drawingFindParts');
           expect(find.text(l10n.findPartsTitle), findsOneWidget);

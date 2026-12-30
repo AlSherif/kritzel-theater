@@ -8,6 +8,7 @@ import '../features/audio/audio.dart' as audio;
 import '../features/drawings/drawings.dart' as drawings;
 import '../features/resources/resources.dart';
 import '../features/stories/stories.dart' as stories;
+import '../features/theater/theater.dart' as theater;
 
 /// The pages that are open, bottom first (ADR-0033, Decision 2): the app's navigator reports
 /// to it (`lib/app/app.dart`), so [openItem] returns to a thing's page that is already open
@@ -46,6 +47,46 @@ class ItemRoutes extends NavigatorObserver {
 /// The app's open pages; `KritzelTheaterApp` hands it to its navigator.
 final itemRoutesProvider = Provider<ItemRoutes>((ref) => ItemRoutes());
 
+/// The story doors the library's tabs and the things' pages use now: the home's, or the
+/// trip's while the story maker visits the library (`visitLibrary` sets and resets it; the
+/// rules of each form are `stories`', [stories.LibraryStoryDoors]). One value for the whole
+/// app, because a page opened through a link sits on the navigator beside the library, not
+/// inside it.
+class LibraryDoorsNotifier extends Notifier<stories.LibraryStoryDoors> {
+  @override
+  stories.LibraryStoryDoors build() => const stories.LibraryStoryDoors.home();
+
+  void use(stories.LibraryStoryDoors doors) => state = doors;
+}
+
+final libraryDoorsProvider =
+    NotifierProvider<LibraryDoorsNotifier, stories.LibraryStoryDoors>(
+        LibraryDoorsNotifier.new);
+
+/// Plays a show on a picture (the theater's try-on-stage screen).
+void tryOnStage(BuildContext context, drawings.DrawingId drawing) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) =>
+            theater.TryOnStageScreen(choice: theater.ImageShow(drawing))));
+
+/// Plays a show with a stage set (the theater's try-on-stage screen).
+void tryStageSet(BuildContext context, stories.StageSetId stageSet) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) =>
+            theater.TryOnStageScreen(choice: theater.StageSetShow(stageSet))));
+
+/// Makes a stage set from pictures (`stories`' "stage set from an image").
+void makeStageSet(BuildContext context, List<drawings.DrawingId> pictures) =>
+    stories.makeStageSetFromImages(context, pictures);
+
+/// The doors of a picture's page: the same ones the Pictures tab gets.
+drawings.PictureDoors pictureDoors(stories.LibraryStoryDoors doors) =>
+    drawings.PictureDoors(
+        onTryOnStage: tryOnStage,
+        onMakeStageSet: makeStageSet,
+        onMakeStageSetDrafts: stories.makeStageSetDrafts,
+        onMakeStory: doors.withPictures);
+
 /// The thing whose page shows [item]: a plate's is its figure page, a screen's its stage
 /// set's (a screen's reference is `<stageSetId>/<screenId>`).
 ResourceRef pageOf(ResourceRef item) => switch (item.kind) {
@@ -62,13 +103,16 @@ ResourceRef pageOf(ResourceRef item) => switch (item.kind) {
 Future<void> openItem(BuildContext context, ResourceRef item) async {
   final page = pageOf(item);
   final name = drawings.ItemLinks.routeName(page);
-  final routes = ProviderScope.containerOf(context, listen: false)
-      .read(itemRoutesProvider);
-  if (routes.isOpen(name)) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  if (container.read(itemRoutesProvider).isOpen(name)) {
     Navigator.of(context).popUntil((route) => route.settings.name == name);
     return;
   }
+  final doors = container.read(libraryDoorsProvider);
   switch (page.kind) {
+    case ResourceKind.drawing:
+      await drawings.openPicture(context, drawings.DrawingId(page.id),
+          doors: pictureDoors(doors));
     case ResourceKind.figure:
       await drawings.openFigure(context, drawings.FigureId(page.id));
     case ResourceKind.stageSet:
@@ -85,6 +129,8 @@ Widget previewItem(ResourceRef item, {double size = 72}) {
   return SizedBox.square(
     dimension: size,
     child: switch (page.kind) {
+      ResourceKind.drawing =>
+        drawings.PicturePreview(picture: drawings.DrawingId(page.id)),
       ResourceKind.figure =>
         drawings.FigureSprite(figure: drawings.FigureId(page.id)),
       _ => const SizedBox.shrink(),

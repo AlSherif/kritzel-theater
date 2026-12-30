@@ -114,12 +114,15 @@ export 'library/presentation/item_links.dart'
     show ItemLinks, ItemPreview, OpenItem, drawingsItemLinksProvider;
 export 'library_tabs/presentation/figures_tab.dart' show FiguresTab, openFigure;
 export 'library_tabs/presentation/images_tab.dart' show ImagesTab;
+export 'library_tabs/presentation/picture_page.dart'
+    show PictureDoors, PicturePage, openPicture;
+export 'library/presentation/picture_preview.dart' show PicturePreview;
+export 'library/presentation/put_figure_back.dart' show putFigureBack;
 export 'library/presentation/library_widgets.dart'
     show
         MakeStageSet,
         MakeStageSetDrafts,
         MakeStory,
-        ShowFromDrawing,
         TryOnStage,
         askLibraryName,
         libraryActionTile,
@@ -129,8 +132,7 @@ export 'library/presentation/library_widgets.dart'
         libraryGridOf,
         libraryLabelHeader,
         librarySection,
-        scannedDrawings,
-        showFiguresOf;
+        scannedDrawings;
 export 'library/domain/figure_fields.dart'
     show FigureListing, FigureFind, figureFields;
 export 'library/presentation/library_find.dart'
@@ -149,7 +151,7 @@ export 'library/presentation/library_find.dart'
         picturesFindProvider;
 export 'library_tabs/presentation/figure_find_labels.dart'
     show figureFindLabels, pictureLabelsOf, tagSpelling;
-export 'library/presentation/role_tiles.dart' show ChoiceTile;
+export 'library/presentation/role_tiles.dart' show ChoiceTile, roleLabel;
 export 'library/presentation/tag_editor.dart' show TagEditor;
 export 'scanning/presentation/scan_screen.dart' show ScanScreen;
 export 'scanning/presentation/find_figures_step.dart' show findFiguresIn;

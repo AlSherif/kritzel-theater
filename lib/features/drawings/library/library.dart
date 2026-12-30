@@ -90,8 +90,11 @@ export 'presentation/library_find.dart'
         pickButton,
         showTagsNoRoom;
 export 'presentation/usage_names.dart' show useName;
+export 'presentation/picture_preview.dart' show PicturePreview;
+export 'presentation/put_figure_back.dart' show putFigureBack;
 export 'presentation/library_widgets.dart'
     show
+        askLibraryName,
         libraryActionTile,
         drawingDateLabels,
         libraryDrawingHeader,
@@ -104,7 +107,6 @@ export 'presentation/library_widgets.dart'
         MakeStageSetDrafts,
         scannedDrawings,
         MakeStory,
-        ShowFromDrawing,
         TryOnStage,
         typedNameLimit;
 export 'presentation/leave_unreviewed.dart' show askToLeaveUnreviewed;

@@ -16,8 +16,7 @@ import '../features/audio/audio.dart'
         soundsFindProvider;
 import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
-import '../features/theater/theater.dart'
-    show ImageShow, StageSetShow, TryOnStageScreen;
+import 'item_links.dart';
 
 /// The library's tabs, in their order on screen (usability round 5; the owner's answer 5).
 enum LibraryTab { stories, images, figures, stageSets, sounds }
@@ -56,9 +55,9 @@ final libraryTabProvider = NotifierProvider<LibraryTabNotifier, LibraryTab>(
 class LibraryHomeScreen extends ConsumerStatefulWidget {
   const LibraryHomeScreen(
       {super.key,
-      this.onTryOnStage = _tryOnStage,
-      this.onTryStageSet = _tryStageSet,
-      this.onMakeStageSet = _makeStageSet,
+      this.onTryOnStage = tryOnStage,
+      this.onTryStageSet = tryStageSet,
+      this.onMakeStageSet = makeStageSet,
       this.onMakeStageSetDrafts = makeStageSetDrafts,
       this.doors = const LibraryStoryDoors.home()});
 
@@ -88,35 +87,35 @@ class LibraryHomeScreen extends ConsumerStatefulWidget {
 /// nothing of what the family set in the library (plan library-filter-sort, Decision 4).
 Future<LibraryTrip> visitLibrary(BuildContext context) async {
   final trip = LibraryTripCollector();
-  await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => ProviderScope(
-            overrides: [
-              libraryTabProvider
-                  .overrideWith(() => LibraryTabNotifier(LibraryTab.figures)),
-              for (final find in [
-                storiesFindProvider,
-                picturesFindProvider,
-                figuresFindProvider,
-                stageSetsFindProvider,
-              ])
-                find.overrideWith(FindNotifier.new),
-              soundsFindProvider.overrideWith(SoundsFindNotifier.new),
-            ],
-            child: LibraryHomeScreen(doors: LibraryStoryDoors.trip(trip)),
-          )));
+  final doors = LibraryStoryDoors.trip(trip);
+  // The pages a link opens sit beside the library on the navigator: they read the trip's
+  // doors from here while the trip lasts (plan item-pages-and-links).
+  final container = ProviderScope.containerOf(context, listen: false);
+  final current = container.read(libraryDoorsProvider.notifier);
+  final before = container.read(libraryDoorsProvider);
+  current.use(doors);
+  try {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => ProviderScope(
+              overrides: [
+                libraryTabProvider
+                    .overrideWith(() => LibraryTabNotifier(LibraryTab.figures)),
+                for (final find in [
+                  storiesFindProvider,
+                  picturesFindProvider,
+                  figuresFindProvider,
+                  stageSetsFindProvider,
+                ])
+                  find.overrideWith(FindNotifier.new),
+                soundsFindProvider.overrideWith(SoundsFindNotifier.new),
+              ],
+              child: LibraryHomeScreen(doors: doors),
+            )));
+  } finally {
+    current.use(before);
+  }
   return trip.collected;
 }
-
-void _tryOnStage(BuildContext context, DrawingId drawing) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => TryOnStageScreen(choice: ImageShow(drawing))));
-
-void _tryStageSet(BuildContext context, StageSetId stageSet) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => TryOnStageScreen(choice: StageSetShow(stageSet))));
-
-void _makeStageSet(BuildContext context, List<DrawingId> drawings) =>
-    makeStageSetFromImages(context, drawings);
 
 class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     with SingleTickerProviderStateMixin {
@@ -135,18 +134,6 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
   }
 
   void _remember() => _remembered.choose(LibraryTab.values[_controller.index]);
-
-  /// "Existing figures" / "Existing stage sets" on a picture: that tab, narrowed to [drawing]
-  /// by the filter "From picture".
-  void _showFigures(BuildContext context, DrawingId drawing) {
-    showFiguresOf(ref, drawing);
-    _controller.animateTo(LibraryTab.figures.index);
-  }
-
-  void _showStageSets(BuildContext context, DrawingId drawing) {
-    showStageSetsOf(ref, drawing);
-    _controller.animateTo(LibraryTab.stageSets.index);
-  }
 
   @override
   void dispose() {
@@ -236,9 +223,7 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
                         onTryOnStage: widget.onTryOnStage,
                         onMakeStageSet: widget.onMakeStageSet,
                         onMakeStageSetDrafts: widget.onMakeStageSetDrafts,
-                        maxImagesPerStageSet: StageSetLimits.maxScreens,
-                        onShowFigures: _showFigures,
-                        onShowStageSets: _showStageSets),
+                        maxImagesPerStageSet: StageSetLimits.maxScreens),
                     LibraryTab.sounds => const SoundsTab(),
                   },
                 ),

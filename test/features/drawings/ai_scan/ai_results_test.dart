@@ -440,6 +440,7 @@ void main() {
           final l10n = lookupAppLocalizations(Locale(locale));
           await h.pump(tester, size, const ImagesTab(), locale: locale);
           await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+          await h.openMore(tester);
           expect(find.text(l10n.drawingAiResults), findsOneWidget);
           await h.tapKey(tester, 'drawingAiResults');
           expect(find.text(l10n.aiResultsTitle), findsOneWidget);
@@ -502,7 +503,8 @@ void main() {
           expect(tester.takeException(), isNull);
           await h.tapKey(tester, 'aiResultsDone');
           expect(find.byKey(const ValueKey('aiResultsPages')), findsNothing);
-          expect(find.byKey(const ValueKey('libraryImages')), findsOneWidget);
+          // Back on the page it was started from (plan item-pages-and-links).
+          expect(find.byKey(const ValueKey('picturePage')), findsOneWidget);
         });
       }
     }
@@ -859,6 +861,7 @@ void main() {
           extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
       // Not analysed yet: no "AI results" in its menu.
       await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      await h.openMore(tester);
       expect(find.byKey(const ValueKey('drawingAiResults')), findsNothing);
       await h.tapKey(tester, 'drawingAnalyze');
       await h.tapKey(tester, 'aiAnalyzeConfirm');
