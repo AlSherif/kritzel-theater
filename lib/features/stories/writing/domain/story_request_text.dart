@@ -33,6 +33,37 @@ Iterable<FigureFacts> _drawingFacts(StoryRequest request) {
 String _noiseOf(bool makesSounds) => makesSounds ? ', makes a noise' : '';
 
 String _num(double v) => v.toStringAsFixed(2);
+
+/// The usual size of [figure] in a scene on [place], as a stage scale: its placement there
+/// (the first, when it stands there more than once), else its first placement in the request's
+/// stage sets, else its size class's start size, else 1.
+///
+/// It is the unit of every size the writer reads and writes: the request shows a placed
+/// figure's size over it ([sizeOverUsual]), the instructions call it size 1, and the answer's
+/// mapping multiplies a start, entering or grow size by it. The three must use this one
+/// function, or a writer that copies the number it was shown plays the figure at another size.
+double usualScale(FigureRef figure, StoryRequest request, StoryPlace? place) {
+  final here = place?.screen.figures.where((p) => p.figure == figure);
+  if (here != null && here.isNotEmpty) return here.first.scale;
+  for (final p in request.places) {
+    for (final placed in p.screen.figures) {
+      if (placed.figure == figure) return placed.scale;
+    }
+  }
+  final facts =
+      request.figures.where((f) => f.ref == figure).firstOrNull?.facts;
+  return facts?.startScale ?? 1.0;
+}
+
+/// [placed]'s size on [place] as the writer's format counts it: over its figure's usual size
+/// there ([usualScale]), so a figure standing at its usual size reads 1, whatever its scale on
+/// the stage is.
+double sizeOverUsual(
+    PlacedFigure placed, StoryRequest request, StoryPlace place) {
+  final usual = usualScale(placed.figure, request, place);
+  return usual > 0 ? placed.scale / usual : 1.0;
+}
+
 String _quote(String? s) => s == null || s.isEmpty ? '(none)' : '"$s"';
 
 String _languageName(String language) =>
@@ -64,7 +95,11 @@ RequestSections _sections(
   final figureByRef = {for (final f in request.figures) f.ref: f};
   String aliasOf(FigureRef ref) => figureByRef[ref]?.alias ?? '?';
 
-  String placedText(PlacedFigure p) {
+  // A placed figure's size is shown as the format counts it (1 = its usual size there), never
+  // as its stage scale: a writer copies the number into "start", where the mapping multiplies
+  // it by the usual size.
+  String placedText(PlacedFigure p, StoryPlace place) {
+    final size = _num(sizeOverUsual(p, request, place));
     final f = figureByRef[p.figure];
     final name = p.name ?? f?.facts?.name;
     // A brief sheet doesn't repeat what the figures' list says of the figure.
@@ -74,13 +109,13 @@ RequestSections _sections(
         f.facts?.role == p.role &&
         f.facts?.makesSounds == p.makesSounds) {
       return '${f.alias} at x ${_num(p.x)}, y ${_num(p.y)}, '
-          'size ${_num(p.scale)}';
+          'size $size';
     }
     return '${aliasOf(p.figure)} ${_quote(name)} '
         '(${p.role.name}${_noiseOf(p.makesSounds)}'
         '${stage || p.description == null ? '' : ', ${_quote(p.description)}'}'
         '${stage || p.tags.isEmpty ? '' : ', tags ${p.tags.join(', ')}'}) '
-        'at x ${_num(p.x)}, y ${_num(p.y)}, size ${_num(p.scale)}';
+        'at x ${_num(p.x)}, y ${_num(p.y)}, size $size';
   }
 
   if (request.places.isEmpty) {
@@ -127,11 +162,11 @@ RequestSections _sections(
       ];
       if (live.isNotEmpty) {
         out.writeln('  Standing on it (shown only when cast; put them in '
-            '"start" near their place): ${live.map(placedText).join('; ')}.');
+            '"start" near their place): ${live.map((p) => placedText(p, place)).join('; ')}.');
       }
       if (painted.isNotEmpty) {
         out.writeln('  Painted into the picture (cast one only when the play '
-            'gives it lines or moves it): ${painted.map(placedText).join('; ')}.');
+            'gives it lines or moves it): ${painted.map((p) => placedText(p, place)).join('; ')}.');
       }
     }
   }

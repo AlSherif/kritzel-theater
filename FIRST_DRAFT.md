@@ -2914,6 +2914,40 @@ Decided by the executing session under the batch pipeline (the owner's approvals
   the number of takes and the format.
 - **The owner picks by ear** on a listening page before anything ships.
 
+### The final round replaces the five-writer round; stars and the sun's rays (owner, 2026-12-30): **DECIDED**
+- **The five-writer round is cancelled.** The owner, verbatim: "we abandond the current round. no more effort into
+  that, it's broken, doesn't use a real setup, parts are missing etc. this is cancelled. we schedule our final proper
+  round with everything done via the real flow, with all artifacts being kept and available to the app and all parts
+  of the story being evaluated." No reveal, no re-runs of its writers A and G, no picks.
+- **The final round runs after all format, lighting and animation work,** combined with the final check of the batch
+  "Story quality" (plan final-round): "only after all animation work is done too - this shoudl be combined with the
+  final check we have planned anyway". Everything runs through the real flow (real scans of the drawings, real
+  staging); every artefact is kept and available to the app.
+- **Three writer sets, two stories per audience** (little, child, teen, adult), on the same inputs: the current
+  default (Gemini 3.8 Flash), the DeepSeek variant (DeepSeek V4 Pro) and the Anthropic pair (Sonnet 5.5 writing,
+  Haiku 5.5 staging). Haiku alone is left out (it finished 1 of 24 stories in the five-writer run).
+- **Judged on the whole play:** Fable and two other strong models, each given only the stories' inputs, judge the
+  story and how it plays: "the movement, the scans, the props, effects, weather etc. - everything is part of what
+  builds the story". Judges see the staged script with every step and frames rendered from the real stage (a
+  storyboard per scene and per effect or weather change) beside what the scan found. The round's page is blind (each
+  input's ratings and writers only on a click) with a play button for every story.
+- **The stories stay usable:** "we also want all these stories as demo stories on the device to check them there".
+  Also one set per writer and audience from the family's own drawings, local only: loaded onto the owner's device by a
+  developer switch and playable in the local web player from a local folder, never in the repository, an artifact or
+  the website. "the local web play should always be able to play all currently existing local stories and sample
+  stories, everything that we have."
+- **No added sky, except small light stars** (amends "No added sky", 2026-12-26): "The small light glwoing stars may
+  be added though if no stars exist." At night, when a picture shows no drawn stars, the stage may add a few small
+  stars made of light (rendered, not crayon). The stage still adds no sun, moon or clouds.
+- **A drawn sun glows without rays:** "remove the drawn rays, the sun glow is good." The sun's glow stays, its drawn
+  rays go.
+- **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
+  makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row
+  of "Made together" can open the filtered tab ("makes sense - add the filter"); the size mark of
+  `lib/features/stories/stage_sets` goes to 11,000 lines and `lib/features/stories/writing` is cut in plan
+  writer-pipeline ("sounds okay"); figure lighting's performance checks compare frames, as the mean of two runs per
+  build, in place of the 1 ms raster rule ("yes").
+
 ### Plans are written on Fable, technical plans run on Opus (owner, 2026-12-29): **DECIDED**
 - The owner, to "does it make sense to have fable write all the plans and opus execute them?": "yes let's do it like
   that". Every plan, technical ones included, is written by a session on Fable; technical plans (data and
