@@ -1064,15 +1064,19 @@ scanned long ago and after a delete.
   stage set" (`makeStageSetFromImages(showPage: false)`), "Story in one tap" (`openOneTap(returnsToChain: true)`,
   only where the shell's one-tap doors offer it: not on a trip from the story maker, not while a run goes on),
   "Record voices" (the story editor through `StoryEditing`). The page offers; it never runs a step by itself. A
-  subject that is gone shows "This isn't in the library any more." (`madeTogetherGone`). Every row is built (at most six).
+  subject that is gone shows "This isn't in the library any more." (`madeTogetherGone`); when the libraries can't be
+  read as the page opens it says so with "Try again" (`madeTogetherUnread`, `madeTogetherRetry`) instead of
+  waiting, and a later read that fails keeps the rows as they were. Every row is built (at most six).
 - **The ways in**, all through doors the shell fills in `lib/app/made_together_wiring.dart` (`openMadeTogetherPage`,
   part of `appOverrides()`; unwired, none shows):
   - the row "Made together" (`madeTogetherLink`, `lib/core/widgets/made_together_link.dart`) on a picture's and a
     figure's page (`drawings`' `drawingsMadeTogetherProvider`; a figure opens its picture's chain) and on a stage
     set's and a story's page (`stage_sets`' `storiesMadeTogetherProvider`; a stage set opens the chain of the first
     story that plays on it, without one that of its first picture, and has no row when it has neither);
-  - **the end of a one-tap run**: after done, "Stop" and a stage set that couldn't be made, `OneTapScreen` is
-    replaced by the page of the run's first picture (a run from an idea or on a stage set: of the story it wrote);
+  - **the end of a one-tap run**: after done, "Stop" and a stage set that couldn't be made, `OneTapScreen` closes
+    and the page of the run's first picture opens (a run from an idea or on a stage set: of the story it wrote),
+    through the shell's door from the screen below, so a page of that subject that is already open is returned to
+    and not opened twice (unwired, the screen replaces itself with the page);
     a stopped or failed run says so in a note on the way (`oneTapEndNote`). After a writing problem the screen stays
     (only it offers "Try again" on the same stage set, "Show where" and "Show anyway") and has a "Made together"
     button (`oneTapToChain`) beside "Done". A run started from the page returns to it;

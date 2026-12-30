@@ -233,6 +233,27 @@ describes. Blocking questions: none.
     together" page (`openMadeTogetherPage`).
   - It listens to the three libraries' changes and reads again; a library that can't be read shows no button.
   - Home tests without the family's libraries use `test/support/carry_on.dart` (`nothingToCarryOn`).
+- T4, tests and docs done: the device test `integration_test/made_together_test.dart` (scan with the fake AI on the
+  made-up photo `dog-on-a-rug-sideways`, the picture's page → "Made together", "Make a stage set" and back on the
+  page, "Story in one tap" on that stage set and back on the page, the story's row → the review, home's "Carry on"
+  for the draft and, the draft deleted, for the picture; screenshots `made-together-open-en`,
+  `made-together-done-en`, `home-carry-on-en`), helpers in `integration_test/support/made_together.dart`;
+  `app_test.dart` checks a new install has no "Carry on". The one-tap device tests (`one_tap_story_test`,
+  `one_tap_from_library_test`, `one_tap_idea_test`, `ai_wishes_test`) open the review from the story's row, and the
+  stopped run's test follows the page. Docs: `docs/modules/stories.md` ("Made together"), `theater.md`,
+  `drawings.md`, the architecture text (§8, navigation), ADR-0033 ("As built"), the glossary, design system §12,
+  `TASKS.md`, `docs/log.md`; `document-with-okf` impact check run (it added the review fixes to the stories page).
+  - **Not done:** the optional small diagram in architecture §6; the text in §8 says it.
+  - The session records' line in `TASKS.md` was there already; it now says "a version bump without a migration
+    until the public release".
+  - Local device run on an own Android emulator (API 34, Pixel 7 profile, cold boot, animations off, `--flavor
+    play`): `made_together_test` passed; the other changed files below.
+- Code review (`/code-review` at medium on the branch), three findings, all confirmed and fixed: the changed device
+  tests were not committed yet (committed); the page waited for ever when its first read failed (now "The library
+  can't be read right now." with "Try again", new string `madeTogetherUnread`); a run started from a picture's page
+  above an open "Made together" page ended on a second page of the same picture (the run now ends through the
+  shell's door from the screen below). Tests for both in `made_together_screen_test.dart` and
+  `one_tap_from_screen_test.dart`.
 
 ## Review
 Revision 1 (2026-12-25): written from usability round 5 and the owner's answers of the same day; self-review and
