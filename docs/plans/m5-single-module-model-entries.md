@@ -470,3 +470,7 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
   analyze` (no issues), `flutter test` (all passed, 182 skipped), `check_boundaries.py` (0 violations, size marks 2
   past as before) and `--self-test`, `check_spdx.py`, `scripts/check_licenses.sh` (exit 0), the OKF validator
   (conformant). Intent: push `refactor/domain-purity-by-closure` and open PR B (not merged by this session).
+- PR B pushed at `67e2786e` and opened as #300 (https://github.com/AlSherif/kritzel-theater/pull/300); runs: CI
+  52785359346, Platform 52785359370, CLA 52785359683 (passed). Handed back for CI and the merge (this line is a local
+  commit only). After the merge: delete the branch and the worktree `../kritzel-theater-entries`, pull `main`, add
+  the `Done` line.
