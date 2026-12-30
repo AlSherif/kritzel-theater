@@ -45,14 +45,8 @@ final class PackSampleStories implements SampleStories {
           there.add(id);
           continue;
         }
-        final story = decodeStory(
-            jsonDecode(utf8.decode(await files(sampleStoryFile(id)))));
-        if (story.id.value != id ||
-            !story.marks.contains(SystemMark.sample) ||
-            story.marks.contains(SystemMark.draft) ||
-            story.origin != ResourceOrigin.demo) {
-          continue;
-        }
+        final story = await _packStory(files, id);
+        if (story == null) continue;
         await _library.save(story);
         there.add(id);
       } on Object {
@@ -60,6 +54,47 @@ final class PackSampleStories implements SampleStories {
       }
     }
     return there;
+  }
+
+  @override
+  Future<Set<String>> replaceOutdated(
+      SampleFiles files, Iterable<String> stories) async {
+    final left = <String>{};
+    for (final id in stories) {
+      try {
+        await _library.story(StoryId(id));
+      } on StoryUnreadable catch (e) {
+        if (e.problem != StoryRowProblem.outdated) continue;
+        try {
+          // Read first: the old row goes only when the pack's story can take its place.
+          final story = await _packStory(files, id);
+          if (story == null) {
+            left.add(id);
+            continue;
+          }
+          await _library.save(story);
+        } on Object {
+          left.add(id);
+        }
+      } on Object {
+        // Not readable for another reason: not this method's case.
+      }
+    }
+    return left;
+  }
+
+  /// The pack's sample story [id] from [files]; null if the file holds no sample story of
+  /// that id. Throws what reading the file throws.
+  Future<Story?> _packStory(SampleFiles files, String id) async {
+    final story =
+        decodeStory(jsonDecode(utf8.decode(await files(sampleStoryFile(id)))));
+    if (story.id.value != id ||
+        !story.marks.contains(SystemMark.sample) ||
+        story.marks.contains(SystemMark.draft) ||
+        story.origin != ResourceOrigin.demo) {
+      return null;
+    }
+    return story;
   }
 
   @override

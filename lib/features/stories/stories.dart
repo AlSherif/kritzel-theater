@@ -146,7 +146,11 @@ export 'stage_sets/presentation/stage_sets_tab.dart'
 export 'one_tap/presentation/create_story_screen.dart' show openCreateStory;
 export 'one_tap/presentation/library_doors.dart' show LibraryStoryDoors;
 export 'one_tap/presentation/one_tap_providers.dart'
-    show PickForOneTap, pickForOneTapOverrides, pickForOneTapProvider;
+    show
+        PickForOneTap,
+        oneTapRunningProvider,
+        pickForOneTapOverrides,
+        pickForOneTapProvider;
 export 'maker/presentation/library_trip.dart'
     show
         LibraryTrip,

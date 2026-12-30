@@ -18,6 +18,7 @@ import '../features/stories/stories.dart'
         StageSetId,
         StageSetLimits,
         StageSetsTab,
+        oneTapRunningProvider,
         pickForOneTapOverrides,
         stageSetOneTapProvider,
         stageSetsFindProvider;
@@ -30,10 +31,16 @@ import 'item_links.dart' show libraryDoorsProvider;
 /// ([pickPicturesForOneTap], [pickStageSetForOneTap]; Decision 9: no second picker). Part of
 /// `appOverrides()`.
 List<Override> oneTapOverrides() => [
-      storyInOneTapProvider.overrideWith(
-          (ref) => ref.watch(libraryDoorsProvider).oneTapFromPictures),
-      stageSetOneTapProvider.overrideWith(
-          (ref) => ref.watch(libraryDoorsProvider).oneTapOnStageSet),
+      // None while a run goes on: its rows open these pages, and a second run on the same
+      // picture would look and cut twice.
+      storyInOneTapProvider.overrideWith((ref) =>
+          ref.watch(oneTapRunningProvider)
+              ? null
+              : ref.watch(libraryDoorsProvider).oneTapFromPictures),
+      stageSetOneTapProvider.overrideWith((ref) =>
+          ref.watch(oneTapRunningProvider)
+              ? null
+              : ref.watch(libraryDoorsProvider).oneTapOnStageSet),
       ...pickForOneTapOverrides(const PickForOneTap(
           pictures: pickPicturesForOneTap, stageSet: pickStageSetForOneTap)),
     ];

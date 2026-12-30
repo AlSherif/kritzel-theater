@@ -23,6 +23,29 @@ final oneTapStoryProvider = Provider<OneTapStory>((ref) => OneTapStory(
       deck: () => ref.read(craftDeckProvider.future),
     ));
 
+/// The one-tap runs that go on (their screens count them).
+final class OneTapRuns extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void began() {
+    if (ref.mounted) state++;
+  }
+
+  /// Also called after a screen is gone, when the app may be too.
+  void ended() {
+    if (ref.mounted && state > 0) state--;
+  }
+}
+
+final oneTapRunsProvider = NotifierProvider<OneTapRuns, int>(OneTapRuns.new);
+
+/// Whether a one-tap run goes on. While it does, the app shell offers no second "Story in one
+/// tap" on the pages its rows open: two runs on one picture would look and cut twice (code
+/// review).
+final oneTapRunningProvider =
+    Provider<bool>((ref) => ref.watch(oneTapRunsProvider) > 0);
+
 /// The doors from the one-tap screen and the chooser into the library to pick what a story
 /// starts from (plan one-tap-from-anywhere, Decision 9: the library's own tabs in pick mode,
 /// no second picker): "From my pictures" completes with the picked pictures (1 to the stage

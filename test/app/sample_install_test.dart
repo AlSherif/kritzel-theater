@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/sample_install.dart';
@@ -20,6 +20,8 @@ import 'package:kritzel_theater/features/drawings/library/data/imaging/opencv_ac
 import 'package:kritzel_theater/features/drawings/library/data/pack_sample_drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
+import 'package:kritzel_theater/features/stories/library/domain/story_library.dart'
+    show StoryRowProblem;
 import 'package:kritzel_theater/features/stories/library/data/pack_sample_stories.dart';
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
@@ -254,6 +256,33 @@ void main() {
     expect(await stories.story(const StoryId(testStory)), isNull);
     expect(
         (await stories.story(const StoryId(testSecondStory)))!.language, 'en');
+  });
+
+  test(
+      'a newer pack replaces an installed sample story stored in an older format, '
+      'and remembers the pack only once none is left (code review)', () async {
+    await install(testPack());
+    final row = await db.select(db.stories).getSingle();
+    final older = {
+      ...jsonDecode(row.documentJson) as Map<String, Object?>,
+      'version': storyFormatVersion - 1,
+    };
+    await db.update(db.stories).write(StoriesCompanion(
+        documentJson: Value(jsonEncode(older)),
+        formatVersion: const Value(storyFormatVersion - 1)));
+    expect((await stories.stories()).single.problem, StoryRowProblem.outdated);
+    // The same pack again: nothing changes (no reader for the old format).
+    expect(await install(testPack()), isEmpty);
+    expect((await stories.stories()).single.problem, StoryRowProblem.outdated);
+    // A newer pack whose story file is broken: the old row stays, the pack is not remembered.
+    expect(await install(testPack(pack: 2, brokenStory: true)), isEmpty);
+    expect(memory.version, 1);
+    expect((await stories.stories()).single.problem, StoryRowProblem.outdated);
+    // The newer pack: the pack's story takes the old one's place.
+    expect(await install(testPack(pack: 2)), isEmpty);
+    expect(memory.version, 2);
+    expect((await stories.stories()).single.problem, isNull);
+    expect((await stories.story(const StoryId(testStory)))!.language, 'de');
   });
 
   test('a broken file is left out and tried again at the next start', () async {

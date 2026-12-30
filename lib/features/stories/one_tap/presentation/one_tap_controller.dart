@@ -123,10 +123,13 @@ class OneTapController extends ChangeNotifier {
       if (_disposed || mine != _loads) return;
       _material = material;
       _leftOut.retainAll({for (final f in material.players) f.id});
-      _notify();
     } on Object {
-      // Kept as it was read before.
+      // Nothing is left to start from (deleted on its page): no run on what was read before.
+      if (_disposed || mine != _loads) return;
+      _material = null;
+      _gone = true;
     }
+    _notify();
   }
 
   /// "From my pictures": the run starts from the saved [pictures] instead of new photos.

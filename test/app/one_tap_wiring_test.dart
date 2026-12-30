@@ -4,10 +4,13 @@
 // and "From a stage set" open the library's own tabs in their picker form and answer with
 // what was picked, or with nothing when the family goes back.
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/one_tap_wiring.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/stories/one_tap/presentation/one_tap_providers.dart'
+    show oneTapRunsProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +18,24 @@ import '../features/drawings/library_tabs/library_tab_harness.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
+
+  test(
+      'while a one-tap run goes on, the pages offer no second "Story in one tap" '
+      '(code review)', () {
+    final container = ProviderContainer(overrides: oneTapOverrides());
+    addTearDown(container.dispose);
+    expect(container.read(storyInOneTapProvider), isNotNull);
+    expect(container.read(stageSetOneTapProvider), isNotNull);
+    final runs = container.read(oneTapRunsProvider.notifier)..began();
+    expect(container.read(storyInOneTapProvider), isNull);
+    expect(container.read(stageSetOneTapProvider), isNull);
+    runs
+      ..ended()
+      ..ended();
+    expect(container.read(oneTapRunsProvider), 0);
+    expect(container.read(storyInOneTapProvider), isNotNull);
+    expect(container.read(stageSetOneTapProvider), isNotNull);
+  });
 
   for (final (i, (size, label)) in librarySizes.indexed) {
     final locale = i.isEven ? 'de' : 'en';

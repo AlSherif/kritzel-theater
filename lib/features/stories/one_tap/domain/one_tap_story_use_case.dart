@@ -396,15 +396,25 @@ final class OneTapStory {
       case FromStageSet(stageSet: final id):
         final stageSet = await _stageSetLibrary?.stageSet(id);
         if (stageSet == null) throw StateError('No stage set to start from');
+        // Decision 4: its placed figures that can act or move, by the writer's own rule
+        // (`requiredCast`: the library's role, or how it stands on a screen), in the order
+        // the request lists them, so the row shows whom "Everyone plays" asks for.
+        final active = {
+          for (final screen in stageSet.screens)
+            for (final placed in screen.figures)
+              if (placed.role != StageRole.fixed) placed.figure.id,
+        };
         final players = <Figure>[];
         final seen = <String>{};
         for (final screen in stageSet.screens) {
           for (final placed in screen.figures) {
-            // Decision 4: its placed figures that can act or move.
-            if (placed.role == StageRole.fixed) continue;
             if (!seen.add(placed.figure.id)) continue;
             final figure = await _figures.figure(FigureId(placed.figure.id));
-            if (figure != null) players.add(figure);
+            if (figure == null) continue;
+            if (figure.defaultRole != DefaultRole.fixed ||
+                active.contains(placed.figure.id)) {
+              players.add(figure);
+            }
           }
         }
         return OneTapMaterial._(from, stageSet: stageSet, players: players);

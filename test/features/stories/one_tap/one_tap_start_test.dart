@@ -216,6 +216,35 @@ void main() {
           u.material(const FromStageSet(StageSetId('gone'))), throwsStateError);
     });
 
+    test(
+        'a stage set: its players are the figures "Everyone plays" asks for, also '
+        'an actor that stands as scenery (code review)', () async {
+      final (_, figures) = await cut('Mimi');
+      final [mimi, ball, tree] = figures;
+      PlacedFigure placed(Figure f, StageRole role) => PlacedFigure(
+          figure: FigureRef(f.id.value),
+          x: 0.5,
+          y: 0.8,
+          role: role,
+          makesSounds: false);
+      final set = await h.stageSets.save(StageSet(
+        id: const StageSetId('garden'),
+        title: 'Garden',
+        screens: [
+          StageScreen(base: const PaperScreenBase(), figures: [
+            // An actor in the library, placed as scenery: the writer's rule still wants it.
+            placed(mimi, StageRole.fixed),
+            placed(tree, StageRole.fixed),
+            placed(ball, StageRole.movable),
+          ]),
+        ],
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ));
+      final m = await useCase().material(FromStageSet(set.id));
+      expect(m.players.map((f) => f.id), [mimi.id, ball.id]);
+    });
+
     test('new photos: nothing is there', () async {
       final a = await fresh();
       final m = await useCase().material(FromNewPhotos([a]));

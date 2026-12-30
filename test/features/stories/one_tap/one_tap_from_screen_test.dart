@@ -499,6 +499,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+      'the picture is deleted on its page: back, nothing can be started '
+      '(code review)', (tester) async {
+    final (a, _) = await cut(tester, ['Mimi'], withParts: true);
+    from = FromPictures([a.id]);
+    await pumpHome(tester, librarySizes.first.$1);
+    await h.tapKey(tester, 'openFrom');
+    await h.settle(tester);
+    await h.tapKey(tester, 'oneTapPicture-${a.id.value}');
+    expect(find.byKey(const ValueKey('page-drawing')), findsOneWidget);
+    await tester.runAsync(() => h.library.deleteDrawing(a.id));
+    await tester.tap(find.byType(BackButton));
+    await h.settle(tester);
+    expect(
+        find.text(AppLocalizationsEn().oneTapNothingToStart), findsOneWidget);
+    expect(find.byKey(const ValueKey('oneTapGo')), findsNothing);
+  });
+
   testWidgets('what the run should start from is gone: the screen says so',
       (tester) async {
     from = FromPictures(const [DrawingId('gone')]);

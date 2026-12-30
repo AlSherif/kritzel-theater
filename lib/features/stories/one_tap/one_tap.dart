@@ -42,6 +42,7 @@ export 'presentation/one_tap_screen.dart' show OneTapScreen;
 export 'presentation/one_tap_providers.dart'
     show
         PickForOneTap,
+        oneTapRunningProvider,
         oneTapStoryProvider,
         pickForOneTapOverrides,
         pickForOneTapProvider;

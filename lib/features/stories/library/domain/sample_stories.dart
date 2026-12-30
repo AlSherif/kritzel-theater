@@ -23,6 +23,13 @@ abstract interface class SampleStories {
   Future<Set<String>> install(SampleFiles files,
       {required Iterable<String> stageSets, required Iterable<String> stories});
 
+  /// Replaces every one of the sample [stories] that is stored in an older storage format
+  /// (not read until the public release; owner, 2026-12-30) by the pack's story from [files].
+  /// A story that reads, and one the family deleted, is left alone. Returns the ids that are
+  /// still stored outdated (a missing or broken file, a failed save): tried again later.
+  Future<Set<String>> replaceOutdated(
+      SampleFiles files, Iterable<String> stories);
+
   /// Paints the flat images of the sample [stageSets] (through the stage set part), as saving a
   /// stage set paints them (plan sample-pack-artefacts, Decision 5). Never throws; a flat that
   /// fails is painted on first use.
