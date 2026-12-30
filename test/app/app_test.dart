@@ -29,6 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/real_io.dart';
 import '../support/parent_gate.dart';
+import '../support/stage_sound.dart';
 
 void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
@@ -49,8 +50,11 @@ void main() {
         .setMockMethodCallHandler(SystemChannels.platform, (_) async => null);
     addTearDown(() => tester.binding.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null));
-    await tester.pumpWidget(
-        ProviderScope(overrides: overrides, child: const KritzelTheaterApp()));
+    await tester.pumpWidget(ProviderScope(overrides: [
+      // The theater opened from the app: its sound as lib/main.dart wires it.
+      ...stageSoundOverrides(),
+      ...overrides,
+    ], child: const KritzelTheaterApp()));
     await tester.pumpAndSettle();
   }
 

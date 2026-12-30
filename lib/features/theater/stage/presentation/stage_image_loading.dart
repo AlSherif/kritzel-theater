@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories_model.dart';
 
 import 'scene_drawings.dart';
 

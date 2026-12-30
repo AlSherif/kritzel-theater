@@ -5,7 +5,7 @@
 
 import 'dart:math' as math;
 
-import 'package:kritzel_theater/features/stories/stories.dart'
+import 'package:kritzel_theater/features/stories/stories_model.dart'
     show DrawingRef, Facing, FigureRef;
 
 import '../../effects/effects_model.dart' show SpriteBox;

@@ -105,3 +105,8 @@ story":
 - Controllers get thinner, and processes become testable as plain Dart.
 - Some use cases will wrap a single port call. A one-line use case is acceptable where it keeps the screen free of the
   process. Where there is no process, the screen may call the port's provider directly.
+
+## Amendment (2026-12-30, [ADR-0040](0040-the-stage-is-wired-through-ports.md)): model entries
+Beside its public entry a module may have a model entry `<module>_model.dart` (so far `stories` and `audio`), pure by
+its compile closure and checked by `scripts/check_boundaries.py`; other modules may import it instead of the barrel.
+The theater has a stage entry `theater_stage.dart` that only code outside the modules imports.

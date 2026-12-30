@@ -2,7 +2,7 @@
 
 import 'dart:async';
 
-import 'package:kritzel_theater/features/audio/audio.dart'
+import 'package:kritzel_theater/features/audio/audio_model.dart'
     show
         AudioPlayback,
         Clip,
@@ -11,7 +11,7 @@ import 'package:kritzel_theater/features/audio/audio.dart'
         SpokenLine,
         VoiceShape,
         VoiceSource;
-import 'package:kritzel_theater/features/stories/stories.dart'
+import 'package:kritzel_theater/features/stories/stories_model.dart'
     show
         CastMember,
         ClipRef,

@@ -16,6 +16,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/stage_sound.dart';
 import '../effects/stage_geometry_test.dart' show screens;
 import 'scene_looks_test.dart' show catalog;
 import 'theater_fakes.dart';
@@ -114,6 +115,7 @@ void main() {
     final cloud = (await tester.runAsync(() => pngBytes(200, 100)))!;
     TheaterProbe? probe;
     await tester.pumpWidget(ProviderScope(
+      overrides: stageSoundOverrides(),
       key: UniqueKey(),
       child: MaterialApp(
         locale: const Locale('en'),

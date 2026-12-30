@@ -50,6 +50,19 @@ many modules may use (the look, `themes`). The level-1 diagram must show each as
 be drawn (one note says who uses it); "allowedDependencies" still lists it for every module that may use it, and every
 other rule applies to it as to any module. An arrow into it that is drawn is still checked against the rules.
 
+Module model entries (optional; ADR-0040): "moduleModelEntry": "{module}_model.dart" is a module's second entry
+beside its public entry: the model and ports, for other modules (and second composition roots) that need the model
+but not the module's widgets. Other modules and the code outside the modules may import it instead of the public
+entry. It must be **pure by its compile closure**: every import, export and part of every file it reaches is followed
+whatever `show` or `hide` says (that is what the compiler loads), and the closure may hold no "domainForbidden"
+library, no presentation/ file and no data/ file, except a reader the config names in "modelEntryReaders":
+{"<module>": ["<path from the module folder>", ...]} together with the data/ files beside it that it reaches. Neither
+the module's own parts nor its public entry import it.
+
+Root entries (optional; ADR-0040): "rootEntries": {"<module>": ["<file>", ...]} names further files at the top of a
+module that only code outside the modules (composition roots, lib/app, harness code) may import, never a module, the
+module's own parts included (the theater's stage entry `theater_stage.dart` for a second composition root).
+
 Self-test:  python3 check_boundaries.py --self-test
 """
 import fnmatch
@@ -195,6 +208,9 @@ class Checker:
         self.store_entry = cfg.get("storeEntry")
         self.store_wiring = cfg.get("storeWiring")
         self.store_parts = {k: set(v) for k, v in cfg.get("storeParts", {}).items()}
+        self.module_model_entry = cfg.get("moduleModelEntry")
+        self.model_readers = {k: [Path(r).parts for r in v] for k, v in cfg.get("modelEntryReaders", {}).items()}
+        self.root_entries = {k: set(v) for k, v in cfg.get("rootEntries", {}).items()}
         w = cfg.get("wiringEntry")
         self.wiring = w.rsplit(".", 1)[0] if w else None
         # parts: {module key: {part: [parts it may use]}}
@@ -235,6 +251,41 @@ class Checker:
 
     def is_store_entry(self, name, module):
         return bool(self.store_entry) and name == self.store_entry.replace("{module}", module or "")
+
+    def is_model_entry(self, name, module):
+        return bool(self.module_model_entry) and name == self.module_model_entry.replace("{module}", module or "")
+
+    def is_root_entry(self, name, module):
+        return name in self.root_entries.get(module, ())
+
+    def model_entry_problems(self, f, module):
+        """For a module model entry: [(file or library, chain)] of what its compile closure must not hold
+        (see the module docstring), each with the shortest chain of project files from [f] to it."""
+        readers = {Path(*self.mroot, module, *r) for r in self.model_readers.get(module, [])}
+        problems, seen = [], {f.relative_to(self.root)}
+        queue = [(f, [], False)]
+        while queue:
+            path, chain, via_reader = queue.pop(0)
+            for d in self.dart_directives(path):
+                target, raw = self.resolve_dart(path, d)
+                if target is None:
+                    if any(p.search(raw) for p in self.forbidden) and raw not in seen:
+                        seen.add(raw)
+                        problems.append((raw, chain + [path.relative_to(self.root).as_posix()]))
+                    continue
+                if target.suffix != ".dart" or target.parts[0] != "lib" or target in seen:
+                    continue
+                seen.add(target)
+                nxt_chain = chain + [path.relative_to(self.root).as_posix()]
+                loc = self.locate(target.parts)
+                layer = self.layer_of(loc)
+                reader = target in readers
+                beside = via_reader and any(target.parent == r.parent for r in readers)
+                if layer == "presentation" or (layer in self.private and not reader and not beside):
+                    problems.append((target.as_posix(), nxt_chain))
+                    continue
+                queue.append((self.root / target, nxt_chain, via_reader or reader))
+        return problems
 
     def is_wiring(self, name):
         return self.wiring is not None and name.rsplit(".", 1)[0] == self.wiring
@@ -410,12 +461,19 @@ class Checker:
                     if len(rest) == 1 and self.is_store_entry(rest[0], tgt["module"]):
                         if rel.as_posix() != self.store_wiring:
                             self.report(where, f"only {self.store_wiring} may import {tgt['key']}'s store entry {rest[0]}")
-                    elif not (len(rest) == 1 and self.is_entry(rest[0], tgt["module"])):
+                    elif not (len(rest) == 1 and (self.is_entry(rest[0], tgt["module"])
+                                                  or self.is_model_entry(rest[0], tgt["module"])
+                                                  or self.is_root_entry(rest[0], tgt["module"]))):
                         self.report(where, f"outside the modules, imports {tgt['key']}'s internal "
                                            f"{'/'.join(rest)}; use {tgt['module']}.dart")
                 if not src or not tgt:
                     continue
                 self.check_edge(where, node, src, tgt, src_layer, src_module_entry, src_group_facade, exports, comp)
+        if (self.lang == "dart" and src and src["module"] and len(src["rest"]) == 1
+                and self.is_model_entry(src["rest"][0], src["module"])):
+            for what, chain in self.model_entry_problems(f, src["module"]):
+                self.report(rel, f"model entry's compile closure holds '{what}' (through {' -> '.join(chain)}); "
+                                 f"it exports only files whose whole closure is pure")
         if self.lang == "dart" and src_layer and src_layer == self.inner and self.forbidden:
             chain = self.forbidden_chain(f)
             if chain:
@@ -453,9 +511,12 @@ class Checker:
             if src["module"]:
                 self.module_graph.setdefault(src["key"], set()).add(tgt["key"])
                 self.check_allowed(where, "module", src["key"], tgt["module"] if self.nested else tgt["key"])
-            entry = single and self.is_entry(rest[0], tgt["module"])
+            entry = single and (self.is_entry(rest[0], tgt["module"]) or self.is_model_entry(rest[0], tgt["module"]))
             wiring = single and self.is_wiring(rest[0])
-            if wiring and not comp:
+            if single and self.is_root_entry(rest[0], tgt["module"]):
+                self.report(where, f"imports {tgt['key']}/{rest[0]}, which only code outside the modules may import; "
+                                   f"use {tgt['module']}.dart")
+            elif wiring and not comp:
                 self.report(where, f"only composition roots may import {tgt['key']}/{self.cfg['wiringEntry']}")
             elif not entry and not wiring:
                 who = "group facade exposes" if src_group_facade else "imports"
@@ -465,6 +526,9 @@ class Checker:
             self.report(where, f"module imports its own group's '{'/'.join(rest)}'; import the sibling module's entry instead")
             return
         if src["module"] and src["module"] == tgt["module"]:
+            if len(rest) == 1 and (self.is_root_entry(rest[0], tgt["module"])
+                                   or self.is_model_entry(rest[0], tgt["module"])):
+                self.report(where, f"imports its own module's entry {rest[0]}; inside '{tgt['key']}' use the part entries")
             if len(rest) == 1 and self.is_store_entry(rest[0], tgt["module"]):
                 self.report(where, f"imports the store entry {rest[0]} inside '{tgt['key']}'; "
                                    f"only {self.store_wiring} may import it")
@@ -494,7 +558,9 @@ class Checker:
         if not parts:
             return
         rest = src["rest"]
-        if len(rest) == 1 and (self.is_entry(rest[0], src["module"]) or self.is_store_entry(rest[0], src["module"])):
+        if len(rest) == 1 and (self.is_entry(rest[0], src["module"]) or self.is_store_entry(rest[0], src["module"])
+                               or self.is_model_entry(rest[0], src["module"])
+                               or self.is_root_entry(rest[0], src["module"])):
             return
         part = self.part_of(src)
         if part is None:
@@ -869,6 +935,58 @@ def _self_test():
     expect("a size mark whose path doesn't exist",
            run(cfg_changes={"sizeMarks": {"marks": {"lib/features/m/gone": 10}}}),
            "size mark path not found: lib/features/m/gone")
+    # Module model entries and root entries (ADR-0040): pure by the compile closure, whatever `show` says.
+    model_cfg = {"moduleModelEntry": "{module}_model.dart", "rootEntries": {"m": ["m_stage.dart"]}}
+    widget = {"lib/features/m/b/presentation/w.dart": "import 'package:flutter/widgets.dart';\nclass W {}\n"}
+    expect("another module imports a pure model entry",
+           run({"lib/features/m/m_model.dart": "export 'a/a.dart' show T;\n",
+                "lib/features/n/domain/x.dart": "import '../../m/m_model.dart';\nclass X { T? t; }\n"},
+               cfg_changes=model_cfg))
+    expect("a model entry exports a widget file",
+           run(dict(widget, **{"lib/features/m/m_model.dart": "export 'b/presentation/w.dart' show W;\n"}),
+               cfg_changes=model_cfg),
+           "model entry's compile closure holds 'lib/features/m/b/presentation/w.dart'")
+    expect("a model entry pure by its show list but impure as compiled",
+           run(dict(widget, **{"lib/features/m/b/b.dart": "export 'presentation/w.dart' show W;\n"
+                                                          "export 'domain/u.dart' show U;\n",
+                               "lib/features/m/m_model.dart": "export 'b/b.dart' show U;\n"}),
+               cfg_changes=model_cfg),
+           "model entry's compile closure holds 'lib/features/m/b/presentation/w.dart' "
+           "(through lib/features/m/m_model.dart -> lib/features/m/b/b.dart)")
+    expect("a model entry reaches a forbidden library through a domain file",
+           run({"lib/features/m/a/domain/t.dart": "import 'dart:ui';\nclass T {}\n",
+                "lib/features/m/m_model.dart": "export 'a/a.dart' show T;\n"}, cfg_changes=model_cfg),
+           "model entry's compile closure holds 'dart:ui'")
+    expect("a model entry exports a data file that is not a named reader",
+           run({"lib/features/m/m_model.dart": "export 'a/data/d.dart' show d;\n"}, cfg_changes=model_cfg),
+           "model entry's compile closure holds 'lib/features/m/a/data/d.dart'")
+    reader_files = {"lib/features/m/a/data/r.dart": "import 'd.dart';\nimport '../domain/t.dart';\nT r() => d();\n",
+                    "lib/features/m/m_model.dart": "export 'a/data/r.dart' show r;\n"}
+    expect("a model entry exports a named reader with the data files beside it",
+           run(reader_files, cfg_changes=dict(model_cfg, modelEntryReaders={"m": ["a/data/r.dart"]})))
+    expect("a named reader still may not reach a forbidden library",
+           run(dict(reader_files, **{"lib/features/m/a/data/d.dart": "import 'package:flutter/widgets.dart';\n"
+                                                                     "import '../domain/t.dart';\nT d() => T();\n"}),
+               cfg_changes=dict(model_cfg, modelEntryReaders={"m": ["a/data/r.dart"]})),
+           "model entry's compile closure holds 'package:flutter/widgets.dart'")
+    expect("the module's own part imports its model entry",
+           run({"lib/features/m/m_model.dart": "export 'a/a.dart' show T;\n",
+                "lib/features/m/b/domain/u.dart": "import '../../m_model.dart';\nclass U { T? t; }\n"},
+               cfg_changes=model_cfg),
+           "imports its own module's entry m_model.dart")
+    stage_files = {"lib/features/m/m_stage.dart": "export 'b/b.dart' show W;\n"}
+    expect("code outside the modules imports a root entry and a model entry",
+           run(dict(stage_files, **{"lib/features/m/m_model.dart": "export 'a/a.dart' show T;\n",
+                                    "lib/app/stage.dart": "import '../features/m/m_stage.dart';\n"
+                                                          "import '../features/m/m_model.dart';\n"}),
+               cfg_changes=model_cfg))
+    expect("a module imports another module's root entry",
+           run(dict(stage_files, **{"lib/features/n/n.dart": "import 'package:demo/features/m/m_stage.dart';\n"}),
+               cfg_changes=model_cfg),
+           "imports m/m_stage.dart, which only code outside the modules may import")
+    expect("without the keys a model entry is a stray file",
+           run({"lib/features/m/m_model.dart": "export 'a/a.dart' show T;\n"}),
+           "lib/features/m/m_model.dart: file outside the parts of 'm'")
     expect("modules without parts are unchanged",
            run({"lib/features/n/n.dart": "import 'package:demo/features/m/a/domain/t.dart';\nT? t;\n"}),
            "imports internals of 'm' (a/domain/t.dart)")

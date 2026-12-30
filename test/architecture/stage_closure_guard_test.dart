@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fdroid_closure_test.dart' show directivesOf;
+
+/// The stage entry's guard (ADR-0040, plan web-stage-spike, Decision 13b): what the compiler
+/// loads for `lib/features/theater/theater_stage.dart` (every import, export and part, whatever
+/// `show` names) holds
+/// - of another module only what that module's model entry compiles (`stories_model.dart`,
+///   `audio_model.dart`, the pure `resources.dart`), so no widget, provider or adapter of it, and
+///   of its `data/` only the named reader of `architecture-rules.json` (`modelEntryReaders`);
+/// - nothing of the theater's part `performance`, which loads a show from the family's library;
+/// - none of `dart:io`, `dart:ffi`, `dart:isolate`, `dart:html`;
+/// - only the packages [stagePackages].
+/// So a second composition root (the web stage) can compile the stage without the app's
+/// adapters. A failing check here stands in for a web build job (owner: none until the web stage
+/// is on a deployed website).
+
+/// The packages the stage may compile.
+const stagePackages = {
+  'flutter',
+  'flame',
+  'flutter_riverpod',
+  'material_ui',
+  'shared_preferences',
+  'intl',
+  'collection',
+  'meta',
+};
+
+const _forbiddenDart = {'dart:io', 'dart:ffi', 'dart:isolate', 'dart:html'};
+
+/// The compile closure of [entry] (a path below [lib]): the files it holds (paths below [lib]),
+/// and `<file>: <uri>` for every URI outside the package [ownPackage].
+({Set<String> files, List<String> outside}) compileClosure(
+    Uri lib, String entry,
+    {required String ownPackage}) {
+  final seen = <String>{};
+  final outside = <String>[];
+  final todo = [entry];
+  while (todo.isNotEmpty) {
+    final name = todo.removeLast();
+    if (!seen.add(name)) continue;
+    final file = lib.resolve(name);
+    for (final uri in directivesOf(File.fromUri(file).readAsStringSync())) {
+      final Uri target;
+      if (uri.startsWith('package:$ownPackage/')) {
+        target = lib.resolve(uri.substring('package:$ownPackage/'.length));
+      } else if (uri.startsWith('package:') || uri.startsWith('dart:')) {
+        outside.add('lib/$name: $uri');
+        continue;
+      } else {
+        target = file.resolve(uri);
+      }
+      if (target.path.startsWith(lib.path) &&
+          File.fromUri(target).existsSync()) {
+        todo.add(target.path.substring(lib.path.length));
+      }
+    }
+  }
+  return (files: seen, outside: outside);
+}
+
+/// What in the closure of the stage entry [entry] breaks the rules above, as
+/// `<file>: <reason>`; [modelEntries] are the model entries other modules' files may come from
+/// (paths below `lib/`), [readers] the named `data/` readers (paths below `lib/`), [module] the
+/// stage's own module. Also returns how many files the closure holds.
+({List<String> offenders, int files}) stageOffenders(Directory root,
+    {required String entry,
+    required String ownPackage,
+    required String module,
+    required List<String> modelEntries,
+    required List<String> readers}) {
+  final lib = Directory('${root.path}/lib').absolute.uri;
+  final closure = compileClosure(lib, entry, ownPackage: ownPackage);
+  final allowed = {
+    for (final e in modelEntries)
+      ...compileClosure(lib, e, ownPackage: ownPackage).files,
+  };
+  final readable = {
+    for (final r in readers)
+      ...compileClosure(lib, r, ownPackage: ownPackage).files,
+  };
+  final offenders = <String>[];
+  for (final name in closure.files) {
+    final parts = name.split('/');
+    if (parts.length < 3 || parts[0] != 'features') continue;
+    if (parts[1] == module) {
+      if (parts[2] == 'performance') {
+        offenders.add('lib/$name: the part performance');
+      }
+      continue;
+    }
+    if (!allowed.contains(name)) {
+      offenders.add('lib/$name: not in a model entry\'s closure');
+    } else if (parts.contains('data') && !readable.contains(name)) {
+      offenders.add('lib/$name: data/ of another module, not a named reader');
+    }
+  }
+  for (final line in closure.outside) {
+    final uri = line.substring(line.indexOf(': ') + 2);
+    if (uri.startsWith('dart:')) {
+      if (_forbiddenDart.contains(uri)) offenders.add(line);
+    } else if (!stagePackages
+        .contains(uri.substring('package:'.length).split('/').first)) {
+      offenders.add(line);
+    }
+  }
+  return (offenders: offenders..sort(), files: closure.files.length);
+}
+
+void main() {
+  test('the stage entry compiles no adapter of another module', () {
+    final rules = jsonDecode(File('architecture-rules.json').readAsStringSync())
+        as Map<String, Object?>;
+    final readers = rules['modelEntryReaders']! as Map<String, Object?>;
+    final result = stageOffenders(Directory.current,
+        entry: 'features/theater/theater_stage.dart',
+        ownPackage: 'kritzel_theater',
+        module: 'theater',
+        modelEntries: [
+          'features/stories/stories_model.dart',
+          'features/audio/audio_model.dart',
+          'features/resources/resources.dart',
+        ],
+        readers: [
+          for (final MapEntry(key: module, value: paths) in readers.entries)
+            for (final path in paths! as List) 'features/$module/$path',
+        ]);
+    expect(result.offenders, isEmpty);
+    // The walk follows the stage: its parts, the script model and audio's ports (182 files when
+    // the guard was written; the stage entry alone, without performance).
+    expect(result.files, inInclusiveRange(100, 300));
+  });
+
+  group('the guard finds', () {
+    late Directory root;
+
+    setUp(() => root = Directory.systemTemp.createTempSync('stage'));
+    tearDown(() => root.deleteSync(recursive: true));
+
+    void plant(String path, String code) => File('${root.path}/lib/$path')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(code);
+
+    List<String> offenders() => stageOffenders(root,
+        entry: 'features/t/t_stage.dart',
+        ownPackage: 'demo',
+        module: 't',
+        modelEntries: ['features/s/s_model.dart'],
+        readers: ['features/s/l/data/reader.dart']).offenders;
+
+    setUp(() {
+      plant('features/t/t_stage.dart',
+          "export 'stage/presentation/screen.dart';\n");
+      plant(
+          'features/t/stage/presentation/screen.dart',
+          "import 'package:flutter/widgets.dart';\n"
+              "import 'package:demo/features/s/s_model.dart' show M;\n");
+      plant('features/s/s_model.dart',
+          "export 'l/domain/m.dart';\nexport 'l/data/reader.dart';\n");
+      plant('features/s/l/domain/m.dart', 'class M {}\n');
+      plant('features/s/l/data/reader.dart',
+          "import 'json.dart';\nimport 'dart:convert';\n");
+      plant('features/s/l/data/json.dart', '');
+      plant('features/s/s.dart',
+          "export 's_model.dart';\nexport 'l/presentation/p.dart';\n");
+      plant(
+          'features/s/l/presentation/p.dart', "import '../data/store.dart';\n");
+      plant('features/s/l/data/store.dart', "import 'dart:ffi';\n");
+    });
+
+    test('nothing in a clean closure', () => expect(offenders(), isEmpty));
+
+    test('a barrel instead of the model entry, whatever show names', () {
+      plant('features/t/stage/presentation/screen.dart',
+          "import 'package:demo/features/s/s.dart' show M;\n");
+      expect(offenders(), [
+        'lib/features/s/l/data/store.dart: dart:ffi',
+        'lib/features/s/l/data/store.dart: not in a model entry\'s closure',
+        'lib/features/s/l/presentation/p.dart: not in a model entry\'s closure',
+        'lib/features/s/s.dart: not in a model entry\'s closure',
+      ]);
+    });
+
+    test('a data file of another module that is not a named reader', () {
+      plant('features/s/s_model.dart', "export 'l/data/store.dart';\n");
+      plant('features/s/l/data/store.dart', '');
+      expect(offenders(), [
+        'lib/features/s/l/data/store.dart: data/ of another module, not a named reader',
+      ]);
+    });
+
+    test('the part performance and an unlisted package', () {
+      plant(
+          'features/t/t_stage.dart',
+          "export 'stage/presentation/screen.dart';\n"
+              "export 'performance/presentation/play.dart';\n");
+      plant('features/t/performance/presentation/play.dart',
+          "import 'package:drift/drift.dart';\n");
+      expect(offenders(), [
+        'lib/features/t/performance/presentation/play.dart: package:drift/drift.dart',
+        'lib/features/t/performance/presentation/play.dart: the part performance',
+      ]);
+    });
+  });
+}

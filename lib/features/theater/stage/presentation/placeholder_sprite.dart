@@ -2,7 +2,7 @@
 
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories_model.dart';
 
 /// Width / height of a placeholder figure.
 const double placeholderAspectRatio = 0.6;
