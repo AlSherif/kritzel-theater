@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart'
 import 'package:kritzel_theater/features/drawings/library/presentation/library_widgets.dart';
 import 'package:kritzel_theater/features/drawings/library_tabs/presentation/figure_sheet.dart';
 import 'package:kritzel_theater/core/widgets/tile_label.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show KIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:opencv_dart/opencv_dart.dart' as cv;
 
@@ -97,11 +98,11 @@ void main() {
       await h.fill(tester);
       await h.pump(tester, size, const FiguresTab());
       expect(find.text('Mia'), findsOneWidget);
-      expect(find.byIcon(Icons.emoji_people), findsWidgets);
+      expect(drawnIcon(KIcons.roleActor), findsWidgets);
       // (Below the view chooser on a low screen: scroll to it.)
-      await tester.scrollUntilVisible(find.byIcon(Icons.toys), 100,
+      await tester.scrollUntilVisible(drawnIcon(KIcons.roleMovable), 100,
           scrollable: h.scrollableOf('libraryFigures'));
-      expect(find.byIcon(Icons.toys), findsOneWidget);
+      expect(drawnIcon(KIcons.roleMovable), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -198,7 +199,7 @@ void main() {
           find.byKey(ValueKey('plateInfo-${automatic.id.value}')), 100,
           scrollable: h.scrollableOf('libraryFigures'));
       expect(find.text('Hintergrund zu Wald'), findsOneWidget);
-      expect(find.byTooltip('Gehört zu seinem Bild'), findsOneWidget);
+      expect(actionSaying('Gehört zu seinem Bild'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -267,7 +268,7 @@ void main() {
         }
 
         bool selected(String role) => tester
-            .widget<ChoiceTile>(find.byKey(ValueKey('defaultRole-$role')))
+            .widget<LookChoiceTile>(find.byKey(ValueKey('defaultRole-$role')))
             .selected;
         bool soundsOn() => tester
             .widget<SwitchListTile>(
@@ -332,7 +333,7 @@ void main() {
             ),
           ));
       bool selected(String role) => tester
-          .widget<ChoiceTile>(find.byKey(ValueKey('defaultRole-$role')))
+          .widget<LookChoiceTile>(find.byKey(ValueKey('defaultRole-$role')))
           .selected;
       expect(selected('movable'), isTrue);
       await h.tapKey(tester, 'defaultRole-actor');
@@ -451,7 +452,7 @@ void main() {
       final close = find.byKey(const ValueKey('figureSheetClose'));
       expect(tester.getSize(close).shortestSide, greaterThanOrEqualTo(48));
       expect(tester.getRect(close).top, greaterThanOrEqualTo(47));
-      expect(find.byTooltip('Zurück'), findsOneWidget);
+      expect(actionSaying('Zurück'), findsOneWidget);
       await tester.tap(close);
       await h.settle(tester);
       expect(page, findsNothing);

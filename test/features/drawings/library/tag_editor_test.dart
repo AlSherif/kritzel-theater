@@ -7,6 +7,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/tag_editor.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../support/look_app.dart';
 
 void main() {
   /// Pumps an editor whose writes complete only when the test says so.
@@ -15,7 +16,7 @@ void main() {
       {List<String> tags = const [],
       bool show = true}) async {
     final writes = <(List<String>, Completer<List<String>>)>[];
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(lookScoped(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -31,7 +32,7 @@ void main() {
               )
             : const SizedBox.shrink(),
       ),
-    ));
+    )));
     return writes;
   }
 

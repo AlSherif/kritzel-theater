@@ -38,10 +38,9 @@ class _DrawingThumbnailState extends ConsumerState<DrawingThumbnail> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final card = Card(
+    // The picture lies on whatever it is shown on (a card, a page): no frame of its own.
+    final card = SizedBox.expand(
       key: ValueKey('drawing-${widget.drawing.id.value}'),
-      clipBehavior: Clip.antiAlias,
-      color: colors.surfaceContainerHighest,
       child: FutureBuilder<Uint8List?>(
         future: _bytes,
         builder: (context, snapshot) {
@@ -49,10 +48,7 @@ class _DrawingThumbnailState extends ConsumerState<DrawingThumbnail> {
           if (bytes == null) {
             return const Center(child: Glyph(GlyphId.picture, size: 40));
           }
-          return Padding(
-            padding: const EdgeInsets.all(6),
-            child: Image.memory(bytes, fit: BoxFit.contain),
-          );
+          return Image.memory(bytes, fit: BoxFit.contain);
         },
       ),
     );

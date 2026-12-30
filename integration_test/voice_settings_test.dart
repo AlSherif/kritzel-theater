@@ -176,7 +176,7 @@ void main() {
     final frames = <FrameTiming>[];
     void onTimings(List<FrameTiming> timings) => frames.addAll(timings);
     SchedulerBinding.instance.addTimingsCallback(onTimings);
-    await tester.tap(find.text(l10n.playSampleShow));
+    await tester.tap(find.byKey(const ValueKey('playSampleShow')));
     await waitFor('theater', () => shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     final toEnd = await waitFor(
@@ -203,6 +203,6 @@ void main() {
     await waitFor('start screen', () => !shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.playSampleShow), findsOneWidget);
+    expect(find.byKey(const ValueKey('playSampleShow')), findsOneWidget);
   });
 }

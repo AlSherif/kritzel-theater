@@ -110,10 +110,13 @@ class _LibraryLoaderState<T> extends ConsumerState<LibraryLoader<T>>
 
 /// The grid of drawing and figure tiles: cards at most [extent] wide at normal text size,
 /// wider with larger text (up to 1.75 ×), so their labels still fit (usability review U16:
-/// "Mova…" at text scale 2.0).
+/// "Mova…" at text scale 2.0), and with the look's component scale on a large screen (up
+/// to 1.4 ×).
 SliverGridDelegate libraryGridOf(BuildContext context,
     {double extent = 220, double childAspectRatio = 1}) {
-  final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.75);
+  // The look's components grow with the screen (a tablet); the cards grow with them.
+  final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.75) *
+      componentScaleOf(context).clamp(1.0, 1.4);
   return SliverGridDelegateWithMaxCrossAxisExtent(
     maxCrossAxisExtent: extent * scale,
     mainAxisSpacing: 12,

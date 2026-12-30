@@ -81,9 +81,12 @@ class LookChoiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     // The look's tile, as high as its row needs: an icon over a label; the chosen one
     // carries the done mark and is announced as chosen.
-    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+    // Room for the icon and two lines of the label, which grow with the screen and the
+    // family's text size.
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6) *
+        componentScaleOf(context).clamp(1.0, 1.4);
     return SizedBox(
-      height: (compact ? 64 : 92) * scale,
+      height: (compact ? 68 : 100) * scale,
       child: DrawnTile(
           label: label, icon: icon, selected: selected, onTap: onPressed),
     );

@@ -143,3 +143,9 @@ List<Override> lookOverrides({String preset = 'kids'}) {
 /// [app] (a test's own `MaterialApp`) below the look's scope, for a screen that uses the
 /// look's components; its `ProviderScope` carries [lookOverrides].
 Widget withLook(Widget app) => KritzelThemeScope(child: app);
+
+/// [app] (a test's own `MaterialApp`) with the look's scope and what the scope reads, for a
+/// test that has no `ProviderScope` of its own; [overrides] are the test's own.
+Widget lookScoped(Widget app, {List<Override> overrides = const []}) =>
+    ProviderScope(
+        overrides: [...lookOverrides(), ...overrides], child: withLook(app));

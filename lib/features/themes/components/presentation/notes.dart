@@ -137,15 +137,16 @@ class _NoteState extends State<_Note> with SingleTickerProviderStateMixin {
     final action = widget.action;
     final note = look.shapes.surface(
       SurfaceKind.note,
-      Row(
-        mainAxisSize: MainAxisSize.min,
+      // The words, then the action beside them; where both have no room in one line (a
+      // phone, a long word) the action goes below.
+      Wrap(
+        alignment: WrapAlignment.end,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8 * k,
+        runSpacing: 4,
         children: [
-          Flexible(
-            child: Text(widget.text,
-                style: Theme.of(context).textTheme.bodyMedium),
-          ),
-          if (action != null) ...[
-            SizedBox(width: 8 * k),
+          Text(widget.text, style: Theme.of(context).textTheme.bodyMedium),
+          if (action != null)
             actionOf(
                 context,
                 ActionSpec(
@@ -159,7 +160,6 @@ class _NoteState extends State<_Note> with SingleTickerProviderStateMixin {
                             action.onPressed!();
                             widget.onGone();
                           })),
-          ],
         ],
       ),
     );
@@ -174,15 +174,19 @@ class _NoteState extends State<_Note> with SingleTickerProviderStateMixin {
               opacity: _in,
               child: Material(
                 type: MaterialType.transparency,
-                child: Semantics(
-                  key: widget.noteKey,
-                  container: true,
-                  liveRegion: true,
-                  onDismiss: widget.onGone,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: widget.onGone,
-                    child: note,
+                // `lookNote`: what a test finds to take any note away.
+                child: KeyedSubtree(
+                  key: const ValueKey('lookNote'),
+                  child: Semantics(
+                    key: widget.noteKey,
+                    container: true,
+                    liveRegion: true,
+                    onDismiss: widget.onGone,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: widget.onGone,
+                      child: note,
+                    ),
                   ),
                 ),
               ),

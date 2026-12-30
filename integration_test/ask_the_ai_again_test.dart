@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/demo/demo_art.dart';
 import 'package:kritzel_theater/app/demo/demo_images.dart';
-import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
@@ -68,7 +67,6 @@ void main() {
         (tester) async {
       tester.platformDispatcher.localesTestValue = [Locale(locale)];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-      final l10n = lookupAppLocalizations(Locale(locale));
       final de = locale == 'de';
       // The parent's consent, as given before.
       SharedPreferences.setMockInitialValues(ownAiAccountPrefs());
@@ -150,7 +148,7 @@ void main() {
       await tapKey(tester, 'fieldUndo-what');
       expect((await library.figureMetadata(fox.id))!.description!.what, isNull);
       expect(find.text(dragon), findsNothing);
-      expect(find.text(l10n.askAgainButton), findsOneWidget);
+      expect(find.byKey(const ValueKey('figureAskAgain')), findsOneWidget);
     });
   }
 }

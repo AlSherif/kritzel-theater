@@ -2,7 +2,6 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/audio/audio.dart' as audio;
@@ -10,6 +9,7 @@ import '../features/drawings/drawings.dart' as drawings;
 import '../features/resources/resources.dart';
 import '../features/stories/stories.dart' as stories;
 import '../features/theater/theater.dart' as theater;
+import '../features/themes/themes.dart';
 
 /// The pages that are open, bottom first (ADR-0033, Decision 2): the app's navigator reports
 /// to it (`lib/app/app.dart`), so [openItem] returns to a thing's page that is already open

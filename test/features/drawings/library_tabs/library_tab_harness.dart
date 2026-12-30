@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dart';
+import 'package:kritzel_theater/features/drawings/library/data/drawing_images.dart'
+    show DrawingInspector;
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
@@ -153,6 +155,13 @@ class LibraryTabHarness {
   late FakeCutter cutter;
   late Drawing room, sheet;
   late Map<String, Figure> figures;
+
+  /// The Sounds tab's recordings (none unless a test seeds some).
+  late FakeRecordingLibrary recordings;
+
+  /// What reading a new picture gives (its size and small picture); null: 300 × 200 with a
+  /// one-pixel small picture. A golden sets its own, with a picture that shows something.
+  DrawingInspector? inspect;
   var _tick = 0;
 
   static LibraryTabHarness install() {
@@ -163,12 +172,15 @@ class LibraryTabHarness {
         ..renderer = FakeRenderer()
         ..remover = FakeRemover()
         ..cutter = FakeCutter()
+        ..recordings = FakeRecordingLibrary()
+        ..inspect = null
         .._tick = 0
         .._root = Directory.systemTemp.createTempSync('library_tab_test');
       harness.library = DriftDrawingLibrary(
         DrawingsDatabase(NativeDatabase.memory()),
         DrawingFiles(() async => harness._root),
-        inspect: (_) async =>
+        inspect: (jpeg) async =>
+            await harness.inspect?.call(jpeg) ??
             (width: 300, height: 200, thumbnail: libraryTestPng),
         // One minute apart: the newest drawing is listed first.
         clock: () =>
@@ -248,6 +260,13 @@ class LibraryTabHarness {
 
   /// The provider overrides of a pumped tab.
   List<Override> get overrides => [
+        ...plainOverrides,
+        // The find bar and the pick bar are the look's components.
+        ...lookOverrides(),
+      ];
+
+  /// [overrides] without the look's: for an app that brings its own look (a golden).
+  List<Override> get plainOverrides => [
         drawingLibraryProvider.overrideWithValue(library),
         stageSetLibraryProvider.overrideWithValue(stageSets),
         storyLibraryProvider.overrideWithValue(stories),
@@ -255,10 +274,8 @@ class LibraryTabHarness {
         actorRemoverProvider.overrideWithValue(remover),
         figureCutterProvider.overrideWithValue(cutter),
         figureModelProvider.overrideWithValue(noFigureModel),
-        // The Sounds tab: no recordings.
-        ...recordingOverrides(FakeRecordingLibrary()),
-        // The find bar and the pick bar are the look's components.
-        ...lookOverrides(),
+        // The Sounds tab: no recordings unless a test seeds some.
+        ...recordingOverrides(recordings),
         // A story or a stage set played from a tab: the stage's sound as the app wires it.
         ...stageSoundOverrides(),
       ];

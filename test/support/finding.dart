@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show BackButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/themes/components/presentation/parts.dart'
     show Pressable;
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnIcon, IconId;
 
 // What the tests of the library's tabs share for the find bar (plan library-filter-sort):
 // opening the filter sheet and choosing in it, the sort dialog, and whether one of the look's
@@ -83,4 +86,15 @@ String actionLabel(WidgetTester tester, String key) =>
 Future<void> showInMiddle(WidgetTester tester, Finder finder) async {
   await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pump();
+}
+
+/// The look's drawn icon [id] (the icons are drawings, not glyphs of an icon font).
+Finder drawnIcon(IconId id) =>
+    find.byWidgetPredicate((w) => w is DrawnIcon && w.id == id);
+
+/// The back mark of the screen on top: the look's heading's, else Material's back button (a
+/// screen that isn't converted yet).
+Finder backMark() {
+  final look = find.byKey(const ValueKey('screenHeadingBack'));
+  return look.evaluate().isNotEmpty ? look.last : find.byType(BackButton).last;
 }

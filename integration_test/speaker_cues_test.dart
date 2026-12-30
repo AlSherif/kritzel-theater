@@ -67,7 +67,7 @@ void main() {
     }
 
     bool shows(Finder finder) => finder.evaluate().isNotEmpty;
-    final start = find.text(l10n.playSampleShow);
+    final start = find.byKey(const ValueKey('playSampleShow'));
 
     Future<void> openSettings() async {
       await tester.tap(find.byKey(const ValueKey('settings')));

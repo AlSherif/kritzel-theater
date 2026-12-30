@@ -195,7 +195,8 @@ void main() {
       await h.tapKey(tester, 'pictureCutOut-$mia');
       await h.tapKey(tester, 'pictureCutOutNotAFigure');
       expect(find.byKey(const ValueKey('parentGate')), findsNothing);
-      expect(find.text('Put “Mia” back into its picture?'), findsOneWidget);
+      expect(find.bySemanticsLabel('Put “Mia” back into its picture?'),
+          findsWidgets);
       expect(
           tester
               .widget<Text>(find.byKey(const ValueKey('notAFigureUsedIn')))

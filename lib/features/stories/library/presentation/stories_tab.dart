@@ -465,7 +465,8 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     final groups = _inHeadingOrder(
         applyQuery(items, storyFields, query), grouping, _names);
     final shown = [for (final g in groups) ...g.items];
-    final grid = libraryGridOf(context, childAspectRatio: 0.9);
+    // Higher than wide: under the picture stand the name, the date and the actions' row.
+    final grid = libraryGridOf(context, childAspectRatio: 0.78);
     Widget plainCard(StoryListing facts) {
       final story = facts.summary;
       final chain = byChain ? chainOf[story.id] : null;
@@ -788,42 +789,53 @@ class _StoryCard extends StatelessWidget {
                           )
                         // A real round "Play" button (plan one-tap-story): at least 64 dp.
                         // Its own node for the screen reader, beside the card's.
-                        : IconAction(
-                            key: ValueKey('playStoryButton-$id'),
-                            icon: KIcons.storyPlay,
-                            label: l10n.playStoryNamed(title),
-                            size: 52,
-                            target: 64,
-                            onPressed: onPlay,
+                        // On a disc of the card's paper, so it reads on any picture.
+                        : DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: theme.colorScheme.surface
+                                  .withValues(alpha: 0.92),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Color(0x33000000),
+                                    blurRadius: 4,
+                                    offset: Offset(0, 1)),
+                              ],
+                            ),
+                            child: IconAction(
+                              key: ValueKey('playStoryButton-$id'),
+                              icon: KIcons.storyPlay,
+                              label: l10n.playStoryNamed(title),
+                              size: 44,
+                              target: 64,
+                              onPressed: onPlay,
+                            ),
                           ),
                   ),
               ]),
             ),
-            Row(
-              children: [
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TileLabel(title, maxLines: 1, textAlign: TextAlign.start),
-                      Text(
-                          problem ??
-                              (story.madeByNewerVersion
-                                  ? l10n.storyMadeByNewerVersion
-                                  : date),
-                          key: problem != null
-                              ? ValueKey('storyProblem-$id')
-                              : story.madeByNewerVersion
-                                  ? ValueKey('storyNewer-$id')
-                                  : null,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
+            _StoryFoot(
+              words: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TileLabel(title, maxLines: 1, textAlign: TextAlign.start),
+                  Text(
+                      problem ??
+                          (story.madeByNewerVersion
+                              ? l10n.storyMadeByNewerVersion
+                              : date),
+                      key: problem != null
+                          ? ValueKey('storyProblem-$id')
+                          : story.madeByNewerVersion
+                              ? ValueKey('storyNewer-$id')
+                              : null,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall),
+                ],
+              ),
+              actions: [
                 if (onEdit != null)
                   IconAction(
                     key: ValueKey('editStory-$id'),
@@ -856,6 +868,55 @@ class _StoryCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The foot of a story's tile: its [words] (the title and the date) and its [actions]. Side
+/// by side where the tile has room for the words beside the actions; else the words above
+/// and the actions under them, so a title is never squeezed away. On a tile narrower than
+/// its actions they reach into the card's rim, and shrink only when that isn't enough.
+class _StoryFoot extends StatelessWidget {
+  const _StoryFoot({required this.words, required this.actions});
+
+  final Widget words;
+  final List<Widget> actions;
+
+  /// What the words need beside the actions.
+  static const _wordsRoom = 84.0;
+
+  /// How far the actions may reach into the card's rim, per side.
+  static const _reach = 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, box) {
+      final width = box.maxWidth;
+      final needed = actions.length * 48.0;
+      final buttons = Row(mainAxisSize: MainAxisSize.min, children: actions);
+      if (width - needed >= _wordsRoom) {
+        return Row(children: [Expanded(child: words), buttons]);
+      }
+      final room = width + 2 * ((needed - width) / 2).clamp(0.0, _reach);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          words,
+          SizedBox(
+            height: 48,
+            child: OverflowBox(
+              minWidth: room,
+              maxWidth: room,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: buttons,
+              ),
+            ),
+          ),
+        ],
+      );
+    });
   }
 }
 

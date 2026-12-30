@@ -32,6 +32,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../support/real_io.dart';
 import '../ai_scan/fake_analyzer.dart';
 import '../../../support/look_app.dart';
+import '../../../support/finding.dart';
 
 /// A 1×1 transparent PNG.
 final _png = Uint8List.fromList(const [
@@ -404,9 +405,14 @@ void main() {
           find.text('1 picture is saved but its figures aren\'t cut yet. '
               'You can cut them later in the Pictures tab.'),
           findsOneWidget);
-      for (final key in ['leaveUnreviewedStop', 'leaveUnreviewedContinue']) {
+      // The look's sizes: the safe choice is the primary action (at least 64 points
+      // high), the other a secondary one (at least 48).
+      for (final (key, least) in const [
+        ('leaveUnreviewedStop', 48),
+        ('leaveUnreviewedContinue', 64),
+      ]) {
         expect(tester.getSize(find.byKey(ValueKey(key))).height,
-            greaterThanOrEqualTo(56));
+            greaterThanOrEqualTo(least));
       }
       await tester.tap(find.byKey(const ValueKey('leaveUnreviewedContinue')));
       await settle(tester);
@@ -454,13 +460,13 @@ void main() {
       // Photo 1 with its drawing saved: back asks; "Aufhören" drops the photos not saved.
       await tester.tap(find.byType(BackButton));
       await settle(tester);
-      expect(find.text('Hier aufhören?'), findsOneWidget);
+      expect(find.bySemanticsLabel('Hier aufhören?'), findsWidgets);
       expect(
           find.textContaining(
               'Die 2 noch nicht gespeicherten Fotos werden verworfen.'),
           findsOneWidget);
-      expect(find.text('Weitermachen'), findsOneWidget);
-      await tester.tap(find.text('Aufhören'));
+      expect(find.bySemanticsLabel('Weitermachen'), findsOneWidget);
+      await tester.tap(actionSaying('Aufhören'));
       await settle(tester);
       expect(find.byType(ScanScreen), findsNothing);
       expect(await tester.runAsync(library.drawings), hasLength(1));

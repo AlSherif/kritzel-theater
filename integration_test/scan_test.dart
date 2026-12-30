@@ -19,6 +19,7 @@ import '../test/support/synthetic_photo.dart';
 import 'fixtures/test_photos.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// The scan flow on a real device with the real OpenCV: a fake photo source hands over a
 /// synthetic photo and the made-up elephant photo; both are cropped (the first twice, after going back
@@ -109,7 +110,9 @@ void main() {
       // Back with drawings saved asks first; "Continue" stays (plan exploration-fixes, U20).
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.leaveUnreviewedTitle), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('leaveUnreviewedDialog')), findsOneWidget);
+      expect(saying(l10n.leaveUnreviewedTitle), findsWidgets);
       await tester.tap(find.byKey(const ValueKey('leaveUnreviewedContinue')));
       await tester.pumpAndSettle();
       expect(find.text(l10n.scanSaved(2)), findsOneWidget);

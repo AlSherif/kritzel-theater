@@ -16,6 +16,7 @@ import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_result
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/ai_scan_providers.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/figure_parts_run.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/presentation/parts_overlay.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show KritzelButton;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -410,9 +411,9 @@ void main() {
           await h.openMore(tester);
           expect(find.text(l10n.drawingFindParts), findsOneWidget);
           await h.tapKey(tester, 'drawingFindParts');
-          expect(find.text(l10n.findPartsTitle), findsOneWidget);
+          expect(find.bySemanticsLabel(l10n.findPartsTitle), findsOneWidget);
           expect(find.byKey(const ValueKey('hint-findParts')), findsOneWidget);
-          expect(find.text(l10n.findPartsButton(1)), findsOneWidget,
+          expect(find.bySemanticsLabel(l10n.findPartsButton(1)), findsOneWidget,
               reason: 'the knight; Mia is too small');
           expect(
               find.byKey(
@@ -433,10 +434,11 @@ void main() {
           await h.tapKey(tester, 'findPartsCancel');
           // Leaving the knight out leaves nothing to send.
           await h.tapKey(tester, 'findPartsFigure-${knight.id.value}');
-          expect(find.text(l10n.findPartsButton(0)), findsOneWidget);
+          expect(
+              find.bySemanticsLabel(l10n.findPartsButton(0)), findsOneWidget);
           expect(
               tester
-                  .widget<FilledButton>(
+                  .widget<KritzelButton>(
                       find.byKey(const ValueKey('findPartsStart')))
                   .onPressed,
               isNull);

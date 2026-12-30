@@ -30,6 +30,7 @@ import 'support/quiet_hints.dart';
 import 'support/stage_orientation.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
+import 'support/look_finders.dart';
 
 /// The sample stories on a real device (plan sample-stories): a fresh install (empty
 /// libraries) installs the app's sample pack from its assets, offline. The Stories tab lists
@@ -368,7 +369,7 @@ void main() {
     expect(unmeasured, isEmpty);
     show.resumeEngine();
     await closeShow(tester);
-    await tester.pageBack();
+    await goBack(tester);
     await settle(tester);
     await waitFor(tester, find.byKey(const ValueKey('libraryStories')));
     await tester.fling(list, const Offset(0, 4000), 4000);
