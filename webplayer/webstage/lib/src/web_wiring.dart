@@ -16,9 +16,16 @@ import 'voice_choice.dart';
 final stagePageProvider = Provider<StagePage>((ref) => throw StateError(
     'stagePageProvider is not wired: override it in the web root (main.dart)'));
 
-/// The voices the browser lists (all; the voice keeps only the local ones).
-final browserVoicesProvider = FutureProvider<List<BrowserVoiceInfo>>(
-    (ref) => ref.watch(stagePageProvider).voices());
+/// The voices the browser lists (all; the voice keeps only the local ones), read again each
+/// time the browser's list changes.
+final browserVoicesProvider =
+    StreamProvider<List<BrowserVoiceInfo>>((ref) async* {
+  final page = ref.watch(stagePageProvider);
+  yield await page.voices();
+  await for (final _ in page.voicesChanged) {
+    yield await page.voices();
+  }
+});
 
 /// The player page's sound settings: sound on or off and the picked voice per language.
 final voiceSettingsProvider =

@@ -19,9 +19,18 @@ final class BrowserPage implements StagePage {
         ((web.Event _) {
           _fragments.add(fragment);
         }).toJS);
+    web.window.speechSynthesis.addEventListener(
+        'voiceschanged',
+        ((web.Event _) {
+          _voicesChanged.add(null);
+        }).toJS);
   }
 
   final _fragments = StreamController<String>.broadcast();
+  final _voicesChanged = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get voicesChanged => _voicesChanged.stream;
   late final _speech = _BrowserSpeech();
 
   @override

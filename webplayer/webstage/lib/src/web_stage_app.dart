@@ -224,9 +224,10 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     final index = _index;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Kritzel-Theater: web stage'),
+        title: const Text('Kritzel-Theater: web stage',
+            overflow: TextOverflow.ellipsis),
         actions: [
-          const Text('Sound'),
+          const Tooltip(message: 'Sound', child: Icon(Icons.volume_up)),
           Switch(
             key: const ValueKey('sound'),
             value: ref.watch(voiceSettingsProvider).sound,
@@ -398,14 +399,17 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
     ]);
   }
 
-  static String _voiceLabel(BrowserVoiceInfo v) => [
-        v.name,
-        switch (v.quality) {
-          3 => '(Premium)',
-          2 => '(Enhanced)',
-          1 => '(default)',
-          _ => '',
-        },
-        v.lang,
-      ].where((s) => s.isNotEmpty).join(' ');
+  static String _voiceLabel(BrowserVoiceInfo v) {
+    final tag = switch (v.quality) {
+      5 => 'Premium',
+      4 => 'Enhanced',
+      -1 => 'novelty',
+      0 => 'Eloquence',
+      _ when v.uri.contains('.super-compact.') => 'small',
+      _ => '',
+    };
+    final named =
+        tag.isNotEmpty && v.name.toLowerCase().contains(tag.toLowerCase());
+    return [v.name, if (tag.isNotEmpty && !named) '($tag)', v.lang].join(' ');
+  }
 }

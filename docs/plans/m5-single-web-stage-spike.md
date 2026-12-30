@@ -518,3 +518,17 @@ check is the coordinator's; how the voices sound is the owner's ear.
   544 KB of stories, 5 minutes. The ratings page is the owner's existing `five-inputs.html` with the play buttons
   added by `withPlayButtons` (the same function `fivePage(..., play:)` uses), because the page cannot be made again
   without the A and G texts.
+- T6 done: the player (list grouped by input with search, `#story-<id>` and `#bench-<id>`, Play after a click,
+  Detail, voice picker, sound switch), `scripts/build_web_stage.py` (with `--check`) and `scripts/serve_web_stage.py`,
+  the play buttons and layer on the five-way page (`withPlayButtons`, tests in `pairs_page_test.dart`), 22 package
+  tests, and the guard's part (c) in `stage_closure_guard_test.dart`. Found and fixed on the way: Flutter's hash URL
+  strategy rewrote `#story-<id>` to `#/` (now `setUrlStrategy(null)`, `flutter_web_plugins` from the SDK, already in
+  the lockfile); Chrome lists its network voices first and the Mac's own a moment later, and Safari marks every
+  voice as the default and both name the novelty voices in German ("Glocken"), so the choice now goes by `voiceURI`
+  and names in both languages and the voice list follows `voiceschanged`. Publish site: 118 files, 54.7 MiB (the
+  text-cluster CanvasKit, debug symbols, the other renderers and the app package's own assets pruned). **Checked by
+  hand:** the screen is locked tonight, so a visible Chrome or Safari window draws no frames; the checks ran in
+  headless Chrome driven over the DevTools protocol (a stdlib script in the scratchpad, nothing installed): list,
+  search, `#story-` opening, Play, the stage with lights and weather, the ratings page's play button opening the
+  layer on the right story (`player/index.html#story-little-tone-funny-e`), its tab link and close; Safari only for
+  its voice list (71 local voices, none network). Safari playing and listening are the owner's (pending).

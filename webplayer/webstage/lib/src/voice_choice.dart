@@ -3,8 +3,10 @@
 // Which of the browser's voices speaks (plan web-stage-spike, Decision 7): only the operating
 // system's own voices (`localService`: they speak on this computer, no text leaves it), never a
 // network voice (Chrome's "Google …"). Per language the best installed one: Premium, then
-// Enhanced, then the system's default, then any other; the novelty voices (bells, whispers) only
-// when the family picks one. Pure Dart, so the choice is tested without a browser.
+// Enhanced, then Apple's standard voice, then the browser's default, then any other, the
+// Eloquence voices after them; the
+// novelty voices (bells, whispers) only when nothing else speaks the language or the family
+// picks one. Pure Dart, so the choice is tested without a browser.
 
 /// A voice as the browser lists it (`SpeechSynthesisVoice`).
 final class BrowserVoiceInfo {
@@ -32,26 +34,54 @@ final class BrowserVoiceInfo {
   /// The voice's language, e.g. `de` of `de-DE`.
   String get language => lang.toLowerCase().split(RegExp('[-_]')).first;
 
-  /// How good the voice is likely to be: 3 Premium, 2 Enhanced, 1 the default, 0 any other,
-  /// -1 a novelty voice.
+  /// How good the voice is likely to be: 5 Premium, 4 Enhanced, 3 Apple's standard
+  /// (`compact`) voice, 2 the browser's default, 1 any other, 0 an Eloquence voice ("Eddy
+  /// (Deutsch (Deutschland))"), -1 a novelty or old MacinTalk voice. The browsers name the
+  /// voices in the system's language (Chrome on a German Mac: "Anna (Erweitert)", "Glocken")
+  /// and Safari marks every voice as its default, so the `voiceURI` counts first, then names in
+  /// English and German.
   int get quality {
     final words = '$name $uri'.toLowerCase();
-    if (words.contains('premium')) return 3;
-    if (words.contains('enhanced')) return 2;
-    if (_novelty.contains(name.split(' (').first)) return -1;
-    if (isDefault) return 1;
-    return 0;
+    final base = name.split(' (').first;
+    if (_novelty.contains(base) ||
+        uri.startsWith('com.apple.speech.synthesis.voice.')) {
+      return -1;
+    }
+    if (words.contains('premium')) return 5;
+    if (words.contains('enhanced') || words.contains('erweitert')) return 4;
+    if (uri.startsWith('com.apple.voice.compact.')) return 3;
+    if (uri.startsWith('com.apple.eloquence.') || _eloquence.contains(base)) {
+      return 0;
+    }
+    if (isDefault) return 2;
+    return 1;
   }
 
   @override
   String toString() => '$name ($lang${local ? '' : ', network'})';
 }
 
-/// The voices the system ships for fun, not for reading a story.
+/// The voices the system ships for fun, not for reading a story, and the old MacinTalk ones, in
+/// English and as a German system names them.
 const _novelty = {
   'Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles', 'Cellos', //
   'Good News', 'Jester', 'Organ', 'Superstar', 'Trinoids', 'Whisper',
-  'Wobble', 'Zarvox',
+  'Wobble', 'Zarvox', 'Hysterical', 'Deranged', 'Princess',
+  'Schlechte Neuigkeiten', 'Gute Neuigkeiten', 'Glocken', 'Seifenblasen',
+  'Spaßvogel', 'Orgel', 'Monster', 'Flüstern',
+  'Fred', 'Junior', 'Kathy', 'Katrin', 'Ralph',
+};
+
+/// Apple's Eloquence voices: clear, but older and flatter than the standard ones.
+const _eloquence = {
+  'Eddy',
+  'Flo',
+  'Grandma',
+  'Grandpa',
+  'Reed',
+  'Rocko',
+  'Sandy',
+  'Shelley',
 };
 
 /// The voices that may speak [language] (`de`, or a tag like `de-DE`): local ones of that

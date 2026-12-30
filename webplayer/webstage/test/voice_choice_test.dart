@@ -63,9 +63,55 @@ void main() {
     expect(chooseVoice(voices, 'en-US', picked: 'uri:Anna')!.name, 'Samantha');
   });
 
+  test(
+      'Safari: every voice the default, novelty names in German; the URI decides',
+      () {
+    final voices = [
+      voice('Glocken', 'en-US',
+          uri: 'com.apple.speech.synthesis.voice.Bells', isDefault: true),
+      voice('Samantha', 'en-US',
+          uri: 'com.apple.voice.super-compact.en-US.Samantha', isDefault: true),
+      voice('Samantha', 'en-US',
+          uri: 'com.apple.voice.compact.en-US.Samantha', isDefault: true),
+      voice('Ava', 'en-US',
+          uri: 'com.apple.voice.premium.en-US.Ava', isDefault: true),
+    ];
+    expect([
+      for (final v in voicesFor(voices, 'en-US')) v.uri
+    ], [
+      'com.apple.voice.premium.en-US.Ava',
+      'com.apple.voice.compact.en-US.Samantha',
+      'com.apple.voice.super-compact.en-US.Samantha',
+      'com.apple.speech.synthesis.voice.Bells',
+    ]);
+    expect(chooseVoice(voices.sublist(0, 3), 'en-US')!.uri,
+        'com.apple.voice.compact.en-US.Samantha');
+  });
+
+  test('Chrome on a German Mac: names for URIs, in German', () {
+    final voices = [
+      voice('Glocken', 'en-US', uri: 'Glocken'),
+      voice('Eddy (Englisch (Vereinigte Staaten))', 'en-US',
+          uri: 'Eddy (Englisch (Vereinigte Staaten))'),
+      voice('Samantha', 'en-US', uri: 'Samantha'),
+      voice('Katrin', 'en-US', uri: 'Katrin'),
+      voice('Anna', 'de-DE', uri: 'Anna', isDefault: true),
+      voice('Anna (Erweitert)', 'de-DE', uri: 'Anna (Erweitert)'),
+    ];
+    expect([
+      for (final v in voicesFor(voices, 'en-US')) v.name
+    ], [
+      'Samantha',
+      'Eddy (Englisch (Vereinigte Staaten))',
+      'Glocken',
+      'Katrin',
+    ]);
+    expect(chooseVoice(voices, 'de-DE')!.name, 'Anna (Erweitert)');
+  });
+
   test('a novelty voice only when nothing else speaks the language', () {
-    final voices = [voice('Bells', 'en-US'), voice('Fred', 'en-US')];
-    expect(chooseVoice(voices, 'en-US')!.name, 'Fred');
+    final voices = [voice('Bells', 'en-US'), voice('Tessa', 'en-US')];
+    expect(chooseVoice(voices, 'en-US')!.name, 'Tessa');
     expect(chooseVoice([voice('Bells', 'en-US')], 'en-US')!.name, 'Bells');
     expect(chooseVoice(voices, 'de-DE'), isNull);
   });

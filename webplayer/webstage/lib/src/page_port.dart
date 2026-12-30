@@ -23,6 +23,10 @@ abstract interface class StagePage {
   /// The voices the browser lists (all of them; [chooseVoice] keeps only local ones).
   Future<List<BrowserVoiceInfo>> voices();
 
+  /// Fires when the browser's list of voices changes (Chrome lists its network voices first
+  /// and the system's own ones a moment later).
+  Stream<void> get voicesChanged;
+
   /// The speech engine the voices speak through.
   SpeechEngine get speech;
 

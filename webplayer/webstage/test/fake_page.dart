@@ -51,6 +51,9 @@ final class FakePage implements StagePage {
       ];
 
   @override
+  Stream<void> get voicesChanged => const Stream.empty();
+
+  @override
   SpeechEngine get speech => const _SilentSpeech();
 
   @override
