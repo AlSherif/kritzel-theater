@@ -323,6 +323,28 @@ format, no new dependency, no AI spend. VCS writes as the batch pipeline describ
 - Pushed `c7432878` (the merge of `main` and its note); the pull request is mergeable. Runs on that head: CI
   52774452644, Platform 52774452672, Goldens 52774452819 (all started). Handed back to the coordinator, who
   watches them; this note is not pushed (a push would run the platform jobs again). Not merged by this session.
+- The pull request's first Platform run (52774452672) failed in the device tests; fixed after the hand-back, at
+  the coordinator's request:
+  - **A real bug (phone 3/3, tablet 3/3):** "A MediaHost was used after being disposed". When the whole tree goes
+    away while a screen still draws in (a test's end; an app that closes), the elements end their drawing first;
+    on a slow emulator that end is what finds the device slow, and `MediaHost.drawingEnded` then told its
+    listeners after the frame, when the scope had already disposed the host. The host now tells nobody once it is
+    disposed (`picture_cache_scope.dart`); a widget test disposes the scope with a drawing pending
+    (`drawn_box_test.dart`; it failed before the fix). More screens draw in since this plan, which is why it
+    showed now.
+  - **Not a timing failure (tablet 2/3, `sample_stories_test`, and the same in `voice_settings_test` on tablet
+    3/3):** the tap on "Play the sample show" missed. On a tablet held sideways (1280 × 740) the five actions at
+    1.7 times a phone's sizes were higher than the screen, so the fifth lay wholly below the edge. Decision (own
+    judgement, layout): a tablet held sideways draws the actions smaller until all five stand on the first screen
+    (from a component scale of 1.4 on and without enlarged text; a phone and enlarged text keep their sizes and
+    scroll), `lib/app/app.dart`; widget tests in English and German at 1280 × 740 and with text scale 2.0
+    (`home_look_test.dart`). Both device tests now bring the button into reach and check the tap can hit it. No
+    golden changes (no golden shows a tablet sideways).
+  - Phone 2/3 lost its emulator: infrastructure, nothing changed.
+  - Device run on an own tablet emulator (`kt_plan10_tablet`, Pixel Tablet profile, API 34, cold boot, settled,
+    animations off, play flavour): `look_motion_test`, `voice_settings_test`, `sample_stories_test`,
+    `sample_show_test`, `story_audience_test`, `speaker_cues_test` and `app_test` pass, no tap missed. Emulator
+    stopped, AVD deleted. Not rerun on a phone emulator (the phone's only real failure was the disposed host).
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
