@@ -438,7 +438,7 @@ flowchart LR
 - **Samples** (plan [sample-stories](../plans/m4-story-writing-11-sample-stories.md)): the app ships a versioned
   sample pack in `assets/samples/` (a manifest with each file's size and SHA-256; per owner its own files in its own
   format: `drawings/` the drawings, figures and plates, `stories/` the stage sets and stories). It is made offline by
-  `tool/sample_stories/` from eight of the made-up photos in `test/fixtures/drawings/photos/` (pack 3, its sizes
+  `tool/sample_stories/` from eight of the made-up photos in `test/fixtures/drawings/photos/` (pack 4: the stories in storage format v7, plan one-tap-from-anywhere; pack 3, its sizes
   balanced once by plan [figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md); pack 2 from plan
   [replace-real-drawings](../plans/m5-single-replace-real-drawings.md): no real child's drawing is committed) with the app's own code: the
   recorded scan answers, the cut assist, the writer (paid once, on the owner's key; the answers are kept outside the

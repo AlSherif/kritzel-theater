@@ -297,6 +297,24 @@ AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions
   `required_cast.dart` and the repair), next cut as named: the part `translation`; `lib/features/stories/stage_sets`
   10,515 by the check's count (mark 10,500; + 61 for the tab's picker form and the page's action), next cut as
   named: the stage set editor's screens. Both recorded in `TASKS.md`.
+- T5 (tests, docs, review) done, delivery open: device test `integration_test/one_tap_from_library_test.dart` (a
+  scanned picture → "Story in one tap" on its page with its steps "already there", one player left out, the brief's
+  `everyonePlays` and `leftOut`; the made stage set's page → a second story; the chooser's fourth way and its
+  picker); the one-tap fake AI moved to `integration_test/support/one_tap_gateway.dart` and keeps to "Everyone
+  plays" (it casts and places every figure the stager's request names), because the switch is on by default and
+  `one_tap_story_test` expects one write. Docs: `document-with-okf` as an impact check (stories and drawings pages,
+  ADR-0035, ADR-0022, ADR-0006, architecture, glossary, design system §12, log; the validator is conformant).
+  Decision: the sample pack is **pack 4** (the same stories in format v7).
+- `/code-review` at medium on the branch: 4 findings, all confirmed and fixed. (1) A device with pack 3 kept its
+  sample stories as "From an older app version" for good: `SampleStories.replaceOutdated` and `installSamples`
+  replace installed samples stored in an older format when a newer pack arrives (never a deleted one), and remember
+  the pack only once none is left. (2) `OneTapController.reload` kept the old material when the picture or stage
+  set had been deleted on its page: it now shows "isn't there any more". (3) A second run could start on the picture
+  a run was working on, from the page its row opens: `oneTapRunningProvider`, and the shell's doors offer no "Story
+  in one tap" while a run goes on. Not changed: "Delete" and "Cut out more" stay on that page during a run (the run
+  then fails or goes on with what it read; noted as a follow-up in `TASKS.md`), and the write callbacks stay fields
+  of the one use case (one run at a time now). (4) A stage set's "Who plays" row follows the writer's rule
+  (`requiredCast`: the library's role or how the figure stands), so the row and the request name the same figures.
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner
