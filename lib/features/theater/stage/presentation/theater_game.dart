@@ -9,7 +9,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:kritzel_theater/features/resources/resources.dart' show SkyKind;
-import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/stories_model.dart';
 
 import '../../effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;

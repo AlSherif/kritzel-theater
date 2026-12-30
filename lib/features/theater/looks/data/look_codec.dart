@@ -2,7 +2,8 @@
 
 import 'dart:convert';
 
-import 'package:kritzel_theater/features/stories/stories.dart' show EffectId;
+import 'package:kritzel_theater/features/stories/stories_model.dart'
+    show EffectId;
 
 import '../domain/effect_definitions.dart';
 import '../domain/look_definition.dart';
