@@ -13,22 +13,23 @@ import 'written_text.dart';
 
 /// One thing's page in three zones (design system section 9; usability round 5): what it is
 /// ([picture] and [about]), what it belongs to ([belongsTo]) and what you can do ([primary],
-/// [actions], and the less used ones in [more] under "⋯"). The zones sit under the picture
-/// when the page is narrow and beside it when it is wide.
+/// [actions], and the less used ones in [more] under "⋯"; a thing without a first thing to do
+/// has no [primary]). The zones sit under the picture when the page is narrow and beside it
+/// when it is wide.
 class ItemPage extends StatelessWidget {
   const ItemPage({
     super.key,
     required this.picture,
     required this.about,
     required this.belongsTo,
-    required this.primary,
+    this.primary,
     this.actions = const [],
     this.more = const [],
   });
 
   final Widget picture, about;
   final List<Widget> belongsTo;
-  final ActionSpec primary;
+  final ActionSpec? primary;
   final List<ActionSpec> actions, more;
 
   /// From this width on the zones sit beside the picture.
@@ -44,9 +45,9 @@ class ItemPage extends StatelessWidget {
       key: const ValueKey('itemPageActions'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        shapes.primaryAction(primary),
+        if (primary case final first?) shapes.primaryAction(first),
         if (actions.isNotEmpty || more.isNotEmpty) ...[
-          SizedBox(height: 8 * k),
+          if (primary != null) SizedBox(height: 8 * k),
           Wrap(
             spacing: 10 * k,
             runSpacing: 6 * k,
@@ -191,12 +192,16 @@ class RelationRow extends StatelessWidget {
         ]),
         SizedBox(
           height: 96 * k,
-          child: ListView.separated(
+          // every item is built, also one past the edge: the rows are short, and a screen
+          // reader or a search for a thing must find it without scrolling first
+          child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            itemCount: items.length,
-            separatorBuilder: (_, __) => SizedBox(width: 10 * k),
-            itemBuilder: (_, i) =>
+            child: Row(children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) SizedBox(width: 10 * k),
                 SizedBox(width: 96 * k, height: 96 * k, child: items[i]),
+              ],
+            ]),
           ),
         ),
       ],

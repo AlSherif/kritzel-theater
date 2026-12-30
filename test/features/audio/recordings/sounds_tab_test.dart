@@ -36,7 +36,10 @@ void main() {
   });
 
   Future<void> pump(WidgetTester tester,
-      {Size size = const Size(390, 844), String locale = 'en'}) async {
+      {Size size = const Size(390, 844),
+      String locale = 'en',
+      double textScale = 1,
+      ItemLinks? links}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -45,11 +48,16 @@ void main() {
         ...lookOverrides(),
         ...recordingOverrides(library, playback: playback),
         recordingUsageProvider.overrideWithValue(usage),
+        if (links != null) soundItemLinksProvider.overrideWithValue(links),
       ],
       child: withLook(MaterialApp(
         locale: Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!),
         home: const Scaffold(body: SoundsTab()),
       )),
     ));
@@ -97,6 +105,72 @@ void main() {
       });
     });
   }
+
+  // The sound's page (plan item-pages-and-links).
+  for (final (size, label) in sizes) {
+    for (final locale in ['en', 'de']) {
+      for (final scale in [1.0, 2.0]) {
+        testWidgets(
+            'a tap opens the sound\'s page: its name, "Used in" as links, its '
+            'actions ($label, $locale, ×$scale)', (tester) async {
+          final l10n = lookupAppLocalizations(Locale(locale));
+          library.seed('r1', name: 'Hello, I am the fox', tags: ['fox']);
+          usage.uses = {
+            const ResourceRef(ResourceKind.recording, 'r1'): [story],
+          };
+          final opened = <ResourceRef>[];
+          await pump(tester,
+              size: size,
+              locale: locale,
+              textScale: scale,
+              links: ItemLinks(
+                  open: (_, item) async => opened.add(item),
+                  preview: (item, {size = 72}) => const SizedBox.shrink()));
+          await tap(tester, 'sound-r1');
+          expect(key('soundPage'), findsOneWidget);
+          expect(tester.widget<Text>(key('soundPageName')).data,
+              'Hello, I am the fox');
+          expect(find.text(l10n.figureUsedIn, skipOffstage: false),
+              findsOneWidget);
+          // The story opens through the door.
+          await tap(tester, 'soundUse-story-s1');
+          expect(opened, const [ResourceRef(ResourceKind.story, 's1')]);
+          // Listen first, rename and tags beside it, delete under "more".
+          await tap(tester, 'soundPagePlay');
+          expect(playback.played.single.path, '/audio/r1.m4a');
+          await tap(tester, 'soundPagePlay');
+          expect(playback.stops, greaterThanOrEqualTo(1));
+          expect(key('soundPageRename'), findsOneWidget);
+          expect(key('soundPageTags'), findsOneWidget);
+          expect(key('soundPageDelete'), findsNothing);
+          await tap(tester, 'itemPageMore');
+          expect(key('soundPageDelete'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  testWidgets('the sound\'s page renames, and deletes behind the parent gate',
+      (tester) async {
+    library.seed('r1', name: 'Line');
+    await pump(tester);
+    await tap(tester, 'sound-r1');
+    expect(key('soundUsedNowhere'), findsOneWidget);
+    await tap(tester, 'soundPageRename');
+    await tester.enterText(key('soundRenameField'), 'The fox says hello');
+    await tap(tester, 'soundRenameSave');
+    expect(
+        tester.widget<Text>(key('soundPageName')).data, 'The fox says hello');
+    await tap(tester, 'itemPageMore');
+    await tap(tester, 'soundPageDelete');
+    expect(key('parentGate'), findsOneWidget);
+    await holdGate(tester);
+    await tester.pumpAndSettle();
+    expect(library.recordingsById, isEmpty);
+    expect(key('soundPage'), findsNothing, reason: 'gone: its page closes');
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('plays and stops a recording', (tester) async {
     library.seed('r1');

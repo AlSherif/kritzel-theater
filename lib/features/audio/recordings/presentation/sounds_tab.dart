@@ -17,7 +17,9 @@ import '../../playback/playback.dart';
 import '../domain/recording.dart';
 import '../domain/recording_catalog.dart';
 import '../domain/sound_fields.dart';
+import 'new_marks.dart';
 import 'recording_providers.dart';
+import 'sound_page.dart';
 
 /// What a family typed and chose on the Sounds tab, kept for the app run (ADR-0032, Decision
 /// 4): never disposed while the app runs, nothing on disk.
@@ -240,19 +242,13 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
   }
 
   Future<void> _rename(Recording recording) async {
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => _RenameDialog(name: recording.name),
-    );
+    final name = await askSoundName(context, recording.name);
     if (name == null) return;
     await _guard(() => _library.update(recording.withChanges(name: name)));
   }
 
   Future<void> _editTags(Recording recording) async {
-    final tags = await showDialog<List<String>>(
-      context: context,
-      builder: (context) => _TagsDialog(tags: recording.tags),
-    );
+    final tags = await askSoundTags(context, recording.tags);
     if (tags == null) return;
     await _guard(() => _library.update(recording.withChanges(tags: tags)));
   }
@@ -401,7 +397,9 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
     final groups = applyQuery(rows, fields, query);
     final shown = [for (final g in groups) ...g.items];
     final grouping = fields.groupingOf(query)?.id;
-    Widget card(SoundListing row) => _card(context, row, picked);
+    // Made in this app run and not opened yet: the "New" mark (Decision 8).
+    Widget card(SoundListing row) =>
+        NewSoundMark(sound: row.recording, child: _card(context, row, picked));
     final scroll = CustomScrollView(
       key: const ValueKey('librarySounds'),
       slivers: [
@@ -551,8 +549,9 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
                   borderRadius: BorderRadius.circular(12))
               : null,
           child: InkWell(
+            // A tap opens the sound's page (plan item-pages-and-links); in pick mode it picks.
             onTap: picked == null
-                ? null
+                ? () => openSound(context, r.id)
                 : () =>
                     setState(() => on ? picked.remove(r.id) : picked.add(r.id)),
             // A long press starts picking, with this recording.
@@ -641,6 +640,16 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
     );
   }
 }
+
+/// Asks for a sound's name, starting from [name]; null when the dialog is closed.
+Future<String?> askSoundName(BuildContext context, String name) =>
+    showDialog<String>(
+        context: context, builder: (context) => _RenameDialog(name: name));
+
+/// Asks for a sound's tags, starting from [tags]; null when the dialog is closed.
+Future<List<String>?> askSoundTags(BuildContext context, List<String> tags) =>
+    showDialog<List<String>>(
+        context: context, builder: (context) => _TagsDialog(tags: tags));
 
 /// Edits a recording's tags: the current ones as removable chips and a field to add one.
 class _TagsDialog extends StatefulWidget {

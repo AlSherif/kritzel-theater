@@ -25,6 +25,7 @@ import 'package:kritzel_theater/features/theater/theater.dart'
 import 'package:material_ui/material_ui.dart';
 
 import 'fixtures/test_photos.dart';
+import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
@@ -75,10 +76,12 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     // The library tabs stay alive offscreen: the first match is the one on screen.
     final finder = find.byKey(ValueKey(key)).first;
     await waitFor(tester, find.byKey(ValueKey(key)));
-    await tester.ensureVisible(finder);
+    await bringIntoReach(tester, finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
     await settle(tester);
@@ -168,7 +171,8 @@ void main() {
 
       // Images tab → Make a stage set: take the boy and one more part out.
       while (!shows(find.byKey(const ValueKey('library')))) {
-        await tester.pageBack();
+        // The system back: it also leaves a thing's page and the scan's "What next?".
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
       }
       // The review's "saved" note stays a few seconds. On a phone in landscape (the English
@@ -217,10 +221,9 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 100));
         await tester.pump();
       }
-      // Back on the Images tab, with "Stage set saved" and "Open" (plan exploration-fixes,
-      // U28).
-      expect(find.byKey(const ValueKey('libraryImages')), findsOneWidget);
-      expect(find.byKey(const ValueKey('stageSetSavedOpen')), findsOneWidget);
+      // The flow ends on the stage set's page, on top of the picture's page it began on
+      // (plan item-pages-and-links, U28).
+      await waitFor(tester, find.byKey(const ValueKey('stageSetPage')));
       final [set] = await stageSets.stageSets();
       expect((set.title, set.setting), ('Ben', 'In the kitchen'));
       final screen = set.screens.single;
@@ -257,7 +260,8 @@ void main() {
         final second =
             await library.addDrawing(testPhotos['dog-on-a-rug-sideways']!);
         while (!shows(find.byKey(const ValueKey('libraryTab-images')))) {
-          await tester.pageBack();
+          // The system back: it also leaves a thing's page and the scan's "What next?".
+          await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
         }
         await tapKey(tester, 'libraryTab-images');

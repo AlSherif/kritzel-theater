@@ -18,6 +18,7 @@ import 'package:kritzel_theater/features/drawings/review/presentation/review_scr
 import 'package:material_ui/material_ui.dart';
 
 import 'fixtures/test_photos.dart';
+import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 
@@ -54,8 +55,10 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     final finder = find.byKey(ValueKey(key));
-    await tester.ensureVisible(finder);
+    await bringIntoReach(tester, finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();

@@ -34,7 +34,13 @@ class FigureReviewScreen extends ConsumerStatefulWidget {
       this.mode = ReviewMode.edit,
       this.aiFoundOnly = false,
       this.checkAiResults = false,
-      this.onMakeStageSet});
+      this.onMakeStageSet,
+      this.then});
+
+  /// Where the review goes once the last drawing is saved or skipped (and the AI's results
+  /// are done), in its place: the scan's "What next?" (plan item-pages-and-links). Null: it
+  /// closes. Leaving with back closes in every case: a flow left returns to where it began.
+  final WidgetBuilder? then;
 
   /// The drawings to review, in order (at least one).
   final List<Drawing> drawings;
@@ -213,11 +219,19 @@ class FigureReviewScreenState extends ConsumerState<FigureReviewScreen> {
       if (analysed.isNotEmpty) {
         await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
             builder: (_) => AiResultsPager(
-                drawings: analysed, onMakeStageSet: widget.onMakeStageSet)));
+                drawings: analysed,
+                onMakeStageSet: widget.onMakeStageSet,
+                then: widget.then)));
         return;
       }
     }
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    if (widget.then case final then?) {
+      await Navigator.of(context)
+          .pushReplacement(MaterialPageRoute<void>(builder: then));
+      return;
+    }
+    Navigator.of(context).pop();
   }
 
   /// Back: with unsaved changes asks first ([_confirmLeave]), else [_previousOrLeave].
@@ -740,7 +754,8 @@ class _ToolBarState extends State<_ToolBar> {
       _ToolButton(
         key: const ValueKey('reviewDelete'),
         icon: Icons.delete_outline,
-        label: l10n.reviewDelete,
+        // The one wording wherever a cut-out is taken back (plan item-pages-and-links).
+        label: l10n.notAFigure,
         onPressed: selectedCount >= 1 ? controller.delete : null,
       ),
     ];

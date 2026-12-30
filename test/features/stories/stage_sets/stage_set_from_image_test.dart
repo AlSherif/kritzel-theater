@@ -183,6 +183,9 @@ void main() {
         second.id
       ], reason: 'a saved stage set keeps its plate');
 
+      // The flow ended on the stage set's page (plan item-pages-and-links).
+      expect(find.byKey(const ValueKey('stageSetPage')), findsOneWidget);
+      await h.closeSheet(tester);
       // Editing the saved stage set: the stored set still uses the old plate until saved.
       await open(tester, size, StageSetEditorScreen(stageSet: set));
       await h.tapKey(tester, 'stageSetChangeWhatStays');

@@ -536,9 +536,23 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   module's `data/` and is wired only through `lib/app/store_wiring.dart` (§8 "Builds").
 - **Phone and tablet:** layouts adapt by width (one column on phones, side by side on tablets); the stage keeps a fixed
   aspect ratio (16:9) with letterboxing ([ADR-0007](adr/0007-theater-stage.md)); touch targets are large enough for kids.
+- **Navigation: tab, item page, flow** ([ADR-0033](adr/0033-item-pages-link-through-the-shell.md), plan
+  [item-pages-and-links](../plans/m5-themes-design-7-item-pages-and-links.md)): the library's five tabs list things;
+  a tap on a thing opens its *item page* (a route in the module that owns the thing, built on `themes`' `ItemPage`:
+  what it is, what it belongs to, what you can do); a *flow* (scan, review, make a stage set, write a story) starts
+  from a tab or a page and ends on what it made (the scan on "What next?", "stage set from an image" on the stage
+  set's page) or, when left, where it began. A link from one thing to another is a `ResourceRef` opened and pictured
+  through the doors `ItemLinks` that each of `drawings`, `stories` and `audio` declares and the app shell fills
+  (`lib/app/item_links.dart`); a page that is already open below with only other pages above it is returned to,
+  not opened twice (a flow's screen in between stays: the page then opens on top). What a thing was made from or
+  into is read through `ResourceUsage`, never stored. Things made since the app started carry a "New"
+  mark in their tab until opened (kept for the app run only).
 - **Parent gate:** settings, OpenRouter connection, costs (paid AI sends over the opt-in daily limit), sharing and
   deleting sit behind the parent gate from `lib/core`; a delete's dialog names the users of what goes
   (`confirmByParent(detail:)` with `usedInText`, [ADR-0020](adr/0020-resources-share-a-vocabulary.md)).
+  "Not a figure" (a cut-out put back into its picture) is a correction of the scan and has no gate: one question
+  that names the users, for every cut-out, through `drawings`' `putFigureBack`
+  ([ADR-0034](adr/0034-a-figure-put-back-plates-follow.md)).
   Now a minimal one (`confirmByParent` in `lib/core/widgets/parent_gate.dart`): a dialog with an adult wording and a
   button held for 2 s with a progress ring; it guards the settings hub (stage, sound and speech, and AI settings) and deleting drawings,
   figures, stage sets and stories. On a short screen (phone landscape) the texts sit beside the ring, which shrinks to the

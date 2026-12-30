@@ -10,41 +10,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/usage_unknown.dart';
-import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_fields.dart';
 import '../domain/stage_set_library.dart';
-import 'show_stage.dart';
-import 'stage_set_ai.dart';
 import 'stage_set_canvas.dart';
 import 'stage_set_editor_screen.dart';
+import 'stage_set_page.dart';
 import 'stage_set_users.dart';
 import 'stage_sets_providers.dart';
 
-/// Plays a show with a stage set (wired by the app: the try-on-stage screen).
-typedef TryStageSet = void Function(BuildContext context, StageSetId stageSet);
-
-/// "Make a story" on a stage set (wired by the app: the writer's maker, pre-filled; plan
-/// prompt-screen, Decision 1).
-typedef MakeStoryOnStageSet = void Function(
-    BuildContext context, StageSetId stageSet);
-
 /// The Stage sets tab's query, kept for the app run (ADR-0032).
 final stageSetsFindProvider = findProvider();
-
-/// Narrows the Stage sets tab to the stage sets made from [drawing], as the filter "From
-/// picture" (the app switches the tab; plan library-filter-sort, Decision 6): whatever was
-/// searched or filtered there before is dropped.
-void showStageSetsOf(WidgetRef ref, DrawingId drawing) {
-  final find = ref.read(stageSetsFindProvider.notifier);
-  find.set(ref
-      .read(stageSetsFindProvider)
-      .cleared()
-      .withGroup(null)
-      .withChosen(StageSetFind.picture, {drawing.value}));
-}
 
 /// The labels of the stage sets' fields ([stageSetFields]). [pictures] and [tags] name the
 /// open choices: a picture by its label, a tag by its spelling.
@@ -142,11 +120,10 @@ SliverGridDelegate _grid(BuildContext context) =>
 /// field, its targets, the filters, the sort and the door "New stage set", the filters in use
 /// as marks, and the groupings "by picture" (the drawing of the first scene's plate), "by tag"
 /// and "by story". A stage set with several screens shows an "N screens" badge, one the AI
-/// described a small mark. A stage set's sheet edits its tags and offers try on stage, "Play
-/// through" (several screens), "Make a story" (plan prompt-screen), edit, "Let the AI describe
-/// this stage set" (plan stage-set-drafts), duplicate and edit, rename and delete (behind the
-/// parent gate). With [addToStory] (the library opened from the story maker, plan
-/// story-types-b-c) "Make a story" reads "Add to my story" and adds the stage set to that story.
+/// described a small mark. A tap opens the stage set's page ([StageSetPage], plan
+/// item-pages-and-links) with the doors this tab was given. With [addToStory] (the library
+/// opened from the story maker, plan story-types-b-c) its "Make a story" reads "Add to my
+/// story" and adds the stage set to that story.
 ///
 /// Pick mode (a long press or "Pick"): taps pick, and the one pick bar adds tags to the picked
 /// stage sets or deletes them all behind one gate.
@@ -282,7 +259,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     _picked
         ?.removeWhere((id) => !contents.stageSets.any((s) => s.set.id == id));
     final picked = _picked;
-    Widget tile(StageSetListing facts) {
+    Widget plainTile(StageSetListing facts) {
       final set = facts.set;
       return _StageSetTile(
         key: ValueKey('stageSet-${set.id.value}'),
@@ -292,7 +269,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
         label: set.title ?? l10n.stageSetUnnamed,
         picked: picked?.contains(set.id),
         onTap: picked == null
-            ? () => _actions(context, set, contents)
+            ? () => _open(context, set)
             : () => setState(() => picked.contains(set.id)
                 ? picked.remove(set.id)
                 : picked.add(set.id)),
@@ -301,6 +278,12 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
             picked != null ? null : () => setState(() => _picked = [set.id]),
       );
     }
+
+    // Made in this app run and not opened yet: the "New" mark (Decision 8).
+    Widget tile(StageSetListing facts) => NewMark(
+        item: ResourceRef(ResourceKind.stageSet, facts.set.id.value),
+        createdAt: facts.set.createdAt,
+        child: plainTile(facts));
 
     final groups = applyQuery(contents.stageSets, fields, query);
     final shown = [for (final g in groups) ...g.items];
@@ -494,121 +477,13 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
     }
   }
 
-  Future<void> _actions(
-      BuildContext context, StageSet set, _Contents contents) async {
-    final l10n = AppLocalizations.of(context);
-    // Read before waiting: the tab may be gone once the sheet closes.
-    final usage = _usage;
-    final action = await showFullSheet<String>(
-      context,
-      closeKey: 'stageSetSheetClose',
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TagEditor(
-                  key: const ValueKey('stageSetTags'),
-                  tags: set.tags,
-                  suggestions: contents.tags,
-                  onChanged: (tags) async =>
-                      (await _stageSets.setTags(set.id, tags)).tags,
-                ),
-              ),
-              if (widget.onTry != null)
-                libraryActionTile(
-                    context, 'stageSetTry', Icons.theaters, l10n.tryOnStage),
-              if (set.screens.length > 1)
-                libraryActionTile(context, 'stageSetPlayThrough',
-                    Icons.play_circle, l10n.stageSetPlayThrough),
-              if (widget.onMakeStory != null)
-                libraryActionTile(
-                    context,
-                    'stageSetMakeStory',
-                    widget.addToStory ? Icons.playlist_add : Icons.auto_stories,
-                    widget.addToStory ? l10n.tripAddToStory : l10n.makeStory),
-              libraryActionTile(
-                  context, 'stageSetEdit', Icons.edit, l10n.layoutEdit),
-              libraryActionTile(context, 'stageSetDescribe', Icons.auto_awesome,
-                  l10n.stageSetDescribe),
-              libraryActionTile(context, 'stageSetDuplicate', Icons.copy,
-                  l10n.layoutDuplicate),
-              libraryActionTile(context, 'stageSetRename',
-                  Icons.drive_file_rename_outline, l10n.layoutRename),
-              libraryActionTile(
-                  context, 'stageSetDelete', Icons.delete_outline, l10n.delete),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (!context.mounted) return;
-    switch (action) {
-      case 'stageSetTry':
-        widget.onTry?.call(context, set.id);
-      case 'stageSetMakeStory':
-        widget.onMakeStory?.call(context, set.id);
-      case 'stageSetPlayThrough':
-        final messenger = ScaffoldMessenger.of(context);
-        try {
-          // Re-read: the sheet may have changed it.
-          final current = await _stageSets.stageSet(set.id) ?? set;
-          if (!context.mounted) return;
-          await ref.read(showStageProvider).playStageSet(context, current,
-              available: (f) => contents.figures.containsKey(FigureId(f.id)));
-        } catch (_) {
-          messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
-        }
-      case 'stageSetDescribe':
-        // Re-read: the sheet may have changed it.
-        final current = await _stageSets.stageSet(set.id) ?? set;
-        if (!context.mounted) return;
-        final described = await describeStageSetWithAi(context, ref, current);
-        if (described == null || !described.check || !context.mounted) return;
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => StageSetEditorScreen(
-                stageSet: described.set, showDescription: true)));
-      case 'stageSetEdit' || 'stageSetDuplicate':
-        // Re-read: the sheet may have changed its tags.
-        final current = await _stageSets.stageSet(set.id) ?? set;
-        if (!context.mounted) return;
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => StageSetEditorScreen(
-                stageSet: current, copy: action == 'stageSetDuplicate')));
-      case 'stageSetRename':
-        final title = await askLibraryName(context, set.title ?? '',
-            label: l10n.stageSetTitle,
-            maxLength: typedStageTextLimit(
-                StageSetLimits.maxTypedNameLength, set.title));
-        if (title != null) {
-          // Re-read: the stage set may have changed while the dialog was open.
-          final current = await _stageSets.stageSet(set.id);
-          if (current != null) {
-            await _stageSets.save(current.withChanges(title: title));
-          }
-        }
-      case 'stageSetDelete':
-        // Its stories play paper where it was (ADR-0022, Decision 10).
-        final List<ResourceUse> uses;
-        try {
-          uses = await storiesUsing(
-              usage, [ResourceRef(ResourceKind.stageSet, set.id.value)],
-              failOnUnknown: true);
-        } on UsageUnknown {
-          // Not deleted without knowing which stories play it (review D6).
-          if (context.mounted) showUsageUnknown(context);
-          return;
-        }
-        if (!context.mounted) return;
-        if (await confirmByParent(context,
-            action: l10n.deleteStageSetQuestion,
-            detail: usedInDetail(l10n, uses))) {
-          await _stageSets.delete(set.id);
-        }
-    }
-  }
+  /// The stage set's page, with the doors this tab was given.
+  Future<void> _open(BuildContext context, StageSet set) =>
+      openStageSet(context, set.id,
+          doors: StageSetDoors(
+              onTry: widget.onTry,
+              onMakeStory: widget.onMakeStory,
+              addToStory: widget.addToStory));
 }
 
 /// A stage set's tile: its first screen's live look (base and every placed figure, so live

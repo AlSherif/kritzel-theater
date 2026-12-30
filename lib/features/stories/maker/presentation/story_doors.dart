@@ -127,7 +127,9 @@ Future<StageSetId?> _stageSetOf(BuildContext context, DrawingId picture) async {
     if (choice.isNotEmpty) return StageSetId(choice);
     if (!context.mounted) return null;
   }
-  return (await makeStageSetDrafts(context, [picture], onePerPhoto: false))?.id;
+  return (await makeStageSetDrafts(context, [picture],
+          onePerPhoto: false, showPage: false))
+      ?.id;
 }
 
 /// Opens the stored draft [id] in the review where the family left it (the Stories tab).

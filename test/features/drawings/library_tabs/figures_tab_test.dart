@@ -435,24 +435,26 @@ void main() {
 
   for (final (size, label) in librarySizes) {
     testWidgets(
-        'the figure sheet keeps the status bar free and closes with its '
+        'the figure\'s page keeps the status bar free and closes with its '
         'button ($label, U25)', (tester) async {
       tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
       tester.view.viewPadding = const FakeViewPadding(top: 47, bottom: 34);
       await h.fill(tester);
       await h.pump(tester, size, const FiguresTab(), locale: 'de');
       await h.tapKey(tester, 'figure-${h.figures['Mia']!.id.value}');
-      final sheet = find.byType(BottomSheet);
-      expect(sheet, findsOneWidget);
-      expect(tester.getRect(sheet).top, greaterThanOrEqualTo(47),
+      // A page of its own since plan item-pages-and-links, not a sheet.
+      final page = find.byKey(const ValueKey('figureSheet'));
+      expect(page, findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(tester.getRect(page).top, greaterThanOrEqualTo(47),
           reason: 'below the status bar');
       final close = find.byKey(const ValueKey('figureSheetClose'));
-      expect(tester.getSize(close), const Size(48, 48));
+      expect(tester.getSize(close).shortestSide, greaterThanOrEqualTo(48));
       expect(tester.getRect(close).top, greaterThanOrEqualTo(47));
-      expect(find.byTooltip('Schließen'), findsOneWidget);
+      expect(find.byTooltip('Zurück'), findsOneWidget);
       await tester.tap(close);
       await h.settle(tester);
-      expect(sheet, findsNothing);
+      expect(page, findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/fixtures/drawings/synthetic.dart';
+import 'item_pages.dart';
 import 'own_ai_account.dart';
 import 'pipeline_answers.dart';
 import 'start_app.dart';
@@ -39,6 +40,9 @@ class LibraryStoryWorld {
   late DriftStoryLibrary stories;
   late Drawing room, sheet;
   late Figure fox, owl;
+
+  /// A cut-out to add to a seeded drawing (the fox's picture, at the fox's place).
+  late FigureDraft Function(String name) draftOf;
   final gateway = LibraryStoryGateway();
 
   bool shows(Finder finder) => finder.evaluate().isNotEmpty;
@@ -70,6 +74,7 @@ class LibraryStoryWorld {
             defaultRole: DefaultRole.actor,
             name: name,
           );
+      draftOf = draft;
       room = await library.addDrawing(sheets[0].jpeg);
       sheet = await library.addDrawing(sheets[1].jpeg);
       fox = (await library.saveFigures(room.id, [draft('Fox')])).single;
@@ -141,6 +146,8 @@ class LibraryStoryWorld {
   /// loop never settles).
   Future<void> tapKey(WidgetTester tester, String key,
       {bool settled = true}) async {
+    // A page's rarer actions are under "more"; a tile of the library is below the pages.
+    await reach(tester, key);
     final finder = find.byKey(ValueKey(key));
     final clock = Stopwatch()..start();
     while (!shows(finder)) {
@@ -156,8 +163,7 @@ class LibraryStoryWorld {
     }
     final free = finder.hitTestable();
     while (true) {
-      await tester.ensureVisible(finder.first);
-      await tester.pumpAndSettle();
+      await bringIntoReach(tester, finder.first);
       if (shows(free)) break;
       expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
           reason: '$key never took a tap');
