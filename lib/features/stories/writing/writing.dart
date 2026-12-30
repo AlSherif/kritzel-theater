@@ -44,6 +44,8 @@ export 'domain/library_candidates.dart'
         maxCandidateFigures,
         maxCandidateStageSets,
         maxCandidatesPerDrawing;
+export 'domain/required_cast.dart'
+    show beyondRequiredCast, castMissing, missingCast, requiredCast;
 export 'domain/story_making.dart' show StoryMaking;
 export 'domain/story_request.dart'
     show

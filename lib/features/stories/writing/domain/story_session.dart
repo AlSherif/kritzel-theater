@@ -45,10 +45,13 @@ final class MakerInputs {
     required this.language,
     this.making = StoryMaking.picks,
     this.withLibrary = false,
+    this.everyonePlays = false,
+    List<FigureRef> leftOut = const [],
     List<SystemMark> keptMarks = const [],
   })  : stageSets = List.unmodifiable(stageSets),
         figures = List.unmodifiable(figures),
         pictures = List.unmodifiable(pictures),
+        leftOut = List.unmodifiable(leftOut),
         keptMarks = List.unmodifiable(StoryMarks.keptBy(keptMarks));
 
   final List<StageSetId> stageSets;
@@ -79,6 +82,13 @@ final class MakerInputs {
   /// library's candidates after the picks, and the draft the mark `with-library-things`.
   final bool withLibrary;
 
+  /// "Everyone plays" (ADR-0035): every figure of the material that can act or move must be
+  /// on stage at least once; kept in the brief.
+  final bool everyonePlays;
+
+  /// The figures left out of "Everyone plays" by a tap; kept in the brief.
+  final List<FigureRef> leftOut;
+
   /// The marks of the story these inputs were taken from ("Write again") that the new draft
   /// keeps ([StoryMarks.keptBy]: not `draft`, `sample` or the way's; unknown ones stay).
   final List<SystemMark> keptMarks;
@@ -100,6 +110,8 @@ final class MakerInputs {
     String? language,
     StoryMaking? making,
     bool? withLibrary,
+    bool? everyonePlays,
+    List<FigureRef>? leftOut,
   }) =>
       MakerInputs(
         stageSets: stageSets ?? this.stageSets,
@@ -114,6 +126,8 @@ final class MakerInputs {
         language: language ?? this.language,
         making: making ?? this.making,
         withLibrary: withLibrary ?? this.withLibrary,
+        everyonePlays: everyonePlays ?? this.everyonePlays,
+        leftOut: leftOut ?? this.leftOut,
         keptMarks: keptMarks,
       );
 
@@ -139,6 +153,8 @@ final class MakerInputs {
         making: StoryMaking.of(marks) ?? StoryMaking.picks,
         withLibrary: marks.contains(StoryMarks.withLibraryThings) ||
             StoryMaking.of(marks) == StoryMaking.idea,
+        everyonePlays: brief.everyonePlays,
+        leftOut: brief.leftOut,
         keptMarks: [...marks],
       );
 }
@@ -162,6 +178,8 @@ StoryBrief briefOf(MakerInputs inputs) {
     seed: inputs.seedAllowed ? inputs.seed : null,
     stageSets: inputs.stageSets,
     figures: inputs.figures,
+    everyonePlays: inputs.everyonePlays,
+    leftOut: inputs.leftOut,
   );
 }
 

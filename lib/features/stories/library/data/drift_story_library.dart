@@ -119,9 +119,11 @@ class DriftStoryLibrary implements StoryLibrary {
     } on StoryFormatException catch (e) {
       return (
         story: null,
-        problem: e.problem == StoryFormatProblem.newerVersion
-            ? StoryRowProblem.newerVersion
-            : StoryRowProblem.damaged
+        problem: switch (e.problem) {
+          StoryFormatProblem.newerVersion => StoryRowProblem.newerVersion,
+          StoryFormatProblem.olderVersion => StoryRowProblem.outdated,
+          _ => StoryRowProblem.damaged,
+        }
       );
     } on FormatException {
       return (story: null, problem: StoryRowProblem.damaged);

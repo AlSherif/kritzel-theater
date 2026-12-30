@@ -110,6 +110,8 @@ final class TranslateStory {
           seed: brief.seed,
           stageSets: brief.stageSets,
           figures: brief.figures,
+          everyonePlays: brief.everyonePlays,
+          leftOut: brief.leftOut,
           extras: brief.extras,
         );
 

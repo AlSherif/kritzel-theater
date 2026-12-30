@@ -13,6 +13,7 @@ import '../../playwright/playwright_model.dart'
         playName;
 import '../../script/script.dart' show FigureRef;
 import '../../stage_sets/stage_sets.dart' show StageRole;
+import 'required_cast.dart';
 import 'sent_texts.dart';
 import 'story_request.dart';
 
@@ -83,6 +84,7 @@ PlayCommission commissionOf(StoryRequest request,
             : CastPart.scenery;
   }
 
+  final mustPlay = {for (final figure in requiredCast(request)) figure.alias};
   final prompt = request.brief.prompt?.trim() ?? '';
   final sets = {for (final place in request.places) place.stageSet};
   final figures = [
@@ -96,6 +98,7 @@ PlayCommission commissionOf(StoryRequest request,
           part: partOf(figure.ref, known.role),
           makesSounds: known.makesSounds || sounding.contains(figure.ref),
           optional: figure.optional,
+          mustPlay: mustPlay.contains(figure.alias),
           tags: known.tags,
         ),
   ];

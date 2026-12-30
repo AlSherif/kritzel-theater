@@ -545,8 +545,9 @@ class DriftDrawingLibrary implements DrawingLibrary, BackdropHandover {
 
   @override
   Future<PictureProgress> progress(DrawingId drawing) async {
-    if (await _rows.drawingRow(drawing) == null)
+    if (await _rows.drawingRow(drawing) == null) {
       return PictureProgress(drawing);
+    }
     final figures = [
       for (final figure in await _rows.readFigures(drawing: drawing))
         if (!figure.isPlate) figure,

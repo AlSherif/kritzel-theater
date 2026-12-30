@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 7,
  "story": {
   "id": "test-muse-street-ride",
   "title": "[Muse] Das große Rennen durch die Stadt",
@@ -26,7 +26,9 @@
    "stageSets": [
     "sample-set-street"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",
@@ -191,7 +193,9 @@
            "x": 0.45,
            "y": 0.8
           },
-          "durationMs": 2000
+          "durationMs": 2000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -200,7 +204,9 @@
            "x": 0.72,
            "y": 0.9
           },
-          "durationMs": 2000
+          "durationMs": 2000,
+          "arc": 0.0,
+          "roll": false
          },
          {
           "type": "move",
@@ -209,7 +215,9 @@
            "x": 0.92,
            "y": 0.98
           },
-          "durationMs": 2000
+          "durationMs": 2000,
+          "arc": 0.0,
+          "roll": false
          }
         ]
        },
@@ -309,7 +317,9 @@
          "x": 0.42,
          "y": 0.8
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "move",
@@ -318,7 +328,9 @@
          "x": 0.65,
          "y": 0.9
         },
-        "durationMs": 2000
+        "durationMs": 2000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "bounce",
@@ -361,14 +373,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
         "target": null,
-        "intensity": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "effect": "magic:sparkle",
+        "strength": 0.6,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "say",

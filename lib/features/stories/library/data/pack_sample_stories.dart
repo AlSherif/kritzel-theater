@@ -112,12 +112,16 @@ final class PackSampleStories implements SampleStories {
     }
   }
 
-  /// Whether a story with [id] is stored, also one this version can't read.
+  /// Whether a story with [id] is stored, also one this version can't read. One stored in an
+  /// older format (not read until the public release, owner 2026-12-30) is deleted, so the
+  /// pack's current one takes its place.
   Future<bool> _stored(StoryId id) async {
     try {
       return await _library.story(id) != null;
-    } on StoryUnreadable {
-      return true;
+    } on StoryUnreadable catch (e) {
+      if (e.problem != StoryRowProblem.outdated) return true;
+      await _library.delete(id);
+      return false;
     }
   }
 }

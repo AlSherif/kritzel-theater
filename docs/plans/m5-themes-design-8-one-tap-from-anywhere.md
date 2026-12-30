@@ -215,6 +215,18 @@ AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions
   was looked at but not cut) and `FindFigures.findParts` (only the parts of a saved picture's actors that have
   none, `FindParts.actorsWithoutParts`); reason: skipping needs a way to run the later steps alone, and the rule
   belongs to `drawings`. Tests: `picture_progress_test.dart` (6), `find_figures_use_case_test.dart` (+3).
+- T4 (format part) done: story format **v7** (`storyFormatVersion = 7`, `story.v7.schema.json`, the brief's
+  `everyonePlays` and `leftOut`, `StoryBrief`, `MakerInputs`, `briefOf`). By the owner's rule of 2026-12-30 the
+  migrations and every older reader went: `story_format_migrations.dart`, the readers' `strict` and `fromVersion`
+  paths, the schemas v1 to v6, the fixtures `test/fixtures/stories/v1` to `v5` (v6's became `v7/`), the v4
+  compatibility test with its copied reader. An older document is `StoryFormatProblem.olderVersion`; the library
+  lists it as `StoryRowProblem.outdated` ("From an older app version…", new string `storyOutdated`), never loads
+  it, lets the family delete it and lets a save with its id replace it; an outdated sample story is deleted and
+  installed again. Rebuilt in v7: the fixtures, the sample pack's 22 stories (manifest sizes and hashes, **pack 3 →
+  4** so installed samples are refreshed), the 17 test stories and the two recorded answers of the test pack (these
+  were still version 5 and were brought forward once with the old migration before it was deleted). The "newer
+  version" fixtures are v8. Decision: the stories database's own drift migrations stay as they are (not part of
+  this plan; their test now builds its "older" row from the v7 fixture).
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner

@@ -9,16 +9,16 @@ import 'package:kritzel_theater/features/stories/library/data/story_storage_code
 
 import 'story_fixtures.dart';
 
-/// Each storage format schema must agree with the codec on its version's fixtures (ADR-0003: the
-/// schema is the fixture reference).
+/// The storage format's schema must agree with the codec on the fixtures (ADR-0003: the schema is
+/// the fixture reference). Until the public release only the current version has one.
 void main() {
   JsonSchema load(int version) => JsonSchema.create(jsonDecode(File(
           'lib/features/stories/library/data/schema/story.v$version.schema.json')
       .readAsStringSync()) as Object);
 
-  group('version 6', () {
+  group('version 7', () {
     late JsonSchema schema;
-    setUpAll(() => schema = load(6));
+    setUpAll(() => schema = load(7));
 
     test('the schema loads as draft 2020-12', () {
       expect(schema.schemaVersion, SchemaVersion.draft2020_12);
@@ -70,9 +70,13 @@ void main() {
       expect(schema.validate(json).isValid, isFalse);
     });
 
-    test('a version 5 fixture is not a version 6 document', () {
-      expect(schema.validate(good('every_feature_v5.json', version: 5)).isValid,
-          isFalse);
+    test('the brief needs its two v7 keys; an unknown one is kept', () {
+      final json = good('every_feature_v7.json') as Map<String, Object?>;
+      final brief = (json['story'] as Map)['brief'] as Map;
+      brief['understudies'] = ['f-owl'];
+      expect(schema.validate(json).isValid, isTrue);
+      brief.remove('everyonePlays');
+      expect(schema.validate(json).isValid, isFalse);
     });
 
     test(
@@ -104,147 +108,8 @@ void main() {
       expect(schema.validate(json).isValid, isFalse);
     });
 
-    test('a newer document is not a version 6 document', () {
+    test('a newer document is not a version 7 document', () {
       expect(schema.validate(good(newerFixture)).isValid, isFalse);
     });
-  });
-
-  group('version 5', () {
-    late JsonSchema schema;
-    setUpAll(() => schema = load(5));
-
-    test('the schema loads as draft 2020-12', () {
-      expect(schema.schemaVersion, SchemaVersion.draft2020_12);
-    });
-
-    for (final name in v5GoodFixtures) {
-      test('good fixture $name is valid', () {
-        final result = schema.validate(good(name, version: 5));
-        expect(result.isValid, isTrue, reason: result.errors.join('\n'));
-      });
-    }
-
-    test('the fixture a version 4 app must open is valid', () {
-      final result = schema.validate(newerForV4('sample_show.json'));
-      expect(result.isValid, isTrue, reason: result.errors.join('\n'));
-    });
-
-    for (final name in v5BadFixtures.keys) {
-      test('bad fixture $name is invalid', () {
-        expect(schema.validate(bad(name, version: 5)).isValid, isFalse);
-      });
-    }
-
-    test('a version 4 fixture is not a version 5 document', () {
-      expect(schema.validate(good('full.json', version: 4)).isValid, isFalse);
-    });
-
-    test('a version 6 fixture is not a version 5 document', () {
-      expect(schema.validate(good('full.json')).isValid, isFalse);
-    });
-  });
-
-  group('version 4', () {
-    late JsonSchema schema;
-    setUpAll(() => schema = load(4));
-
-    test('the schema loads as draft 2020-12', () {
-      expect(schema.schemaVersion, SchemaVersion.draft2020_12);
-    });
-
-    for (final name in v4GoodFixtures) {
-      test('good fixture $name is valid', () {
-        final result = schema.validate(good(name, version: 4));
-        expect(result.isValid, isTrue, reason: result.errors.join('\n'));
-      });
-    }
-
-    for (final name in [...v4BadFixtures.keys, 'unknown_effect_kind.json']) {
-      test('bad fixture $name is invalid', () {
-        expect(schema.validate(bad(name, version: 4)).isValid, isFalse);
-      });
-    }
-
-    test('a version 3 fixture is not a version 4 document', () {
-      expect(schema.validate(good('full.json', version: 3)).isValid, isFalse);
-    });
-
-    test('a version 5 fixture is not a version 4 document', () {
-      expect(schema.validate(good('full.json', version: 5)).isValid, isFalse);
-    });
-  });
-
-  group('version 3', () {
-    late JsonSchema schema;
-    setUpAll(() => schema = load(3));
-
-    test('the schema loads as draft 2020-12', () {
-      expect(schema.schemaVersion, SchemaVersion.draft2020_12);
-    });
-
-    for (final name in v3GoodFixtures) {
-      test('good fixture $name is valid', () {
-        final result = schema.validate(good(name, version: 3));
-        expect(result.isValid, isTrue, reason: result.errors.join('\n'));
-      });
-    }
-
-    for (final name in v3BadFixtures.keys) {
-      test('bad fixture $name is invalid', () {
-        expect(schema.validate(bad(name, version: 3)).isValid, isFalse);
-      });
-    }
-
-    test('a version 2 fixture is not a version 3 document', () {
-      expect(schema.validate(good('full.json', version: 2)).isValid, isFalse);
-    });
-  });
-
-  group('version 2', () {
-    late JsonSchema schema;
-    setUpAll(() => schema = load(2));
-
-    test('the schema loads as draft 2020-12', () {
-      expect(schema.schemaVersion, SchemaVersion.draft2020_12);
-    });
-
-    for (final name in v2GoodFixtures) {
-      test('good fixture $name is valid', () {
-        final result = schema.validate(good(name, version: 2));
-        expect(result.isValid, isTrue, reason: result.errors.join('\n'));
-      });
-    }
-
-    for (final name in v2BadFixtures.keys) {
-      test('bad fixture $name is invalid', () {
-        expect(schema.validate(bad(name, version: 2)).isValid, isFalse);
-      });
-    }
-
-    test('a version 1 fixture is not a version 2 document', () {
-      expect(schema.validate(good('full.json', version: 1)).isValid, isFalse);
-    });
-  });
-
-  group('version 1', () {
-    late JsonSchema schema;
-    setUpAll(() => schema = load(1));
-
-    test('the schema loads as draft 2020-12', () {
-      expect(schema.schemaVersion, SchemaVersion.draft2020_12);
-    });
-
-    for (final name in v1GoodFixtures) {
-      test('good fixture $name is valid', () {
-        final result = schema.validate(good(name, version: 1));
-        expect(result.isValid, isTrue, reason: result.errors.join('\n'));
-      });
-    }
-
-    for (final name in v1BadFixtures.keys) {
-      test('bad fixture $name is invalid', () {
-        expect(schema.validate(bad(name, version: 1)).isValid, isFalse);
-      });
-    }
   });
 }

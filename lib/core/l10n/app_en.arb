@@ -1403,6 +1403,8 @@
   "@storyMadeByNewerVersion": { "description": "Story card and review: a story a newer app version made, shown as far as this version understands it (ADR-0026)." },
   "storyNeedsUpdate": "Needs a newer app version",
   "@storyNeedsUpdate": { "description": "Story card: a story written by a newer app version." },
+  "storyOutdated": "From an older app version. It can't be opened any more.",
+  "@storyOutdated": { "description": "Story card and page: a story stored in an older format, which is not read until the public release." },
   "storyDamaged": "Can't be read",
   "@storyDamaged": { "description": "Story card: a damaged story." },
   "storyCannotPlay": "This story can't be played.",

@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 5,
+ "version": 7,
  "story": {
   "id": "test-muse-kitchen-blank-funny",
   "title": "[Muse] Pustekuchen in der Küche",
@@ -26,7 +26,9 @@
    "stageSets": [
     "sample-set-kitchen"
    ],
-   "figures": []
+   "figures": [],
+   "everyonePlays": false,
+   "leftOut": []
   },
   "content": {
    "type": "scripted",
@@ -282,7 +284,8 @@
         },
         "from": "right",
         "scale": 0.11327879169288863,
-        "durationMs": 1000
+        "durationMs": 1000,
+        "peek": false
        },
        {
         "type": "say",
@@ -329,7 +332,9 @@
          "x": 0.58,
          "y": 0.89
         },
-        "durationMs": 1000
+        "durationMs": 1000,
+        "arc": 0.0,
+        "roll": false
        },
        {
         "type": "say",
@@ -464,14 +469,16 @@
        },
        {
         "type": "stageEffect",
-        "kind": "sparkle",
         "target": null,
-        "intensity": 0.6,
         "colour": null,
         "at": null,
         "direction": null,
         "durationMs": null,
-        "variant": null
+        "variant": null,
+        "effect": "magic:sparkle",
+        "strength": 0.6,
+        "source": null,
+        "settings": {}
        },
        {
         "type": "particles",

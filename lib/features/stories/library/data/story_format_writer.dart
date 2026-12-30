@@ -45,6 +45,8 @@ class StoryFormatWriter {
         'seed': brief.seed,
         'stageSets': [for (final set in brief.stageSets) set.value],
         'figures': [for (final figure in brief.figures) figure.id],
+        'everyonePlays': brief.everyonePlays,
+        'leftOut': [for (final figure in brief.leftOut) figure.id],
       }, brief.extras);
 
   Map<String, Object?> content(StoryContent content, String path) =>

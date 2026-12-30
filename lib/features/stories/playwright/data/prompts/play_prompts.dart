@@ -114,6 +114,14 @@ final class PlayPrompts {
           ...optional.map(line),
         ],
       ].join('\n'));
+      final mustPlay = commission.figures.where((f) => f.mustPlay);
+      if (mustPlay.isNotEmpty) {
+        out.add('Everyone plays: the family asks that each of these figures '
+            'is in the story at least once. A figure need not speak: it can '
+            'be there, be looked at, be carried or do something small, and a '
+            'stage direction that brings it in is enough: '
+            '${mustPlay.map((f) => f.name).join(', ')}.');
+      }
     }
     return out.join('\n\n');
   }();
