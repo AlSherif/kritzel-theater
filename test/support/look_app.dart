@@ -66,7 +66,7 @@ final class MemoryLookStore implements LookChoiceStore, LookMemoryStore {
 /// family's choice; [sounds] hears the look's sounds; [visits] counts the visits (a seeded
 /// log); [media] gives the painter its resources, so things really draw in. [memory] is what
 /// the app remembers about choosing the look (none: nothing is asked or offered); [store]
-/// keeps what is saved.
+/// keeps what is saved; [overrides] are the screen's own (its libraries).
 Widget scopedLookApp({
   required Widget home,
   String preset = 'kids',
@@ -79,6 +79,7 @@ Widget scopedLookApp({
   MemoryLookStore? store,
   Locale? locale,
   double textScale = 1,
+  List<Override> overrides = const [],
   Key? key,
 }) =>
     ProviderScope(
@@ -93,6 +94,7 @@ Widget scopedLookApp({
         iconLibraryProvider.overrideWith((ref) => testIcons),
         soundMapProvider.overrideWith((ref) => testSounds),
         if (sounds != null) interfaceSoundsProvider.overrideWithValue(sounds),
+        ...overrides,
       ],
       child: KritzelThemeScope(
         visits: visits,

@@ -32,6 +32,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/carry_on.dart';
+import '../support/finding.dart';
 import '../support/real_io.dart';
 import '../support/parent_gate.dart';
 import '../support/stage_sound.dart';
@@ -67,13 +68,13 @@ void main() {
 
   testWidgets('start screen shows the app name on a phone', (tester) async {
     await pumpApp(tester, size: const Size(390, 844));
-    expect(find.text('Kritzel-Theater'), findsOneWidget);
+    expect(find.bySemanticsLabel('Kritzel-Theater'), findsOneWidget);
     expect(find.text('Turn pictures into stories.'), findsOneWidget);
   });
 
   testWidgets('start screen works on a tablet in landscape', (tester) async {
     await pumpApp(tester, size: const Size(1366, 1024));
-    expect(find.text('Kritzel-Theater'), findsOneWidget);
+    expect(find.bySemanticsLabel('Kritzel-Theater'), findsOneWidget);
   });
 
   testWidgets('start screen is German for a German device', (tester) async {
@@ -96,7 +97,7 @@ void main() {
       await pumpApp(tester,
           size: size,
           overrides: [storyLibraryProvider.overrideWithValue(stories)]);
-      final button = find.text('Play the sample show');
+      final button = actionSaying('Play the sample show');
       expect(button, findsOneWidget);
       await tester.ensureVisible(button);
       await tester.pump();
@@ -133,8 +134,8 @@ void main() {
         await tester.ensureVisible(button);
         expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
       }
-      expect(find.text('Scan a picture'), findsOneWidget);
-      expect(find.text('Library'), findsOneWidget);
+      expect(actionSaying('Scan a picture'), findsOneWidget);
+      expect(actionSaying('Library'), findsOneWidget);
       // The home's spoken hint (plan screen-hints), a big enough button.
       final hint = find.byKey(const ValueKey('hint-home'));
       expect(tester.getSize(hint).height, greaterThanOrEqualTo(48));
@@ -198,25 +199,31 @@ void main() {
         '$label${german ? ' (German)' : ''}', (tester) async {
       await pumpApp(tester,
           size: size, locale: german ? const Locale('de') : null);
+      // The three main actions (plan design-home-library), then the two smaller ways in.
       const order = [
         'homePlayStory',
         'homeCreateStory',
-        'scanDrawing',
         'library',
-        'playSampleShow',
+        'scanDrawing'
       ];
-      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+      Rect rect(String key) => tester.getRect(find.byKey(ValueKey(key)));
       for (var k = 1; k < order.length; k++) {
-        expect(top(order[k - 1]), lessThan(top(order[k])), reason: order[k]);
+        expect(rect(order[k - 1]).bottom, lessThanOrEqualTo(rect(order[k]).top),
+            reason: order[k]);
       }
-      for (final key in order) {
+      expect(rect('scanDrawing').bottom,
+          lessThanOrEqualTo(rect('playSampleShow').top));
+      for (final key in [...order, 'playSampleShow']) {
         final button = find.byKey(ValueKey(key));
         await tester.ensureVisible(button);
-        expect(tester.getSize(button).height, greaterThanOrEqualTo(64));
+        expect(
+            tester.getSize(button).height,
+            greaterThanOrEqualTo(
+                key.startsWith('home') || key == 'library' ? 64 : 48));
       }
-      expect(find.text(german ? 'Geschichte abspielen' : 'Play a story'),
+      expect(actionSaying(german ? 'Geschichte abspielen' : 'Play a story'),
           findsOneWidget);
-      expect(find.text(german ? 'Geschichte erstellen' : 'Create a story'),
+      expect(actionSaying(german ? 'Geschichte erstellen' : 'Create a story'),
           findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -288,7 +295,7 @@ void main() {
       (tester) async {
     await pumpApp(tester,
         size: const Size(390, 844), locale: const Locale('de'));
-    expect(find.text('Beispiel-Theater abspielen'), findsOneWidget);
+    expect(actionSaying('Beispiel-Theater abspielen'), findsOneWidget);
   });
 
   for (final (size, label) in const [
@@ -311,7 +318,7 @@ void main() {
       await pumpApp(tester, size: size);
       final button = find.byKey(const ValueKey('settings'));
       expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
-      expect(find.byTooltip('Settings'), findsOneWidget);
+      expect(actionSaying('Settings'), findsOneWidget);
       // It doesn't cover the start buttons.
       for (final key in ['playSampleShow', 'scanDrawing', 'library']) {
         expect(

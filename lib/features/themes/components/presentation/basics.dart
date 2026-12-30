@@ -153,6 +153,51 @@ class KritzelButton extends StatelessWidget {
   }
 }
 
+/// An action shown as its drawn icon alone (design system section 9): a small action in a
+/// heading, a row or a bar. The screen reader and a long press say its [label]; its target is
+/// at least 48 points. Without [onPressed] it is shown but can't be taken. [selected] says it
+/// is the chosen one of several, or switched on.
+class IconAction extends StatelessWidget {
+  const IconAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.size = 30,
+    this.target = 48,
+    this.selected,
+    this.colour,
+  });
+
+  final IconId icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  /// The icon's size and the least side of its touch target, in points at scale 1.
+  final double size, target;
+  final bool? selected;
+
+  /// One colour for the icon (ARGB); null: the form's own.
+  final int? colour;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = math.min(componentScaleOf(context), 1.4);
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Pressable(
+        label: label,
+        onPressed: onPressed,
+        selected: selected,
+        minWidth: target,
+        minHeight: target,
+        child: DrawnIcon(icon, size: size * k, colour: colour),
+      ),
+    );
+  }
+}
+
 /// The action of [spec] in the theme's shape for its rank.
 Widget actionOf(BuildContext context, ActionSpec spec) {
   final shapes = KritzelThemeScope.of(context).shapes;

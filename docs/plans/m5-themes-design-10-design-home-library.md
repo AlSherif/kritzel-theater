@@ -133,6 +133,41 @@ T3 and T4, `lib/features/themes/**` (new icon ids, small component fixes found h
 format, no new dependency, no AI spend. VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- 2026-12-30, start: executed on Fable (a design plan). Baseline `06016929` → `09186bf9` (`origin/main` `c02a91ca`
+  plus plan 9's two notes commits); working tree clean, nothing of the owner's to preserve. Since the plan was written
+  main gained plans 6 to 9 as built (the find bar, the item pages, one tap from anywhere, "Made together" and "Carry
+  on"), the model entries (ADR-0040) and the image check (ADR-0042); the plan is adapted to them, each adjustment
+  below. No persisted format is touched.
+- T1 done: home on the look's components (`lib/app/app.dart`, the public `StartScreen`; the decoration in
+  `lib/app/home_figures.dart`). Layout decisions (Fable, as the plan says):
+  - **The three main actions are "Play a story", "Create a story" and "Library"** (the look check's home, in the
+    order plan one-tap-story set); "Scan a picture" and "Play the sample show" are the two smaller ways in, as
+    secondary strips under them, one below the other (side by side their labels came out at two different sizes).
+  - **Phone portrait:** the small actions' row ("Carry on" left, the hint and the settings right), the logo beside
+    the name on two lines, the tagline, the actions, the figures. **Wider than high** (phone and tablet): the title
+    with the figures on the left, the actions on the right; "Library" is on a sideways phone's first screen (U13).
+    **Tablet:** everything at the component scale (logo, name, strips of a strip's width, figures), not stretched.
+  - **"Carry on"** is a secondary action with the drawn mark `carryOn` and its label, still in the small actions'
+    row, which is as high with it as without it; the figures' row keeps its room when empty. Nothing moves when
+    either comes or goes (`carry_on_test.dart` checks it as before).
+  - **The decoration** reads the library's read port (`homeFiguresProvider` → `figureCatalogProvider`): the three
+    newest figures with the role actor; a new install shows the sample pack's, which are in the library. A tapped
+    figure swings twice around its feet (700 ms), not with reduced motion. **No sound.**
+  - Home declares its visit itself (`VisitLog.declare('home', pictures: true)`): its title is the logo and the
+    name, not a `ScreenHeading`.
+  - **New in `themes`: `IconAction`**, an action shown as its drawn icon alone (label for the screen reader and as a
+    tooltip, a target of at least 48 points): what an `IconButton` becomes. Its tooltip is not in the semantics (the
+    label is), so tests find such an action by key or by `actionSaying(label)` (`test/support/finding.dart`), not
+    by `find.byTooltip`.
+  - **New in `lib/core/widgets`: `Glyph` and `GlyphLook`** (Decision 3 made concrete): the shared widgets' marks
+    (close, undo, redo, the row's arrow, the speaker) are drawn by a `ThemeExtension` that `themes` puts into its
+    `ThemeData`; a theme without it shows the Material glyph registered as the fallback. `lib/core` still imports
+    no module. The spoken hint's button (`audio/hints`) uses it, so it is drawn on every screen without its tests
+    needing the look.
+  - Tests: `test/app/home_look_test.dart` (four sizes × English and German × text scale 1.0 and 2.0, the three
+    other presets, U13, the tablet, the wave), goldens `screen_home_*` (kids at phone, sideways phone and tablet;
+    the other presets at phone size; three made-up figures) in `test/features/themes/screens/`, whose harness
+    `screen_golden.dart` the next screens reuse. `app_test.dart` follows the new order.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

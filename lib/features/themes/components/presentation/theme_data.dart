@@ -2,9 +2,12 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/glyph.dart';
 import '../../definitions/definitions.dart';
 import '../domain/contrast.dart';
+import '../domain/icon_id.dart';
 import 'themed_route.dart';
+import 'written_text.dart';
 
 /// The paper white of strips, sheets and notes (the look check's `#FFFDF6`).
 const paperWhite = 0xFFFFFDF6;
@@ -285,8 +288,29 @@ ThemeData _build(LookPreset preset, ThemeShapes shapes, String change) {
     dividerTheme: DividerThemeData(color: Color(c.divider)),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
     iconTheme: IconThemeData(color: ink),
+    // the shared widgets of lib/core draw their marks as the look does
+    extensions: const [GlyphLook(_drawnGlyph)],
   );
 }
+
+/// A shared widget's mark as the look's drawn icon (`lib/core/widgets/glyph.dart`).
+Widget _drawnGlyph(
+        BuildContext context, GlyphId id, double size, Color? colour) =>
+    DrawnIcon(
+        switch (id) {
+          GlyphId.close => KIcons.close,
+          GlyphId.undo => KIcons.undo,
+          GlyphId.redo => KIcons.redo,
+          GlyphId.search => KIcons.search,
+          GlyphId.chevron => KIcons.chevron,
+          GlyphId.backspace => KIcons.eraseText,
+          GlyphId.picture => KIcons.pictures,
+          GlyphId.madeTogether => KIcons.madeTogether,
+          GlyphId.speaker => KIcons.hints,
+          GlyphId.speakerOff => KIcons.mute,
+        },
+        size: size,
+        colour: colour?.toARGB32());
 
 /// An underline that knows the field's state (Material's own state border is an outline, and
 /// a field with it would be laid out as an outlined one).

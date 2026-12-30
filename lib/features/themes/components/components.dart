@@ -11,7 +11,13 @@ export 'domain/icon_id.dart' show IconId, KIcons;
 export 'domain/icon_library.dart'
     show IconForm, IconLibrary, IconDrawing, LogoDefinition;
 export 'presentation/basics.dart'
-    show PaperGround, ScreenHeading, KritzelButton, DrawnTile, DrawnTabs;
+    show
+        PaperGround,
+        ScreenHeading,
+        KritzelButton,
+        IconAction,
+        DrawnTile,
+        DrawnTabs;
 export 'presentation/captions.dart'
     show
         CaptionPlate,

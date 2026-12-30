@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,17 +14,30 @@ import '../features/stories/stories.dart';
 import '../features/theater/theater.dart';
 import '../features/themes/themes.dart'
     show
+        ActionRank,
+        DrawnLogo,
+        IconAction,
+        KIcons,
+        KritzelButton,
         KritzelThemeScope,
         LookFirstStart,
+        PaperGround,
         PresetId,
+        ReadingLabel,
+        VisitLog,
+        WrittenSize,
+        WrittenText,
+        componentScaleOf,
         kritzelRouteObserver,
-        lookMemoryProvider;
+        lookMemoryProvider,
+        themedRoute;
 import '../features/resources/resources.dart' show ResourceKind, ResourceRef;
 import 'app_language.dart';
 import 'item_links.dart';
 import 'made_together_wiring.dart';
 import 'demo/demo_images.dart';
 import 'demo/sample_show.dart';
+import 'home_figures.dart';
 import 'library_home_screen.dart';
 import 'look_offer.dart';
 import 'sample_install.dart';
@@ -118,18 +132,18 @@ class _HomeState extends ConsumerState<_Home> {
     final open = ref
         .watch(lookMemoryProvider.select((memory) => memory?.firstStartLook));
     if (open != null) _settleFirstLook(open);
-    return const _StartScreen();
+    return const StartScreen();
   }
 }
 
-class _StartScreen extends ConsumerStatefulWidget {
-  const _StartScreen();
+class StartScreen extends ConsumerStatefulWidget {
+  const StartScreen({super.key});
 
   @override
-  ConsumerState<_StartScreen> createState() => _StartScreenState();
+  ConsumerState<StartScreen> createState() => _StartScreenState();
 }
 
-class _StartScreenState extends ConsumerState<_StartScreen> {
+class _StartScreenState extends ConsumerState<StartScreen> {
   /// A show is starting or running: further taps wait for it (no second theater on a double
   /// tap).
   var _playing = false;
@@ -146,93 +160,209 @@ class _StartScreenState extends ConsumerState<_StartScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final style = FilledButton.styleFrom(
-      minimumSize: const Size(280, 72),
-      padding: const EdgeInsets.symmetric(horizontal: 28),
-      textStyle: textTheme.titleLarge,
-    );
+    // Home counts its visits like a screen with a heading: the logo and the name draw in
+    // slowly the first time and faster afterwards (design system section 6).
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      VisitLog.maybeOf(context)?.declare(route, 'home', pictures: true);
+    }
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 80,
-        backgroundColor: Colors.transparent,
-        // "Carry on" sits with the small actions, in the bar: it comes and goes without
-        // moving the main actions below.
-        centerTitle: false,
-        titleSpacing: 12,
-        title: const _CarryOn(),
-        actions: [
-          ScreenHint(id: 'home', text: l10n.hintHome),
-          const SizedBox(width: 8),
-          // Settings are for grown-ups: behind the parent gate.
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: IconButton.filledTonal(
-              key: const ValueKey('settings'),
-              onPressed: () => _openSettings(context),
-              tooltip: l10n.settings,
-              iconSize: 36,
-              constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
-              icon: const Icon(Icons.settings),
+      body: PaperGround(
+        child: SafeArea(
+          child: Builder(
+            builder: (context) => LayoutBuilder(
+              builder: (context, box) => _layout(context, box.biggest),
             ),
-          ),
-        ],
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.appTitle, style: textTheme.displaySmall),
-              const SizedBox(height: 8),
-              Text(l10n.homeTagline, style: textTheme.titleMedium),
-              const SizedBox(height: 40),
-              FilledButton.icon(
-                key: const ValueKey('homePlayStory'),
-                onPressed: () => _playStory(context, ref),
-                icon: const Icon(Icons.play_circle, size: 36),
-                label: Text(l10n.homePlayStory),
-                style: style,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                key: const ValueKey('homeCreateStory'),
-                onPressed: () => openCreateStory(context),
-                icon: const Icon(Icons.auto_stories, size: 36),
-                label: Text(l10n.createStory),
-                style: style,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.tonalIcon(
-                key: const ValueKey('scanDrawing'),
-                onPressed: () => _open(context,
-                    const ScanScreen(onMakeStageSet: makeStageSetDrafts)),
-                icon: const Icon(Icons.document_scanner, size: 36),
-                label: Text(l10n.scanDrawing),
-                style: style,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.tonalIcon(
-                key: const ValueKey('library'),
-                onPressed: () => _open(context, const LibraryHomeScreen()),
-                icon: const Icon(Icons.collections, size: 36),
-                label: Text(l10n.library),
-                style: style,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.tonalIcon(
-                key: const ValueKey('playSampleShow'),
-                onPressed: _play,
-                icon: const Icon(Icons.theaters, size: 36),
-                label: Text(l10n.playSampleShow),
-                style: style,
-              ),
-            ],
           ),
         ),
       ),
+    );
+  }
+
+  /// Home in the room [size]: the small actions in a row on top; below it the title (logo,
+  /// the written name, the tagline) above the actions, or, where the screen is wider than
+  /// high, the title on the left and the actions on the right (usability U13: "Library" is on
+  /// the first screen of a phone held sideways). A tablet has a larger logo and larger
+  /// figures, and its actions keep a strip's width instead of stretching.
+  Widget _layout(BuildContext context, Size size) {
+    final l10n = AppLocalizations.of(context);
+    final k = componentScaleOf(context);
+    final sideways = size.width > size.height;
+    // The small actions' row is as high with "Carry on" as without it: the main actions
+    // below never move when it comes or goes.
+    final small = Padding(
+      padding: EdgeInsets.fromLTRB(12 * k, 6, 8 * k, 0),
+      child: SizedBox(
+        height: 64 * math.min(k, 1.25),
+        child: Row(children: [
+          const Expanded(child: _CarryOn()),
+          ScreenHint(id: 'home', text: l10n.hintHome),
+          SizedBox(width: 4 * k),
+          // Settings are for grown-ups: behind the parent gate.
+          IconAction(
+            key: const ValueKey('settings'),
+            icon: KIcons.settings,
+            label: l10n.settings,
+            onPressed: () => _openSettings(context),
+            size: 38,
+            target: 56,
+          ),
+        ]),
+      ),
+    );
+    final title = _HomeTitle(
+        logo: (sideways ? 96 : 116) * k,
+        // sideways the title stands beside the actions: logo above the name
+        stacked: sideways);
+    final figures = HomeFigures(height: (sideways ? 72 : 88) * k);
+    final actions = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: 360 * k),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          KritzelButton(
+            key: const ValueKey('homePlayStory'),
+            label: l10n.homePlayStory,
+            icon: KIcons.storyPlay,
+            onPressed: () => _playStory(context, ref),
+          ),
+          SizedBox(height: 12 * k),
+          KritzelButton(
+            key: const ValueKey('homeCreateStory'),
+            label: l10n.createStory,
+            icon: KIcons.storyCreate,
+            onPressed: () => openCreateStory(context),
+          ),
+          SizedBox(height: 12 * k),
+          KritzelButton(
+            key: const ValueKey('library'),
+            label: l10n.library,
+            icon: KIcons.library,
+            onPressed: () => _open(context, const LibraryHomeScreen()),
+          ),
+          SizedBox(height: 14 * k),
+          // the two smaller ways in
+          KritzelButton(
+            key: const ValueKey('scanDrawing'),
+            label: l10n.scanDrawing,
+            icon: KIcons.scan,
+            rank: ActionRank.secondary,
+            onPressed: () => _open(
+                context, const ScanScreen(onMakeStageSet: makeStageSetDrafts)),
+          ),
+          SizedBox(height: 8 * k),
+          KritzelButton(
+            key: const ValueKey('playSampleShow'),
+            label: l10n.playSampleShow,
+            icon: KIcons.stage,
+            rank: ActionRank.secondary,
+            onPressed: _play,
+          ),
+        ],
+      ),
+    );
+    final Widget body;
+    if (sideways) {
+      body = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(20 * k, 4, 8 * k, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [title, SizedBox(height: 10 * k), figures],
+              ),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              key: const ValueKey('homeActions'),
+              padding: EdgeInsets.fromLTRB(8 * k, 4, 20 * k, 12),
+              child: Center(child: actions),
+            ),
+          ),
+        ],
+      );
+    } else {
+      body = Center(
+        child: SingleChildScrollView(
+          key: const ValueKey('homeActions'),
+          padding: EdgeInsets.symmetric(horizontal: 24 * k, vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              title,
+              SizedBox(height: 22 * k),
+              actions,
+              SizedBox(height: 18 * k),
+              figures,
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(children: [small, Expanded(child: body)]);
+  }
+}
+
+/// Home's title: the preset's logo and the app's name written on two lines, with the tagline
+/// below. One heading for the screen reader.
+class _HomeTitle extends StatelessWidget {
+  const _HomeTitle({required this.logo, required this.stacked});
+
+  /// The logo's size in points.
+  final double logo;
+
+  /// The logo above the name (beside the actions); else beside it.
+  final bool stacked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final name = l10n.appTitle;
+    // "Kritzel-" / "Theater": the name breaks after its hyphen.
+    final cut = name.indexOf('-') + 1;
+    final lines = cut > 0 && cut < name.length
+        ? [name.substring(0, cut), name.substring(cut)]
+        : [name];
+    final written = Semantics(
+      header: true,
+      label: name,
+      excludeSemantics: true,
+      child: Column(
+        key: const ValueKey('homeName'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment:
+            stacked ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        children: [
+          for (final line in lines)
+            WrittenText(line, size: WrittenSize.heading, maxLines: 1),
+        ],
+      ),
+    );
+    final mark = DrawnLogo(size: logo);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (stacked) ...[
+          mark,
+          written,
+        ] else
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              mark,
+              const SizedBox(width: 8),
+              Flexible(child: written)
+            ],
+          ),
+        const SizedBox(height: 6),
+        ReadingLabel(l10n.homeTagline,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium),
+      ],
     );
   }
 }
@@ -297,23 +427,19 @@ class _CarryOnState extends ConsumerState<_CarryOn> {
   Widget build(BuildContext context) {
     final target = _target;
     if (target == null) return const SizedBox.shrink();
-    return Align(
+    // A small action with its label (plan design-home-library): the drawn mark and the
+    // word, as wide as the word needs and never wider than the bar leaves it.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
       alignment: AlignmentDirectional.centerStart,
-      child: FilledButton.tonalIcon(
+      child: KritzelButton(
         key: const ValueKey('homeCarryOn'),
+        label: AppLocalizations.of(context).carryOn,
+        icon: KIcons.carryOn,
+        rank: ActionRank.secondary,
         onPressed: () => target.kind == ResourceKind.story
             ? openItem(context, target)
             : openMadeTogetherPage(context, target),
-        icon: const Icon(Icons.arrow_circle_right_outlined, size: 32),
-        // Never wider than the bar leaves it: at a large text size the word shrinks, the
-        // button stays as high as a finger needs.
-        label: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(AppLocalizations.of(context).carryOn, maxLines: 1)),
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 56),
-          textStyle: Theme.of(context).textTheme.titleMedium,
-        ),
       ),
     );
   }
@@ -327,7 +453,7 @@ void _playStory(BuildContext context, WidgetRef ref) {
 }
 
 void _open(BuildContext context, Widget screen) {
-  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  Navigator.of(context).push(themedRoute<void>((_) => screen));
 }
 
 /// Opens the settings hub once a grown-up passed the parent gate.
@@ -354,8 +480,8 @@ Future<void> _playSampleShow(BuildContext context, WidgetRef ref) async {
   }
   switch (validateScript(sampleShow(languageCode))) {
     case ValidScript script:
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => TheaterScreen(
+      await Navigator.of(context).push(themedRoute<void>(
+        (_) => TheaterScreen(
           script: script,
           language: sampleShowVoiceLanguage(languageCode),
           images: const DemoImages(),

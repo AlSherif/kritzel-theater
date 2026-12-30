@@ -144,6 +144,7 @@ export 'components/components.dart'
         // actions, tiles, tabs, surfaces
         PaperGround,
         KritzelButton,
+        IconAction,
         ActionRank,
         ActionSpec,
         ActionsRowOrColumn,

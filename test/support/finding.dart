@@ -65,6 +65,10 @@ Future<void> searchFor(WidgetTester tester, String text,
   await settle(tester);
 }
 
+/// The look's action that says [label] (a written label is strokes, not a `Text`).
+Finder actionSaying(String label) =>
+    find.byWidgetPredicate((w) => w is Pressable && w.label == label);
+
 /// Whether the look's action with [key] can be pressed.
 bool actionEnabled(WidgetTester tester, String key) =>
     tester.widget<Pressable>(find.byKey(ValueKey(key))).onPressed != null;
