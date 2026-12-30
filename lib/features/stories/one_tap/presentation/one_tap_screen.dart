@@ -611,7 +611,9 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
         Icon(Icons.radio_button_unchecked, color: colors.outline),
       OneTapState.running => const SizedBox.square(
           dimension: 24, child: CircularProgressIndicator(strokeWidth: 3)),
-      OneTapState.done => Icon(Icons.check_circle, color: colors.primary),
+      OneTapState.done ||
+      OneTapState.alreadyThere =>
+        Icon(Icons.check_circle, color: colors.primary),
       OneTapState.failedOn ||
       OneTapState.partly =>
         Icon(Icons.info_outline, color: colors.tertiary),

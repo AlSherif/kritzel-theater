@@ -14,13 +14,18 @@
 library;
 
 export 'domain/one_tap_session.dart'
-    show OneTapRow, OneTapSession, OneTapState, OneTapStep;
+    show OneTapPicture, OneTapRow, OneTapSession, OneTapState, OneTapStep;
 export 'domain/one_tap_story_use_case.dart'
     show
+        FromNewPhotos,
+        FromPictures,
+        FromStageSet,
         OneTapDone,
         OneTapEnd,
         OneTapFailed,
+        OneTapMaterial,
         OneTapRun,
+        OneTapStart,
         OneTapStopped,
         OneTapStory,
         OneTapWriteFailed,

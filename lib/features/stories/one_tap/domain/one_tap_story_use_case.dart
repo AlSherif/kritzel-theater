@@ -11,6 +11,8 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
         Cutting,
         DefaultRole,
         Drawing,
+        DrawingId,
+        Figure,
         FiguresFound,
         FiguresSaved,
         FigureCatalog,
@@ -20,12 +22,15 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
         FindFiguresRun,
         FindingParts,
         FindStopped,
-        PartsFound;
+        PartsFound,
+        PictureProgress;
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show ResourceKind, ResourceRef;
 
 import '../../library/library.dart' show Story, StoryBrief;
 import '../../playwright/playwright_model.dart'
     show CraftDeck, WriteProgress, surpriseIdea;
-import '../../script/script.dart' show DrawingRef;
+import '../../script/script.dart' show DrawingRef, FigureRef;
 import '../../stage_sets/stage_sets.dart'
     show
         DraftHint,
@@ -33,6 +38,10 @@ import '../../stage_sets/stage_sets.dart'
         PlateNotMade,
         StageSet,
         StageSetFromPictures,
+        StageSetId,
+        StageSetLibrary,
+        StageSetLimits,
+        StageRole,
         draftHintOf;
 import '../../writing/writing.dart'
     show
@@ -53,6 +62,96 @@ import '../../writing/writing.dart'
         WrittenLate,
         briefOf;
 import 'one_tap_session.dart';
+
+/// What a one-tap run starts from (plan one-tap-from-anywhere).
+sealed class OneTapStart {
+  const OneTapStart();
+}
+
+/// New photos, straightened and stored: everything is made.
+final class FromNewPhotos extends OneTapStart {
+  FromNewPhotos(List<Drawing> pictures)
+      : pictures = List.unmodifiable(pictures) {
+    _checkCount(pictures.length);
+  }
+
+  final List<Drawing> pictures;
+}
+
+/// Saved pictures (1 to [StageSetLimits.maxScreens], each once): each skips what it has.
+final class FromPictures extends OneTapStart {
+  FromPictures(List<DrawingId> pictures)
+      : pictures = List.unmodifiable(pictures) {
+    _checkCount(pictures.length);
+    if (pictures.toSet().length != pictures.length) {
+      throw ArgumentError('A picture is picked once');
+    }
+  }
+
+  final List<DrawingId> pictures;
+}
+
+/// A stage set, used as it is: nothing is scanned, cut or made before the writing.
+final class FromStageSet extends OneTapStart {
+  const FromStageSet(this.stageSet);
+
+  final StageSetId stageSet;
+}
+
+void _checkCount(int pictures) {
+  if (pictures < 1 || pictures > StageSetLimits.maxScreens) {
+    throw ArgumentError(
+        'One tap takes 1 to ${StageSetLimits.maxScreens} pictures, got $pictures');
+  }
+}
+
+/// What a start was read as, before anything is sent (plan one-tap-from-anywhere): the
+/// [pictures] with what each has already ([progress]; null for a new photo), or the
+/// [stageSet], and the [players]: the figures that are there already and can act or move, in
+/// the order the screen shows them (and "Everyone plays" asks for them).
+final class OneTapMaterial {
+  OneTapMaterial._(this.from,
+      {List<Drawing> pictures = const [],
+      List<PictureProgress?> progress = const [],
+      this.stageSet,
+      List<Figure> players = const []})
+      : pictures = List.unmodifiable(pictures),
+        progress = List.unmodifiable(progress),
+        players = List.unmodifiable(players);
+
+  /// New photos: nothing is there yet.
+  factory OneTapMaterial.newPhotos(List<Drawing> pictures) =>
+      OneTapMaterial._(FromNewPhotos(pictures),
+          pictures: pictures, progress: [for (final _ in pictures) null]);
+
+  final OneTapStart from;
+  final List<Drawing> pictures;
+  final List<PictureProgress?> progress;
+  final StageSet? stageSet;
+  final List<Figure> players;
+
+  /// What each picture still needs, for the session's rows and the estimate.
+  List<OneTapPicture> get needs => [
+        for (final (i, picture) in pictures.indexed)
+          _needsOf(progress[i], picture),
+      ];
+
+  static OneTapPicture _needsOf(PictureProgress? has, Drawing picture) {
+    final ref = ResourceRef(ResourceKind.drawing, picture.id.value);
+    if (has == null) return (look: true, cut: true, parts: true, ref: null);
+    // A picture with figures is neither looked at nor cut again (Decision 2); its actors
+    // without parts get the parts step (Decision 3).
+    if (has.isCut) {
+      return (
+        look: false,
+        cut: false,
+        parts: has.actorsWithoutParts > 0,
+        ref: ref
+      );
+    }
+    return (look: !has.aiLooked, cut: true, parts: true, ref: ref);
+  }
+}
 
 /// How a one-tap run ended.
 sealed class OneTapEnd {
@@ -156,8 +255,9 @@ final class OneTapRun {
     if (!_updates.isClosed) _updates.add(session);
   }
 
-  void _row(OneTapStep step, int? picture, OneTapState state) =>
-      _set(_session.withRow(step, picture, state));
+  void _row(OneTapStep step, int? picture, OneTapState state,
+          {ResourceRef? made}) =>
+      _set(_session.withRow(step, picture, state, made: made));
 
   bool get _ended => _done.isCompleted;
 
@@ -187,6 +287,7 @@ final class OneTapStory {
     required FindFigures findFigures,
     required FigureCatalog figures,
     required StageSetFromPictures stageSets,
+    StageSetLibrary? stageSetLibrary,
     required WriteStory writer,
     required Future<CraftDeck> Function() deck,
     DateTime Function() clock = DateTime.now,
@@ -196,6 +297,7 @@ final class OneTapStory {
         _find = findFigures,
         _figures = figures,
         _stageSets = stageSets,
+        _stageSetLibrary = stageSetLibrary,
         _writer = writer,
         _clock = clock;
 
@@ -213,6 +315,9 @@ final class OneTapStory {
   final FindFigures _find;
   final FigureCatalog _figures;
   final StageSetFromPictures _stageSets;
+
+  /// Where a stage set start reads its stage set (null: no stage set starts).
+  final StageSetLibrary? _stageSetLibrary;
   final WriteStory _writer;
   final DateTime Function() _clock;
   final int Function(int count) _pick;
@@ -220,37 +325,136 @@ final class OneTapStory {
   /// The craft cards (the part `playwright`'s), read when an idea is drawn.
   final Future<CraftDeck> Function() _deck;
 
-  /// What one tap may cost at most in USD: every picture's scan with [prompt] as its hint, its
-  /// actors' parts and mouths (a bound per picture, plan mouths) and the writer's largest
-  /// request ([WriteStory.maxCostUsd]; the figures don't exist yet); null when a part can't
-  /// be estimated (the gate asks then).
+  /// What one tap on new photos may cost at most in USD ([estimate] with nothing there yet).
   Future<double?> estimateUsd(List<Drawing> pictures,
-      {required String prompt, required String language}) async {
-    final scans =
-        await _find.estimate(pictures, hint: prompt, language: language);
-    final writer = await _writer.maxCostUsd(language);
-    if (scans == null || writer == null) return null;
-    return scans + writer;
-  }
+          {required String prompt, required String language}) =>
+      estimate(OneTapMaterial.newPhotos(pictures),
+          prompt: prompt, language: language);
 
-  /// Starts the run on [pictures] (straightened and stored, 1 to the stage set's screen limit)
-  /// with the family's [prompt] (may be empty) in [language]; with [analyze] the AI looks at
-  /// each picture first; with [withLibrary] the writer may add more from the library (plan
-  /// story-types-b-c).
-  OneTapRun run(List<Drawing> pictures,
+  /// What one tap on [material] may cost at most in USD, counting only the steps that will run
+  /// (plan one-tap-from-anywhere, Decision 10): with [analyze] the scan of every picture the AI
+  /// hasn't looked at (with [prompt] as its hint) and the parts and mouths of every picture
+  /// whose actors lack them (a bound per picture, plan mouths); and the writer's largest
+  /// request ([WriteStory.maxCostUsd]; with [everyonePlays] its one repair too). Null when a
+  /// part can't be estimated (the gate asks then).
+  Future<double?> estimate(OneTapMaterial material,
       {required String prompt,
       required String language,
       bool analyze = true,
-      bool withLibrary = false}) {
-    final run =
-        OneTapRun._(OneTapSession.start(pictures.length, analyze: analyze));
-    unawaited(_go(run, pictures,
+      bool everyonePlays = false}) async {
+    var sum = 0.0;
+    if (analyze) {
+      final needs = material.needs;
+      final looked = [
+        for (final (i, need) in needs.indexed)
+          if (need.look) material.pictures[i],
+      ];
+      if (looked.isNotEmpty) {
+        // The scan with its picture's parts.
+        final scans =
+            await _find.estimate(looked, hint: prompt, language: language);
+        if (scans == null) return null;
+        sum += scans;
+      }
+      final partsOnly = needs.where((n) => !n.look && n.parts).length;
+      if (partsOnly > 0) {
+        final bound = await _find.partsBoundUsd(language: language);
+        if (bound == null) return null;
+        sum += bound * partsOnly;
+      }
+    }
+    final writer =
+        await _writer.maxCostUsd(language, everyonePlays: everyonePlays);
+    return writer == null ? null : sum + writer;
+  }
+
+  /// Reads what [from] starts from (plan one-tap-from-anywhere, Decision 1: `drawings` says
+  /// what a picture has): the pictures with their progress, or the stage set, and the figures
+  /// that would play. A saved picture that is gone is left out. Throws a [StateError] when
+  /// nothing is left to start from (every picture or the stage set is gone).
+  Future<OneTapMaterial> material(OneTapStart from) async {
+    switch (from) {
+      case FromNewPhotos(:final pictures):
+        return OneTapMaterial.newPhotos(pictures);
+      case FromPictures(pictures: final ids):
+        final pictures = <Drawing>[];
+        final progress = <PictureProgress>[];
+        final players = <Figure>[];
+        for (final id in ids) {
+          final drawing = await _figures.drawing(id);
+          if (drawing == null) continue;
+          pictures.add(drawing);
+          progress.add(await _figures.progress(id));
+          players.addAll([
+            for (final f in await _figures.figures(drawing: id))
+              if (f.defaultRole != DefaultRole.fixed) f,
+          ]);
+        }
+        if (pictures.isEmpty) throw StateError('No picture to start from');
+        return OneTapMaterial._(from,
+            pictures: pictures, progress: progress, players: players);
+      case FromStageSet(stageSet: final id):
+        final stageSet = await _stageSetLibrary?.stageSet(id);
+        if (stageSet == null) throw StateError('No stage set to start from');
+        final players = <Figure>[];
+        final seen = <String>{};
+        for (final screen in stageSet.screens) {
+          for (final placed in screen.figures) {
+            // Decision 4: its placed figures that can act or move.
+            if (placed.role == StageRole.fixed) continue;
+            if (!seen.add(placed.figure.id)) continue;
+            final figure = await _figures.figure(FigureId(placed.figure.id));
+            if (figure != null) players.add(figure);
+          }
+        }
+        return OneTapMaterial._(from, stageSet: stageSet, players: players);
+    }
+  }
+
+  /// Starts the run on [material] ([OneTapStory.material]) with the family's [prompt] (may be
+  /// empty) in [language]. Per picture only what it lacks runs (the rest shows as "already
+  /// there"); a stage set start goes straight to the writing. With [analyze] the AI is used
+  /// before the writing (the look, the parts); with [withLibrary] the writer may add more from
+  /// the library; with [everyonePlays] every figure that can act or move must be on stage,
+  /// except those in [leftOut] (ADR-0035).
+  OneTapRun start(OneTapMaterial material,
+      {required String prompt,
+      required String language,
+      bool analyze = true,
+      bool withLibrary = false,
+      bool everyonePlays = false,
+      Set<FigureId> leftOut = const {}}) {
+    final stageSet = material.stageSet;
+    final run = OneTapRun._(OneTapSession.from(material.needs,
+        analyze: analyze,
+        stageSet: stageSet == null
+            ? null
+            : ResourceRef(ResourceKind.stageSet, stageSet.id.value)));
+    run._stageSet = stageSet;
+    unawaited(_go(run, material,
         prompt: prompt,
         language: language,
         analyze: analyze,
-        withLibrary: withLibrary));
+        withLibrary: withLibrary,
+        everyonePlays: everyonePlays,
+        leftOut: leftOut));
     return run;
   }
+
+  /// Starts the run on new photos ([start] with nothing there yet): [pictures] straightened
+  /// and stored, 1 to the stage set's screen limit.
+  OneTapRun run(List<Drawing> pictures,
+          {required String prompt,
+          required String language,
+          bool analyze = true,
+          bool withLibrary = false,
+          bool everyonePlays = false}) =>
+      start(OneTapMaterial.newPhotos(pictures),
+          prompt: prompt,
+          language: language,
+          analyze: analyze,
+          withLibrary: withLibrary,
+          everyonePlays: everyonePlays);
 
   /// "One idea, one tap" (plan story-types-b-c, type c): the request for [brief] with every
   /// candidate the library offers (all optional) and what it may cost; null cost when unknown.
@@ -352,24 +556,35 @@ final class OneTapStory {
       }
       return;
     }
-    run._row(OneTapStep.writing, null,
-        end is OneTapDone ? OneTapState.done : OneTapState.failed);
+    if (end case OneTapDone(:final story)) {
+      run._row(OneTapStep.writing, null, OneTapState.done,
+          made: ResourceRef(ResourceKind.story, story.id.value));
+    } else {
+      run._row(OneTapStep.writing, null, OneTapState.failed);
+    }
     run._end(end);
   }
 
-  Future<void> _go(OneTapRun run, List<Drawing> pictures,
+  Future<void> _go(OneTapRun run, OneTapMaterial material,
       {required String prompt,
       required String language,
       required bool analyze,
-      required bool withLibrary}) async {
+      required bool withLibrary,
+      required bool everyonePlays,
+      required Set<FigureId> leftOut}) async {
+    final pictures = material.pictures;
+    final needs = material.needs;
     // The parts' share of what the parent agreed to: the bound per picture the gate's estimate
-    // counted. What one picture's actors don't use goes to the next (plan mouths, Decision 5);
-    // unknown (the gate asked without a number): no limit.
-    final bound =
-        analyze ? await _find.partsBoundUsd(language: language) : null;
-    var partsLeft = bound == null ? null : bound * pictures.length;
+    // counted, for the pictures whose parts step runs. What one picture's actors don't use
+    // goes to the next (plan mouths, Decision 5); unknown (the gate asked without a number):
+    // no limit.
+    final withParts = needs.where((n) => n.parts).length;
+    final bound = analyze && withParts > 0
+        ? await _find.partsBoundUsd(language: language)
+        : null;
+    var partsLeft = bound == null ? null : bound * withParts;
     for (final (i, drawing) in pictures.indexed) {
-      final spent = await _findIn(run, i, drawing,
+      final spent = await _findIn(run, i, drawing, needs[i],
           prompt: prompt,
           language: language,
           analyze: analyze,
@@ -379,47 +594,72 @@ final class OneTapStory {
         partsLeft = (partsLeft - spent).clamp(0, partsLeft);
       }
     }
-    if (run.session.stopping) return run._end(const OneTapStopped());
-    run._row(OneTapStep.stageSet, null, OneTapState.running);
-    final StageSet stageSet;
-    try {
-      stageSet = await _stageSetOf(pictures);
-    } on Object {
-      run._row(OneTapStep.stageSet, null, OneTapState.failed);
-      return run._end(const OneTapFailed());
-    }
-    run._stageSet = stageSet;
-    run._row(OneTapStep.stageSet, null, OneTapState.done);
     if (run.session.stopping) {
-      return run._end(OneTapStopped(stageSet: stageSet));
+      return run._end(OneTapStopped(stageSet: run._stageSet));
+    }
+    var stageSet = material.stageSet;
+    if (stageSet == null) {
+      run._row(OneTapStep.stageSet, null, OneTapState.running);
+      try {
+        stageSet = await _stageSetOf(pictures);
+      } on Object {
+        run._row(OneTapStep.stageSet, null, OneTapState.failed);
+        return run._end(const OneTapFailed());
+      }
+      run._stageSet = stageSet;
+      run._row(OneTapStep.stageSet, null, OneTapState.done,
+          made: ResourceRef(ResourceKind.stageSet, stageSet.id.value));
+      if (run.session.stopping) {
+        return run._end(OneTapStopped(stageSet: stageSet));
+      }
     }
     run._row(OneTapStep.writing, null, OneTapState.running);
     final end = await write(stageSet, pictures,
-        prompt: prompt, language: language, withLibrary: withLibrary);
+        prompt: prompt,
+        language: language,
+        withLibrary: withLibrary,
+        everyonePlays: everyonePlays,
+        leftOut: leftOut);
     await _finishWriting(run, end);
   }
 
   /// The chain on picture [i], its actors' parts costing at most [partsBudgetUsd] (null: no
-  /// limit); what the parts cost, or null when the run ended there (stopped).
-  Future<double?> _findIn(OneTapRun run, int i, Drawing drawing,
+  /// limit), running only what the picture [needs]; what the parts cost, or null when the run
+  /// ended there (stopped).
+  Future<double?> _findIn(
+      OneTapRun run, int i, Drawing drawing, OneTapPicture needs,
       {required String prompt,
       required String language,
       required bool analyze,
       required double? partsBudgetUsd}) async {
     if (run.session.stopping) {
-      run._end(const OneTapStopped());
+      run._end(OneTapStopped(stageSet: run._stageSet));
       return null;
     }
-    final finding = run._finding = _find.run(drawing,
-        analyze: analyze,
-        hint: prompt,
-        language: language,
-        partsBudgetUsd: partsBudgetUsd);
+    final FindFiguresRun finding;
+    if (needs.cut) {
+      finding = _find.run(drawing,
+          analyze: analyze,
+          look: needs.look,
+          hint: prompt,
+          language: language,
+          partsBudgetUsd: partsBudgetUsd);
+    } else if (needs.parts && analyze) {
+      finding = _find.findParts(drawing,
+          language: language, partsBudgetUsd: partsBudgetUsd);
+    } else {
+      // Everything is there already.
+      return 0;
+    }
+    run._finding = finding;
     var spent = 0.0;
+    // What a done row opens: the picture, whose page shows the look, the figures and their
+    // parts.
+    final made = ResourceRef(ResourceKind.drawing, drawing.id.value);
     void partsEnd(OneTapState state) {
       if (run.session.rowOf(OneTapStep.parts, i)?.state ==
           OneTapState.waiting) {
-        run._row(OneTapStep.parts, i, state);
+        run._row(OneTapStep.parts, i, state, made: made);
       }
     }
 
@@ -428,20 +668,21 @@ final class OneTapStory {
         case Analysing():
           run._row(OneTapStep.looking, i, OneTapState.running);
         case Analysed():
-          run._row(OneTapStep.looking, i, OneTapState.done);
+          run._row(OneTapStep.looking, i, OneTapState.done, made: made);
         case AnalysisFailed():
           run._row(OneTapStep.looking, i, OneTapState.failedOn);
         case Cutting():
           run._row(OneTapStep.cutting, i, OneTapState.running);
         case FindingParts():
-          run._row(OneTapStep.cutting, i, OneTapState.done);
+          run._row(OneTapStep.cutting, i, OneTapState.done, made: made);
           run._row(OneTapStep.parts, i, OneTapState.running);
         case PartsFound(:final partly, :final spentUsd):
           spent = spentUsd;
           run._row(OneTapStep.parts, i,
-              partly ? OneTapState.partly : OneTapState.done);
+              partly ? OneTapState.partly : OneTapState.done,
+              made: made);
         case FiguresSaved() || FiguresFound():
-          run._row(OneTapStep.cutting, i, OneTapState.done);
+          run._row(OneTapStep.cutting, i, OneTapState.done, made: made);
           // No actor to ask for: nothing left to do.
           partsEnd(OneTapState.done);
         case FindFailed():
@@ -452,7 +693,7 @@ final class OneTapStory {
           }
           partsEnd(OneTapState.failedOn);
         case FindStopped():
-          run._end(const OneTapStopped());
+          run._end(OneTapStopped(stageSet: run._stageSet));
           return null;
       }
     }
@@ -522,14 +763,17 @@ final class OneTapStory {
     return failed;
   }
 
-  /// Writes the story on [stageSet] (made from [pictures]) with [prompt] in [language] and
-  /// stores it as a draft marked `made-from-picture` (and `with-library-things` with
-  /// [withLibrary]: the library's candidates join the request). Also "Try again" after a
-  /// failure.
+  /// Writes the story on [stageSet] (made from [pictures]; none for a stage set start) with
+  /// [prompt] in [language] and stores it as a draft marked `made-from-picture` (and
+  /// `with-library-things` with [withLibrary]: the library's candidates join the request).
+  /// With [everyonePlays] the brief asks for every figure that can act or move but those in
+  /// [leftOut] (ADR-0035). Also "Try again" after a failure.
   Future<OneTapEnd> write(StageSet stageSet, List<Drawing> pictures,
       {required String prompt,
       required String language,
-      bool withLibrary = false}) async {
+      bool withLibrary = false,
+      bool everyonePlays = false,
+      Set<FigureId> leftOut = const {}}) async {
     final story = StoryToWrite.of(MakerInputs(
       stageSets: [stageSet.id],
       pictures: [for (final p in pictures) DrawingRef(p.id.value)],
@@ -537,6 +781,8 @@ final class OneTapStory {
       language: language,
       making: StoryMaking.picture,
       withLibrary: withLibrary,
+      everyonePlays: everyonePlays,
+      leftOut: [for (final id in leftOut) FigureRef(id.value)],
     ));
     final StoryRequestBuild build;
     try {

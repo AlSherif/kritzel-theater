@@ -227,6 +227,16 @@ AI spend (0 USD). VCS writes as the batch pipeline describes. Blocking questions
   were still version 5 and were brought forward once with the old migration before it was deleted). The "newer
   version" fixtures are v8. Decision: the stories database's own drift migrations stay as they are (not part of
   this plan; their test now builds its "older" row from the v7 fixture).
+- T2 done: `OneTapStart` (`FromNewPhotos`, `FromPictures` 1 to 6, `FromStageSet`), the skip rule, the estimate of
+  what runs, the session's row state `alreadyThere` and each row's `made` (`ResourceRef`). Adjustment to the plan's
+  signature: reading what a start has is asynchronous and the screen needs it before anything is sent (the tiles,
+  the figure row, the cost), so the use case has `material(OneTapStart)` → `OneTapMaterial` (pictures with their
+  `PictureProgress`, or the stage set, and the players) and `start(OneTapMaterial, …)`, `estimate(OneTapMaterial,
+  …)`; `run(pictures)` and `estimateUsd` stay for new photos. `OneTapStory` takes the `StageSetLibrary` (inside
+  `stories`, no new dependency). Decisions: a picture's rows open the picture's page (its look, figures and parts
+  are all there); a stage set start is marked `made-from-picture` like every one-tap story from pictures (no new
+  mark or way id); the parts budget is the bound times the pictures whose parts step runs. Checks:
+  `one_tap_start_test.dart` (15 tests), `one_tap_story_test.dart` unchanged and green.
 
 ## Review
 Revision 2 (2026-12-26): the owner chose story format v7 (ADR-0035 accepted with option (a)); the "Owner
