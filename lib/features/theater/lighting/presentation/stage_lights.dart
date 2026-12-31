@@ -28,6 +28,7 @@ import '../../looks/looks.dart' show LookCatalog;
 import '../domain/stage_light_source.dart';
 import 'figure_light_glow.dart';
 import 'lit_backdrop.dart';
+import 'plate_sky_cover.dart';
 import 'lit_sprite.dart';
 
 /// A drawn light source of the scene: what it is, where it stands in its view (stage units,
@@ -35,7 +36,7 @@ import 'lit_sprite.dart';
 /// and the glow drawn for it now.
 class _Source {
   _Source(this.light, this.box,
-      {this.item, this.figure, this.stepOnly = false});
+      {this.item, this.figure, this.cover, this.stepOnly = false});
 
   final LightWords light;
 
@@ -46,6 +47,14 @@ class _Source {
   ui.Rect box;
   final SpriteComponent? item;
   final FigureRef? figure;
+
+  /// The sky over a sun, moon or star painted on the drawing, which hides it like a layer's
+  /// opacity does.
+  final PlateSkyCover? cover;
+
+  /// How far it shows now (0..1): a layer's or canvas item's opacity, a painted sky body's cover;
+  /// anything else painted on the drawing always shows.
+  double get shown => item?.opacity ?? (1 - (cover?.hidden ?? 0));
   Component? glow;
   GlowLook? base;
   String? glowKey;
@@ -180,6 +189,7 @@ class StageLights extends PositionComponent {
   void begin() {
     _goHome();
     _effectStars.clear();
+    _skyClaims.clear();
     _steps.clear();
     for (final glow in _pointGlows.values) {
       glow.stop();
@@ -361,7 +371,13 @@ class StageLights extends PositionComponent {
                     area.left + box.left * area.width,
                     area.top + box.top * area.height,
                     area.left + box.right * area.width,
-                    area.top + box.bottom * area.height)));
+                    area.top + box.bottom * area.height),
+                cover: _isSkyBody(words.kind)
+                    ? view.skyCovers
+                        .where((c) => c.box == box)
+                        .firstOrNull
+                        ?.cover
+                    : null));
           }
         }
         for (final (:light, :item) in view.lightItems) {
@@ -473,10 +489,7 @@ class StageLights extends PositionComponent {
           _look.glow);
     }
     if (s.stepOnly || lightsOff || s.light.optional) return null;
-    if (!skyBodyShown(s.light.kind, _look.timeLook,
-        asDrawn: _scene.skyBodies == SkyBodies.asDrawn)) {
-      return null;
-    }
+    if (!_shows(s.light.kind)) return null;
     return switch (s.wordKind) {
       LightWordKind.magic => _magicOf(s.light.colour, LightStrength.normal),
       LightWordKind.rainbow => rainbowGlow,
@@ -615,10 +628,37 @@ class StageLights extends PositionComponent {
 
   // --- Hiding, cast glows, the shade and the pools ------------------------------------------
 
-  double _target(String word) => skyBodyShown(word, _look.timeLook,
-          asDrawn: _scene.skyBodies == SkyBodies.asDrawn)
-      ? 1
-      : 0;
+  double _target(String word) => _shows(word) ? 1 : 0;
+
+  /// Whether a sky body of the light word [word] shows now: by the time, the scene's
+  /// `skyBodies` and the lights the steps added ([claimSky]).
+  bool _shows(String word) => skyBodyShown(word, _look.timeLook,
+      asDrawn: _scene.skyBodies == SkyBodies.asDrawn,
+      claim: _skyClaims.values.lastOrNull);
+
+  static bool _isSkyBody(String word) =>
+      lightWordKind(word) == LightWordKind.source &&
+      const {
+        LightSourceKind.sun,
+        LightSourceKind.moon,
+        LightSourceKind.star,
+      }.contains(lightKindOf(word));
+
+  final _skyClaims = <String, SkyClaim>{};
+
+  /// The light effect [key] claims the sky until [endSkyClaim] (owner, 2026-12-31: sunshine
+  /// hides the moon and the stars, a night light the sun); the claim made last counts.
+  void claimSky(String key, SkyClaim claim) {
+    _skyClaims
+      ..remove(key)
+      ..[key] = claim;
+    _dirty = true;
+  }
+
+  /// Ends the sky claim of the light effect [key].
+  void endSkyClaim(String key) {
+    if (_skyClaims.remove(key) != null) _dirty = true;
+  }
 
   double _toward(double now, double target, double dt) {
     if (_snap || _reduceMotion) return target;
@@ -630,6 +670,11 @@ class StageLights extends PositionComponent {
 
   void _hideSkyBodies(double dt) {
     for (final s in _sources) {
+      // A sun, moon or star painted on the drawing hides under its cover of sky (owner,
+      // 2026-12-31: "the sun should not be visible at night even a drawn one").
+      if (s.cover case final cover? when cover.ready) {
+        cover.hidden = 1 - _toward(1 - cover.hidden, _target(s.light.kind), dt);
+      }
       final item = s.item;
       if (item == null) continue;
       item.opacity = _toward(item.opacity, _target(s.light.kind), dt);
@@ -658,8 +703,7 @@ class StageLights extends PositionComponent {
           );
         }
       } else if (words != null && !lightsOff && !words.optional) {
-        if (skyBodyShown(words.kind, _look.timeLook,
-            asDrawn: _scene.skyBodies == SkyBodies.asDrawn)) {
+        if (_shows(words.kind)) {
           glow = switch (lightWordKind(words.kind)) {
             LightWordKind.magic => (
                 source: null,
@@ -973,14 +1017,15 @@ class StageLights extends PositionComponent {
     final asked = _effectStars.values.lastOrNull ??
         variantStarSky(_scene.variants['stars']?.id);
     if (asked != null) {
-      return skyBodyShown('star', time, asDrawn: asDrawn)
+      return _shows('star')
           ? (
               sky: asked,
               dim: math.min(1.0, _look.stars) * math.min(1.0, time.stars)
             )
           : null;
     }
-    if (_detached) return null;
+    // Sunshine a step added hides the night's own stars too.
+    if (_detached || !_shows('star')) return null;
     final own = defaultStarSky(
       time: time,
       weather: _look.stars,
@@ -1057,7 +1102,7 @@ class StageLights extends PositionComponent {
   /// rainbow; on the plate, as a layer or a canvas item): not one the time hides (a sun layer
   /// at night), nor scenery that only a glow step lights.
   Iterable<_Source> get _skySources =>
-      _sources.where((s) => !s.stepOnly && (s.item?.opacity ?? 1) >= 0.5);
+      _sources.where((s) => !s.stepOnly && s.shown >= 0.5);
 
   /// [boxes], each with its margin ([starClearance]): no star stands on what is drawn in the
   /// sky or leans against it (owner, 2026-12-30).
@@ -1353,15 +1398,13 @@ class StageLights extends PositionComponent {
   /// weather `sunny` by day; null for none. With a rig its key decides.
   CastLight? _mildSun(ui.Offset offset) {
     if (_look.night || _rig != null) return null;
-    final time = _look.timeLook;
-    final asDrawn = _scene.skyBodies == SkyBodies.asDrawn;
     ui.Offset? at;
     var drawn = false;
     for (final s in _sources) {
       if (s.stepOnly ||
           s.kind != LightSourceKind.sun ||
           s.wordKind != LightWordKind.source ||
-          !skyBodyShown('sun', time, asDrawn: asDrawn) ||
+          !_shows('sun') ||
           (s.item?.opacity ?? 1) < 0.5) {
         continue;
       }
@@ -1455,12 +1498,13 @@ class StageLights extends PositionComponent {
           if (s.glow case final g? when g is! Fading || !g.stopping) g,
       ];
 
-  /// The scene's light sources: their light words, and whether a layer or item shows them.
+  /// The scene's light sources: their light words, and how far each shows (a layer's or
+  /// item's opacity, a painted sky body's cover).
   List<({LightWords light, double shown, bool glows})> get sources => [
         for (final s in _sources.where((s) => !s.stepOnly))
           (
             light: s.light,
-            shown: s.item?.opacity ?? 1,
+            shown: s.shown,
             glows: s.glow != null &&
                 (s.glow is! Fading || !(s.glow! as Fading).stopping),
           ),

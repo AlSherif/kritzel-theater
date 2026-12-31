@@ -416,7 +416,11 @@ final class StageEffectPlayer {
                   catalog.lightSource(sourceWordOf(plan.preset)))
               : null,
         ));
-    return () => lighting.lights.endStars(key);
+    lighting.lights.claimSky(key, SkyClaim.night);
+    return () {
+      lighting.lights.endStars(key);
+      lighting.lights.endSkyClaim(key);
+    };
   }
 
   /// A light effect (plan light-sources-and-shapes): a light of its source's colour (its
@@ -432,7 +436,26 @@ final class StageEffectPlayer {
   /// flashes the whole stage twice. Without a shape: a glow on a placed source, a spot for a torch,
   /// a wash for `scene` and `sky`. It flickers by its `flicker` (else its source's) and takes a hard
   /// rim by `edge: hard`. Returns its stop.
+  ///
+  /// Sunshine and night exclude each other (owner, 2026-12-31): while a light of the sun lasts
+  /// (`light:sun`, or a light on a sun source) the moon and the stars hide, and while one of
+  /// the moon or the stars lasts the sun does ([skyClaimOf]).
   void Function() _light(
+      EffectPart part, EffectPlan plan, StageEffectStep step) {
+    final stop = _lightOf(part, plan, step);
+    final source = step.source;
+    final claim = skyClaimOf(
+        plan.preset ?? (source is LightSourceTarget ? source.kind.id : ''));
+    if (claim == null) return stop;
+    final key = part.key;
+    lighting.lights.claimSky(key, claim);
+    return () {
+      stop();
+      lighting.lights.endSkyClaim(key);
+    };
+  }
+
+  void Function() _lightOf(
       EffectPart part, EffectPlan plan, StageEffectStep step) {
     final source = step.source ?? const AmbientSource(LookId('scene'));
     final box = switch (source) {

@@ -77,7 +77,9 @@ export 'domain/light_sources.dart'
         lightStrengthOf,
         lightWordKind,
         rainbowGlow,
+        SkyClaim,
         skyBodyShown,
+        skyClaimOf,
         skyTimeOf,
         stageGlow;
 export 'domain/light_tint.dart'

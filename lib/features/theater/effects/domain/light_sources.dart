@@ -51,13 +51,45 @@ String lightWordOf(LightSourceKind kind) => switch (kind) {
 /// ([TimeLook.fullDay]): at dawn, sunrise, golden hour and sunset both show; a dark room shows
 /// none; [asDrawn] (the scene keeps them as drawn) and no time ([time] null) show everything;
 /// other lights always show.
-bool skyBodyShown(String word, TimeLook? time, {bool asDrawn = false}) {
-  if (asDrawn || time == null) return true;
+///
+/// Sunshine and night exclude each other (owner, 2026-12-31: "if we add sunshine to a scene we
+/// should hide moon and stars and vice versa"): while a step's light [claim]s the sky
+/// ([skyClaimOf]), sunshine hides the moon and the stars and a night light hides the sun,
+/// whatever the time. A claim only hides: it shows nothing the time hides. [asDrawn] still
+/// keeps everything.
+bool skyBodyShown(String word, TimeLook? time,
+    {bool asDrawn = false, SkyClaim? claim}) {
+  if (asDrawn) return true;
+  switch ((claim, word)) {
+    case (SkyClaim.sunshine, 'moon' || 'star') || (SkyClaim.night, 'sun'):
+      return false;
+    default:
+  }
+  if (time == null) return true;
   if (!time.hasSky) return !const {'sun', 'moon', 'star'}.contains(word);
   return switch (word) {
     'sun' => time.sunUp,
     'moon' || 'star' => !time.fullDay,
     _ => true,
+  };
+}
+
+/// What a light a step adds says about the sky: the sun shines, or it is night.
+enum SkyClaim { sunshine, night }
+
+/// The sky claim of a light by its word [light]: a light effect's id (`light:sun`,
+/// `light:sun:warm`, …) or a light source's kind (`sun`). The sun claims sunshine
+/// (`light:sun` and its details, a light on a drawn sun), the moon and the stars the night
+/// (`light:moon`, `light:star` and their details, a light on a drawn moon or star); every
+/// other light claims nothing. A change of time claims nothing: the new time itself hides
+/// what it doesn't show.
+SkyClaim? skyClaimOf(String light) {
+  final word =
+      light.startsWith('light:') ? light.substring(6).split(':').first : light;
+  return switch (word) {
+    'sun' => SkyClaim.sunshine,
+    'moon' || 'star' => SkyClaim.night,
+    _ => null,
   };
 }
 

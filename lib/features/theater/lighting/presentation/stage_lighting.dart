@@ -19,12 +19,16 @@ import '../../effects/effects.dart'
         EffectMood,
         EffectStyle,
         ParticleBudget,
+        LightSourceKind,
+        LightWordKind,
+        SpriteBox,
         StageGrade,
         StageLook,
         builtInIndoorWords,
         indoorTimes,
         isIndoors,
-        lightKindOf;
+        lightKindOf,
+        lightWordKind;
 import '../../looks/looks.dart' show LookCatalog;
 import '../../weather/weather.dart' show StageEffects;
 import '../domain/stage_cloud.dart';
@@ -256,6 +260,25 @@ final class StageLighting {
   List<LayerLight> layerLights(Backdrop backdrop) => switch (backdrop) {
         ImageBackdrop(:final drawing) => [
             ...?_sceneLights[drawing]?.whereType<LayerLight>(),
+          ],
+        _ => const [],
+      };
+
+  /// The suns, moons and stars painted on [backdrop]'s drawing (their boxes, fractions of it):
+  /// the view covers each with sky while the time hides it (owner, 2026-12-31).
+  List<SpriteBox> plateSkyBodies(Backdrop backdrop) => switch (backdrop) {
+        ImageBackdrop(:final drawing) => [
+            for (final light
+                in _sceneLights[drawing]?.whereType<PlateLight>() ??
+                    const <PlateLight>[])
+              if (lightWordKind(light.light.kind) == LightWordKind.source &&
+                  const {
+                    LightSourceKind.sun,
+                    LightSourceKind.moon,
+                    LightSourceKind.star,
+                  }.contains(lightKindOf(light.light.kind)) &&
+                  light.box.usable)
+                light.box,
           ],
         _ => const [],
       };
