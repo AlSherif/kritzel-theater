@@ -3000,6 +3000,38 @@ Decided by the executing session under the batch pipeline (the owner's approvals
   writer-pipeline ("sounds okay"); figure lighting's performance checks compare frames, as the mean of two runs per
   build, in place of the 1 ms raster rule ("yes").
 
+### The final round decides the writer, and its plan waits (owner, 2026-12-31): **DECIDED**
+- **The 24 pairs of V4 Pro against Gemini are dropped.** The owner, verbatim: "this we drop in favor of the final
+  round check including v4 pro, where we will see what delivers the best overall stories, or per audience stories."
+  The final round's three writer sets (the default Gemini 3.8 Flash, DeepSeek V4 Pro, Sonnet 5.5 writing with Haiku
+  5.5 staging) are compared overall and per audience, and the round picks the best writer overall or per audience.
+  "V4 Pro as the teen writer" is decided there, not by a plan of its own beforehand.
+- **The final round plan waits.** The owner, verbatim: "The final round plan should wait until all our story, effect,
+  animation etc. fixes are in." The revision of plan final-round and its budget start only after all story, effect
+  and animation work is merged.
+
+### Picture zones: the scan finds the sky, the ground and everything in between (owner, 2026-12-31): **PLANNED, questions open**
+The owner, verbatim: "also do the scans detect the sky area? if they don't then they should, also the ground and
+everything in between. so that we can decide where stars go, where flying or swimming or walking things go etc."
+- **Today the scan finds no zones.** It finds figures, the picture's title, description and tags, and drawn suns,
+  moons, stars and clouds. The stage guesses: the night's added stars use the upper 30 % of a picture, the light mixes
+  a sky colour at the top with a ground colour at the bottom, and the writer is told the ground is "usually at y 0.7
+  to 0.95".
+- **Planned** ([plan picture-zones](docs/plans/m5-single-picture-zones.md), revision 1, not approved yet): the scan
+  answers a picture's zones in the request it already sends (sky, ground, water, and wall and floor for a room, each
+  with a rough box); the band in between is everything above the ground. The family can correct the zones. First
+  uses: the added stars keep to the open sky, and the writer learns where each place's ground, open sky and water
+  are. Light, weather and shadows following the zones, and a figure's way of moving (walks, flies, swims), come
+  after it.
+- **"Creativity is king" holds:** zones inform. The stage never moves a figure the writer or the family placed, and
+  the writer may put a fish in the sky when the story wants it.
+- **Open:** the plan's questions Q1 to Q7 (how zones are found, boxes to start with, a budget of up to 1.00 USD, the
+  first scope, correcting without the parent gate, the slot after plan B, old pictures only on "ask the AI again").
+- **Confirmed the same day** ("interesting, okay"), four looks of the batch "Themes & design" stay as built: the
+  leave dialog's "Save" 64 points high with "Discard" and "Cancel" at 48; a story's tile with its name and date above
+  its actions, and taller; two outline colours in turn for the figures in the review instead of ten; "Find parts"
+  keeping its eight colours with a white rim.
+
 ### Plans are written on Fable, technical plans run on Opus (owner, 2026-12-29): **DECIDED**
 - The owner, to "does it make sense to have fable write all the plans and opus execute them?": "yes let's do it like
   that". Every plan, technical ones included, is written by a session on Fable; technical plans (data and
