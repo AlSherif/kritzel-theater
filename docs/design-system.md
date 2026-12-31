@@ -210,6 +210,7 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `DrawnTile` | an icon or picture with a label, for grids and choosers | home, "Create a story", choosers, library tabs' doors |
 | `CutOutFrame` | a figure with the theme's shadow or sticker edge | library grids, choosers, home decoration |
 | `showPaperSheet`, `PaperDialog` | the theme's sheet and dialog surfaces with their actions in one row or one column, never mixed | every sheet and dialog |
+| `PaperRow`, `PaperSection`, `ParentPage` | a list row on the look's card (icon, title, hint, a chevron where it opens something), a card with a headline around a section, and a page behind the parent gate (the parents' area's look, the written title, one scrolling column of at most 720 points) | the settings hub and every page reached from it |
 | `DrawnTabs` | the library's tabs as paper tabs, book tabs or neon words | the library |
 | `themedRoute` | the theme's screen change, honouring reduced motion; the Material theme gives every page route the same change, `themedRoute` also names where a page turn starts | navigation in the app shell and the modules |
 | `VisitPace` | says whether a screen is on its first visit, and gives the grown-ups' graphite variant for it | every screen, through `ScreenHeading` |
@@ -354,7 +355,23 @@ view switch and "Play" in one row so the lines keep the height. The record sheet
 bar in the look's colour. Layouts are chosen by the screen's shape, never by the room the keyboard leaves. No new
 sound.
 
-**Captions and speech bubbles** (specified 2026-12-26, the owner's answers of the same day folded in; the rules, numbers and sources are in
+**The settings and the theater's frame, as built** (plan
+[design-settings-theater](plans/m5-themes-design-13-design-settings-theater.md)): the hub and every page behind the
+parent gate are `ParentPage`s, so they always wear the grown-ups' look with graphite as line; the hub's entries are
+`PaperRow`s with a drawn icon each, a page's sections `PaperSection`s; the licences are a page of the app's own (one
+row per package, which opens its texts) instead of Material's licence page. Links that leave the app carry the
+forward arrow. Material stays for switches, radio rows, the language's segmented button, chips and text fields
+(step 6 above). The parent gate's question sits on the look's dialog paper, in the look of the place that asks;
+its number pad stays one grid of equal Material keys in the look's theme, "Cancel" is the look's secondary action;
+on a phone held sideways the pad lies beside the texts. The theater's frame stays black; its close mark and "Play
+again" are overlay marks that fade three seconds after the last touch (never for a screen reader, never at the end);
+the ways on at a show's end are the look's buttons below the stage where the frame has room; "Turn the device" is a
+paper note. The stage settings show the caption fonts written in themselves and the stage's preview in the family's
+own look inside the parents' area. On a wide screen a note at the top edge keeps clear of the heading's actions: it lies
+over the title, between the back mark and the actions (the owner's feedback on plan 12); on a phone it stays in the
+middle, the back mark's place free on both sides. No new sound.
+
+**Captions and speech bubbles** (built by plan 13; specified 2026-12-26, the owner's answers of the same day folded in; the rules, numbers and sources are in
 [plan 13](plans/m5-themes-design-13-design-settings-theater.md), "Captions and speech bubbles"):
 
 | | Little ones | Kids | Teens and up | Grown-ups |
@@ -420,7 +437,7 @@ From the [usability review](evaluations/usability-review.md) and the
 | U7 (**built**) scan corners: the up-arrow badge overlaps the instruction and is cut off after "Turn"; the title falls back to "Scan picture" | the instruction sits in the heading area as a paper note, the corner handles are drawn marks with their own hit area inside the picture, one `ScreenHeading` per step | 11 |
 | U8 (**built**) the split badge looks like a button | indicators are drawn marks without a paper piece; only actions are strips, tabs or labels | 11 |
 | U12 (**built**) the way sheet: no preview of the repeating strip, "Paper" preselected, "1 stage set long" unexplained | a drawn preview strip that repeats the tile, nothing preselected, the length shown as a picture | 12 |
-| U13 (**built**, the parent gate's part is plan 13's) phone landscape: sheets show two items, the library's header and tabs take 60 % of the height, "Library" below the fold on home, the parent gate's "Cancel" touches the hold circle; the "saved" note covers "Library" | `PaperSheet` in landscape is a side panel with the full height; `DrawnTabs` move to the side rail in phone landscape; home in landscape puts the title left and the three strips right; notes appear at the top edge | 10, 13 |
+| U13 (**built**, the parent gate's part is plan 13's) phone landscape: sheets show two items, the library's header and tabs take 60 % of the height, "Library" below the fold on home, the parent gate's "Cancel" touches the hold circle; the "saved" note covers "Library" | `PaperSheet` in landscape is a side panel with the full height; `DrawnTabs` move to the side rail in phone landscape; home in landscape puts the title left and the three strips right; notes appear at the top edge and, on a wide screen, keep clear of the heading's actions; the parent gate is a paper dialog with the pad beside the texts in landscape (**built**, plan 13) | 10, 13 |
 | U31 (**built**) repeated main colour labels | colour swatches drawn in the medium, one per distinct colour, the name once | 10 |
 | U32 (**built**) leave dialogs stack their buttons oddly on a phone | `PaperDialog`: actions in one row when they fit, else all in one column, the safe choice last; "Save" is the primary action, "Discard" and "Cancel" secondary ones | 10 |
 | U33 (**built**) Find parts: a number badge sits on the neighbouring figure | badges anchor inside their figure's outline, with a lead line when it is too small | 11 |
