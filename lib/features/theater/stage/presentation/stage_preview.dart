@@ -8,13 +8,11 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/stories/stories_model.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../captions/captions.dart';
 import '../../effects/effects.dart' show AudienceLimits;
 import '../../looks/looks.dart' show LookCatalog;
-import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
-import 'caption_overlay.dart';
-import 'stage_dress.dart';
 import 'theater_game.dart';
 
 /// A small live stage for the theater settings: two placeholder figures take turns "speaking" a

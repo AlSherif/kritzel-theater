@@ -22,6 +22,7 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
         RoleSpeaker,
         SayStep,
         Scene,
+        SceneLook,
         ScreenDirection,
         ScreenId,
         ScreenWay,
@@ -70,7 +71,9 @@ StageDirection stageDirection(ScreenDirection direction) => switch (direction) {
 /// previous screen too travel along (they stay and walk while the tiles go by), the ones new on
 /// this screen arrive with it. Each scene stands on its screen's flat image ([flats] by
 /// screen id; paper if it has none), a way's tile on [tiles] (by the id of the screen the way
-/// leads into; a paper tile is its fill, a plate tile without an image is paper).
+/// leads into; a paper tile is its fill, a plate tile without an image is paper). A stage set
+/// has no time of day: every scene plays at the one the [lightKinds] of its screens and figures
+/// suggest ([showLook]).
 ///
 /// The [casting]'s cast stands in place on the screens it is placed on, at its placed size (a
 /// figure on two screens glides across the pan); the [extras] from the library enter on the first screen as
@@ -94,6 +97,7 @@ StoryScript buildStageSetShow(
   List<ShowFigure> extras = const [],
   required ShowTexts texts,
   required String onwards,
+  Iterable<String> lightKinds = const [],
 }) {
   final count = casting.cast.length + extras.length;
   if (count > ScriptLimits.maxCharacters) {
@@ -107,8 +111,8 @@ StoryScript buildStageSetShow(
   if (set.screens.any((s) => (s.way?.loop.length ?? 0) > 1)) {
     throw ArgumentError('A way has one repeating tile');
   }
-  final builder =
-      _ShowBuilder(set, casting, flats, tiles, extras, texts, onwards: onwards);
+  final builder = _ShowBuilder(set, casting, flats, tiles, extras, texts,
+      onwards: onwards, look: showLook(lightKinds));
   const limit = ScriptLimits.maxPlayThroughLength;
   var script = builder.build();
   if (lengthForLimits(script) <= limit) return script;
@@ -133,7 +137,7 @@ StoryScript buildStageSetShow(
 final class _ShowBuilder {
   _ShowBuilder(
       this.set, this.casting, this.flats, this.tiles, this.extras, this.texts,
-      {required this.onwards});
+      {required this.onwards, required this.look});
 
   final StageSet set;
   final StageSetCasting casting;
@@ -142,6 +146,7 @@ final class _ShowBuilder {
   final List<ShowFigure> extras;
   final ShowTexts texts;
   final String onwards;
+  final SceneLook look;
 
   /// Roles first appearing after the first screen say hello (else they wiggle).
   bool greetLater = true;
@@ -252,6 +257,7 @@ final class _ShowBuilder {
           null => Change.between,
           final way => Pan(toward: stageDirection(way.toward)),
         },
+        look: look,
         backdrop: switch (flats[screen.id]) {
           final flat? => ImageBackdrop(flat),
           null => Backdrop.paper,

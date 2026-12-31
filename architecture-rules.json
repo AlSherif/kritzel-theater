@@ -59,7 +59,8 @@
       "looks": ["effects"],
       "scene_look": ["effects", "looks", "weather"],
       "lighting": ["scene_look", "effects", "looks", "weather"],
-      "stage": ["lighting", "scene_look", "effects", "looks", "weather"],
+      "captions": ["effects"],
+      "stage": ["captions", "lighting", "scene_look", "effects", "looks", "weather"],
       "performance": ["stage", "lighting", "effects", "looks"]
     },
     "themes": {

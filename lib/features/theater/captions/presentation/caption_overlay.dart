@@ -7,10 +7,10 @@ import 'package:kritzel_theater/core/pausable_timer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../effects/effects.dart';
+import '../domain/caption.dart';
 import '../domain/caption_rules.dart';
-import '../domain/stage_port.dart';
-import '../domain/stage_style.dart';
-import 'caption_stage.dart';
+import '../domain/caption_style.dart';
+import 'caption_facts.dart';
 import 'stage_dress.dart';
 
 /// What the caption overlay laid out last (tests and the probe): the plate's or the bubble's
