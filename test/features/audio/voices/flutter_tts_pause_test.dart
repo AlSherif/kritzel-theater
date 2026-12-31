@@ -10,8 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'flutter_tts_voice_test.dart' show channel, line;
 
 /// The flutter_tts channel for the pause (plan player-pause): every `speak` is answered by the
-/// test ([speaks]); `pause` answers [pauseAnswer] and, like Android, may answer the pending
-/// `speak` with 0 ([androidLike]).
+/// test ([speaks]); `stop` answers the pending `speak` with 0 like Android ([androidLike]) or
+/// leaves it unanswered like iOS; [word] reports the engine's current word.
 class PauseChannel {
   PauseChannel() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -20,7 +20,6 @@ class PauseChannel {
 
   final calls = <MethodCall>[];
   final speaks = <Completer<Object?>>[];
-  var pauseAnswer = 1;
   var androidLike = false;
 
   List<String> get methods => [
@@ -33,6 +32,21 @@ class PauseChannel {
           if (c.method == 'speak') c.arguments
       ];
 
+  /// The engine reports that it starts the word at [start] of the text it speaks.
+  Future<void> word(int start) async {
+    final text = spoken.last! as String;
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+            channel.name,
+            channel.codec.encodeMethodCall(MethodCall('speak.onProgress', {
+              'text': text,
+              'start': '$start',
+              'end': '${text.length}',
+              'word': text.substring(start),
+            })),
+            (_) {});
+  }
+
   Future<Object?> _handle(MethodCall call) async {
     calls.add(call);
     switch (call.method) {
@@ -44,11 +58,11 @@ class PauseChannel {
         final answer = Completer<Object?>();
         speaks.add(answer);
         return answer.future;
-      case 'pause':
+      case 'stop':
         if (androidLike && speaks.isNotEmpty && !speaks.last.isCompleted) {
           speaks.last.complete(0);
         }
-        return pauseAnswer;
+        return 1;
       default:
         return 1;
     }
@@ -81,22 +95,34 @@ void main() {
   for (final android in [false, true]) {
     final platform = android ? 'Android' : 'iOS';
     test(
-        '$platform: a paused line is not ended by the answer to its paused '
-        'speak; resume asks to speak it again and the line ends on that answer',
+        '$platform: a pause stops the engine without ending the line; resume '
+        'speaks its rest from the current word, and the line ends on that answer',
         () async {
       tts.androidLike = android;
       final voice = FlutterTtsVoice();
-      final (speaking, ended) = await start(voice);
+      final (speaking, ended) = await start(voice, 'Once upon a time a fox');
+      await tts.word(5); // "upon"
       await voice.pause();
       await voice.pause(); // a second pause does nothing
       await pumpEventQueue();
-      expect(tts.methods, ['speak', 'pause']);
+      expect(tts.methods, ['speak', 'stop']);
       expect(ended(), isFalse);
 
       await voice.resume();
       await pumpEventQueue();
-      // iOS continues the held line, Android speaks its rest: both by speaking the same text.
-      expect(tts.spoken, ['Hello there', 'Hello there']);
+      expect(tts.spoken, ['Once upon a time a fox', 'upon a time a fox']);
+      expect(ended(), isFalse);
+
+      // Held again before the rest reported a word: the same rest, nothing lost.
+      await voice.pause();
+      await voice.resume();
+      await pumpEventQueue();
+      expect(tts.spoken.last, 'upon a time a fox');
+      await tts.word(7); // "time"
+      await voice.pause();
+      await voice.resume();
+      await pumpEventQueue();
+      expect(tts.spoken.last, 'time a fox');
       expect(ended(), isFalse);
       tts.speaks.last.complete(1);
       await speaking;
@@ -104,20 +130,41 @@ void main() {
     });
   }
 
-  test('an engine that can\'t hold the line is quieted and speaks it again',
+  test('an engine that reports no words speaks the line again from its start',
       () async {
-    tts.pauseAnswer = 0;
     final voice = FlutterTtsVoice();
     final (speaking, ended) = await start(voice);
     await voice.pause();
-    expect(tts.methods, ['speak', 'pause', 'stop']);
-    // The answer to the first speak after its stop is not the line's end.
-    tts.speaks.first.complete(0);
-    await pumpEventQueue();
-    expect(ended(), isFalse);
     await voice.resume();
     await pumpEventQueue();
     expect(tts.spoken, ['Hello there', 'Hello there']);
+    expect(ended(), isFalse);
+    tts.speaks.last.complete(1);
+    await speaking;
+  });
+
+  test('a line that ends just as the pause comes is not spoken again',
+      () async {
+    final voice = FlutterTtsVoice();
+    final (speaking, ended) = await start(voice);
+    final holding = voice.pause();
+    tts.speaks.single.complete(1); // its end, on its way when the pause came
+    await holding;
+    await speaking;
+    expect(ended(), isTrue);
+    await voice.resume();
+    await pumpEventQueue();
+    expect(tts.spoken, ['Hello there']);
+  });
+
+  test('a quick pause and resume asks for the rest once, after the stop',
+      () async {
+    final voice = FlutterTtsVoice();
+    final (speaking, _) = await start(voice);
+    unawaited(voice.pause());
+    await voice.resume();
+    await pumpEventQueue();
+    expect(tts.methods, ['speak', 'stop', 'speak']);
     tts.speaks.last.complete(1);
     await speaking;
   });
