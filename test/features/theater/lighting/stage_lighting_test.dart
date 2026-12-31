@@ -16,7 +16,7 @@ import 'package:kritzel_theater/features/theater/effects/effects.dart'
         StageLook;
 import 'package:kritzel_theater/features/theater/looks/looks.dart'
     show DefinitionAxis, LookCatalog, LookFile;
-import 'package:kritzel_theater/features/theater/lighting/presentation/scene_look_layer.dart';
+import 'package:kritzel_theater/features/theater/scene_look/presentation/scene_look_layer.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/lighting/presentation/stage_lighting.dart';
 
