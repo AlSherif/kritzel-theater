@@ -3,7 +3,10 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flame/components.dart' show PositionComponent;
+
 import '../../effects/effects.dart';
+import '../domain/lit_paper.dart';
 import '../domain/weather_recipes.dart';
 import 'lit_particles.dart';
 import 'stage_effects.dart';
@@ -161,6 +164,111 @@ LitParticles customLitParticles(ParticleSpec spec, StageEffects effects,
       fromArea: edge != null,
       directionDeg: heading,
       tint: s.colours,
+      duration: s.duration,
+      seed: seed);
+}
+
+/// The toolkit presets that are points of light, not paper (plan effect-looks): fireflies and
+/// rising stars.
+const _lightPresets = {
+  'particles.fireflies': LitKind.fireflies,
+  'particles.risingStars': LitKind.risingStars,
+};
+
+/// The toolkit's custom particles in the new looks (plan effect-looks, T2), from [effects]'
+/// atlases, light and budget: the presets fireflies and rising stars ([preset]) as light, the
+/// lit shapes as [customLitParticles], every other shape as lit paper; a [sprite]'s copies turn
+/// and are lit like the pieces.
+PositionComponent customLitLook(ParticleSpec spec, StageEffects effects,
+    {String? preset, ({ui.Image image, ui.Rect source})? sprite, int? seed}) {
+  final s = spec.clamped();
+  const w = StageGeometry.width, h = StageGeometry.height;
+  final heading = s.heading(aspect: w / h);
+  final life = s.life;
+  final at = ui.Offset(s.at.x * w, s.at.y * h);
+  // Where they start: along a strip outside a stage edge, or about the point.
+  final edge = switch (s.source) {
+    ParticleSource.edgeTop => ui.Rect.fromLTWH(0, -s.size, w, s.size * 0.5),
+    ParticleSource.edgeLeft => ui.Rect.fromLTWH(-s.size, 0, s.size * 0.5, h),
+    ParticleSource.edgeRight =>
+      ui.Rect.fromLTWH(w + s.size * 0.5, 0, s.size * 0.5, h),
+    ParticleSource.edgeBottom => ui.Rect.fromLTWH(0, h, w, s.size * 0.5),
+    _ => null,
+  };
+  final bounds = ui.Rect.fromLTWH(-w * 0.1, -h * 0.5, w * 1.2, h * 1.6);
+  if (sprite == null) {
+    switch (_lightPresets[preset]) {
+      case LitKind.fireflies:
+        return effects.lit(
+            LitRecipes.fireflies(count: s.alive, size: s.size, life: life),
+            area:
+                edge ?? ui.Rect.fromCenter(center: at, width: 420, height: 260),
+            bounds: bounds,
+            directionDeg: heading,
+            tint: s.colours,
+            duration: s.duration,
+            seed: seed);
+      case LitKind.risingStars:
+        return effects.lit(
+            LitRecipes.risingStars(
+                count: s.alive,
+                size: s.size,
+                speed: s.speed,
+                life: life,
+                spread: s.spread,
+                gravity: s.gravity,
+                burst: s.burst),
+            area:
+                edge ?? ui.Rect.fromCenter(center: at, width: 160, height: 90),
+            bounds: bounds,
+            directionDeg: heading,
+            tint: s.colours,
+            duration: s.duration,
+            seed: seed);
+      default:
+        if (isLitShape(s.shape)) {
+          return customLitParticles(spec, effects, seed: seed);
+        }
+    }
+  }
+  final hearts = s.shape == ToolkitShape.heart;
+  final leaves = s.shape == ToolkitShape.leaf;
+  final recipe = PaperRecipe(
+    pieces: [
+      switch (s.shape) {
+        ToolkitShape.heart => PaperPiece.heart,
+        ToolkitShape.leaf => PaperPiece.leaf,
+        ToolkitShape.star => PaperPiece.star,
+        ToolkitShape.dot => PaperPiece.dot,
+        _ => PaperPiece.scrap,
+      }
+    ],
+    count: s.alive,
+    life: (life * 0.8, life * 1.1),
+    size: (s.size * 0.75, s.size * 1.2),
+    speed: (s.speed * 0.8, s.speed * 1.2),
+    spreadDeg: s.spread,
+    gravity: s.gravity,
+    // Paper drifts: it sways, leaves the most.
+    sway: leaves
+        ? 34
+        : hearts
+            ? 10
+            : 6,
+    swayHz: leaves ? 0.35 : 0.5,
+    spin: math.min(s.spin, leaves ? 1.2 : 4),
+    turnHz: hearts || leaves ? (0.18, 0.42) : (0.6, 1.3),
+    burst: s.burst,
+    nightGlow: hearts,
+  );
+  return effects.litPaper(recipe,
+      area: edge ??
+          ui.Rect.fromCenter(
+              center: at, width: hearts ? 170 : 80, height: hearts ? 90 : 50),
+      bounds: bounds,
+      directionDeg: heading,
+      colours: s.colours,
+      sprite: s.shape == ToolkitShape.sprite ? sprite : null,
       duration: s.duration,
       seed: seed);
 }

@@ -1,0 +1,194 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:ui' as ui;
+
+import 'package:flame_test/flame_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
+import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/lit_field.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/lit_particles.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/materials.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/variant_recipes.dart';
+
+/// The kinds that become light and the new looks' lab switch (plan effect-looks, T2).
+
+const _night = ParticleLight(sky: 0xFF2B3870, darkness: 0.85);
+const _day = ParticleLight(sky: 0xFFDDE6F5, key: 0xFFFFF3E9, keyStrength: 0.16);
+
+void main() {
+  test('fireflies, stars, dust, smoke and embers stay within the caps', () {
+    for (final recipe in [
+      LitRecipes.fireflies(count: 150),
+      LitRecipes.risingStars(count: 150),
+      LitRecipes.dust(scale: 1.6),
+      LitRecipes.smoke(),
+      LitRecipes.smoke(burst: true),
+      LitRecipes.embers(count: 30),
+      LitRecipes.hotSparks(),
+    ]) {
+      var last = 1 << 30;
+      for (final level in StageDetail.values) {
+        final n = recipe.countAt(DetailBudget.of(level));
+        expect(n, inInclusiveRange(1, ParticleBudget.perEffect));
+        expect(n, lessThanOrEqualTo(last), reason: '${recipe.kind} at $level');
+        last = n;
+      }
+    }
+  });
+
+  testWithFlameGame('the switch picks wind\'s look; off by default',
+      (game) async {
+    for (final (on, type) in [(false, PaperParticles), (true, LitPaper)]) {
+      final effects = StageEffects(newLooks: on ? true : null);
+      await game.ensureAddAll([effects.back, effects.front]);
+      final parts = effects.play(EffectLook(kind: EffectKind.wind));
+      await game.ready();
+      expect(parts.single.runtimeType, type);
+      effects.stop(EffectKind.wind);
+      for (var i = 0; i < 20; i++) {
+        game.update(0.05);
+      }
+      expect(parts.single.isMounted, isFalse);
+      expect(effects.budget.used, 0);
+      effects.back.removeFromParent();
+      effects.front.removeFromParent();
+      await game.ready();
+      effects.dispose();
+    }
+  });
+
+  testWithFlameGame('every toolkit shape plays in the new looks', (game) async {
+    final effects = StageEffects(newLooks: true);
+    await game.ensureAddAll([effects.back, effects.front]);
+    for (final shape in ToolkitShape.values) {
+      for (final source in ParticleSource.values) {
+        final p = customLitLook(
+            ParticleSpec(
+                shape: shape,
+                source: source,
+                colours: const [0xFFFF6FA0],
+                duration: 1),
+            effects,
+            seed: 1);
+        await effects.front.ensureAdd(p);
+        game.update(1 / 30);
+        final lit = isLitShape(shape);
+        expect(p, lit ? isA<LitParticles>() : isA<LitPaper>(),
+            reason: '$shape');
+        expect((p as LitField).alive, greaterThan(0),
+            reason: '$shape from $source');
+        p.removeFromParent();
+        await game.ready();
+        expect(effects.budget.used, 0);
+      }
+    }
+    for (final (preset, kind) in [
+      ('particles.fireflies', LitKind.fireflies),
+      ('particles.risingStars', LitKind.risingStars),
+    ]) {
+      final p = customLitLook(
+          const ParticleSpec(shape: ToolkitShape.dot), effects,
+          preset: preset);
+      expect((p as LitParticles).recipe.kind, kind);
+    }
+    effects.dispose();
+  });
+
+  testWithFlameGame(
+      'a glow is drawn over by day, added at night, and blooms unless minimal',
+      (game) async {
+    for (final recipe in [
+      LitRecipes.fireflies(),
+      LitRecipes.risingStars(),
+    ]) {
+      for (final level in StageDetail.values) {
+        for (final (light, blend) in [
+          (_day, ui.BlendMode.srcOver),
+          (_night, ui.BlendMode.plus)
+        ]) {
+          final effects = StageEffects()
+            ..light = light
+            ..detail = DetailBudget.of(level);
+          final p = effects.lit(recipe,
+              area: const ui.Rect.fromLTWH(600, 300, 300, 200), seed: 2);
+          await game.ensureAdd(p);
+          game.update(0.5);
+          expect(p.blendMode, blend);
+          final blooms = level == StageDetail.minimal ? 0 : 1;
+          final cells = (blend == ui.BlendMode.srcOver ? 2 : 1) + blooms;
+          expect(p.debugDrawn.single, p.alive * cells, reason: '$level $blend');
+          p.removeFromParent();
+          await game.ready();
+          effects.dispose();
+        }
+      }
+    }
+  });
+
+  testWithFlameGame('the magic stream runs along its curve, bursts and ends',
+      (game) async {
+    final effects = StageEffects();
+    final m = effects.magic(
+        const ui.Offset(300, 600), const ui.Offset(1100, 500),
+        tint: const [0xFFFFD54A]);
+    expect(m.at(0), const ui.Offset(300, 600));
+    expect(m.at(1), const ui.Offset(1100, 500));
+    expect(m.at(0.5).dy, lessThan(450), reason: 'it bulges upward');
+    await game.ensureAdd(m);
+    var most = 0;
+    for (var i = 0; i < 60; i++) {
+      game.update(1 / 60);
+      await Future<void>.value();
+      if (m.alive > most) most = m.alive;
+    }
+    expect(most, greaterThan(20));
+    for (var i = 0; i < 180; i++) {
+      game.update(1 / 60);
+      await Future<void>.value();
+    }
+    expect(m.isMounted, isFalse);
+    expect(effects.budget.used, 0);
+    // Stopped at once it goes, too.
+    final n = effects.magic(ui.Offset.zero, const ui.Offset(400, 400));
+    await game.ensureAdd(n);
+    game.update(0.2);
+    n.stop();
+    for (var i = 0; i < 30; i++) {
+      game.update(0.05);
+    }
+    expect(n.isMounted, isFalse);
+    // Under reduced motion: the still burst only.
+    effects.reduceMotion = true;
+    final still = effects.magic(ui.Offset.zero, const ui.Offset(400, 400));
+    await game.ensureAdd(still);
+    game.update(0.1);
+    await game.ready();
+    expect(still.children.whereType<LitParticles>(), hasLength(1));
+    effects.dispose();
+  });
+
+  testWithFlameGame('an impact of every material plays and ends', (game) async {
+    for (final material in EffectMaterial.values) {
+      for (final reduce in [false, true]) {
+        final effects = StageEffects()..reduceMotion = reduce;
+        final p = materialBurst(effects, material, const ui.Offset(800, 700));
+        await game.ensureAdd(p);
+        game.update(1 / 60);
+        expect((p as LitField).alive, greaterThan(3), reason: '$material');
+        for (var i = 0; i < 60; i++) {
+          game.update(0.05);
+        }
+        expect(p.isMounted, isFalse, reason: '$material, still: $reduce');
+        expect(effects.budget.used, 0);
+        effects.dispose();
+      }
+    }
+  });
+}

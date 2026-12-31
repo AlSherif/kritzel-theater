@@ -18,7 +18,9 @@ import 'stage_light.dart' show Fading;
 /// - [FocusHint.glow]: a soft warm-white halo around it;
 /// - [FocusHint.spotlight]: nothing drawn here; the host darkens the stage around it with
 ///   [StageGrade.shadeTarget] (the same as the speaker's light) and this draws a faint rim;
-/// - [FocusHint.shimmer]: a few paper stars circling it, twinkling;
+/// - [FocusHint.shimmer]: a few paper stars circling it, twinkling (with [glints], the new look
+///   of plan effect-looks: four-point glints of light; [dark] tells whether they are added light
+///   or drawn over a pale picture);
 /// - [FocusHint.pointer]: a small paper arrow bobbing above it.
 /// It comes and goes in [fadeSeconds]; nothing moves under [reduceMotion].
 class FocusMarker extends PositionComponent with Fading {
@@ -30,6 +32,8 @@ class FocusMarker extends PositionComponent with Fading {
     this.colour = 0xFFFFF3C4,
     this.reduceMotion = false,
     this.fadeSeconds = 0.4,
+    this.glints = false,
+    this.dark = false,
     int seed = 0,
     super.priority,
   })  : _seed = seed,
@@ -43,6 +47,8 @@ class FocusMarker extends PositionComponent with Fading {
   final bool reduceMotion;
   @override
   final double fadeSeconds;
+  final bool glints;
+  final bool dark;
   final int _seed;
 
   PaperAtlas? _stars;
@@ -51,7 +57,7 @@ class FocusMarker extends PositionComponent with Fading {
 
   @override
   Future<void> onLoad() async {
-    if (hint == FocusHint.shimmer) {
+    if (hint == FocusHint.shimmer && !glints) {
       _stars = PaperAtlas.build(
           shapes: const [PaperShape.star],
           palette: const [0xFFFFD54A, 0xFFFFF6D8],
@@ -86,7 +92,7 @@ class FocusMarker extends PositionComponent with Fading {
   void update(double dt) {
     if (!fade(dt)) return;
     _clock += dt;
-    if (style == EffectStyle.crayon || _clock - _shown >= 1 / 12) {
+    if (glints || style == EffectStyle.crayon || _clock - _shown >= 1 / 12) {
       _shown = _clock;
     }
   }
@@ -135,7 +141,7 @@ class FocusMarker extends PositionComponent with Fading {
               ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 12));
       case FocusHint.shimmer:
         final stars = _stars;
-        if (stars == null) return;
+        if (stars == null && !glints) return;
         final n = 5 + (strength.value * 4).round();
         final rx = target.width * 0.62, ry = target.height * 0.55;
         for (var i = 0; i < n; i++) {
@@ -145,6 +151,10 @@ class FocusMarker extends PositionComponent with Fading {
           final twinkle =
               reduceMotion ? 1.0 : 0.7 + 0.3 * math.sin(i * 1.7 + t * 4);
           final size = 64 * twinkle;
+          if (stars == null) {
+            _glint(canvas, at, size, twinkle * s);
+            continue;
+          }
           canvas.drawCircle(
               at,
               size * 0.45,
@@ -174,5 +184,38 @@ class FocusMarker extends PositionComponent with Fading {
           ..restore()
           ..restore();
     }
+  }
+
+  /// A four-point glint with a bloom at [at]: added light in the dark, a golden star with a
+  /// pale core on a pale picture.
+  void _glint(ui.Canvas canvas, ui.Offset at, double size, double strength) {
+    final halo = ui.Color(dark ? colour : 0xFFF2A63A);
+    final blend = dark ? ui.BlendMode.plus : ui.BlendMode.srcOver;
+    final alpha = (0.35 + strength).clamp(0.0, 1.0);
+    canvas.drawCircle(
+        at,
+        size * 0.6,
+        ui.Paint()
+          ..blendMode = blend
+          ..shader = ui.Gradient.radial(at, size * 0.6, [
+            halo.withValues(alpha: 0.5 * alpha),
+            halo.withValues(alpha: 0),
+          ]));
+    ui.Path star(double outer, double inner) => ui.Path()
+      ..addPolygon([
+        for (var i = 0; i < 8; i++)
+          at +
+              ui.Offset.fromDirection(
+                  i * math.pi / 4 - math.pi / 2, i.isEven ? outer : inner),
+      ], true);
+    if (!dark) {
+      canvas.drawPath(star(size * 0.6, size * 0.1),
+          ui.Paint()..color = halo.withValues(alpha: alpha));
+    }
+    canvas.drawPath(
+        star(size * (dark ? 0.6 : 0.42), size * (dark ? 0.07 : 0.06)),
+        ui.Paint()
+          ..blendMode = blend
+          ..color = const ui.Color(0xFFFFF6D8).withValues(alpha: alpha));
   }
 }

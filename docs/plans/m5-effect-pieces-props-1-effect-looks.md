@@ -278,3 +278,17 @@ None open. Revision 1's three questions are answered in "The owner's answers".
   alone fills less than half of it); both figures stand closer together, so the magic stream fits the frame.
   Finding: today's built-in impact (`ParticlesStep(impact)`) plays hot sparks since plan weather-renderers, not paper
   dashes, as this plan's text says.
+- T2 done (2026-12-31), behind the switch: lit paper (`weather/domain/lit_paper.dart`, `presentation/lit_paper.dart`)
+  for hearts, confetti, leaves, wind, the toolkit's `star`, `dot`, `scrap`, `heart`, `leaf` and `sprite`; fireflies and
+  rising stars as light; the magic stream as a comet of glints (`magic_stream.dart`); the focus shimmer as glints; the
+  built-in impact and smoke as lit paper and lit smoke (`materials.dart`). Decisions:
+  - one interface `LitField` (alive, stopping, stop) for every field, so the hosts stop them all the same way;
+  - a glow (`LitBlend.glow`) is drawn over by day and added from a darkness of 0.35 on: added light is invisible on
+    white paper; by day it takes a deeper, warmer halo;
+  - eight frames a half turn are four widths, front and back; the edge toward the light and the shade across from it are
+    cells of their own, mixed per piece by the light's direction, so one atlas serves every direction;
+  - the presets `particles.fireflies` and `particles.risingStars` become light, a story's own `dot` or `star` shape is
+    paper (the plan's table names the shapes); at a figure hearts and fireflies start in a wider box than today;
+  - without a key (a night without a drawn moon) a weak light from above stands in, cool in the dark: the "moon edge".
+  - The part `effects` can't import `weather`, so the focus marker draws its glints itself.
+  Goldens: written with T3's; they can only be made on Linux (`goldens.yml`), so their files come with the first push.

@@ -32,8 +32,21 @@ enum WeatherSprite {
   splash2,
   splash3,
 
-  /// A very large soft disc (fog).
+  /// A very large soft disc (fog, a bloom).
   fog,
+
+  /// Two lumpy soft puffs (dust, smoke) and their edge toward a light above them.
+  puff0,
+  puff1,
+  puffEdge,
+
+  /// Three flame tongues, round at their foot, their tip at the top (plan effect-looks).
+  tongue0,
+  tongue1,
+  tongue2,
+
+  /// A filled four-point star (a glint that shows on pale paper).
+  star,
 }
 
 /// The weather renderers' sprites (plan weather-renderers, T2): one white image drawn once per
@@ -157,6 +170,18 @@ final class WeatherAtlas {
             ui.Paint()..color = w(1 - 0.6 * k));
       }
     }
+    final star = rects[WeatherSprite.star]!;
+    canvas.drawPath(
+        ui.Path()
+          ..addPolygon([
+            for (var i = 0; i < 8; i++)
+              star.center +
+                  ui.Offset.fromDirection(
+                      i * math.pi / 4 - math.pi / 2, i.isEven ? 19 : 5),
+          ], true),
+        ui.Paint()..color = white);
+    _drawPuffs(canvas, w);
+    _drawTongues(canvas, w);
     final picture = recorder.endRecording();
     try {
       return WeatherAtlas._(
@@ -166,11 +191,81 @@ final class WeatherAtlas {
     }
   }
 
+  static void _drawPuffs(ui.Canvas canvas, ui.Color Function(double) w) {
+    const lumps = [
+      [
+        (0.0, 2.0, 21.0),
+        (-13.0, 4.0, 14.0),
+        (13.0, 3.0, 15.0),
+        (-5.0, -10.0, 15.0),
+        (8.0, -9.0, 13.0)
+      ],
+      [
+        (0.0, 0.0, 20.0),
+        (-11.0, -5.0, 15.0),
+        (12.0, -4.0, 14.0),
+        (-7.0, 9.0, 15.0),
+        (9.0, 9.0, 14.0)
+      ],
+    ];
+    void puff(ui.Offset c, int i, {ui.BlendMode? blend}) {
+      for (final (x, y, r) in lumps[i]) {
+        final at = c + ui.Offset(x, y);
+        final paint = ui.Paint()
+          ..shader = ui.Gradient.radial(
+              at, r, [w(0.62), w(0.4), w(0)], const [0, 0.5, 1]);
+        if (blend != null) paint.blendMode = blend;
+        canvas.drawCircle(at, r, paint);
+      }
+    }
+
+    puff(rects[WeatherSprite.puff0]!.center, 0);
+    puff(rects[WeatherSprite.puff1]!.center, 1);
+    final edge = rects[WeatherSprite.puffEdge]!;
+    canvas
+      ..save()
+      ..clipRect(edge)
+      ..saveLayer(edge, ui.Paint());
+    puff(edge.center, 0);
+    puff(edge.center.translate(0, 11), 0, blend: ui.BlendMode.dstOut);
+    puff(edge.center.translate(0, 15), 0, blend: ui.BlendMode.dstOut);
+    canvas
+      ..restore()
+      ..restore();
+  }
+
+  static void _drawTongues(ui.Canvas canvas, ui.Color Function(double) w) {
+    for (final (i, lean) in const [0.0, -7.0, 7.0].indexed) {
+      final r = rects[WeatherSprite.values[WeatherSprite.tongue0.index + i]]!;
+      final x = r.center.dx, top = r.top + 3, foot = r.bottom - 4;
+      final path = ui.Path()
+        ..moveTo(x + lean, top)
+        ..cubicTo(
+            x + lean * 0.4 + 5, top + 18, x + 14, foot - 26, x + 12, foot - 12)
+        ..cubicTo(x + 11, foot - 2, x + 5, foot, x, foot)
+        ..cubicTo(x - 5, foot, x - 11, foot - 2, x - 12, foot - 12)
+        ..cubicTo(
+            x - 14, foot - 26, x + lean * 0.4 - 5, top + 18, x + lean, top)
+        ..close();
+      final c = ui.Offset(x, foot - 16);
+      canvas
+        ..save()
+        ..clipRect(r)
+        ..drawPath(
+            path,
+            ui.Paint()
+              ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 1.4)
+              ..shader = ui.Gradient.radial(
+                  c, 42, [w(1), w(0.92), w(0.35)], const [0, 0.45, 1]))
+        ..restore();
+    }
+  }
+
   /// The atlas image (white sprites, premultiplied).
   final ui.Image image;
 
   /// The atlas's size (pixels).
-  static const ui.Size size = ui.Size(384, 128);
+  static const ui.Size size = ui.Size(384, 192);
 
   /// Each sprite's cell (pixels).
   static final Map<WeatherSprite, ui.Rect> rects = {
@@ -185,13 +280,20 @@ final class WeatherAtlas {
       WeatherSprite.values[WeatherSprite.splash0.index + i]:
           ui.Rect.fromLTWH(16 + i * 48.0, 64, 48, 24),
     WeatherSprite.fog: const ui.Rect.fromLTWH(256, 0, 128, 128),
+    WeatherSprite.star: const ui.Rect.fromLTWH(208, 64, 40, 40),
+    WeatherSprite.puff0: const ui.Rect.fromLTWH(0, 128, 64, 64),
+    WeatherSprite.puff1: const ui.Rect.fromLTWH(64, 128, 64, 64),
+    WeatherSprite.puffEdge: const ui.Rect.fromLTWH(128, 128, 64, 64),
+    for (var i = 0; i < 3; i++)
+      WeatherSprite.values[WeatherSprite.tongue0.index + i]:
+          ui.Rect.fromLTWH(192 + i * 32.0, 128, 32, 64),
   };
 
   /// [sprite]'s cell.
   ui.Rect rectOf(WeatherSprite sprite) => rects[sprite]!;
 
   /// Where [sprite] is anchored in its cell (pixels from its top left): a streak at its head, a
-  /// splash at its ring's centre, every other sprite at its centre.
+  /// splash at its ring's centre, a flame tongue at its foot, every other sprite at its centre.
   static ui.Offset anchorOf(WeatherSprite sprite) {
     final r = rects[sprite]!;
     return switch (sprite) {
@@ -201,6 +303,10 @@ final class WeatherAtlas {
       WeatherSprite.splash2 ||
       WeatherSprite.splash3 =>
         ui.Offset(r.width / 2, r.height * 0.7),
+      WeatherSprite.tongue0 ||
+      WeatherSprite.tongue1 ||
+      WeatherSprite.tongue2 =>
+        ui.Offset(r.width / 2, r.height - 10),
       _ => ui.Offset(r.width / 2, r.height / 2),
     };
   }

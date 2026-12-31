@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 
 import '../../effects/effects.dart';
+import '../domain/effect_looks_lab.dart';
+import '../domain/lit_paper.dart';
 import '../domain/weather_recipes.dart';
+import 'lit_field.dart';
+import 'lit_paper.dart';
 import 'lit_particles.dart';
+import 'magic_stream.dart';
 import 'weather_atlas.dart';
 
 /// Plays stage effects (plan effects-spike, Decisions 1, 5 and 6) on two layers its host mounts:
@@ -25,7 +31,13 @@ import 'weather_atlas.dart';
 /// - sparkles are bursts: they stack;
 /// - all particles share one [budget] (each effect is also capped by itself).
 class StageEffects {
-  StageEffects({ParticleBudget? budget}) : budget = budget ?? ParticleBudget();
+  StageEffects({ParticleBudget? budget, bool? newLooks})
+      : budget = budget ?? ParticleBudget(),
+        newLooks = newLooks ?? EffectLooksLab.newLooks;
+
+  /// Whether the paper and crayon kinds play in their new looks (the lab switch of plan
+  /// effect-looks, off in the app until the comparison is done: T5).
+  final bool newLooks;
 
   final ParticleBudget budget;
 
@@ -66,16 +78,26 @@ class StageEffects {
   WeatherAtlas get atlas => _atlas ??= WeatherAtlas.build();
   WeatherAtlas? _atlas;
 
+  /// The turning paper pieces (plan effect-looks): built with the [atlas] when the new looks
+  /// play, else at the first effect that needs them.
+  LitPaperAtlas get paper => _paper ??= LitPaperAtlas.build();
+  LitPaperAtlas? _paper;
+
   /// The picture's rectangle (stage units): where the weather falls and lands (the host wires
   /// the grade's, the stage opening).
   ui.Rect Function() pictureOf = () =>
       const ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);
 
-  /// Builds the atlas (before the show: no renderer's first use stalls).
-  void load() => atlas;
+  /// Builds the atlases (before the show: no renderer's first use stalls).
+  void load() {
+    atlas;
+    if (newLooks) paper;
+  }
 
-  /// Frees the atlas.
+  /// Frees the atlases.
   void dispose() {
+    _paper?.dispose();
+    _paper = null;
     _atlas?.dispose();
     _atlas = null;
   }
@@ -84,7 +106,7 @@ class StageEffects {
   bool get bursting {
     final lasting = {for (final parts in _lasting.values) ...parts};
     return front.children.any((c) =>
-        (c is PaperParticles || c is LitParticles) &&
+        (c is PaperParticles || c is LitField) &&
         !lasting.contains(c) &&
         !c.isRemoving);
   }
@@ -106,6 +128,7 @@ class StageEffects {
           double? directionDeg,
           bool fromArea = false,
           double? duration,
+          ({ui.Offset at, ui.Offset carried})? Function()? emitter,
           ui.Rect? bounds,
           int? seed}) =>
       LitParticles(
@@ -123,8 +146,47 @@ class StageEffects {
         directionDeg: directionDeg,
         fromArea: fromArea,
         duration: duration,
+        emitter: emitter,
         seed: seed ?? _seed++,
       );
+
+  /// A field of lit paper of [recipe] from [area] along [directionDeg], from the stage's paper
+  /// atlas (or a [sprite]'s own), light and budget.
+  LitPaper litPaper(PaperRecipe recipe,
+          {required ui.Rect area,
+          double directionDeg = 90,
+          double intensity = 1,
+          List<int> colours = const [],
+          ({ui.Image image, ui.Rect source})? sprite,
+          double? duration,
+          ui.Rect? bounds,
+          int? seed}) =>
+      LitPaper(
+        recipe: recipe,
+        area: area,
+        bounds: bounds,
+        atlas: sprite == null
+            ? () => paper
+            : () => LitPaperAtlas.sprite(
+                image: sprite.image, source: sprite.source),
+        ownsAtlas: sprite != null,
+        light: () => lightNow,
+        colours: colours,
+        directionDeg: directionDeg,
+        budget: budget,
+        detail: detail,
+        intensity: intensity,
+        reduceMotion: reduceMotion,
+        duration: duration,
+        seed: seed ?? _seed++,
+      );
+
+  /// The magic between two places as light: glints that run along a curve and burst where they
+  /// arrive.
+  MagicStream magic(ui.Offset from, ui.Offset to,
+          {List<int> tint = const [], double strength = 0.6}) =>
+      MagicStream(this,
+          from: from, to: to, tint: tint, strength: strength, seed: _seed++);
 
   /// Plays [look] (a stage kind, or a sparkle) over [area] (stage units; default the whole
   /// stage, the weather the picture; a sparkle on a figure gets the figure's bounds). Returns the
@@ -207,6 +269,25 @@ class StageEffects {
                   fadeSeconds: 1.5 / look.pace));
         }
       default:
+        if (newLooks) {
+          // The wind blows its paper in from the edge it comes from.
+          final deg = look.directionDeg ?? 0;
+          final right = math.cos(deg * math.pi / 180) >= 0;
+          final where = area ?? stage;
+          add(
+              front,
+              litPaper(PaperRecipes.wind,
+                  area: ui.Rect.fromLTWH(right ? where.left - 50 : where.right,
+                      where.top, 50, where.height),
+                  bounds: where,
+                  directionDeg: deg,
+                  intensity: look.intensity,
+                  colours: look.palette.isEmpty
+                      ? effectPalette(look.kind, const [], mood: look.mood)
+                      : look.palette,
+                  seed: seed));
+          break;
+        }
         add(
             front,
             PaperParticles(
@@ -246,8 +327,8 @@ class StageEffects {
       switch (c) {
         case PaperParticles():
           c.stop();
-        case LitParticles():
-          c.stop();
+        case final LitField field:
+          field.stop();
         case Fading():
           c.stop();
         default:
@@ -263,7 +344,7 @@ class StageEffects {
     }
     for (final c in [...front.children, ...back.children]) {
       if (c is PaperParticles) c.stop();
-      if (c is LitParticles) c.stop();
+      if (c case final LitField field) field.stop();
       if (c is Fading) c.stop();
     }
   }

@@ -25,8 +25,11 @@ export 'domain/scene_weather.dart' show moodLook;
 export 'domain/weather_recipes.dart'
     show LitKind, LitRecipe, LitRecipes, ParticleLight;
 export 'presentation/light_bow.dart' show LightBow;
+export 'presentation/lit_field.dart' show LitField;
 export 'presentation/lit_particles.dart' show LitParticles;
+export 'presentation/materials.dart'
+    show EffectMaterial, materialBurst, smokeColumn;
 export 'presentation/stage_effects.dart' show StageEffects;
 export 'presentation/variant_recipes.dart'
-    show customLitParticles, customParticles, isLitShape;
+    show customLitLook, customLitParticles, customParticles, isLitShape;
 export 'presentation/weather_extras.dart' show ThunderFlash;

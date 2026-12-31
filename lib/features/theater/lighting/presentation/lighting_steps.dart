@@ -259,8 +259,8 @@ class LightingSteps extends PositionComponent {
         switch (particles) {
           case PaperParticles():
             particles.stop();
-          case LitParticles():
-            particles.stop();
+          case final LitField field:
+            field.stop();
           default:
             particles.removeFromParent();
         }
@@ -400,13 +400,15 @@ class LightingSteps extends PositionComponent {
       burst: preset.burst,
       duration: preset.duration,
     );
-    final Component particles = isLitShape(spec.shape)
-        ? customLitParticles(spec, effects, seed: _particles.length)
-        : customParticles(spec,
-            budget: budget,
-            style: style,
-            reduceMotion: reduceMotion,
-            seed: _particles.length);
+    final Component particles = effects.newLooks
+        ? customLitLook(spec, effects, preset: id, seed: _particles.length)
+        : isLitShape(spec.shape)
+            ? customLitParticles(spec, effects, seed: _particles.length)
+            : customParticles(spec,
+                budget: budget,
+                style: style,
+                reduceMotion: reduceMotion,
+                seed: _particles.length);
     _particles.add(particles);
     _particleTargets[particles] = const {};
     add(particles);
@@ -450,8 +452,8 @@ class LightingSteps extends PositionComponent {
   void stopParticles(Component particles) {
     if (particles is PaperParticles) {
       particles.stop();
-    } else if (particles is LitParticles) {
-      particles.stop();
+    } else if (particles case final LitField field) {
+      field.stop();
     } else {
       particles.removeFromParent();
     }
@@ -495,6 +497,8 @@ class LightingSteps extends PositionComponent {
       strength: strength,
       style: style,
       reduceMotion: reduceMotion,
+      glints: effects.newLooks,
+      dark: effects.newLooks && effects.lightNow.darkness > 0.35,
     );
     add(_focus!);
   }
@@ -540,6 +544,21 @@ class LightingSteps extends PositionComponent {
       if (spec == null) return;
       final custom = _custom(spec, from: from?.center, to: to?.center);
       final image = spec.sprite == null ? null : sprite(spec.sprite!);
+      if (effects.newLooks) {
+        _keepParticles(
+            step,
+            customLitLook(custom, effects,
+                preset: spec.preset?.id,
+                sprite: image == null
+                    ? null
+                    : (
+                        image: image,
+                        source: ui.Rect.fromLTWH(0, 0, image.width.toDouble(),
+                            image.height.toDouble())
+                      ),
+                seed: _particles.length));
+        return;
+      }
       if (image == null && isLitShape(custom.shape)) {
         particles =
             customLitParticles(custom, effects, seed: _particles.length);
@@ -569,6 +588,10 @@ class LightingSteps extends PositionComponent {
       final at = from?.center ??
           const ui.Offset(StageGeometry.width / 2, StageGeometry.height / 2);
       final kind = directedKindOf(step.kind);
+      if (effects.newLooks) {
+        _keepParticles(step, _newDirected(step, kind, at, to, strength));
+        return;
+      }
       if (kind == DirectedKind.impact) {
         // Sparks (plan weather-renderers, T3): hot streaks flung out along the direction, and
         // the burst's light on the stage for a moment.
@@ -603,6 +626,11 @@ class LightingSteps extends PositionComponent {
         );
       }
     }
+    _keepParticles(step, particles);
+  }
+
+  /// Mounts [particles] as [step]'s, ended with its targets.
+  void _keepParticles(ParticlesStep step, Component particles) {
     _particles.add(particles);
     _particleTargets[particles] = {
       if (step.from case final from?) from,
@@ -610,6 +638,33 @@ class LightingSteps extends PositionComponent {
     };
     add(particles);
   }
+
+  /// The built-in magic, impact and smoke in the new looks (plan effect-looks): a comet of
+  /// glints, lit paper (as `impact:paper`) and lit smoke.
+  Component _newDirected(ParticlesStep step, DirectedKind kind, ui.Offset at,
+          ui.Rect? to, LightStrength strength) =>
+      switch (kind) {
+        DirectedKind.magic => effects.magic(
+            at,
+            to?.center ??
+                at +
+                    ui.Offset.fromDirection(
+                        (step.directionDeg ?? 0) * math.pi / 180, 500),
+            tint: palette(),
+            strength: strength.value),
+        DirectedKind.impact => materialBurst(effects, EffectMaterial.paper, at,
+            directionDeg: step.directionDeg ??
+                (to == null ? -90 : _degrees(at, to.center)),
+            strength: strength.value,
+            colours: palette(),
+            seed: _particles.length),
+        DirectedKind.smoke => smokeColumn(
+            effects, ui.Rect.fromCenter(center: at, width: 80, height: 40),
+            strength: strength.value,
+            driftDeg: step.directionDeg,
+            seconds: 3,
+            seed: _particles.length),
+      };
 
   static double _degrees(ui.Offset from, ui.Offset to) =>
       math.atan2(to.dy - from.dy, to.dx - from.dx) * 180 / math.pi;
