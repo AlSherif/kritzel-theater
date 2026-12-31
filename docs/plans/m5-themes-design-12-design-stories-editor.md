@@ -191,6 +191,17 @@ VCS writes as the batch pipeline describes. Blocking questions: none.
 - Size marks: `lib/features/stories/writing` stays at 9,410 lines (mark 9,000; untouched by this plan, its cut is
   plan writer-pipeline's); `lib/features/stories/stage_sets` grew by 39 lines and stays under its mark of 11,000.
   PR #299 (stars) touches `theater` and `stories/writing`: no file of this plan.
+- Local gates on the final state (2026-12-31): `dart format` (0 changed), `flutter analyze` (no issues),
+  `flutter test` (6,278 passed, 277 skipped: the goldens' comparison, which runs on Linux only; 0 failed),
+  `check_boundaries.py` (0 violations; the one `PAST MARK` above), `check_spdx.py` (0), the OKF validator
+  (conformant), the device runner's self-test. Device tests, own emulators: phone 21 of 21 and tablet 21 of 21
+  passed (`dictation_test` after its harness fix, and `make_story`, `story_trip`, `record_in_place`,
+  `manual_adjustment` and `one_tap_story` once more on the build with the review's fixes); the AVDs are deleted.
+  The docs' impact check was done by hand on the pages the change touches (design system, five module pages, the
+  architecture's note on the shared sheet, the log).
+- Intent (remote writes): push `feat/design-stories-editor` (with the coordinator's two notes commits of plan 11
+  under it), run `goldens.yml` on the branch, look at the new and changed goldens and commit them, then open the
+  pull request. No merge by this session.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
