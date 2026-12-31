@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
@@ -142,8 +144,10 @@ StoryRequest meadowRequest(
         {StoryBrief? brief,
         String language = 'de',
         FactDeck? factDeck,
-        int factSeed = 0}) =>
+        int factSeed = 0,
+        Map<ScreenRef, List<LightTags>> lights = const {}}) =>
     switch (buildStoryRequest(brief ?? meadowBrief(),
+        lights: lights,
         deck: shippedCraftDeck,
         factDeck: factDeck,
         factSeed: factSeed,

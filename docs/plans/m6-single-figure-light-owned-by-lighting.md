@@ -487,3 +487,9 @@ Revision 1 awaits the owner's approval.
   the 1 ms raster test is below the device's noise (the same baseline differs by up to 7.7 ms between its runs), missed
   strictly by lights and shadows (full) on the rerun while other labs are as far ahead. Recorded in
   `docs/evaluations/effects.md`; merge pending the owner's answer. `origin/main` `94901a40` merged in (docs conflicts only).
+- The owner (2026-12-30, "yes"): merge, and later device checks compare frames as the mean of two runs per build
+  (recorded in `docs/evaluations/effects.md`). `origin/main` merged in three more times (docs/log conflicts only;
+  heads `dc4412cb`, `12df2530`, `c161b542`); an emulator dropout and one `ai_scan_test` flake on phone 2/3 were rerun
+  green. Merged by the coordinator as PR #285, merge commit `4258b9f3`; branch deleted remotely and locally, worktree
+  removed.
+- Done: PR #285 merged on 2026-12-30 (`4258b9f3`). Not to be resumed.

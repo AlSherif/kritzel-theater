@@ -125,6 +125,9 @@ final class StoryPlace {
   /// The screen's place in its stage set's path, 1 first.
   final int number;
 
+  /// The time of day the picture's sky suggests ([skyTimeHint] of its [lights]).
+  LookId? get skyTime => skyTimeHint([for (final l in lights) l.kind]);
+
   /// How the story refers to it (ADR-0022).
   ScreenRef get ref => screenRefOf(stageSet.id, screen.id);
 
@@ -632,4 +635,15 @@ StoryStyle suggestedLook(StoryRequest request) {
     }
   }
   return drawn > other ? StoryStyle.crayon : StoryStyle.paper;
+}
+
+/// The time of day drawn sky bodies suggest (owner, 2026-12-31: "stars and moon are a hint that
+/// the time of day is probably night"), from a picture's light words [kinds]: a drawn moon or
+/// stars without a sun say `night`; a drawn sun says day, which a scene has anyway, and a
+/// picture with both, or with neither, says nothing (null). It is a scene's time only when
+/// the story sets none: the writer may set any time.
+LookId? skyTimeHint(Iterable<String> kinds) {
+  final words = {for (final k in kinds) lightSourceKindOf(k)};
+  final night = words.contains('moon') || words.contains('star');
+  return night && !words.contains('sun') ? LookIds.night : null;
 }

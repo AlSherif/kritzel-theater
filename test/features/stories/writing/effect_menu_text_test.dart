@@ -49,7 +49,13 @@ void main() {
     expect(
         menu,
         contains('kelvin 1000-20000; from left/right/above; radius 0.1-1.0; '
-            'beam hidden/visible.'));
+            'beam hidden/visible; stars few/some/many; '
+            'shine faint/twinkling/shining; starlight yes/no.'));
+    // The stars' hint names the presets (shown where the cap has room for hints).
+    expect(
+        describeEffectMenu(effects, cap: 5000),
+        contains('star (Stars of light in the night sky: faint, twinkling, '
+            'starry (a sky full) or shining (bright, they light the scene).)'));
     expect(menu, contains('storm:thunder'));
     // A larger cap adds hints, in order.
     final hinted = describeEffectMenu(effects, cap: 5000);

@@ -51,13 +51,45 @@ String lightWordOf(LightSourceKind kind) => switch (kind) {
 /// ([TimeLook.fullDay]): at dawn, sunrise, golden hour and sunset both show; a dark room shows
 /// none; [asDrawn] (the scene keeps them as drawn) and no time ([time] null) show everything;
 /// other lights always show.
-bool skyBodyShown(String word, TimeLook? time, {bool asDrawn = false}) {
-  if (asDrawn || time == null) return true;
-  if (!time.hasSky) return !const {'sun', 'moon', 'star'}.contains(word);
+///
+/// Sunshine and night exclude each other (owner, 2026-12-31: "if we add sunshine to a scene we
+/// should hide moon and stars and vice versa"): while a step's light [claim]s the sky
+/// ([skyClaimOf]), sunshine shows the sun and hides the moon and the stars, and a night light
+/// shows the moon and the stars and hides the sun, whatever the time (sunshine without the sun
+/// that makes it would look odd). A room without a sky still shows none, and [asDrawn] keeps
+/// everything.
+bool skyBodyShown(String word, TimeLook? time,
+    {bool asDrawn = false, SkyClaim? claim}) {
+  if (asDrawn) return true;
+  const bodies = {'sun', 'moon', 'star'};
+  if (time != null && !time.hasSky) return !bodies.contains(word);
+  if (claim != null && bodies.contains(word)) {
+    return (word == 'sun') == (claim == SkyClaim.sunshine);
+  }
+  if (time == null) return true;
   return switch (word) {
     'sun' => time.sunUp,
     'moon' || 'star' => !time.fullDay,
     _ => true,
+  };
+}
+
+/// What a light a step adds says about the sky: the sun shines, or it is night.
+enum SkyClaim { sunshine, night }
+
+/// The sky claim of a light by its word [light]: a light effect's id (`light:sun`,
+/// `light:sun:warm`, …) or a light source's kind (`sun`). The sun claims sunshine
+/// (`light:sun` and its details, a light on a drawn sun), the moon and the stars the night
+/// (`light:moon`, `light:star` and their details, a light on a drawn moon or star); every
+/// other light claims nothing. A change of time claims nothing: the new time itself hides
+/// what it doesn't show.
+SkyClaim? skyClaimOf(String light) {
+  final word =
+      light.startsWith('light:') ? light.substring(6).split(':').first : light;
+  return switch (word) {
+    'sun' => SkyClaim.sunshine,
+    'moon' || 'star' => SkyClaim.night,
+    _ => null,
   };
 }
 
@@ -76,7 +108,7 @@ SkyTime skyTimeOf(StageLook look) => look.night ? SkyTime.night : SkyTime.day;
 /// How a light source of [kind] glows under [look] by default (Decision 4; the looks spike's
 /// lab): its kind's glow ([glowFor]) at [strength] for the time of day and the mood, scaled by
 /// the scene looks' glow scale (the boring look's tiny centre-only glows), the time's factor on
-/// its kind and the weather's dimming; a sun takes the sun variant's rays, droop and glow (K5)
+/// its kind and the weather's dimming; a sun takes the sun variant's glow (K5; no rays)
 /// and the weather's own factor on a sun (K15: no sun glowing through snow and storm). A
 /// window glows only at night.
 GlowLook stageGlow(LightSourceKind kind, StageLook look,
@@ -99,9 +131,6 @@ GlowLook stageGlow(LightSourceKind kind, StageLook look,
           .clamp(0.0, 1.0),
       twinkleHz: glow.twinkleHz,
       flickerHz: glow.flickerHz,
-      rays: glow.rays && b.rays > 0,
-      rayCount: b.rays,
-      droop: b.droop,
     );
   } else if (kind == LightSourceKind.moon) {
     final b = look.bodies.clamped();
@@ -119,9 +148,6 @@ GlowLook withStrength(GlowLook look, double strength) => GlowLook(
       strength: strength.clamp(0.0, 1.0),
       twinkleHz: look.twinkleHz,
       flickerHz: look.flickerHz,
-      rays: look.rays,
-      rayCount: look.rayCount,
-      droop: look.droop,
     );
 
 /// Whether a light source glowing as [look] keeps a pool of light in the night grade (the

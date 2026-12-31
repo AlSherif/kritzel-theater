@@ -28,6 +28,7 @@ import '../../looks/looks.dart' show LookCatalog;
 import '../domain/stage_light_source.dart';
 import 'figure_light_glow.dart';
 import 'lit_backdrop.dart';
+import 'plate_sky_cover.dart';
 import 'lit_sprite.dart';
 
 /// A drawn light source of the scene: what it is, where it stands in its view (stage units,
@@ -35,7 +36,7 @@ import 'lit_sprite.dart';
 /// and the glow drawn for it now.
 class _Source {
   _Source(this.light, this.box,
-      {this.item, this.figure, this.stepOnly = false});
+      {this.item, this.figure, this.cover, this.stepOnly = false});
 
   final LightWords light;
 
@@ -46,6 +47,17 @@ class _Source {
   ui.Rect box;
   final SpriteComponent? item;
   final FigureRef? figure;
+
+  /// The sky over a sun, moon or star painted on the drawing, which hides it like a layer's
+  /// opacity does.
+  final PlateSkyCover? cover;
+
+  /// Whether the lights have set [cover] once.
+  bool coverSet = false;
+
+  /// How far it shows now (0..1): a layer's or canvas item's opacity, a painted sky body's cover;
+  /// anything else painted on the drawing always shows.
+  double get shown => item?.opacity ?? (1 - (cover?.hidden ?? 0));
   Component? glow;
   GlowLook? base;
   String? glowKey;
@@ -81,8 +93,9 @@ typedef _StepGlow = ({bool off, LightStrength strength, String? colour});
 /// - Sky bodies follow the time of day ([skyBodyShown]): layers, canvas items and cast figures
 ///   of kind sun fade out at night, moons and stars by day, unless the scene keeps them as
 ///   drawn.
-/// - The stage adds no sun, moon or stars of its own (plan lights-quick-wins); only drawn ones
-///   show.
+/// - The stage adds no sun, moon or clouds of its own (plan lights-quick-wins); only drawn ones
+///   show. A night whose picture shows no drawn stars gets a few faint stars of light (owner,
+///   2026-12-30; [defaultStarSky]); `light:star` asks for more ([addStars]).
 /// - The time's light (plan lights-quick-wins, Decision 2): a pool of light on the scene's
 ///   `lightOn` role while it is on stage, following it; no beam, and no pool when the scene names
 ///   no role. Its sun or moon only places the cast shadows ([castLights]).
@@ -179,6 +192,7 @@ class StageLights extends PositionComponent {
   void begin() {
     _goHome();
     _effectStars.clear();
+    _skyClaims.clear();
     _steps.clear();
     for (final glow in _pointGlows.values) {
       glow.stop();
@@ -192,6 +206,7 @@ class StageLights extends PositionComponent {
   /// its light sources glow over it and follow it.
   void attach(LitBackdrop view) {
     if (identical(view, _view)) return;
+    _detached = false;
     _view = view;
     _clearSources();
     _sources.addAll(_sourcesOf(view));
@@ -359,7 +374,13 @@ class StageLights extends PositionComponent {
                     area.left + box.left * area.width,
                     area.top + box.top * area.height,
                     area.left + box.right * area.width,
-                    area.top + box.bottom * area.height)));
+                    area.top + box.bottom * area.height),
+                cover: _isSkyBody(words.kind)
+                    ? view.skyCovers
+                        .where((c) => c.box == box)
+                        .firstOrNull
+                        ?.cover
+                    : null));
           }
         }
         for (final (:light, :item) in view.lightItems) {
@@ -408,6 +429,7 @@ class StageLights extends PositionComponent {
 
   /// Detaches from the scene's view (a travel scrolls a strip): its glows fade out.
   void detach() {
+    _detached = true;
     _view = null;
     _clearSources();
     _dirty = true;
@@ -470,16 +492,13 @@ class StageLights extends PositionComponent {
           _look.glow);
     }
     if (s.stepOnly || lightsOff || s.light.optional) return null;
-    if (!skyBodyShown(s.light.kind, _look.timeLook,
-        asDrawn: _scene.skyBodies == SkyBodies.asDrawn)) {
-      return null;
-    }
+    if (!_shows(s.light.kind)) return null;
     return switch (s.wordKind) {
       LightWordKind.magic => _magicOf(s.light.colour, LightStrength.normal),
       LightWordKind.rainbow => rainbowGlow,
       LightWordKind.source => s.light.colour == 'changing'
           ? _magicOf('changing', LightStrength.normal)
-          : _coloured(stageGlow(s.kind, _look), s.light.colour),
+          : _coloured(_defaultGlow(s.kind, s.light.kind), s.light.colour),
     };
   }
 
@@ -497,9 +516,6 @@ class StageLights extends PositionComponent {
       strength: glow.strength,
       twinkleHz: glow.twinkleHz,
       flickerHz: glow.flickerHz,
-      rays: glow.rays,
-      rayCount: glow.rayCount,
-      droop: glow.droop,
     );
   }
 
@@ -615,10 +631,66 @@ class StageLights extends PositionComponent {
 
   // --- Hiding, cast glows, the shade and the pools ------------------------------------------
 
-  double _target(String word) => skyBodyShown(word, _look.timeLook,
-          asDrawn: _scene.skyBodies == SkyBodies.asDrawn)
-      ? 1
-      : 0;
+  double _target(String word) => _shows(word) ? 1 : 0;
+
+  /// Whether a sky body of the light word [word] shows now: by the time, the scene's
+  /// `skyBodies` and the lights the steps added ([claimSky]).
+  bool _shows(String word) => skyBodyShown(word, _look.timeLook,
+      asDrawn: _scene.skyBodies == SkyBodies.asDrawn, claim: _skyClaim);
+
+  /// The sky claim that counts now: the one made last, leaving out the stars' while the time
+  /// shows no stars (`light:star` shows none by day, so it takes no sun away either).
+  SkyClaim? get _skyClaim {
+    final stars = skyBodyShown('star', _look.timeLook);
+    for (final c in _skyClaims.values.toList().reversed) {
+      if (!c.whileStars || stars) return c.claim;
+    }
+    return null;
+  }
+
+  /// Whether an added light alone shows a sky body of [word] now (the time would hide it):
+  /// it glows as at its own time of day.
+  bool _broughtOut(String word) =>
+      _isSkyBody(word) &&
+      _scene.skyBodies != SkyBodies.asDrawn &&
+      _shows(word) &&
+      !skyBodyShown(word, _look.timeLook);
+
+  /// The default glow of a light source of [kind] with the light word [word]: the look's
+  /// ([stageGlow]); a sky body an added light brought out glows as by its day or its night.
+  GlowLook _defaultGlow(LightSourceKind kind, String word) => _broughtOut(word)
+      ? scaledGlow(
+          glowFor(kind,
+              mood: _look.motion,
+              time: kind == LightSourceKind.sun ? SkyTime.day : SkyTime.night),
+          _look.glow)
+      : stageGlow(kind, _look);
+
+  static bool _isSkyBody(String word) =>
+      lightWordKind(word) == LightWordKind.source &&
+      const {
+        LightSourceKind.sun,
+        LightSourceKind.moon,
+        LightSourceKind.star,
+      }.contains(lightKindOf(word));
+
+  final _skyClaims = <String, ({SkyClaim claim, bool whileStars})>{};
+
+  /// The light effect [key] claims the sky until [endSkyClaim] (owner, 2026-12-31: sunshine
+  /// shows the sun and hides the moon and the stars, a night light the other way round); the
+  /// claim made last counts. With [whileStars] (the stars' effect) it counts only while the
+  /// time shows stars.
+  void claimSky(String key, SkyClaim claim, {bool whileStars = false}) {
+    _skyClaims
+      ..remove(key)
+      ..[key] = (claim: claim, whileStars: whileStars);
+    _dirty = true;
+  }
+
+  /// Ends the sky claim of the light effect [key].
+  void endSkyClaim(String key) {
+    if (_skyClaims.remove(key) != null) _dirty = true;
+  }
 
   double _toward(double now, double target, double dt) {
     if (_snap || _reduceMotion) return target;
@@ -630,6 +702,16 @@ class StageLights extends PositionComponent {
 
   void _hideSkyBodies(double dt) {
     for (final s in _sources) {
+      // A sun, moon or star painted on the drawing hides under its cover of sky (owner,
+      // 2026-12-31: "the sun should not be visible at night even a drawn one").
+      // Its patch is read after the view is built: the first time it is there, it stands as
+      // the time has it at once, as a layer does at a scene's start (code review).
+      if (s.cover case final cover? when cover.ready) {
+        final target = _target(s.light.kind);
+        cover.hidden =
+            s.coverSet ? 1 - _toward(1 - cover.hidden, target, dt) : 1 - target;
+        s.coverSet = true;
+      }
       final item = s.item;
       if (item == null) continue;
       item.opacity = _toward(item.opacity, _target(s.light.kind), dt);
@@ -658,8 +740,7 @@ class StageLights extends PositionComponent {
           );
         }
       } else if (words != null && !lightsOff && !words.optional) {
-        if (skyBodyShown(words.kind, _look.timeLook,
-            asDrawn: _scene.skyBodies == SkyBodies.asDrawn)) {
+        if (_shows(words.kind)) {
           glow = switch (lightWordKind(words.kind)) {
             LightWordKind.magic => (
                 source: null,
@@ -672,7 +753,8 @@ class StageLights extends PositionComponent {
                     magic: _magicOf('changing', LightStrength.normal)
                   )
                 : (
-                    source: _coloured(stageGlow(lightKindOf(words.kind), _look),
+                    source: _coloured(
+                        _defaultGlow(lightKindOf(words.kind), words.kind),
                         words.colour),
                     magic: null
                   ),
@@ -904,57 +986,203 @@ class StageLights extends PositionComponent {
     }
   }
 
-  // --- Asked-for stars (plan light-sources-and-shapes, Decision 4) ---------------------------
+  // --- The night's stars (plan light-sources-and-shapes, Decision 4; owner, 2026-12-30) --------
 
-  /// The stars the light effects ask for now, by their key (12, 24 or 48).
-  final Map<String, int> _effectStars = {};
+  /// The stars the light effects ask for now, by their key.
+  final Map<String, StarSky> _effectStars = {};
   StarLights? _stars;
 
-  /// The asked-for stars shown now (null: none).
+  /// The skies that are fading out (replaced or ended), until they are gone.
+  final List<StarLights> _leavingStars = [];
+
+  /// Whether the view was taken away ([detach]: a travel's strip scrolls): no stars of the
+  /// night's own then, since the pictures passing by may have drawn ones.
+  bool _detached = false;
+
+  /// The detail level's factor on the stars' number and whether they keep their halos
+  /// (ADR-0037).
+  double starFactor = 1;
+  bool starHalos = true;
+
+  /// The stars of light shown now (null: none).
   StarLights? get starLights => _stars;
 
-  /// Plays [count] stars for the light effect [key] (`light:star`) until [endStars].
-  void addStars(String key, int count) {
-    _effectStars[key] = count;
-  }
+  /// Plays the stars [sky] for the light effect [key] (`light:star`) until [endStars].
+  void addStars(String key, StarSky sky) => _effectStars
+    ..remove(key)
+    ..[key] = sky;
 
   /// Ends the stars of the light effect [key].
   void endStars(String key) => _effectStars.remove(key);
 
-  /// The stars of a scene's `stars` variant (the story's pick, not a default).
-  static const Map<String, int> starCounts = {
-    'stars.soft': 12,
-    'stars.twinkling': 24,
-    'stars.many': 48,
-  };
+  /// Whether the picture shows drawn stars: a plate light, a layer or a canvas item of the
+  /// attached view, or a cast figure on stage, of kind star.
+  bool get drawnStars =>
+      _sources.any((s) =>
+          !s.stepOnly &&
+          s.wordKind == LightWordKind.source &&
+          s.kind == LightSourceKind.star) ||
+      figures().keys.any((role) => switch (roleLight(role)) {
+            final words? => lightWordKind(words.kind) == LightWordKind.source &&
+                lightKindOf(words.kind) == LightSourceKind.star,
+            null => false,
+          });
 
-  /// Shows the asked-for stars at night (from blue hour on; drawn stars are the drawing's): a
-  /// light effect's or the scene's `stars` variant's, the most asked for; none otherwise.
-  void _starLights(ui.Offset offset) {
-    final picked = starCounts[_scene.variants['stars']?.id] ?? 0;
-    var count = picked;
-    for (final n in _effectStars.values) {
-      count = math.max(count, n);
+  /// The light the stars give the scene now (a `light:star` with `starlight yes`): its colour
+  /// and how much it lifts the ambient; null for none.
+  ({int colour, double strength})? get starlight {
+    // A sky that fades out still lights while the next fades in, so the scene's light
+    // doesn't jump when one replaces another.
+    var strength = 0.0;
+    for (final stars in [..._leavingStars, if (_stars case final now?) now]) {
+      strength += stars.sky.starlight * stars.brightness;
     }
-    final night = skyBodyShown('star', _look.timeLook,
-        asDrawn: _scene.skyBodies == SkyBodies.asDrawn);
-    if (!night || count == 0) {
-      _stars?.removeFromParent();
-      _stars = null;
-      return;
+    strength = math.min(strength, StarSky.mostStarlight);
+    return strength <= 0.005
+        ? null
+        : (colour: StarSky.starlightColour, strength: strength);
+  }
+
+  /// The stars wanted now and their weather's and time's dimming:
+  /// - asked for (the light effect's that was asked last, else the scene's `stars` variant's:
+  ///   a step is the later, named wish): while stars show at the time ([skyBodyShown]), beside
+  ///   drawn stars too;
+  /// - else the night's own ([defaultStarSky]): a few faint ones when the picture shows no
+  ///   drawn stars, by the weather and the time.
+  ({StarSky sky, double dim})? _wantedStars() {
+    final time = _look.timeLook;
+    final asDrawn = _scene.skyBodies == SkyBodies.asDrawn;
+    final asked = _effectStars.values.lastOrNull ??
+        variantStarSky(_scene.variants['stars']?.id);
+    if (asked != null) {
+      return _shows('star')
+          ? (
+              sky: asked,
+              dim: math.min(1.0, _look.stars) * math.min(1.0, time.stars)
+            )
+          : null;
     }
-    if (_stars case final stars? when stars.count == count) {
-      stars.dim = _look.stars;
-      return;
-    }
-    _stars?.removeFromParent();
-    _stars = StarLights(
-      count: count,
-      picture: _picture(offset),
-      avoid: [for (final f in figures().values) f.stageBounds],
-      dim: _look.stars,
+    // Sunshine a step added hides the night's own stars too.
+    if (_detached || !_shows('star')) return null;
+    final own = defaultStarSky(
+      time: time,
+      weather: _look.stars,
+      drawnStars: drawnStars,
+      indoors: grade.indoors,
+      lightsOff: _scene.lightSources == LightSources.off,
+      asDrawn: asDrawn,
     );
-    add(_stars!);
+    return own == null ? null : (sky: own, dim: 1.0);
+  }
+
+  /// Shows the stars wanted now ([_wantedStars]) in the picture's sky, behind the figures and
+  /// off a canvas picture's scenery; another sky fades in while the last one fades out.
+  void _starLights(ui.Offset offset) {
+    final wanted = _wantedStars();
+    final sky = wanted?.sky
+        .withCount(math.max(1, (wanted.sky.count * starFactor).round()));
+    final picture = _picture(offset);
+    if (_stars case final stars? when sky == null || stars.sky != sky) {
+      stars.stop();
+      _leavingStars.add(stars);
+      _stars = null;
+    }
+    // A cut takes the old skies along at once; a fading one stays in its picture.
+    for (final leaving in _leavingStars) {
+      if (_snap) {
+        leaving.removeFromParent();
+      } else {
+        leaving
+          ..picture = picture
+          ..reduceMotion = _reduceMotion;
+      }
+    }
+    _leavingStars.removeWhere((s) => _snap || s.gone);
+    if (sky == null) return;
+    final bodies = _look.bodies.clamped();
+    final stars = _stars ??= () {
+      final made = StarLights(
+        sky: sky,
+        picture: picture,
+        avoid: _starAvoid(offset),
+        cover: () => [
+          for (final f in figures().values) f.stageBounds,
+          ..._drawnInSky(_offset),
+        ],
+        starSize: bodies.starSize,
+        halos: starHalos,
+        reduceMotion: _reduceMotion,
+        snap: _snap,
+      );
+      add(made);
+      return made;
+    }();
+    // Another view's picture has its own scenery and sky, and a sky body the time shows or
+    // hides changes it: the stars find their places again (only those that have to move).
+    final placement = _starPlacement();
+    if (!_same(_starsPlacedFor, placement)) {
+      stars
+        ..picture = picture
+        ..place(_starAvoid(offset));
+      _starsPlacedFor = placement;
+    }
+    stars
+      ..picture = picture
+      ..dim = wanted!.dim
+      ..twinkle = _look.glow.twinkle
+      ..reduceMotion = _reduceMotion;
+  }
+
+  /// What the stars were placed for ([_starPlacement]).
+  List<Object?> _starsPlacedFor = const [];
+
+  /// The view's drawn lights that show in the sky now (a sun, a moon, drawn stars, a lamp, a
+  /// rainbow; on the plate, as a layer or a canvas item): not one the time hides (a sun layer
+  /// at night), nor scenery that only a glow step lights.
+  Iterable<_Source> get _skySources =>
+      _sources.where((s) => !s.stepOnly && s.shown >= 0.5);
+
+  /// [boxes], each with its margin ([starClearance]): no star stands on what is drawn in the
+  /// sky or leans against it (owner, 2026-12-30).
+  static List<ui.Rect> _withClearance(Iterable<ui.Rect> boxes) => [
+        for (final box in boxes)
+          box.inflate(starClearance(box.width, box.height)),
+      ];
+
+  /// What is drawn in the picture's sky where it stands now (a cloud drifts, a sun travels):
+  /// the drawn lights that show and the drawn clouds. No star is drawn there.
+  List<ui.Rect> _drawnInSky(ui.Offset offset) => _withClearance([
+        for (final s in _skySources) s.box.shift(offset),
+        ...?_view?.cloudBoxes,
+      ]);
+
+  /// Where no star is placed: a canvas picture's items and what is drawn in the sky, a sun or
+  /// moon on its way (a change of time) at its drawn place, where it stands again afterwards.
+  List<ui.Rect> _starAvoid(ui.Offset offset) => [
+        if (_view case final view? when view.backdrop is CanvasBackdrop)
+          for (final item in view.items)
+            _localBox(item).shift(offset).inflate(6),
+        ..._withClearance([
+          for (final s in _skySources) (_homes[s]?.box ?? s.box).shift(offset),
+          ...?_view?.cloudBoxes,
+        ]),
+      ];
+
+  /// What the stars' places depend on: the view (once it stands on the stage, so its boxes
+  /// are where they show) and the drawn lights that show, at their drawn places. A cloud's
+  /// drift is not among them: the stars it passes are hidden, not moved.
+  List<Object?> _starPlacement() => [
+        _view,
+        _view?.isMounted ?? false,
+        for (final s in _skySources) ...[s, _homes[s]?.box ?? s.box],
+      ];
+
+  static bool _same(List<Object?> a, List<Object?> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   // --- The practicals (plan light-sources-and-shapes) ---------------------------------------
@@ -1208,15 +1436,13 @@ class StageLights extends PositionComponent {
   /// weather `sunny` by day; null for none. With a rig its key decides.
   CastLight? _mildSun(ui.Offset offset) {
     if (_look.night || _rig != null) return null;
-    final time = _look.timeLook;
-    final asDrawn = _scene.skyBodies == SkyBodies.asDrawn;
     ui.Offset? at;
     var drawn = false;
     for (final s in _sources) {
       if (s.stepOnly ||
           s.kind != LightSourceKind.sun ||
           s.wordKind != LightWordKind.source ||
-          !skyBodyShown('sun', time, asDrawn: asDrawn) ||
+          !_shows('sun') ||
           (s.item?.opacity ?? 1) < 0.5) {
         continue;
       }
@@ -1310,12 +1536,13 @@ class StageLights extends PositionComponent {
           if (s.glow case final g? when g is! Fading || !g.stopping) g,
       ];
 
-  /// The scene's light sources: their light words, and whether a layer or item shows them.
+  /// The scene's light sources: their light words, and how far each shows (a layer's or
+  /// item's opacity, a painted sky body's cover).
   List<({LightWords light, double shown, bool glows})> get sources => [
         for (final s in _sources.where((s) => !s.stepOnly))
           (
             light: s.light,
-            shown: s.item?.opacity ?? 1,
+            shown: s.shown,
             glows: s.glow != null &&
                 (s.glow is! Fading || !(s.glow! as Fading).stopping),
           ),

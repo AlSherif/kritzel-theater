@@ -47,12 +47,12 @@
     { "id": "stars.dull", "axis": "variant", "renderer": "stars", "drawnOnly": true, "labels": { "de": "Matte Sterne", "en": "Dull stars" }, "writerHint": "Few tiny stars that barely shine (the boring look).",
       "bodies": { "starCount": 0.5, "starSize": 0.6, "twinkle": 0.2 } },
 
-    { "id": "sun.bright", "axis": "variant", "renderer": "sun", "drawnOnly": true, "labels": { "de": "Strahlende Sonne", "en": "Bright sun" }, "writerHint": "A big sun with long rays.", "default": true,
-      "bodies": { "sunScale": 1.2, "rays": 12, "sunGlow": 1.15 } },
-    { "id": "sun.gentle", "axis": "variant", "renderer": "sun", "drawnOnly": true, "labels": { "de": "Sanfte Sonne", "en": "Gentle sun" }, "writerHint": "A soft sun with short rays.",
-      "bodies": { "sunScale": 1, "rays": 8, "sunGlow": 0.9 } },
-    { "id": "sun.lame", "axis": "variant", "renderer": "sun", "drawnOnly": true, "labels": { "de": "Lahme Sonne", "en": "Lame sun" }, "writerHint": "A small pale sun with five drooping rays (the boring look).",
-      "bodies": { "sunScale": 0.6, "rays": 5, "droop": 0.85, "sunGlow": 0.6 } },
+    { "id": "sun.bright", "axis": "variant", "renderer": "sun", "drawnOnly": true, "labels": { "de": "Strahlende Sonne", "en": "Bright sun" }, "writerHint": "A big sun with a wide glow.", "default": true,
+      "bodies": { "sunScale": 1.2, "sunGlow": 1.15 } },
+    { "id": "sun.gentle", "axis": "variant", "renderer": "sun", "drawnOnly": true, "labels": { "de": "Sanfte Sonne", "en": "Gentle sun" }, "writerHint": "A soft sun with a gentle glow.",
+      "bodies": { "sunScale": 1, "sunGlow": 0.9 } },
+    { "id": "sun.lame", "axis": "variant", "renderer": "sun", "drawnOnly": true, "labels": { "de": "Lahme Sonne", "en": "Lame sun" }, "writerHint": "A small pale sun that barely glows (the boring look).",
+      "bodies": { "sunScale": 0.6, "sunGlow": 0.6 } },
 
     { "id": "moon.crescent", "axis": "variant", "renderer": "moon", "drawnOnly": true, "labels": { "de": "Mondsichel", "en": "Crescent moon" }, "writerHint": "A small crescent moon.", "default": true,
       "bodies": { "moonScale": 1, "moonFull": false } },

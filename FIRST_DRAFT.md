@@ -2359,6 +2359,15 @@ owner's requirements of the day and the answers to the round's ten questions:
   come off its figure (be taken, dropped, handed over, stuck on another figure), not only move in place. The figure
   parts spike and the M6 parts work plan for both; until then such moments are only spoken.
 
+### The Android emulator tests run only when needed, and every night (owner, 2026-12-31): **DECIDED, built**
+- **Decision (owner, 2026-12-31, verbatim):** "maybe we should run the android emulators a bit more sparingly too,
+  that might help. only when necessary or at night like iOS.", then "yes go ahead with the emulator change".
+- **So:** every pull request still runs `checks` and both Android APK builds; the emulator tests run on a pull request
+  only when it changes native code, shaders, the on-device models, the device tests, CI or the packages, or carries the label
+  `device-tests`; never on a push to `main`; every night with iOS. A session that changes screens or flows runs the
+  affected integration test files on local Android emulators, phone and tablet, and reports them in its pull request
+  (`CLAUDE.md`, "Targets").
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were
@@ -2941,6 +2950,62 @@ Decided by the executing session under the batch pipeline (the owner's approvals
   stars made of light (rendered, not crayon). The stage still adds no sun, moon or clouds.
 - **A drawn sun glows without rays:** "remove the drawn rays, the sun glow is good." The sun's glow stays, its drawn
   rays go.
+- **The stars' design** (approved the same day: "yes go ahead with the star design"; built without a plan):
+  - **By itself:** at night and in the dark part of dusk (blue hour, dusk), when the picture shows no drawn stars, a
+    few faint, small stars twinkle slowly in the upper part of the picture, behind the figures. They give no light and
+    need no story step. The weather scales them (a clear night shows more, clouds few, rain and storms none); none in
+    a room, with the scene's light sources off or its sky kept as drawn.
+  - **Drawn stars always win:** a picture with a drawn star (a plate light, a layer, a canvas item or a cast figure
+    of kind star) keeps its own, glowing as before, and gets none added.
+  - **`light:star` keeps its id** (no `night:` kind: times are scene settings) and gets three settings, each by
+    itself: `stars` few, some, many (about 12, 30 and 80), `shine` faint, twinkling, shining, and `starlight` yes or
+    no (a cold, faint light on the figures and the scene). The step's strength picks the number when none is named
+    and scales the brightness a little.
+  - **Presets as details:** `faint` (some, faint), `twinkling` (some, twinkling), `starry` (many, twinkling) and
+    `shining` (many, shining, lights the scene); German and English words name them ("Sternenhimmel", "funkelnde
+    Sterne", "starry sky", "twinkling stars").
+  - **The writer** is offered the three settings in the effect menu (69 characters; the menu's cap goes from 1,400 to
+    1,470, the evals' longest request text from 21,246 to 21,316 of 22,000). The presets are words the stage reads,
+    named in the definition's hint, which the menu shows only where its cap has room (at today's cap it shows no hint
+    of any effect).
+  - **Clear of what is drawn in the sky** (owner, on the pictures: stars sat on the drawn cloud and beside the
+    drawn sun; fixed before the merge): no star stands on a drawn cloud, sun, moon, star, lamp or rainbow or leans
+    against it; where little sky is left, fewer stars stand. Still to come, as its own plan: scans find the sky, the
+    ground and the band between, so the stage knows where stars, flying, swimming and walking things go.
+  - **Reduced motion:** no twinkle. **Slow devices** (the stage's detail levels): fewer stars, without halos at the
+    lowest level.
+- **Drawn sun, moon and stars follow the time** (owner, 2026-12-31, on the second pictures: "Good stuff. I have to
+  point out tjough that the sun should not be visible at night even a drawn one", then: "If we have figures recognized
+  as stars in the sky, moon and sun, then by default they should be hidden if the time of day changes to one where
+  they are notmally not visible. At the same time stars and moon are a hint that the time of day is probably night.
+  So if we add sunshine to a scene we should hide moon and stars and vice versa"). Built before the merge:
+  - **Hidden when the time does not show them,** whether the scan found them painted in the picture, as a cut-out
+    layer or as a figure: the sun at night, in the blue hour and at dusk; the moon and the stars in full day
+    (morning, noon, afternoon, the plain day). At dawn, sunrise, the golden hour and sunset both show: a moon is
+    seen in a low sun's sky. Each fades with a change of time. A scene whose sky is kept "as drawn" keeps them all.
+  - **A painted one is covered with its sky,** not cut out of the picture: the stage continues the colours around
+    its box across it. It needs no mask and changes no stored picture; what crosses the box (a cloud in front of
+    the sun) is covered with it. The cover is the fallback; the goal is below.
+  - **Drawn moon and stars suggest night.** A scene whose story names no time plays at night on a picture with a
+    drawn moon or stars and no sun; a picture with both, or with neither, gives no hint, and a sun says day, which a
+    scene has anyway. The writer is told beside the place ("Drawn moon or stars: a night scene, unless the play
+    wants another time.") and may set any time: creativity is king.
+  - **Sunshine and night exclude each other.** While a step's sunshine lasts (`light:sun`, a light on a drawn sun),
+    the drawn sun shows, at night too, with its glow ("sunshine without the sun that makes it would look odd"), and
+    the drawn moon and stars and every added star hide; while a step's moonlight lasts (`light:moon`, a light on a
+    drawn moon or star), the drawn moon and stars show, by day too, and the drawn sun hides. Stars a step adds
+    (`light:star`) do the same only while the time shows stars: by day they show nothing and take no sun away.
+    Everything fades; "as drawn" keeps the drawing. A change of time (also "daylight", which is the time `day`)
+    hides by the time's own rule.
+  - **The goal: everything as cut-outs** (owner, 2026-12-31, verbatim: "Yes, merge. Our goal is to have everything
+    as cutouts so that the problem never arrives. A sun should be recognized as scenery."). Drawn sky bodies (sun,
+    moon, stars, clouds) and other scenery are to be recognised by the scan and cut out as scenery, played as
+    layers; the stage can then hide and show them cleanly, and the cover is only the fallback for pictures without
+    such cut-outs.
+  - **Still open, as follow-ups in `TASKS.md`:** scenes made without the writer (the editor's "Add scene", a story
+    from the family's own lines) do not take the drawn sky's time yet; and the cover of a painted body also covers
+    what crosses its box (in the boats sample a part of a wind swirl beside the sun).
+  - **Stars use the freed sky:** where a hidden sun was painted, stars may stand.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
   makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row
   of "Made together" can open the filtered tab ("makes sense - add the filter"); the size mark of

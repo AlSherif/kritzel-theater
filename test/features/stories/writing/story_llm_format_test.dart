@@ -391,6 +391,65 @@ void main() {
     }
   });
 
+  test(
+      'the night\'s stars: presets, settings and plain words reach the step '
+      '(owner, 2026-12-30)', () {
+    final steps = _timeline(_scene([
+      _effect('light:star'),
+      _effect('light:star:starry'),
+      _effect('light:star:shining'),
+      _effect('light:star stars:few shine:faint starlight:yes'),
+      _effect('light:star stars many shine shining starlight no'),
+      _effect('starry sky'),
+      _effect('twinkling stars'),
+      _effect('Sternenhimmel'),
+      _effect('funkelnde Sterne'),
+      _effect('a few faint stars'),
+      _effect('light:star:shining starlight:no'),
+      _effect('a few shining stars'),
+      _effect('light:star few shining'),
+      _effect('wenige leuchtende Sterne'),
+    ])).cast<StageEffectStep>();
+    for (final s in steps) {
+      expect(s.effect.id, startsWith('light:star'));
+      expect(s.settings.word(EffectSettings.more), isNull, reason: s.effect.id);
+    }
+    String? word(int i, String name) => steps[i].settings.word(name);
+    // A bare id: the stage's defaults (some stars that twinkle, no light on the scene).
+    expect(word(0, 'stars'), isNull);
+    expect(word(0, 'shine'), isNull);
+    // The presets.
+    expect((word(1, 'stars'), word(1, 'shine')), ('many', 'twinkling'));
+    expect((word(2, 'stars'), word(2, 'shine'), word(2, 'starlight')),
+        ('many', 'shining', 'yes'));
+    // The settings, as name:value and as the menu's words.
+    expect((word(3, 'stars'), word(3, 'shine'), word(3, 'starlight')),
+        ('few', 'faint', 'yes'));
+    expect((word(4, 'stars'), word(4, 'shine'), word(4, 'starlight')),
+        ('many', 'shining', 'no'));
+    // Plain words, English and German: the alias names the stars, its own word the preset.
+    expect((word(5, 'stars'), word(5, 'shine')), ('many', 'twinkling'));
+    expect(word(6, 'shine'), 'twinkling');
+    expect((word(7, 'stars'), word(7, 'shine')), ('many', 'twinkling'));
+    expect(word(8, 'shine'), 'twinkling');
+    // "few" and "many" name the number here, not a strength.
+    expect((word(9, 'stars'), word(9, 'shine')), ('few', 'faint'));
+    // A named setting wins over the preset's.
+    expect((word(10, 'shine'), word(10, 'starlight')), ('shining', 'no'));
+    // And a named number holds against a preset's, wherever it stands, in both languages.
+    for (final i in [11, 12, 13]) {
+      expect((
+        word(i, 'stars'),
+        word(i, 'shine'),
+        word(i, 'starlight')
+      ), (
+        'few',
+        'shining',
+        'yes'
+      ), reason: '$i');
+    }
+  });
+
   test('a beam from a source onto a role is a directed light', () {
     final step = _timeline(_scene([
       {..._effect('light:moon cold beam hard lightsource:moon'), 'who': 'cat'},

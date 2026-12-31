@@ -737,9 +737,22 @@ class LightingSteps extends PositionComponent {
         ground = (r: ground.r * f.r, g: ground.g * f.g, b: ground.b * f.b);
       }
     }
+    // The stars' light on the scene (`light:star` with `starlight yes`): a cold, faint lift.
+    final starlight = lights.starlight;
+    if (starlight != null) {
+      final c = ui.Color(starlight.colour);
+      final f = (
+        r: 1 + starlight.strength * c.r,
+        g: 1 + starlight.strength * c.g,
+        b: 1 + starlight.strength * c.b
+      );
+      sky = (r: sky.r * f.r, g: sky.g * f.g, b: sky.b * f.b);
+      ground = (r: ground.r * f.r, g: ground.g * f.g, b: ground.b * f.b);
+    }
+    final lifted = _effectLifts.isNotEmpty || starlight != null;
     grade
-      ..skyLift = _effectLifts.isEmpty ? StageGrade.noLift : sky
-      ..groundLift = _effectLifts.isEmpty ? StageGrade.noLift : ground;
+      ..skyLift = lifted ? sky : StageGrade.noLift
+      ..groundLift = lifted ? ground : StageGrade.noLift;
     _effectFlashes.removeWhere((_, f) => _clock - f.start > lightningSeconds);
     var flash = 0.0;
     for (final f in _effectFlashes.values) {

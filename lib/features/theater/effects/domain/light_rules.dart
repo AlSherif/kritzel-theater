@@ -62,9 +62,9 @@ enum StageWeather {
 
 /// How one light source glows now: a soft disc of [colour] reaching [reach] times the source's
 /// half size beyond its edge, brightest in a core of [core] of that, at [strength] (0..1).
-/// [twinkleHz] pulses a star; [flickerHz] makes a flame breathe (never faster than 1 Hz).
-/// [rays] draws soft crayon rays (the sun): [rayCount] of them, sagging by [droop] 0..1 (the
-/// looks spike's "unbearably boring" sun).
+/// [twinkleHz] pulses a star; [flickerHz] makes a flame breathe (never faster than 1 Hz). A sun
+/// is its glow alone: the stage draws no rays (owner, 2026-12-30: "remove the drawn rays, the
+/// sun glow is good").
 final class GlowLook {
   const GlowLook({
     required this.kind,
@@ -74,9 +74,6 @@ final class GlowLook {
     required this.strength,
     this.twinkleHz = 0,
     this.flickerHz = 0,
-    this.rays = false,
-    this.rayCount = 12,
-    this.droop = 0,
   });
 
   final LightSourceKind kind;
@@ -86,9 +83,6 @@ final class GlowLook {
   final double strength;
   final double twinkleHz;
   final double flickerHz;
-  final bool rays;
-  final int rayCount;
-  final double droop;
 }
 
 /// The glow of a light source of [kind] (Decision 5 and the owner's words of 2026-12-19): stars
@@ -152,7 +146,6 @@ GlowLook glowFor(
     flickerHz: kind == LightSourceKind.candle || kind == LightSourceKind.fire
         ? 0.8
         : 0,
-    rays: kind == LightSourceKind.sun,
   );
 }
 
@@ -167,9 +160,6 @@ GlowLook shadedGlow(GlowLook look, double shadeDarkness) => GlowLook(
       strength: look.strength * (1 - shadeDarkness.clamp(0.0, 1.0)),
       twinkleHz: look.twinkleHz,
       flickerHz: look.flickerHz,
-      rays: look.rays,
-      rayCount: look.rayCount,
-      droop: look.droop,
     );
 
 /// The night by brightness (Decision 6, the owner: "lighter colors must darken stronger than
