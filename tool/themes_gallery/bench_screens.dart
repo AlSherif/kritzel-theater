@@ -107,4 +107,58 @@ const benchScreens = <BenchScreen>[
       'lib/features/drawings/review/presentation/review_screen.dart',
       'design-scan',
       pictures: true),
+  BenchScreen(
+      'createStory',
+      'CreateStoryScreen',
+      'lib/features/stories/one_tap/presentation/create_story_screen.dart',
+      'design-stories-editor'),
+  BenchScreen(
+      'oneTap',
+      'OneTapScreen',
+      'lib/features/stories/one_tap/presentation/one_tap_screen.dart',
+      'design-stories-editor',
+      pictures: true),
+  BenchScreen(
+      'oneTapIdea',
+      'OneTapScreen',
+      'lib/features/stories/one_tap/presentation/one_tap_screen.dart',
+      'design-stories-editor'),
+  BenchScreen(
+      'storyMaker',
+      'StoryMakerScreen',
+      'lib/features/stories/maker/presentation/story_maker_screen.dart',
+      'design-stories-editor'),
+  BenchScreen(
+      'storyReview',
+      'StoryReviewScreen',
+      'lib/features/stories/maker/presentation/story_review_screen.dart',
+      'design-stories-editor'),
+  BenchScreen(
+      'translateStory',
+      'TranslateStoryScreen',
+      'lib/features/stories/maker/presentation/translate_story_screen.dart',
+      'design-stories-editor'),
+  BenchScreen(
+      'aiWishes',
+      'AiWishesScreen',
+      'lib/features/stories/ai_wishes/presentation/ai_wishes_screen.dart',
+      'design-stories-editor'),
+  BenchScreen(
+      'stageSetEditor',
+      'StageSetEditorScreen',
+      'lib/features/stories/stage_sets/presentation/stage_set_editor_screen.dart',
+      'design-stories-editor',
+      pictures: true),
+  BenchScreen(
+      'stageSetFromImage',
+      'StageSetFromImageScreen',
+      'lib/features/stories/stage_sets/presentation/stage_set_from_image_screen.dart',
+      'design-stories-editor',
+      pictures: true),
+  BenchScreen(
+      'storyEditor',
+      'StoryEditorScreen',
+      'lib/features/editor/presentation/story_editor_screen.dart',
+      'design-stories-editor',
+      pictures: true),
 ];
