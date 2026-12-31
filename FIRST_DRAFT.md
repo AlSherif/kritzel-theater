@@ -2368,6 +2368,16 @@ owner's requirements of the day and the answers to the round's ten questions:
   affected integration test files on local Android emulators, phone and tablet, and reports them in its pull request
   (`CLAUDE.md`, "Targets").
 
+### Small answers on the open reviews (owner, 2026-12-31): **DECIDED**
+- **The look of story making and the editors** (plan design-stories-editor, its seven decisions as built): "plan 12
+  looks fine". The note that covered a heading's buttons on wide screens is fixed in plan design-settings-theater.
+- **A play the language check flags** stays unwritten, as today ("okay for now"); a way for a parent to release it is
+  looked at again if the beta shows it happening.
+- **The legal texts** (privacy policy, terms, imprint, help, store texts) are read by the owner once the beta is ready.
+- **The sample pack for the beta** is decided at the final sample check ("yes").
+- **The names check's 28 optional pairs are dropped** ("yes"): its numbers decided the names fix, and the final round
+  reads the writers again.
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were
