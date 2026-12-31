@@ -572,11 +572,15 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
 - [x] **Lights quick wins** (owner, 2026-12-25: "Quick wins now -> ok"; FIRST_DRAFT.md, "Lights round"): the time's light cone and the crayon hatch of light and darkness go, the stage adds no sun, moon or stars, and everything outside the picture's rectangle is black with the stage clipped to the picture (show, editor, previews); a clear day keeps its mild shadows, a figure sent beside the picture stands at its edge; 0 USD → plan [lights-quick-wins](docs/plans/m5-single-lights-quick-wins.md) (single plan, approved by the owner 2026-12-25, scope = the lights round's items 1–3; built 2026-12-26 with the three owner questions' defaults, which stay open for the device check; the nightly iPad failure of issue #68 fixed with it)
 - [x] **Small light stars and a sun without rays** (owner, 2026-12-30; FIRST_DRAFT.md, "The final round replaces the five-writer round"): at night, when a picture shows no drawn stars, the stage may add a few small stars made of light; a drawn sun keeps its glow and loses its drawn rays; before-and-after pictures for the owner before the merge (Fable; after PR #285); built with the approved star design (`light:star` with the settings `stars`, `shine` and `starlight` and four presets), the owner looks at the pictures before the merge
 - [ ] **A picture's sky, ground and the band between** (owner, 2026-12-30, on the stars' pictures: "do the scans detect the sky area? if they don't then they should, also the ground and everything in between. so that we can decide where stars go, where flying or swimming or walking things go etc."): its own plan, with the spike on stage zones above (the made-up set's `zones.json`); the stage's seam for it is `starRegion` (`lib/features/theater/effects/domain/star_sky.dart`), which today gives the stars the picture's upper part and takes a sky zone once scans find one; until then stars may still stand on plain scenery painted on the plate (a tower, hills).
-- [ ] **Paint a hidden sky body out of the plate** (follow-up of the sky bodies rule, owner 2026-12-31; PR #299 covers
-  a painted sun, moon or star with the sky colours around its box, `PlateSkyCover`): the cover also covers what
-  crosses the box (in the boats sample the upper part of a wind swirl beside the sun). The better way: paint the body
-  out of the plate from its cut-out's mask (ADR-0015) and play the cut-out as a layer, which the time already hides;
-  it needs a rule for how a stage set's plate and its sky bodies are stored, so it is planned, not patched.
+- [ ] **Sky bodies and scenery are cut out as scenery, so nothing has to be covered** (owner, 2026-12-31: "Our goal
+  is to have everything as cutouts so that the problem never arrives. A sun should be recognized as scenery.";
+  FIRST_DRAFT.md, "The final round replaces the five-writer round; stars and the sun's rays"): the scan recognises
+  drawn sky bodies (sun, moon, stars, clouds) and other scenery and cuts them out as scenery, played as layers, which
+  the stage hides and shows cleanly. Until then a body painted on the plate hides under a cover of the sky around its
+  box (PR #299, `PlateSkyCover`), which also covers what crosses the box (in the boats sample the upper part of a
+  wind swirl beside the sun); with the cut-outs the cover is only the fallback for pictures without them. It changes
+  what the scan cuts out, as do the picture zones ([plan](docs/plans/m5-single-picture-zones.md)) and "Details the
+  scan sees become parts, and parts may come off" (below): plan the three together.
 - [ ] **Scenes made without the writer take the drawn sky's time** (follow-up of the sky bodies rule, owner
   2026-12-31): a scene added in the editor, or a story from the family's own lines, on a picture with a drawn moon or
   stars and no sun starts by day, since only the writer's mapping uses the hint (`skyTimeHint`); give those scenes

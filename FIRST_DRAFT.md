@@ -2976,8 +2976,7 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     seen in a low sun's sky. Each fades with a change of time. A scene whose sky is kept "as drawn" keeps them all.
   - **A painted one is covered with its sky,** not cut out of the picture: the stage continues the colours around
     its box across it. It needs no mask and changes no stored picture; what crosses the box (a cloud in front of
-    the sun) is covered with it. Painting it out of the plate, as cut-out figures are, stays open as the cleaner
-    way once a plan settles how a stage set's plate and its sky bodies are stored.
+    the sun) is covered with it. The cover is the fallback; the goal is below.
   - **Drawn moon and stars suggest night.** A scene whose story names no time plays at night on a picture with a
     drawn moon or stars and no sun; a picture with both, or with neither, gives no hint, and a sun says day, which a
     scene has anyway. The writer is told beside the place ("Drawn moon or stars: a night scene, unless the play
@@ -2989,6 +2988,11 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     (`light:star`) do the same only while the time shows stars: by day they show nothing and take no sun away.
     Everything fades; "as drawn" keeps the drawing. A change of time (also "daylight", which is the time `day`)
     hides by the time's own rule.
+  - **The goal: everything as cut-outs** (owner, 2026-12-31, verbatim: "Yes, merge. Our goal is to have everything
+    as cutouts so that the problem never arrives. A sun should be recognized as scenery."). Drawn sky bodies (sun,
+    moon, stars, clouds) and other scenery are to be recognised by the scan and cut out as scenery, played as
+    layers; the stage can then hide and show them cleanly, and the cover is only the fallback for pictures without
+    such cut-outs.
   - **Still open, as follow-ups in `TASKS.md`:** scenes made without the writer (the editor's "Add scene", a story
     from the family's own lines) do not take the drawn sky's time yet; and the cover of a painted body also covers
     what crosses its box (in the boats sample a part of a wind swirl beside the sun).

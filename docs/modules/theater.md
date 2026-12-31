@@ -580,8 +580,10 @@ The drawn lights and the lighting steps of format v5 (plan
     paint-out needs the cut-out's mask and makes a new stored plate; the cover needs only the light's box, works for
     a whole drawing too and changes nothing stored). The trade-off: what crosses the box is covered with it (in the
     boats sample the upper part of a wind swirl beside the sun; a cloud in front of a sun would be), and strokes
-    that reach far past the box stay. The better way, painting the body out of the plate from its mask and playing
-    its cut-out as a layer, is a follow-up in `TASKS.md` ("Paint a hidden sky body out of the plate"). A box with no room around it gets no cover and
+    that reach far past the box stay. The cover is a fallback: the owner's goal (2026-12-31: "Our goal is to have
+    everything as cutouts so that the problem never arrives. A sun should be recognized as scenery.") is that the
+    scan cuts sky bodies and other scenery out as scenery, played as layers, so only pictures without such cut-outs
+    need a cover (`TASKS.md`, "Sky bodies and scenery are cut out as scenery, so nothing has to be covered"). A box with no room around it gets no cover and
     stays as drawn.
   - **`asDrawn` keeps all,** under any time and any added light.
   - **Sunshine and night exclude each other** (owner, 2026-12-31: "if we add sunshine to a scene we should hide moon
