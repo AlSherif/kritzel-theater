@@ -342,6 +342,35 @@ format change, no new dependency, no AI spend. VCS writes as the batch pipeline 
   about, kritzel_ai, voice_settings, own_voice, screen_hints, story_audience, sample_show, speaker_cues, shadows,
   stage_preview with `android_settle.sh`; U35 check; screenshots to `build/owner-pictures/plan13-*.png`; then
   delivery (merge origin/main, push, goldens.yml, PR via pr-summary, no merge).
+- 2026-12-31, resumed on Opus after the tool update. Docs impact check finished: `theater.md` "Pages" names the
+  review fix, `docs/log.md` has the plan's entry, no page refers to the removed widgets any more; the OKF validator is
+  conformant (5 known warnings). `origin/main` (`65fb943f`, PR #307, the owner's answers on the open reviews) merged
+  in, `TASKS.md` and `docs/log.md` resolved by keeping both sides. **Device tests** on my own emulators (cold boot,
+  animations off, `android_settle.sh`; AVDs `plan13_phone` 1080 × 2400 and `plan13_tablet` 2560 × 1600, Android 14,
+  one after the other, deleted afterwards), the files for these screens: about, ai_settings, kritzel_ai, own_voice,
+  sample_show, screen_hints, shadows, speaker_cues, stage_preview, story_audience, voice_settings, look_setting,
+  mouths (plus effects_round_2 and lights_rainbow on the phone, which build the theater the same way as shadows).
+  They found four things, each fixed: (1) **bug** `LookStageDress` asserted where no look scope is around (the device
+  tests that build `TheaterScreen` in a bare `MaterialApp` with the app's stage wiring: shadows, mouths, the lights
+  and effects tests); it now wears the plain dress there (`fix(app)`, a unit test); (2) **bug** the parent gate on a
+  16:10 tablet held sideways (1280 × 800, about 740 points high) kept the column, so the pad and "Cancel" fell below
+  the paper's edge; a screen at least 1000 points wide and less than 900 high now takes the side-by-side layout like
+  a phone held sideways (`fix(core)`, the fit test gained 1280 × 740, which failed before the fix); (3) and (4) tests
+  only: the settings hub scrolls on a tablet held sideways and the German AI page is longer on a phone, so the tests
+  scroll to the entry, to "Paste a key" and to the key dialog's confirm (which moves while the keyboard's insets
+  arrive). Final results: phone 15 of 15 files passed (ai_settings and shadows after fixes 1 and 3), tablet 13 of 13
+  (ai_settings, story_audience after fixes 2 to 4); the phone did not rerun the last two test-only changes (they only
+  scroll to what a phone shows already). **U35**, on the phone emulator with the plain app: the first time the show
+  goes full screen Android 14 shows its own "Viewing full screen / To exit, swipe down from the top / Got it" window,
+  which takes every input, system back included (three backs did nothing, the show played on); after "Got it" the
+  first back leaves the show. It is the platform's own confirmation, shown once per app, outside the frame; nothing
+  to fix inside the frame. **Not run:** the theater's bench before and after (`KRITZEL_LAB=bench-all` on the tablet
+  emulator, T3's check); plan 15 (speed check) measures the frame time over every screen. Owner pictures:
+  `build/owner-pictures/plan13-*.png` in the main checkout (40, made-up content, phone and tablet, from the device
+  runs and the goldens' local previews) and `plan13-contact-sheet.png`.
+- Intent (remote writes): push `feat/design-settings-theater` (with the coordinator's notes commit of plan 12 under
+  it), let `goldens.yml` write the new goldens on the pull request, look at them and commit them, then open the pull
+  request. No merge by this session.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
