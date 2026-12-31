@@ -348,4 +348,6 @@ None open. Revision 1's three questions are answered in "The owner's answers".
 - **Open question for the owner at T5** (the coordinator asks it with pictures): should the built-in impact
   (`ParticlesStep(impact)`) become paper scraps, as this plan says, or keep the hot sparks it has played since plan
   weather-renderers? `impact:paper` and `impact:sparks` exist either way. Recommendation: decide on the pictures.
-- Next: "Measure all" (T4), then T5 on Fable from 2027-01-03.
+- Full `flutter test` on `56b046e9`, with no edits during the run (2026-12-31): 6,653 passed, 0 failed, 466 skipped (on
+  macOS the goldens aren't compared). Format, analyze, boundaries, SPDX and the docs validator pass.
+- Next: the draft PR and the 18 goldens from CI, "Measure all" (T4), then T5 on Fable from 2027-01-03.
