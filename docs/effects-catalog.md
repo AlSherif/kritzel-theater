@@ -61,8 +61,9 @@ resolves each with `resolveEffect` (`stories/script/domain/effect_resolution.dar
 states built from `times.json`, see [Scene looks](#scene-looks-each-scenes-look)) and plays the definition's renderer
 parts: `StageEffectPlayer` (`theater/stage/presentation/stage_effect_player.dart`, planned by `effect_plays.dart`) on
 `StageEffects`, `SceneLookLayer` and `LightingSteps`. The writer's strength (field or words soft 0.3 / strong 0.9),
-place, side, length (`seconds`, slowly ×2, quick ×0.5), tint and setting words reach the step; strength picks a
-weather variant when none is named. A child inherits its parent's settings, details and parts; an unknown deeper id plays
+place, side, length (`seconds`, slowly ×2, quick ×0.5), tint and setting words reach the step; a detail's strength
+(`drizzle` 0.3, `downpour` 0.9, snow `light` 0.3, `heavy` 0.9) is the step's when the step names none (a strength
+word or the step's own strength wins); strength picks a weather variant when none is named. A child inherits its parent's settings, details and parts; an unknown deeper id plays
 its nearest known ancestor and is kept; an unknown category is kept and not played. Light never darkens (glow blend); a
 tint the writer doesn't give comes from the tint rules (`effects/domain/light_tint.dart`: the source's glow colour, the
 preset, the mood, the weather and the time for `scene`/`sky`, warm last). Replacing: one stream per weather kind, one

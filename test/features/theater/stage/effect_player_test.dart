@@ -57,6 +57,42 @@ void main() {
           const LookId('rain.drizzle'));
     });
 
+    test('a detail\'s strength is the step\'s strength (owner, 2026-12-31)',
+        () {
+      double strengthOf(String id, {double? strength}) =>
+          plan(id, strength: strength ?? ScriptLimits.defaultEffectStrength)
+              .parts
+              .single
+              .strength;
+      LookId? variantOf(String id) => plan(id).parts.single.variant;
+      for (final (words, strength, variant) in [
+        ('weather:rain drizzle', 0.3, 'rain.drizzle'),
+        ('weather:rain downpour', 0.9, 'rain.downpour'),
+        ('weather:rain niesel', 0.3, 'rain.drizzle'),
+        ('weather:rain nieselregen', 0.3, 'rain.drizzle'),
+        ('weather:rain platzregen', 0.9, 'rain.downpour'),
+        ('weather:snow light', 0.3, 'snow.light'),
+        ('weather:snow heavy', 0.9, 'snow.heavy'),
+        ('weather:snow:light', 0.3, 'snow.light'),
+      ]) {
+        expect(strengthOf(words), strength, reason: words);
+        expect(variantOf(words), LookId(variant), reason: words);
+      }
+      // A strength the step names itself wins: a strength word, wherever it stands …
+      expect(strengthOf('weather:rain drizzle strong'), 0.9);
+      expect(strengthOf('weather:rain soft downpour'), 0.3);
+      expect(variantOf('weather:rain soft downpour'),
+          const LookId('rain.downpour'));
+      // … or the step's own strength.
+      expect(strengthOf('weather:rain drizzle', strength: 0.9), 0.9);
+      expect(strengthOf('weather:snow heavy', strength: 0.3), 0.3);
+      // A detail without a strength keeps the default.
+      expect(strengthOf('weather:snow flurry'),
+          ScriptLimits.defaultEffectStrength);
+      expect(variantOf('weather:snow flurry'), const LookId('snow.flurry'));
+      expect(strengthOf('weather:snow'), ScriptLimits.defaultEffectStrength);
+    });
+
     test('a sandstorm plays as a storm: strong wind and dark clouds', () {
       final p = plan('weather:sandstorm');
       expect(p.id, const EffectId('weather:storm'));
