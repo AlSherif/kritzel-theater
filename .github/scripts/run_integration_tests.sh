@@ -47,10 +47,10 @@
 #   failure it is.
 # Retries happen only if $DEVICE_RESET is set (that command restarts the device first: iOS simulator reboot, Android
 # app and adb restart), for the first launch hang also with $LAUNCH_RESET alone. With $TIME_BUDGET (seconds since the
-# script started; unset = no limit) a file's first attempt starts only if it fits, and a retry only if it fits together with a reset (a file that doesn't fit is
-# reported as skipped and fails), so a step limit above the budget never cuts a run off before the summary. Every
-# hang, retry and skipped retry is written to results.txt (shown in the job summary) and as a workflow warning or
-# error.
+# script started; unset = no limit) a file's first attempt starts only if it fits, and a retry only if it fits
+# together with a reset (a file that doesn't fit is reported as skipped and fails), so a step limit above the budget
+# never cuts a run off before the summary. Every hang, retry and skipped retry is written to results.txt (shown in
+# the job summary) and as a workflow warning or error.
 # Settle: with $DEVICE_SETTLE (a shell command, optional) the script runs it once before the first file, for at most
 # $SETTLE_TIMEOUT seconds (default 300), and writes its last output line and exit status to results.txt; its failure
 # fails nothing. Android: .github/scripts/android_settle.sh waits until the cold-booted emulator's own start-up work
