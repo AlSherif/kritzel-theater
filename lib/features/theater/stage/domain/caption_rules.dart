@@ -235,8 +235,9 @@ final _clauseMark = RegExp(r'[,;:–—]["”»’)\]]*$');
 /// The pages of the line [text] (Decision 8): one page when [fits] says the whole line fits
 /// its plate, else pages that each fit, split at sentence ends where one lies in the later
 /// part of what fits, else at clause marks, else between words; a word that doesn't fit by
-/// itself is split between letters. Nothing is cut: the pages joined by spaces give the line
-/// (but for runs of white space, and a split word's parts join without one).
+/// itself is split between letters; where not even one letter fits, the rest is one page.
+/// Nothing is cut: the pages joined by spaces give the line (but for runs of white space, and
+/// a split word's parts join without one).
 List<String> captionPages(String text, bool Function(String page) fits) {
   final words = text.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
   if (words.isEmpty) return const [''];
@@ -258,8 +259,14 @@ List<String> captionPages(String text, bool Function(String page) fits) {
       }
     }
     if (low == 0) {
-      // one word wider than a page: as many of its letters as fit, at least one
+      // one word wider than a page: as many of its letters as fit
       final word = rest.first;
+      if (!fits(word.substring(0, 1))) {
+        // not even one letter fits (no room at all): the rest as one page, never a page a
+        // letter
+        pages.add(rest.join(' '));
+        break;
+      }
       var letters = 1;
       var a = 1, b = word.length - 1;
       while (a <= b) {
@@ -272,7 +279,11 @@ List<String> captionPages(String text, bool Function(String page) fits) {
         }
       }
       pages.add(word.substring(0, letters));
-      rest[0] = word.substring(letters);
+      if (letters < word.length) {
+        rest[0] = word.substring(letters);
+      } else {
+        rest.removeAt(0);
+      }
       continue;
     }
     // a sentence end, else a clause mark, in the later 60 % of what fits

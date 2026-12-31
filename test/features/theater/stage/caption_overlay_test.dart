@@ -399,6 +399,19 @@ void main() {
       expect(layout.value!.page, layout.value!.pages - 1);
     });
 
+    testWidgets('a name that fills the plate is left out, the line still shows',
+        (tester) async {
+      // a cast name may be up to 1000 letters (ScriptLimits.maxNameLength)
+      final name = 'Sir ${'Bartholomew ' * 12}the Third';
+      await pump(tester, phone);
+      await show(tester, Caption(speakerName: name, text: 'Hello, Hedgehog!'));
+      expect(tester.takeException(), isNull);
+      expect(layout.value!.pages, 1);
+      final children = (words(tester).text as TextSpan).children!;
+      expect(children, hasLength(1));
+      expect((children.single as TextSpan).text, 'Hello, Hedgehog!');
+    });
+
     testWidgets('a 2000-letter line loses nothing', (tester) async {
       final text =
           List.generate(400, (i) => i % 7 == 6 ? 'end$i.' : 'w${i % 97}')

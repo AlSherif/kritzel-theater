@@ -298,6 +298,21 @@ void main() {
           ['Donaudam', 'pfschiff', 'fahrt', 'ahoi']);
     });
 
+    test(
+        'a one-letter word or a word\'s last letter never leaves an empty word',
+        () {
+      // the review's case: a page fits one letter only
+      expect(captionPages('ab c', upTo(1)), ['a', 'b', 'c']);
+      expect(captionPages('x yz', upTo(1)), ['x', 'y', 'z']);
+    });
+
+    test('where not even one letter fits, the rest is one page', () {
+      expect(captionPages('Hello there', (_) => false), ['Hello there']);
+      // after a page that fitted
+      expect(captionPages('Hi you all', (page) => page == 'Hi'),
+          ['Hi', 'you all']);
+    });
+
     test('nothing is cut: the pages give the whole line', () {
       final long = List.generate(400,
               (i) => i % 9 == 8 ? 'word$i.' : (i % 5 == 4 ? 'w$i,' : 'w$i'))

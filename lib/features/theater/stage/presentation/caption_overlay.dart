@@ -136,6 +136,10 @@ class _CaptionOverlayState extends State<CaptionOverlay> {
   Object? _pagesFor;
   Caption? _pagesOf;
   List<String> _pages = const [''];
+
+  /// Whether the subtitle shows its speaker's name: not where the name alone leaves no room
+  /// for one letter of the line in the plate's lines (a cast name may be very long).
+  bool _nameShown = true;
   final Map<int, _Measured> _measured = {};
   int _page = 0;
   Timer? _turn;
@@ -255,7 +259,7 @@ class _CaptionOverlayState extends State<CaptionOverlay> {
         bubble ? CaptionOverlay.bubbleLines : CaptionOverlay.subtitleLines;
 
     InlineSpan span(String page) => TextSpan(style: style, children: [
-          if (name != null) ...[
+          if (name != null && _nameShown) ...[
             TextSpan(
                 text: name,
                 style: TextStyle(
@@ -280,6 +284,12 @@ class _CaptionOverlayState extends State<CaptionOverlay> {
       final sameLine = identical(_pagesOf, caption);
       _pagesOf = caption;
       _pagesFor = key;
+      _nameShown = true;
+      if (name != null) {
+        final p = painted('M', maxText);
+        _nameShown = !p.didExceedMaxLines;
+        p.dispose();
+      }
       _pages = captionPages(caption.text, (page) {
         final p = painted(page, maxText);
         final fits = !p.didExceedMaxLines;
