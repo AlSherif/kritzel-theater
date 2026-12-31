@@ -47,7 +47,31 @@ Future<List<int>> takeFreshScreenshot(
       await _pumpFor(tester, const Duration(seconds: 3));
     }
   }
-  return binding.takeScreenshot(name);
+  return _takeWithRetry(binding, tester, name);
+}
+
+/// A stalling emulator sometimes can't read the frame back in time ("Could not copy the
+/// pixels", seen on PRs #301, #304 and #303 in December 2026, every time in a lights test
+/// and passing on a rerun). The capture is tried twice more after a short wait; any other
+/// failure, or a third miss, still fails the test.
+Future<List<int>> _takeWithRetry(IntegrationTestWidgetsFlutterBinding binding,
+    WidgetTester tester, String name) async {
+  for (var attempt = 1;; attempt++) {
+    try {
+      return await binding.takeScreenshot(name);
+    } on PlatformException catch (e) {
+      final readBack = (e.message ?? '').contains('Could not copy the pixels');
+      if (!readBack || attempt >= 3) rethrow;
+      debugPrint(
+          'screenshot $name: pixels not read back, try ${attempt + 1} of 3');
+      await _pumpFor(tester, const Duration(seconds: 3));
+      if (Platform.isAndroid) {
+        await _integrationTest
+            .invokeMethod<void>('convertFlutterSurfaceToImage');
+        await _pumpFor(tester, const Duration(seconds: 2));
+      }
+    }
+  }
 }
 
 /// Checks on a device screenshot that a graded stage is drawn the right way up (plan
