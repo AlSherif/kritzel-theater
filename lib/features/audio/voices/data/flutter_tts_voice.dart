@@ -30,6 +30,14 @@ import 'voice_preferences.dart';
 /// line; Android answers 0 after a stop and never answers a failed line). It ignores the engine's
 /// cancel callback: cancels only follow its own [stop], and they arrive late, when a next line
 /// may already be playing.
+///
+/// [pause] uses the plugin's `pause` (plan player-pause; flutter_tts 4.2.5, read in its
+/// sources): iOS holds the line at a word boundary and leaves the pending `speak` unanswered;
+/// Android stops the engine, answers the pending `speak` with 0 and keeps the rest of the text
+/// from the last word it reported (Android 8+, engines that report ranges). [resume] asks to
+/// speak the same text again: iOS continues the held line, Android speaks its rest (or the
+/// whole line where no word was reported). The adapter ignores the answer to the paused `speak`
+/// and completes the line on the answer to the resumed one.
 class FlutterTtsVoice implements VoiceSource {
   FlutterTtsVoice({
     FlutterTts? tts,
@@ -56,6 +64,17 @@ class FlutterTtsVoice implements VoiceSource {
 
   Future<void>? _setUp;
   Completer<void>? _line;
+
+  /// The text of the line being spoken ([_line]), to speak again on [resume].
+  String? _lineText;
+
+  /// Counts the engine's speak calls: only the answer to the latest one ends the line (the
+  /// answer to a paused `speak` is not its end).
+  var _speaks = 0;
+
+  /// Whether [pause] holds the voice, and what a line waiting to start waits for.
+  var _paused = false;
+  Completer<void>? _resumed;
 
   /// Counts [stop] calls, so a line still being prepared when [stop] comes is not spoken.
   var _stops = 0;
@@ -89,24 +108,82 @@ class FlutterTtsVoice implements VoiceSource {
       throw VoiceUnavailable('text-to-speech setup failed: $error');
     }
     if (stops != _stops) return;
+    // A line asked for while paused starts when the show goes on (or never, after a stop).
+    while (_paused) {
+      await (_resumed ??= Completer<void>()).future;
+      if (stops != _stops) return;
+    }
 
     // At most one line at a time: a new line ends the previous one.
     _finish(_line);
     final spoken = _line = Completer<void>();
-    _tts.speak(line.text).then(
-          (result) => result == 1
-              ? _finish(spoken)
-              : _finish(spoken,
-                  error: VoiceUnavailable('speaking failed (result $result)')),
-          onError: (Object error) => _finish(spoken,
-              error: VoiceUnavailable('speaking failed: $error')),
-        );
+    _lineText = line.text;
+    _speakNow(spoken, line.text);
     return spoken.future;
+  }
+
+  /// Asks the engine to speak [text] for the line [spoken]; only the answer to the latest ask
+  /// ends it.
+  void _speakNow(Completer<void> spoken, String text) {
+    final ask = ++_speaks;
+    _tts.speak(text).then(
+      (result) {
+        if (ask != _speaks) return;
+        result == 1
+            ? _finish(spoken)
+            : _finish(spoken,
+                error: VoiceUnavailable('speaking failed (result $result)'));
+      },
+      onError: (Object error) {
+        if (ask != _speaks) return;
+        _finish(spoken, error: VoiceUnavailable('speaking failed: $error'));
+      },
+    );
+  }
+
+  @override
+  Future<void> pause() async {
+    if (_paused) return;
+    _paused = true;
+    if (_line == null) return;
+    // The answer to the paused speak (Android: 0) is not the line's end.
+    _speaks++;
+    var held = false;
+    try {
+      held = await _tts.pause() == 1;
+    } on Object {
+      held = false;
+    }
+    if (held || !_paused) return;
+    // The engine couldn't hold the line (iOS answers 0 when nothing was being spoken yet):
+    // quiet it, so resume speaks the line again from its beginning, once.
+    try {
+      await _tts.stop();
+    } on Object {
+      // Nothing to stop: resume speaks the line either way.
+    }
+  }
+
+  @override
+  Future<void> resume() async {
+    if (!_paused) return;
+    _paused = false;
+    final waiting = _resumed;
+    _resumed = null;
+    waiting?.complete();
+    final line = _line, text = _lineText;
+    if (line == null || line.isCompleted || text == null) return;
+    // iOS continues the held line; Android speaks the rest from the last word it reported.
+    _speakNow(line, text);
   }
 
   @override
   Future<void> stop() async {
     _stops++;
+    _paused = false;
+    final waiting = _resumed;
+    _resumed = null;
+    waiting?.complete();
     _stopSignal.complete();
     _stopSignal = Completer<void>();
     _finish(_line);
@@ -171,7 +248,10 @@ class FlutterTtsVoice implements VoiceSource {
 
   void _finish(Completer<void>? line, {VoiceUnavailable? error}) {
     if (line == null || line.isCompleted) return;
-    if (identical(line, _line)) _line = null;
+    if (identical(line, _line)) {
+      _line = null;
+      _lineText = null;
+    }
     if (error == null) {
       line.complete();
     } else {

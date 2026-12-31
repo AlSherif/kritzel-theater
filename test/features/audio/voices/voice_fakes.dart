@@ -78,6 +78,22 @@ class FakeVoice implements VoiceSource {
       if (!line.done.isCompleted) line.done.complete();
     }
   }
+
+  /// How often [pause] and [resume] were called.
+  var pauses = 0;
+  var resumes = 0;
+
+  @override
+  Future<void> pause() async {
+    pauses++;
+    log.add('pause voice');
+  }
+
+  @override
+  Future<void> resume() async {
+    resumes++;
+    log.add('resume voice');
+  }
 }
 
 /// The app's own voices of a test device: [present] packs, whose files can't be opened.
