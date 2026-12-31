@@ -256,7 +256,7 @@ settled while building:
   3 : 1 (on a dark ground: lightened); reading text keeps 4.5 : 1. A test checks every bundled preset.
 - **Count.** In finger paint a filled dot with the number; in the other media a disc of the ground with a drawn ring
   and the number in ink, so it reads on a strip, a tab or the wall.
-- **Icons.** 140 ids (`KIcons`), one per meaning. The common form draws all of them; the four forms each draw the
+- **Icons.** 141 ids (`KIcons`), one per meaning. The common form draws all of them; the four forms each draw the
   twenty ids of the look check (home, the library's tabs, "Create a story", the scan, the theater's first controls);
   the rest of the forms is plan 14's. An id without any drawing shows a Material glyph in the ink.
 - **The filter bar's search** is the app's one search field with the look's marks: its X clears it.

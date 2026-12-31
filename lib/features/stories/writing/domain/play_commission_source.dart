@@ -11,7 +11,7 @@ import '../../playwright/playwright_model.dart'
         PlayLength,
         matchFacts,
         playName;
-import '../../script/script.dart' show FigureRef;
+import '../../script/script.dart' show FigureRef, skyTimeHint;
 import '../../stage_sets/stage_sets_model.dart' show StageRole;
 import 'required_cast.dart';
 import 'sent_texts.dart';

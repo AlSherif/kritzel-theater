@@ -5,11 +5,11 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/stage_dress.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_style.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/caption_overlay.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/caption_stage.dart';
+import 'package:kritzel_theater/features/theater/captions/presentation/caption_overlay.dart';
+import 'package:kritzel_theater/features/theater/captions/presentation/caption_facts.dart';
 import 'package:kritzel_theater/features/theater/theater.dart'
     show CaptionBackground, CaptionLight, StageMark;
 import 'package:kritzel_theater/features/themes/themes.dart'

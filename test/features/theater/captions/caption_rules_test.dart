@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_style.dart';
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
     show StageLook;
-import 'package:kritzel_theater/features/theater/stage/domain/caption_rules.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_rules.dart';
 
-import 'scene_looks_test.dart' show catalog;
+import '../stage/scene_looks_test.dart' show catalog;
 
 /// The captions' rules (plan design-settings-theater, Decisions 5 and 7 to 10).
 void main() {

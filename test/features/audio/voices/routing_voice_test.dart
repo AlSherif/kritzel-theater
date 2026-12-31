@@ -167,4 +167,12 @@ void main() {
     expect(routes, isEmpty);
     expect(system.lines, isEmpty);
   });
+
+  test('pause and resume reach both voices (plan player-pause)', () async {
+    final voice = routing();
+    await voice.pause();
+    await voice.resume();
+    expect((system.pauses, system.resumes), (1, 1));
+    expect(playback.log, ['pause playback', 'resume playback']);
+  });
 }

@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags, TagCategory, TagSet;
 import 'package:kritzel_theater/features/drawings/library/library_model.dart'
     show DescriptionSource, FigureDescription, NormRect;
 import 'package:kritzel_theater/features/theater/performance/domain/stage_preview.dart';
@@ -152,6 +154,77 @@ void main() {
     });
   });
 
+  group('the drawn sky suggests the show\'s time (owner, 2026-12-31)', () {
+    /// The look on drawing `d`, which shows [painted] on its plate and [cutOuts], with [chosen]
+    /// playing; `sun` and `moon` are figures with that light word, `f` has none.
+    Future<SceneLook> lookOn(List<String> painted,
+        {List<String> cutOuts = const [],
+        List<String> chosen = const ['f']}) async {
+      final library = _FakeLibrary(lightKinds: painted);
+      return valid(buildPreviewScript(
+        backdrop: const ImageBackdrop(DrawingRef('d')),
+        figures: [for (final id in chosen) ShowFigure(figure: FigureRef(id))],
+        texts: texts,
+        lightKinds: [
+          ...await drawingLightKinds(const DrawingId('d'),
+              [for (final id in cutOuts) FigureId(id)], library),
+          ...await figureLightKinds(
+              [for (final id in chosen) FigureId(id)], library),
+        ],
+      )).script.scenes.single.look;
+    }
+
+    final night = SceneLook(time: LookIds.night);
+
+    test('a moon or stars without a sun: night', () async {
+      expect(await lookOn(const ['moon']), night);
+      expect(await lookOn(const ['star', 'lamp']), night);
+      expect(await lookOn(const [], cutOuts: const ['moon']), night,
+          reason: 'the whole drawing still shows a cut-out moon');
+      expect(await lookOn(const [], chosen: const ['moon']), night);
+    });
+
+    test('a sun, both, other lights or none: the plain day', () async {
+      for (final kinds in [
+        const ['sun'],
+        const ['sun', 'moon'],
+        const ['lamp'],
+        const <String>[],
+      ]) {
+        expect(await lookOn(kinds), SceneLook.plain, reason: '$kinds');
+      }
+    });
+
+    test('a cut-out sun and a sun that plays keep the day', () async {
+      expect(await lookOn(const ['star'], cutOuts: const ['sun']),
+          SceneLook.plain);
+      expect(
+          await lookOn(const ['moon'], chosen: const ['sun']), SceneLook.plain,
+          reason: 'at night the sun would be hidden');
+    });
+
+    test('a way\'s tile shows its plate\'s lights', () async {
+      final library = _FakeLibrary(lightKinds: const ['sun']);
+      // `plate-d` is a plate of drawing `d`; `f` belongs to another one; `x` is gone.
+      expect(
+          await plateLightKinds(
+              const [FigureId('plate-d'), FigureId('f'), FigureId('x')],
+              library),
+          ['sun']);
+      expect(library.askedPlates, const [FigureId('plate-d'), FigureId('f')]);
+    });
+
+    test('lights that can\'t be read give no hint', () async {
+      final library = _FakeLibrary(lightKinds: const ['moon'], broken: true);
+      expect(
+          await drawingLightKinds(
+              const DrawingId('d'), const [FigureId('moon')], library),
+          isEmpty);
+      expect(
+          await plateLightKinds(const [FigureId('plate-d')], library), isEmpty);
+    });
+  });
+
   group('showFigure', () {
     test('maps name, makes sounds and the drawn look; every extra acts', () {
       final f = showFigure(
@@ -221,6 +294,31 @@ class _FakeStageSets implements StageSetCatalog {
 }
 
 class _FakeLibrary implements FigureCatalog {
+  _FakeLibrary({this.lightKinds = const [], this.broken = false});
+
+  /// The plate each `lights` call asked for (null: the automatic plate).
+  final askedPlates = <FigureId?>[];
+
+  /// Every read of lights and descriptions fails.
+  final bool broken;
+
+  /// The light words the scan found on drawing `d`.
+  final List<String> lightKinds;
+
+  @override
+  Future<List<DrawingLight>> lights(DrawingId id, {FigureId? plate}) async {
+    if (broken) throw StateError('unreadable');
+    askedPlates.add(plate);
+    return [
+      if (id.value == 'd')
+        for (final (i, kind) in lightKinds.indexed)
+          DrawingLight(
+              box: NormRect(0.1, 0.1, 0.2, 0.2),
+              light: LightTags(kind),
+              finding: i),
+    ];
+  }
+
   @override
   Future<Uint8List?> spriteBytes(FigureId id) async =>
       id.value == 'f' || id.value == 'g' ? Uint8List.fromList([1]) : null;
@@ -229,16 +327,27 @@ class _FakeLibrary implements FigureCatalog {
   Future<Figure?> figure(FigureId id) async => switch (id.value) {
         'f' => libFigure('f', orientation: FigureOrientation.top(135)),
         'g' => libFigure('g'),
+        'plate-d' => libFigure('plate-d', drawing: 'd'),
         _ => null,
       };
 
   @override
-  Future<FigureMetadata?> figureMetadata(FigureId id) async => id.value == 'f'
-      ? FigureMetadata(
+  Future<FigureMetadata?> figureMetadata(FigureId id) async {
+    if (broken) throw StateError('unreadable');
+    return switch (id.value) {
+      'f' => FigureMetadata(
           description: FigureDescription(
               mouth: NormRect(0.4, 0.3, 0.6, 0.4),
-              source: DescriptionSource.ai))
-      : null;
+              source: DescriptionSource.ai)),
+      'sun' || 'moon' => FigureMetadata(
+          description: FigureDescription(
+              tags: TagSet({
+                TagCategory.lightsource: [id.value],
+              }),
+              source: DescriptionSource.ai)),
+      _ => null,
+    };
+  }
 
   @override
   Future<Uint8List?> drawingBytes(DrawingId id) async =>

@@ -2,7 +2,7 @@
 
 import 'dart:ui' as ui;
 
-import '../../lighting/lighting.dart' show CloudWeather;
+import '../../scene_look/scene_look.dart' show CloudWeather;
 import '../../weather/weather.dart' show LitKind, LitParticles;
 import 'theater_game.dart';
 

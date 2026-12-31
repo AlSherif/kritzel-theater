@@ -65,6 +65,12 @@ class _Playback implements AudioPlayback {
 
   @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 /// Logs the lines it speaks; each is spoken at once.
@@ -79,6 +85,12 @@ class _Voice implements VoiceSource {
 
   @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 const _line1 = 'Once upon a time a fox lived in the woods.';

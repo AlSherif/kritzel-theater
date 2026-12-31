@@ -15,9 +15,10 @@ import 'package:kritzel_theater/features/themes/themes.dart'
         lookChoiceProvider;
 import 'package:material_ui/material_ui.dart';
 
+import '../../captions/captions.dart'
+    show CaptionBackground, CaptionStyle, captionFontOf, stageDressProvider;
 import '../../looks/looks.dart' show lookCatalogProvider;
 import '../domain/stage_style.dart';
-import 'stage_dress.dart';
 import 'stage_preview.dart';
 
 /// The stage settings' body: the cue, caption style, caption font, caption background,

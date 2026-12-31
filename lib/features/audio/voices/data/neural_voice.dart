@@ -6,6 +6,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../../playback/playback.dart';
+import 'package:kritzel_theater/core/pausable_timer.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../domain/spoken_line.dart';
@@ -76,6 +77,11 @@ class NeuralVoice {
   var _generation = 0;
   var _stopSignal = Completer<void>();
 
+  /// Whether [pause] holds the voice, and the render limits of the lines waiting for their clip
+  /// (held while paused, so a pause never makes the own voice give up).
+  var _paused = false;
+  final _limits = <PausableTimer>{};
+
   /// The app voices of the packs on this device, one per pack.
   Future<List<VoiceOption>> options() async => [
         for (final pack in await _packs.packs())
@@ -100,32 +106,64 @@ class NeuralVoice {
     final generation = _generation;
     final stopped = _stopSignal.future;
     final Clip? clip;
+    final tooLong = Completer<Clip?>();
+    final limit = PausableTimer(
+        renderLimit,
+        () => tooLong
+            .completeError(const VoiceUnavailable('own voice took too long')),
+        paused: _paused);
+    _limits.add(limit);
     try {
       final tempo = await _tempo();
       if (generation != _generation) return;
       clip = await Future.any([
         _clipFor(line, tempo),
         stopped.then((_) => null),
-      ]).timeout(renderLimit,
-          onTimeout: () =>
-              throw const VoiceUnavailable('own voice took too long'));
+        tooLong.future,
+      ]);
     } on VoiceUnavailable {
       rethrow;
     } on _Dropped {
       return;
     } on Object catch (error) {
       throw VoiceUnavailable('own voice failed: ${error.runtimeType}');
+    } finally {
+      limit.cancel();
+      _limits.remove(limit);
     }
     if (clip == null || generation != _generation) return;
     try {
+      // While paused the player holds the clip until the show goes on.
       await _playback.play(clip);
     } on PlaybackUnavailable catch (error) {
       throw VoiceUnavailable(error.reason);
     }
   }
 
+  /// Holds the clip playing (or the next one, when it is still rendering) and the render
+  /// limit until [resume]; rendering goes on meanwhile.
+  Future<void> pause() async {
+    if (_paused) return;
+    _paused = true;
+    for (final limit in _limits) {
+      limit.pause();
+    }
+    await _playback.pause();
+  }
+
+  /// Goes on after [pause].
+  Future<void> resume() async {
+    if (!_paused) return;
+    _paused = false;
+    for (final limit in _limits) {
+      limit.resume();
+    }
+    await _playback.resume();
+  }
+
   /// Ends the current clip and drops the lines not yet rendered.
   Future<void> stop() async {
+    _paused = false;
     _generation++;
     _clips.clear();
     _stopSignal.complete();

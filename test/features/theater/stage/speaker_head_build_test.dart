@@ -13,10 +13,11 @@ import 'package:flame/game.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/caption_overlay.dart';
+import 'package:kritzel_theater/features/theater/captions/presentation/caption_overlay.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:material_ui/material_ui.dart';
 

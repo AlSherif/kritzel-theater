@@ -59,6 +59,61 @@ final class StageSetShow extends ShowChoice {
   int get hashCode => stageSet.hashCode;
 }
 
+/// The light words of the library's [figures] (a figure without one gives none): with those of a
+/// show's pictures they suggest its time of day (`showLook`). Only a hint: a figure that can't
+/// be read gives none.
+Future<List<String>> figureLightKinds(
+    Iterable<FigureId> figures, FigureCatalog library) async {
+  final kinds = <String>[];
+  for (final id in figures) {
+    try {
+      final description = (await library.figureMetadata(id))?.description;
+      if (lightWordsOf(description?.tags) case final light?) {
+        kinds.add(light.kind);
+      }
+    } catch (_) {
+      // The show plays without it.
+    }
+  }
+  return kinds;
+}
+
+/// The light words the background [plates] still show ([FigureCatalog.lights] of each plate): a
+/// way's repeating tiles, which scroll by without lights of their own on the stage. Only a hint
+/// (see [figureLightKinds]).
+Future<List<String>> plateLightKinds(
+    Iterable<FigureId> plates, FigureCatalog library) async {
+  final kinds = <String>[];
+  for (final id in plates) {
+    try {
+      if (await library.figure(id) case final plate?) {
+        kinds.addAll([
+          for (final l in await library.lights(plate.drawing, plate: id))
+            l.light.kind,
+        ]);
+      }
+    } catch (_) {
+      // The show plays without it.
+    }
+  }
+  return kinds;
+}
+
+/// The light words a whole [drawing] shows: those still painted on its automatic plate
+/// ([FigureCatalog.lights]) and those of its [cutOuts], which the whole drawing shows as well.
+Future<List<String>> drawingLightKinds(DrawingId drawing,
+    Iterable<FigureId> cutOuts, FigureCatalog library) async {
+  final painted = <String>[];
+  try {
+    painted.addAll([
+      for (final l in await library.lights(drawing)) l.light.kind,
+    ]);
+  } catch (_) {
+    // Only a hint (see [figureLightKinds]).
+  }
+  return [...painted, ...await figureLightKinds(cutOuts, library)];
+}
+
 /// The backdrop of a paper or image [choice]: plain paper, or the drawing as an image backdrop
 /// (null if it is gone).
 Future<Backdrop?> resolveBackdrop(

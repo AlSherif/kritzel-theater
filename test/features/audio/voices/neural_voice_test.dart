@@ -81,6 +81,12 @@ class FakePlayback implements AudioPlayback {
     log.add('stop playback');
     if (!(_playing?.isCompleted ?? true)) _playing!.complete();
   }
+
+  @override
+  Future<void> pause() async => log.add('pause playback');
+
+  @override
+  Future<void> resume() async => log.add('resume playback');
 }
 
 SpokenLine line(String text,
@@ -231,5 +237,27 @@ void main() {
     await expectLater(
         neural.speak(line('one')), throwsA(isA<VoiceUnavailable>()));
     engine.gate!.complete();
+  });
+
+  test(
+      'pause holds the clip and the render limit; resume goes on (plan player-pause)',
+      () async {
+    final neural = voice(renderLimit: const Duration(milliseconds: 50));
+    engine.gate = Completer<void>();
+    var ended = false;
+    final speaking = neural.speak(line('one'))..then((_) => ended = true);
+    await neural.pause();
+    await neural.pause(); // a second pause does nothing
+    expect(log.where((l) => l.endsWith('playback')), ['pause playback']);
+    // Held well past the render limit: the own voice doesn't give up.
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    engine.gate!.complete();
+    await pumpEventQueue();
+    await neural.resume();
+    await speaking;
+    expect(ended, isTrue);
+    expect(log.where((l) => l.endsWith('playback')),
+        ['pause playback', 'resume playback']);
+    expect(playback.played, hasLength(1));
   });
 }

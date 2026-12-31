@@ -59,3 +59,14 @@ The stage has a port `StageDress` (`lib/features/theater/stage/presentation/stag
   entry is pure Dart (ADR-0041).
 - **The captions as a layer the performance puts over the stage.** Rejected: the stage settings' preview, the stage
   set play and the web stage would each need their own captions.
+
+## Amendment: the port lives in the part `captions` (2026-12-31)
+- The captions became the part `captions` below `stage` ([ADR-0023](0023-theater-performs-stories-keep-formats.md),
+  amendment "The part `captions`"), and the port went with them, as named above:
+  `lib/features/theater/captions/presentation/stage_dress.dart`, the rules in `captions/domain/caption_rules.dart`, the
+  layout's test in `test/features/theater/captions/caption_overlay_test.dart`. The names, the provider, the plain
+  default and the exports of `theater.dart` and `theater_stage.dart` are unchanged.
+- **One port, though it also draws the frame** (`frameMark` with `StageMark`, the pause marks included, `endAction`,
+  `frameNote`). It has to sit where both users reach it: the caption overlay may not import `stage`, while `stage` may
+  import `captions`. Splitting it into a caption port and a frame port was rejected: one look fills both, a second port
+  and provider would change the interface the app implements, and the frame's methods are few.

@@ -16,6 +16,12 @@ final class DevicePlayback implements AudioPlayback {
   @override
   Future<void> stop() => _player.stop();
 
+  @override
+  Future<void> pause() => _player.pause();
+
+  @override
+  Future<void> resume() => _player.resume();
+
   /// Frees the native player (e.g. the theater screen closes).
   Future<void> dispose() => _player.dispose();
 }

@@ -282,6 +282,7 @@ or a per-install Kritzel AI key.
 - All architecture and code documentation is one OKF bundle in `docs/`. If it doesn't exist yet, the first skill that writes documentation starts it. The root files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`) stay outside the bundle. For a new task, read the bundle's `index.md` and the relevant concepts first, then the code. Code is authoritative for implemented behaviour; fix documentation that disagrees with it.
 - **Architecture:** lean arc42 in `docs/architecture/architecture.md`, with at least the context view (§3) and the level-1 building block view (§5) as Mermaid diagrams. ADRs in `docs/architecture/adr/`, one page per module in `docs/modules/`.
 - **Decisions:** architecture decisions (structure, technology, contracts, data, privacy mechanics) become ADRs; product decisions (scope, audience, business, naming) go into `FIRST_DRAFT.md` with a date.
+- **Effects catalog (owner, 2026-12-31):** a change to what the stage can show (effects, looks, lights, scene changes, staging tags, props) updates `docs/effects-catalog.md` in the same pull request.
 - **Plans are kept** as a record in `docs/plans/`, named by milestone, batch and the task's slug in `TASKS.md` (see "Plan names"). They carry `type: Plan` in their frontmatter, like every concept in the bundle.
 - **Sources:** the requirements source is `FIRST_DRAFT.md` (product decisions and research); related repositories: none. Record this in the `## Sources` section of `docs/index.md` when the bundle is created.
 
@@ -409,7 +410,7 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   follow-up 3). Parts have `<part>.dart`, `<part>_model.dart` and `<part>_data.dart`. Other modules' `domain/` code
   imports a model entry, their `presentation/` code the barrel; a model entry is pure by its compile closure (every
   import and export, whatever `show` names; only the reader named in `modelEntryReaders` may be a `data/` file) and
-  shows only names its barrel shows, checked by the boundary check and `test/architecture/model_entries_test.dart`. The theater's stage parts (`stage`, `lighting`, `effects`, `looks`, `weather`) import other
+  shows only names its barrel shows, checked by the boundary check and `test/architecture/model_entries_test.dart`. The theater's stage parts (`stage`, `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`) import other
   modules only through model entries; what the stage needs from the device to make sound comes through its port
   `StageSound` (`stageSoundProvider`, unwired it throws), filled by `stageSoundOverrides()` in
   `lib/app/stage_wiring.dart` (tests that build a stage themselves: `test/support/stage_sound.dart`). The stage entry
@@ -429,9 +430,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   story" chooser, the one-tap ways and the library tabs' story doors, review E1; later `sharing` → `script`, `library`,
   `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
   `theater` has enforced parts too (`effects`; `weather` → `effects`: the weather renderers, their recipes and the
-  stage effects player, review "Lights & stage" H3; `looks` → `effects`; `lighting` → `effects`, `looks`, `weather`:
-  the lights, the lighting steps, the shadows and the scene look layer behind the ports `LitSprite` and `LitBackdrop`;
-  `stage` → `lighting`, `effects`, `looks`, `weather`; `performance` → `stage`, `lighting`, `effects`, `looks`) along
+  stage effects player, review "Lights & stage" H3; `looks` → `effects`; `scene_look` → `effects`, `looks`,
+  `weather`: the scene look layer and the drawn clouds, review of the lighting code S1; `lighting` → `scene_look` (the
+  cloud values only), `effects`, `looks`, `weather`: the lights, the lighting steps and the shadows behind the ports
+  `LitSprite` and `LitBackdrop`; `captions` → `effects`: the caption rules, the overlay and the port `StageDress`
+  (ADR-0043); `stage` → `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`; `performance` → `stage`, `lighting`, `effects`, `looks`) along
   `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
   `ai_access` has enforced parts too (`safety`, the bottom part, pure domain: the audiences and their preambles;
   `gateway` → `safety`: the gateway, the provider port and its definitions, consent, cost gate, the audience setting's
