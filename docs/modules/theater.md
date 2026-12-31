@@ -905,7 +905,8 @@ the plate, the bubble and the letters.
   padding) and three lines high. The width is the narrowest that keeps the line count.
 - **Pages.** No text is cut: a line that needs more lines is shown in pages (`captionPages`: split at a sentence's
   end where one lies in the later part of what fits, else at a clause mark, else between words; a word that doesn't
-  fit by itself is split between letters). The pages share the line's expected length (`Caption.length`: a recording's
+  fit by itself is split between letters; where not even one letter fits, the rest is one page). A subtitle leaves
+  out a speaker's name that alone fills its two lines (a cast name may be long). The pages share the line's expected length (`Caption.length`: a recording's
   played length, which the runner resolves before it shows the caption, else the estimated speaking time) by their
   letters (`pageTimes`) and turn a little early (the pages take 85 % of the length, `CaptionOverlay.pageLead`), so a
   page is up as its words are spoken; without a length the first page stays. A role's name stands underlined before every page; the narrator has none.
