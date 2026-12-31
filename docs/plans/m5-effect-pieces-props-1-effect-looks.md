@@ -325,4 +325,21 @@ None open. Revision 1's three questions are answered in "The owner's answers".
   and the opt-in evaluations); after the last edits again `test/features/theater`, `test/features/stories/script`,
   `test/architecture` and `test/tool`; analyze, format, boundaries (0 violations; `weather` 5,575 of 7,000 lines) and
   SPDX clean. The rig: both looks' frames of every kind in the git-ignored `build/eval/effect-looks`.
+- After T4 (2026-12-31): `origin/main` merged (PR #320, tests only). The coordinator looked at the sheets; checked:
+  - `trail-fire-night`, fixed: the trail's light was a tight disc and switched on and off within a frame. It is now
+    nearly twice as wide, fades in and out over 0.3 s and glides round as the figure turns.
+  - `trail-fire-night`, flames at the fox's face: no bug. They were left behind the tail before the fox turned round on
+    the spot; the new flames start on the other side, behind it.
+  - `leaves-day`, fixed: a stream's pieces faded over the last 30 % of their life (about three seconds of pale leaves
+    in mid-air; today's stay opaque). They now stay opaque and fade within 0.3 s; a burst still thins out over 30 %.
+- **For T5's reading** (taste, not changed):
+  - leaves and edge-on slivers: a piece turns evenly, so it shows its narrowest frame (20 % wide) for a quarter of the
+    time and its half-wide frame (56 %) for another quarter; a leaf's back is 28 % paler. If leaves should read more
+    clearly: let them rock instead of turning round, or widen the narrowest frame;
+  - a trail draws in front of every figure, so for a moment it covers the face of a figure that turns round;
+  - the built-in impact is hard to see on the fox in both looks: today thin sparks, the new one scraps of 14 to 44
+    units (the fox is about 315 high) that stay close together. Larger, brighter or further-flung scraps are the levers.
+- **Open question for the owner at T5** (the coordinator asks it with pictures): should the built-in impact
+  (`ParticlesStep(impact)`) become paper scraps, as this plan says, or keep the hot sparks it has played since plan
+  weather-renderers? `impact:paper` and `impact:sparks` exist either way. Recommendation: decide on the pictures.
 - Next: "Measure all" (T4), then T5 on Fable from 2027-01-03.
