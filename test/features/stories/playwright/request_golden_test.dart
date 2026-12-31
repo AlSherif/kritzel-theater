@@ -5,6 +5,10 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show screenRefOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
 
 import '../writing/writing_fixtures.dart';
@@ -133,22 +137,35 @@ void main() {
             text(meadowBrief(tone: t.id, genre: g.id, seed: s.id), language);
       }
       now['none/$language'] = text(null, language);
+      // A place whose picture shows a moon and stars: the night note (owner, 2026-12-31).
+      final night = meadowRequest(language: language, lights: {
+        screenRefOf(const StageSetId('set1'), const ScreenId('a')): [
+          LightTags('moon'),
+          LightTags('star'),
+        ],
+      }).inputText;
+      expect(
+          night,
+          contains('Its lights (name one as "kind" or "kind N", N counting '
+              'that kind from 1): moon; star. Drawn moon or stars: a night '
+              'scene, unless the play wants another time.\n'));
+      now['night-sky/$language'] = _hash(night);
       now['unknown/$language'] = text(
           meadowBrief(tone: 'gone', genre: 'gone', seed: 'gone'), language);
     }
-    // 42 cards and 9 combinations, a request without a card and one with unknown ids, in
-    // two languages.
+    // 42 cards and 9 combinations, a request without a card, one with unknown ids and one
+    // with a night sky, in two languages.
     if (Platform.environment['KRITZEL_UPDATE_REQUEST_GOLDENS'] == '1') {
       File(_goldens).writeAsStringSync(
           '${const JsonEncoder.withIndent('  ').convert(now)}\n');
       return;
     }
-    expect(goldens, hasLength(106));
+    expect(goldens, hasLength(108));
     expect(now.keys, unorderedEquals(goldens.keys));
     for (final MapEntry(:key, :value) in goldens.entries) {
       expect(now[key], value, reason: key);
     }
     // The hashes tell the cards apart: a request with a card differs from one without.
-    expect(goldens.values.toSet(), hasLength(104));
+    expect(goldens.values.toSet(), hasLength(106));
   });
 }

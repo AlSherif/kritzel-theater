@@ -132,7 +132,8 @@ PlayCommission commissionOf(StoryRequest request,
               '${setting == null || setting.isEmpty ? '' : ', $setting'}'
               '${screens.length > 1 ? ' (${screens.length} places in a row, '
                   'played in order)' : ''}.'
-              '${lights.isEmpty ? '' : ' Its lights: ${describeLights(lights)}.'}';
+              '${lights.isEmpty ? '' : ' Its lights: ${describeLights(lights)}.'}'
+              '${screens.any((p) => p.skyTime != null) ? ' $skyNightNote' : ''}';
         }(),
     ],
     wish: prompt.isEmpty ? null : prompt,

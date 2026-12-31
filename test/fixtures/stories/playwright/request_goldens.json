@@ -51,6 +51,7 @@
   "all/unbearablyBoring+narrated+misunderstoodMonster/de": "05b920dd748d85bce7a9ef6507a1fef928edb78106185322d0e86a01f591e925",
   "all/sarcastic+fairyTale+bigShow/de": "e4e6378d83d4e85845324196733ee574ec1263a1c9e7a7598e083ea472336196",
   "none/de": "a0587ad35316637c61b6c284ead1fe2eb1e9dfb3fbce2e93803318384c1a30f3",
+  "night-sky/de": "91d51c9bafdd4119b07a954495c2aad0a5e0c6f4f67872a7230a61338a4af9ca",
   "unknown/de": "a0587ad35316637c61b6c284ead1fe2eb1e9dfb3fbce2e93803318384c1a30f3",
   "tone/funny/en": "9a5c596d8c80536c4833b296975aa909f1dc0962ff89a873b809f6d60547ae42",
   "tone/exciting/en": "3c6f0543744b7bac5f9700827c6da8aaa64ddfb8be4656e5adb3e4b7d7abbc28",
@@ -104,5 +105,6 @@
   "all/unbearablyBoring+narrated+misunderstoodMonster/en": "b34e69444498a8edb1f601f23f975a19eb71ffadd8e81d4b1ef070f1714c3832",
   "all/sarcastic+fairyTale+bigShow/en": "b17553e88c5344c20071229f5e8cf0798cc42212d9230784eca503490fc3c195",
   "none/en": "c8aa14fed8a801c1780433b5e0533e6669ea0f6b7dedd300f25974112cca5854",
+  "night-sky/en": "16b0a8baf5b811136e8e31627dd47f6796224f7c1065688d043847d754db4f7a",
   "unknown/en": "c8aa14fed8a801c1780433b5e0533e6669ea0f6b7dedd300f25974112cca5854"
 }

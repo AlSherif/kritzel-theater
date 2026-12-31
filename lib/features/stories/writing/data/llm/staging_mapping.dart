@@ -422,12 +422,13 @@ SceneTransition sceneTransitionOf(DraftTransition? t, StagingReport report,
   };
 }
 
-/// A scene's look from [look]; [roleOf] names the role the light falls on, [isRole] says
+/// A scene's look from [look]; a look without a time takes [defaultTime] (what the place's
+/// drawn sky bodies suggest, owner 2026-12-31), else the day; [roleOf] names the role the light falls on, [isRole] says
 /// whether a word is one of the cast's roles (a `lightOn` that names none is a hint and left
 /// out: an unknown role would block the story).
 SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
     RoleId? Function(String) roleOf, StagingReport report,
-    {required bool Function(String) isRole}) {
+    {required bool Function(String) isRole, LookId? defaultTime}) {
   if (look == null) return SceneLook.plain;
   // Words without an axis: the request's looks say which one; an unknown first word is the
   // weather (kept; `unknownLookIds` names it for the repair round).
@@ -487,7 +488,7 @@ SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
   if (weather == null) report.need('a scene without a weather');
   return SceneLook(
     weather: weather ?? request.startLooks?.weather ?? LookIds.clear,
-    time: lookIdOf(timeWord, 'time', report) ?? LookIds.day,
+    time: lookIdOf(timeWord, 'time', report) ?? defaultTime ?? LookIds.day,
     nightStrength: _named(TimeStrength.values, look.timeStrength,
         TimeStrength.normal, 'time strength', report, AiWishKind.time),
     lightOn: switch (look.lightOn) {

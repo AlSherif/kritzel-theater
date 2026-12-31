@@ -21,8 +21,10 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart'
+    show commissionOf;
 import 'package:kritzel_theater/features/stories/writing/domain/story_request.dart'
-    show describeLights, lightKindWord;
+    show describeLights, lightKindWord, skyNightNote, skyTimeHint;
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'look_vocabulary_fixture.dart';
@@ -68,6 +70,90 @@ const _hoppel = RoleTarget(RoleId('hoppel'));
 const _mimi = RoleTarget(RoleId('mimi'));
 
 void main() {
+  group('a scene without a time takes its picture\'s sky (owner, 2026-12-31)',
+      () {
+    StoryRequest requestWith(List<String> kinds) =>
+        switch (buildStoryRequest(meadowBrief(),
+            deck: shippedCraftDeck,
+            language: 'de',
+            stageSets: [meadowSet()],
+            facts: meadowFacts,
+            looks: shippedLookChoices,
+            effects: shippedLookCatalog.writerEffects,
+            lights: {
+              screenRefOf(const StageSetId('set1'), const ScreenId('a')): [
+                for (final k in kinds) LightTags(k),
+              ],
+            })) {
+          StoryRequestReady(:final request) => request,
+          StoryRequestTooMuch() => throw StateError('too much'),
+        };
+    LookId timeOf(List<String> kinds, Object? look) {
+      final answer = answerOf('write_staged');
+      final scene = (answer['scenes']! as List).first as Map<String, Object?>;
+      if (look == null) {
+        scene.remove('look');
+      } else {
+        scene['look'] = look;
+      }
+      final (:script, mapped: _) =
+          mapWrittenStory(readStory(answer), requestWith(kinds));
+      expect(validateScript(script), isA<ValidScript>());
+      return script.scenes.first.look.time;
+    }
+
+    test('the hint: a moon or stars without a sun say night', () {
+      expect(skyTimeHint(const ['moon']), LookIds.night);
+      expect(skyTimeHint(const ['star', 'lamp']), LookIds.night);
+      expect(skyTimeHint(const ['moon', 'star']), LookIds.night);
+      expect(skyTimeHint(const ['sun']), isNull, reason: 'the day anyway');
+      expect(skyTimeHint(const ['sun', 'moon']), isNull, reason: 'both');
+      expect(skyTimeHint(const ['lamp', 'window']), isNull);
+      expect(skyTimeHint(const []), isNull);
+    });
+
+    test('a look without a time, and a scene without a look, play at night',
+        () {
+      expect(
+          timeOf(const ['moon', 'star'], 'sunny clouds.fluffy'), LookIds.night);
+      expect(timeOf(const ['moon'], null), LookIds.night);
+    });
+
+    test('the writer\'s time always wins; a sun, both or none give the day',
+        () {
+      expect(timeOf(const ['moon', 'star'], 'sunny day clouds.fluffy'),
+          LookIds.day);
+      expect(timeOf(const ['moon'], 'sunny sunset'), const LookId('sunset'));
+      expect(timeOf(const ['sun'], 'sunny clouds.fluffy'), LookIds.day);
+      expect(timeOf(const ['sun', 'moon'], 'sunny clouds.fluffy'), LookIds.day);
+      expect(timeOf(const ['lamp'], null), LookIds.day);
+    });
+
+    test('the request tells the writer, as a hint, only where it holds', () {
+      expect(requestWith(const ['moon']).inputText, contains(skyNightNote));
+      // The playwright reads it in plain words beside the place.
+      expect(
+          commissionOf(requestWith(const ['moon']), audience: 'child')
+              .places
+              .single,
+          endsWith(' Its lights: moon. $skyNightNote'));
+      expect(
+          commissionOf(requestWith(const ['sun', 'moon']), audience: 'child')
+              .places
+              .single,
+          endsWith(' Its lights: sun; moon.'));
+      for (final kinds in [
+        const ['sun'],
+        const ['sun', 'moon'],
+        const ['lamp'],
+        const <String>[],
+      ]) {
+        expect(requestWith(kinds).inputText, isNot(contains(skyNightNote)),
+            reason: '$kinds');
+      }
+    });
+  });
+
   test('a staged answer maps to a valid v5 script with every look and light',
       () {
     final request = stagedRequest();
