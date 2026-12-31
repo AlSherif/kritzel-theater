@@ -378,6 +378,10 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
                               child: Pressable(
                                 key: ValueKey('editorLine-$index'),
                                 label: '$speaker: ${line.line.text}',
+                                // A line with its own recording says so.
+                                hint: line.line.recording != null
+                                    ? l10n.editorRecorded
+                                    : null,
                                 onPressed: () => _openLine(line),
                                 child: shapes.surface(
                                   SurfaceKind.card,
@@ -403,13 +407,10 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
                                           ),
                                         ),
                                         if (line.line.recording != null)
-                                          Semantics(
-                                            label: l10n.editorRecorded,
-                                            child: DrawnIcon(KIcons.mic,
-                                                key: ValueKey(
-                                                    'editorLineRecorded-$index'),
-                                                size: 32),
-                                          ),
+                                          DrawnIcon(KIcons.mic,
+                                              key: ValueKey(
+                                                  'editorLineRecorded-$index'),
+                                              size: 32),
                                       ]),
                                     ),
                                   ),

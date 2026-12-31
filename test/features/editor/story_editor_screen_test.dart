@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/editor/editor.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show Pressable;
 
 import '../../support/fake_usage.dart';
 import '../../support/look_app.dart';
@@ -132,6 +133,9 @@ void main() {
         await tap(tester, 'editorLineDone');
         expect(key('editorLineRecorded-1'), findsOneWidget);
         expect(key('editorLineRecorded-0'), findsNothing);
+        // The screen reader hears which line has its own recording.
+        expect(tester.widget<Pressable>(key('editorLine-1')).hint, isNotNull);
+        expect(tester.widget<Pressable>(key('editorLine-0')).hint, isNull);
 
         await tap(tester, 'editorSave');
         expect(stories.saves, 1);
