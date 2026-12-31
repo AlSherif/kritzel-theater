@@ -3025,6 +3025,11 @@ Decided by the executing session under the batch pipeline (the owner's approvals
   - **Windows are scenery under the cut-out goal above:** the scan marks whole figures, so a house whose windows
     should glow one by one needs its windows as parts (follow-up in `TASKS.md`); a window drawn by itself (a room's)
     works today.
+  - **The owner's answers on the pictures (2026-12-31, verbatim: "a) okay b) sure c) thats okay for now d)
+    definetly"):** a window marked "optional" glows at night by itself; a house's windows become parts, planned with
+    picture zones and "details become parts"; a lit window by day stays barely visible on white paper for now (light
+    only brightens); the weather details' strengths (drizzle 0.3, downpour 0.9, light and heavy snow) are applied as
+    the step's strength in the next weather or effects change.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
   makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row
   of "Made together" can open the filtered tab ("makes sense - add the filter"); the size mark of

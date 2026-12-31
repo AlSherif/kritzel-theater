@@ -594,11 +594,13 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
   - [ ] **A house's windows as parts:** the scan marks whole figures as lights, so a house tagged `window` glows as
     one box, and the sample pack's houses carry glow words without a light kind (their windows don't glow at all);
     with "Details the scan sees become parts" (below) each drawn window becomes a part with the light kind `window`.
-    Plan it with the cut-out goal above.
+    Plan it with the cut-out goal above (owner, 2026-12-31: "sure": planned together with picture zones and "details
+    become parts").
   - [ ] **A detail's `strength` in `effects.json` is not applied** (found while building the window presets): the
     resolver puts it into the step's settings, where nothing reads it (`weather:rain:drizzle`, `downpour`,
-    `weather:snow:light`, `heavy`); the strength words (`faint`, `bright`) do work. Decide: apply it as the step's
-    strength, or drop it from the definitions.
+    `weather:snow:light`, `heavy`); the strength words (`faint`, `bright`) do work. The owner, 2026-12-31:
+    "definetly": apply it as the step's strength (a step's own strength word still wins), in the next weather or
+    effects change.
 - [ ] **Scenes made without the writer take the drawn sky's time** (follow-up of the sky bodies rule, owner
   2026-12-31): a scene added in the editor, or a story from the family's own lines, on a picture with a drawn moon or
   stars and no sun starts by day, since only the writer's mapping uses the hint (`skyTimeHint`); give those scenes
