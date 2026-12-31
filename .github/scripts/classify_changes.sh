@@ -7,8 +7,10 @@
 #   and fastlane/** (published texts outside the app, checked by `checks`; plan privacy-and-store-texts).
 # - `device=true` if a path needs the Android emulator tests on a pull request (owner, 2026-12-31), else
 #   `device=false`: native code (android/**, ios/**; the repository has no other native plugin code) and the
-#   shaders (shaders/**, compiled for and run only on the device's GPU), the device tests (integration_test/**,
-#   test_driver/**), CI (.github/workflows/**, .github/scripts/**) and the packages (pubspec.yaml, pubspec.lock).
+#   shaders (shaders/**, compiled for and run only on the device's GPU), the on-device models (the pinned asset
+#   lock files assets/*/*.lock.json and scripts/fetch_assets.py: the voices, the cut-out and the image check models run
+#   only on the device), the device tests (integration_test/**, test_driver/**), CI (.github/workflows/**,
+#   .github/scripts/**) and the packages (pubspec.yaml, pubspec.lock).
 #   Every such path is also code, so device=true implies code=true.
 # No files at all counts as code and device (when in doubt, test). Feed it `git diff --name-only --no-renames`, so a
 # file moved into docs/ also lists its old path. The PR label `device-tests`, workflow_dispatch and the nightly
@@ -20,7 +22,7 @@ while IFS= read -r path || [ -n "$path" ]; do
   [ -z "$path" ] && continue
   seen=1
   case "$path" in
-    android/*|ios/*|shaders/*|integration_test/*|test_driver/*|.github/workflows/*|.github/scripts/*|pubspec.yaml|pubspec.lock)
+    android/*|ios/*|shaders/*|assets/*/*.lock.json|scripts/fetch_assets.py|integration_test/*|test_driver/*|.github/workflows/*|.github/scripts/*|pubspec.yaml|pubspec.lock)
       code=true device=true ;;
     docs/*|services/*|website/*|fastlane/*|.github/ISSUE_TEMPLATE/*|.github/pull_request_template.md|cla/*|LICENSE) ;;
     */*) code=true ;;

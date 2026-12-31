@@ -3,7 +3,7 @@
 # The aggregate check `platform` (platform.yml, job `platform-result`). Passes when the `changes` job succeeded and
 # - docs-only (code=false): every platform job was skipped;
 # - code changed: android-build succeeded; android-test succeeded when the emulator tests were due (device=true), or
-#   was skipped when they were not (device=false: a pull request without native, device-test, CI or package changes
+#   was skipped when they were not (device=false: a pull request without device paths (classify_changes.sh)
 #   and without the label `device-tests`, or a push to main; owner, 2026-12-31); ios-test and ios-build succeeded on
 #   the nightly (schedule) run, or were skipped on any other event (owner, 2026-12-14: iOS runs on GitHub only at
 #   night).

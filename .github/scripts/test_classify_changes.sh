@@ -36,6 +36,11 @@ check 'code=true device=false'  'docs/index.md\nlib/app/shell.dart\n'
 check 'code=true device=true'   'android/app/build.gradle.kts\n'
 check 'code=true device=true'   'ios/Runner/AppDelegate.swift\n'
 check 'code=true device=true'   'shaders/stage_grade.frag\n'
+# The on-device models.
+check 'code=true device=true'   'assets/cut_out/cut_out.lock.json\n'
+check 'code=true device=true'   'assets/voices/voices.lock.json\nassets/image_check/image_check.lock.json\n'
+check 'code=true device=true'   'scripts/fetch_assets.py\n'
+check 'code=true device=false'  'assets/themes/looks.json\nassets/stories/playwright/cards.json\n'
 # The device tests.
 check 'code=true device=true'   'integration_test/app_test.dart\n'
 check 'code=true device=true'   'test_driver/integration_test.dart\n'

@@ -14,11 +14,11 @@
 # owner decisions 2026-12-08, 2026-12-14 and 2026-12-31, to spare the scarce macOS runners and the Android emulators):
 # - pull request, docs only: nothing; `platform` still passes;
 # - pull request, code: the Android APKs; the Android emulator tests (phone + tablet) only when the pull request
-#   changes native code, shaders, the device tests, CI or the packages (.github/scripts/classify_changes.sh,
-#   `device`) or carries the label `device-tests` (adding it starts a run with them; any added label starts a fresh
-#   run, which cancels the one in progress and classifies again); no iOS (owner, 2026-12-14: iOS runs on GitHub only
-#   at night; a change that needs an iOS check runs the integration tests locally on an iPhone and an iPad
-#   simulator and reports them in its pull request, see CLAUDE.md);
+#   changes native code, shaders, the on-device models, the device tests, CI or the packages
+#   (.github/scripts/classify_changes.sh, `device`) or carries the label `device-tests` (adding it starts a run with
+#   them; a run started by any other label cancels nothing and tests nothing); no iOS (owner, 2026-12-14: iOS runs
+#   on GitHub only at night; a change that needs an iOS check runs the integration tests locally on an iPhone and an
+#   iPad simulator and reports them in its pull request, see CLAUDE.md);
 # - push to main: the Android APKs only (they keep main's Gradle and native caches, which pull requests restore,
 #   fresh and catch a broken build at once); the emulator tests run in the nightly run;
 # - workflow_dispatch: the Android APKs and emulator tests, no iOS;
@@ -40,9 +40,11 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded PR runs only; every commit on main keeps its full result. A run started by adding a label other
+# than `device-tests` gets a group of its own, so it cancels nothing (e.g. Dependabot's `dependencies` label right
+# after `opened`, or a triage label in the middle of the emulator tests), and it runs nothing (job `changes`).
 concurrency:
-  group: platform-${{ github.ref }}
-  # Cancel superseded PR runs only; every commit on main keeps its full result.
+  group: platform-${{ github.ref }}${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && format('-label-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -51,11 +53,13 @@ env:
 
 jobs:
   # code=false only for a pull request whose changed files are all docs-only; device=true when the Android emulator
-  # tests are due: a pull request with native, shader, device-test, CI or package changes
+  # tests are due: a pull request with native, shader, model, device-test, CI or package changes
   # (.github/scripts/classify_changes.sh) or the label `device-tests`, workflow_dispatch and the nightly run. A push
   # to main tests code without the emulator tests. iOS runs on the nightly schedule only (see the header).
   changes:
     name: changes
+    # A run started by another label tests nothing: every job is skipped, and `platform` under another name (below).
+    if: github.event.action != 'labeled' || github.event.label.name == 'device-tests'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -675,11 +679,13 @@ jobs:
             echo "Artifact \`kritzel-theater-android-$FLAVOUR-debug\`: unzip, then install \`app-$FLAVOUR-debug.apk\` on a phone (allow unknown sources) or \`adb install app-$FLAVOUR-debug.apk\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The one required check of this workflow (rules in .github/scripts/platform_result.sh).
+  # The one required check of this workflow (rules in .github/scripts/platform_result.sh). In a run started by a label
+  # other than `device-tests` it is skipped under another name: a skipped job counts as passed for a required check,
+  # so under the name `platform` it would hide the result of the run that tested this commit.
   platform-result:
-    name: platform
+    name: ${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && 'platform (not run for this label)' || 'platform' }}
     needs: [changes, ios-test, android-test, ios-build, android-build]
-    if: always()
+    if: always() && (github.event.action != 'labeled' || github.event.label.name == 'device-tests')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
