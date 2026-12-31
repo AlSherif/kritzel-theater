@@ -60,6 +60,9 @@ void main() {
       await tester.pumpAndSettle();
 
       Future<void> openAiSettings() async {
+        // below the fold of a tablet held sideways: the hub scrolls
+        await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const ValueKey('settingsAi')));
         await tester.pumpAndSettle();
         await waitFor(tester, find.byKey(const ValueKey('aiAudience-little')),

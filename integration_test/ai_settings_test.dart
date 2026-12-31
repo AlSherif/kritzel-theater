@@ -106,6 +106,9 @@ void main() {
       // The parent gate: answer its question.
       await passParentGate(tester);
       await tester.pumpAndSettle();
+      // below the fold of a tablet held sideways: the hub scrolls
+      await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
       // The store build opens on Kritzel AI without an own key: choose the own account.
@@ -313,6 +316,9 @@ void main() {
       await tester.pumpAndSettle();
       await passParentGate(tester);
       await tester.pumpAndSettle();
+      // below the fold of a tablet held sideways: the hub scrolls
+      await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
 
@@ -333,6 +339,9 @@ void main() {
       // Open the screen again: a second typing into the same field gets the old text back
       // from Android's keyboard (`support/typing.dart`).
       await goBack(tester);
+      await tester.pumpAndSettle();
+      // below the fold of a tablet held sideways: the hub scrolls
+      await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();

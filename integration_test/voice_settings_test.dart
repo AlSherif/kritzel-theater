@@ -115,6 +115,10 @@ void main() {
     await tester
         .ensureVisible(find.byKey(const ValueKey('settingsSoundAndSpeech')));
     await tester.pumpAndSettle();
+    // below the fold of a tablet held sideways: the hub scrolls
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('settingsSoundAndSpeech')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('settingsSoundAndSpeech')));
     await waitFor('voice settings',
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
