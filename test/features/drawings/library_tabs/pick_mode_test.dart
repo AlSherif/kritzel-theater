@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../support/fake_usage.dart';
 import '../../../support/finding.dart';
+import '../../../support/real_io.dart';
 import 'library_tab_harness.dart';
 
 /// Pick mode on the Figures and the Pictures tab (plan library-filter-sort, Decision 6): a
@@ -34,6 +35,13 @@ void main() {
   Future<List<String>> tagsOf(WidgetTester tester, String name) async =>
       (await tester.runAsync(() => h.library.figure(h.figures[name]!.id)))!
           .tags;
+
+  /// Waits until the picked pictures are deleted: one after another, each with its row and its
+  /// files (real I/O), and nothing on screen says it is under way; then the bar goes (PR #297:
+  /// the second picture was still there when the library was read).
+  Future<void> picturesDeleted(WidgetTester tester) => pumpUntilRealIo(tester,
+      () => find.byKey(const ValueKey('imagesPickBar')).evaluate().isEmpty,
+      what: 'the picked pictures to be deleted and the bar to go');
 
   for (final (i, (size, label)) in librarySizes.indexed) {
     final locale = i.isEven ? 'en' : 'de';
@@ -242,6 +250,7 @@ void main() {
               .data,
           'Used in “Dragon trip” and “Meadow”.');
       await h.answerGate(tester);
+      await picturesDeleted(tester);
       expect(await tester.runAsync(h.library.drawings), isEmpty);
       expect(tester.takeException(), isNull);
     });
@@ -259,6 +268,7 @@ void main() {
     await h.tapKey(tester, 'pickBarAll');
     await h.tapKey(tester, 'imagesPickDelete');
     await h.answerGate(tester);
+    await picturesDeleted(tester);
     expect(await tester.runAsync(h.library.drawings), isEmpty);
     await h.settle(tester);
     // The grouping is kept for the app run; the empty tab still offers the scan.

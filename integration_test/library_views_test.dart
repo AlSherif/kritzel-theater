@@ -28,6 +28,8 @@ import '../test/fixtures/drawings/synthetic.dart';
 import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/tapping.dart';
+import 'support/typing.dart';
 
 /// The library's tabs, tags and views on a real device, in English and German: two drawings
 /// with figures (crayon demo art) are in the library; "Library" on the home opens it on
@@ -59,10 +61,7 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key) async {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
-    final finder = find.byKey(ValueKey(key)).first;
-    await bringIntoReach(tester, finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 
@@ -185,7 +184,7 @@ void main() {
 
       // The fox gets a tag in its sheet, the owl the same tag from the suggestions.
       await tapKey(tester, 'figure-${fox.id.value}');
-      await tester.enterText(find.byKey(const ValueKey('tagAddField')), tag);
+      await typeInto(tester, find.byKey(const ValueKey('tagAddField')), tag);
       await tapKey(tester, 'tagAddButton');
       await closeSheet(tester);
       await tapKey(tester, 'figure-${owl.id.value}');
@@ -234,7 +233,7 @@ void main() {
       // A stage set gets a tag on its page and shows under it.
       await tapKey(tester, 'libraryTab-stageSets');
       await tapKey(tester, 'stageSet-${meadow.id.value}');
-      await tester.enterText(find.byKey(const ValueKey('tagAddField')), summer);
+      await typeInto(tester, find.byKey(const ValueKey('tagAddField')), summer);
       await tapKey(tester, 'tagAddButton');
       await closeSheet(tester);
       expect((await stageSets.stageSet(meadow.id))!.tags, [summer]);

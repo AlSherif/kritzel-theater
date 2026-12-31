@@ -237,7 +237,9 @@ void main() {
             containsAll(['wind', 'clouds', 'rain', 'thunder']));
         expect(game.effects.playing,
             containsAll([EffectKind.wind, EffectKind.clouds, EffectKind.rain]));
-        if (!upright) await binding.takeScreenshot('effects2-storm');
+        if (!upright) {
+          await takeStageScreenshot(binding, tester, 'effects2-storm');
+        }
       });
 
       // 4. The storm ended by its category: nothing of the weather plays on.

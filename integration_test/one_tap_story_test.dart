@@ -42,6 +42,7 @@ import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// "One picture, one tap" on a device (plan one-tap-story) with the real OpenCV, the cut-out
 /// model the build carries and a fake AI (no key, no request leaves the device): the scan
@@ -105,9 +106,7 @@ void main() {
       }
     }
     await waitFor(tester, finder);
-    await tester.ensureVisible(finder.first);
-    await tester.pumpAndSettle();
-    await tester.tap(finder.hitTestable().first);
+    await tapWhenFree(tester, finder, what: key);
     if (settled) {
       await settle(tester);
     } else {
@@ -118,7 +117,8 @@ void main() {
   /// Closes the theater without waiting for its game loop to settle (it never does).
   Future<void> closeTheater(WidgetTester tester) async {
     await waitFor(tester, find.byKey(const ValueKey('close')));
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await settle(tester);
     expect(find.byType(TheaterScreen), findsNothing);
   }
@@ -300,7 +300,8 @@ void main() {
     }
     await binding.takeScreenshot('one-tap-progress-en');
     // The writing row's spinner never settles: tap without pumpAndSettle.
-    await tester.tap(find.byKey(const ValueKey('oneTapStop')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('oneTapStop')),
+        settles: false);
     await tester.pump();
     // A stopped run says so and leaves for "Made together" of its picture.
     await waitFor(tester, find.byKey(const ValueKey('oneTapEndNote')));

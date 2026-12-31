@@ -641,7 +641,9 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   file at run time ([plan](../plans/m4-single-device-tests-build-once.md)); an app restart after the selection (an
   Android activity recreated on a cold emulator) ends the attempt, which is retried in a new process. Every
   integration test starts the app through `integration_test/support/start_app.dart`, which applies `appOverrides()`,
-  so it runs the wired app (review E5; `test/architecture/integration_app_guard_test.dart`). Tests outside
+  so it runs the wired app (review E5; `test/architecture/integration_app_guard_test.dart`), taps with `tapWhenFree`
+  (`support/tapping.dart`) and types with `typeInto` (`support/typing.dart`), which wait out the platform's keyboard
+  and still fail for a button that is missing, covered or disabled. Tests outside
   `theater` observe the stage only through its `@visibleForTesting` `TheaterProbe`.
   Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/<part>/data`
   uses network APIs, including the login's loopback `HttpServer`), the no-logging guard (no `print`, `debugPrint` or

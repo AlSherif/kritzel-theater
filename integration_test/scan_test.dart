@@ -20,6 +20,7 @@ import 'fixtures/test_photos.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// The scan flow on a real device with the real OpenCV: a fake photo source hands over a
 /// synthetic photo and the made-up elephant photo; both are cropped (the first twice, after going back
@@ -74,14 +75,14 @@ void main() {
       ]);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('scanDrawing')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('scanDrawing')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('scanPickPhotos')));
       await settle(tester);
       expect(saying(l10n.scanStep(1, 2)), findsOneWidget);
       await takeScreenshot(tester, 'scan-corners-${locale.languageCode}');
 
-      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('scanSave')));
       await settle(tester);
       expect(saying(l10n.scanStep(2, 2)), findsOneWidget);
       // Back goes to the first photo (plan ai-review-fixes); saving it again replaces its
@@ -90,10 +91,10 @@ void main() {
       await goBack(tester);
       await settle(tester);
       expect(saying(l10n.scanStep(1, 2)), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('scanSave')));
       await settle(tester);
       expect(saying(l10n.scanStep(2, 2)), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('scanSave')));
       await settle(tester);
       expect(find.text(l10n.scanSaved(2)), findsOneWidget);
       expect(photos.every((photo) => photo.discarded), isTrue);
@@ -113,15 +114,17 @@ void main() {
       expect(
           find.byKey(const ValueKey('leaveUnreviewedDialog')), findsOneWidget);
       expect(saying(l10n.leaveUnreviewedTitle), findsWidgets);
-      await tester.tap(find.byKey(const ValueKey('leaveUnreviewedContinue')));
+      await tapWhenFree(
+          tester, find.byKey(const ValueKey('leaveUnreviewedContinue')));
       await tester.pumpAndSettle();
       expect(find.text(l10n.scanSaved(2)), findsOneWidget);
 
       // The review: on to picture 2, back to picture 1 (U17), back again asks, "Stop" leaves.
-      await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
+      await tapWhenFree(
+          tester, find.byKey(const ValueKey('scanReviewFigures')));
       await settle(tester);
       expect(saying(l10n.reviewStep(1, 2)), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('reviewSave')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('reviewSave')));
       await settle(tester);
       expect(saying(l10n.reviewStep(2, 2)), findsOneWidget);
       await goBack(tester);
@@ -131,12 +134,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(
           find.byKey(const ValueKey('leaveUnreviewedDialog')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('leaveUnreviewedStop')));
+      await tapWhenFree(
+          tester, find.byKey(const ValueKey('leaveUnreviewedStop')));
       await settle(tester);
       expect(find.byKey(const ValueKey('library')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('library')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('library')));
       await settle(tester);
-      await tester.tap(find.byKey(const ValueKey('libraryTab-images')));
+      await tapWhenFree(
+          tester, find.byKey(const ValueKey('libraryTab-images')));
       await settle(tester);
       expect(find.byKey(const ValueKey('libraryImages')), findsOneWidget);
       for (final drawing in saved) {

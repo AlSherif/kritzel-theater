@@ -31,6 +31,7 @@ import 'support/start_app.dart';
 import 'support/parent_gate.dart';
 import 'support/typing.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// The story store on a real device (plan story-store): two stories (German and English) are
 /// seeded through the store, with the fox of a drawing and a stage set's screen. The app runs in
@@ -62,10 +63,7 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key) async {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
-    final finder = find.byKey(ValueKey(key)).first;
-    await bringIntoReach(tester, finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 
@@ -199,12 +197,14 @@ void main() {
 
     // The German story plays with German voices in the English app.
     // The round button plays; the card opens the story's page.
-    await tester.tap(find.byKey(const ValueKey('playStoryButton-dragon')));
+    await tapWhenFree(
+        tester, find.byKey(const ValueKey('playStoryButton-dragon')));
     await waitFor(tester, find.byType(TheaterScreen));
     expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
         'de-DE');
     await waitFor(tester, find.byKey(const ValueKey('close')));
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await settle(tester);
     expect(find.byType(TheaterScreen), findsNothing);
 
@@ -254,7 +254,7 @@ void main() {
     await tapKey(tester, 'libraryTab-stageSets');
     await tapKey(tester, 'stageSet-${meadow.id.value}');
     await tapKey(tester, 'stageSetEdit');
-    await tester.tap(find.byKey(const ValueKey('stageSetFigure-0')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('stageSetFigure-0')));
     await settle(tester);
     await tapKey(tester, 'stageSetRemove');
     await tapKey(tester, 'stageSetSave');

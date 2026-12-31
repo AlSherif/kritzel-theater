@@ -28,6 +28,8 @@ import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/look_finders.dart';
 import 'support/start_app.dart';
+import 'support/tapping.dart';
+import 'support/typing.dart';
 
 /// The figure review on a real device with the real OpenCV (segmentation, GrabCut, sprites):
 /// (a) a synthetic sheet with a touching pair is scanned; the review shows the split, the two
@@ -120,10 +122,7 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
-    final finder = find.byKey(ValueKey(key));
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await tester.pumpAndSettle();
   }
 
@@ -176,24 +175,24 @@ void main() {
 
   /// Taps "Save": it saves at once, never asking about roles (plan default-roles).
   Future<void> tapSave(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('reviewSave')));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(Dialog), findsNothing, reason: 'no role check');
     await settle(tester);
   }
 
   Future<void> scanIntoReview(WidgetTester tester, {int turns = 0}) async {
-    await tester.tap(find.byKey(const ValueKey('scanDrawing')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('scanDrawing')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('scanPickPhotos')));
     await settle(tester);
     for (var i = 0; i < turns; i++) {
-      await tester.tap(find.byKey(const ValueKey('scanRotate')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('scanRotate')));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.byKey(const ValueKey('scanSave')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('scanSave')));
     await settle(tester);
-    await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('scanReviewFigures')));
     await settle(tester);
     expect(find.byType(FigureReviewScreen), findsOneWidget);
     expect(controllerOf(tester).phase, ReviewPhase.editing);
@@ -236,19 +235,11 @@ void main() {
       expect(find.byKey(const ValueKey('defaultRole-actor')), findsNothing);
       expect(find.byKey(const ValueKey('role-actor')), findsNothing);
       final opened = await openFigure(tester);
-      await tester.enterText(find.byKey(const ValueKey('figureName')), 'Pair');
-      await tester.pumpAndSettle();
+      await typeInto(tester, find.byKey(const ValueKey('figureName')), 'Pair');
       await hideKeyboard(tester);
       expect(controllerOf(tester).session!.figure(pair.key)!.name, 'Pair');
-      // The flip must show before saving: a tap during a late keyboard move misses (tablet
-      // emulator), so tap again while the panel doesn't show it yet.
-      for (var i = 0;
-          i < 3 &&
-              controllerOf(tester).session!.selectedFigure!.orientation !=
-                  FigureOrientation.sideLeft;
-          i++) {
-        await tapKey(tester, 'facing-left');
-      }
+      // The flip must show before saving.
+      await tapKey(tester, 'facing-left');
       expect(controllerOf(tester).session!.selectedFigure!.orientation,
           FigureOrientation.sideLeft);
       await takeScreenshot(tester, 'review-${locale.languageCode}');
@@ -282,16 +273,17 @@ void main() {
       // The scan ended on "What next?" (plan item-pages-and-links): done, back to the start.
       expect(find.byKey(const ValueKey('scanWhatNext')), findsOneWidget);
       await backToLibrary(tester);
-      await tester.ensureVisible(find.byKey(const ValueKey('library')));
-      await tester.tap(find.byKey(const ValueKey('library')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('library')));
       await settle(tester);
-      await tester.tap(find.byKey(const ValueKey('libraryTab-images')));
+      await tapWhenFree(
+          tester, find.byKey(const ValueKey('libraryTab-images')));
       await settle(tester);
-      await tester.tap(find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
+      await tapWhenFree(
+          tester, find.byKey(ValueKey('openDrawing-${drawing.id.value}')));
       await settle(tester);
       // The picture's page: "Edit cut-outs" is under "more".
       await openMoreFor(tester, 'drawingReview');
-      await tester.tap(find.byKey(const ValueKey('drawingReview')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('drawingReview')));
       await settle(tester);
       final reopened = controllerOf(tester).session!.figures;
       expect(reopened, hasLength(2));
@@ -473,8 +465,7 @@ void main() {
 
     await selectOnly(tester, dog()!);
     final opened = await openFigure(tester);
-    await tester.enterText(find.byKey(const ValueKey('figureName')), 'Dog');
-    await tester.pumpAndSettle();
+    await typeInto(tester, find.byKey(const ValueKey('figureName')), 'Dog');
     await hideKeyboard(tester);
     await closeFigure(tester, opened);
     final dogRole = dog()!.defaultRole;

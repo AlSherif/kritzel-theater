@@ -35,6 +35,7 @@ import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// "Story in one tap" from what the library already holds, on a device (plan
 /// one-tap-from-anywhere) with the real OpenCV, the cut-out model the build carries and a fake
@@ -98,9 +99,7 @@ void main() {
       }
     }
     await waitFor(tester, finder);
-    await bringIntoReach(tester, finder.first);
-    await waitFor(tester, finder.hitTestable());
-    await tester.tap(finder.hitTestable().first);
+    await tapWhenFree(tester, finder, what: key);
     if (settled) {
       await settle(tester);
     } else {

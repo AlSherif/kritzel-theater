@@ -306,7 +306,9 @@ void main() {
             : light.x > child.stageBounds.center.dx;
         expect(shadow.shadow.shear < 0, sunRight, reason: 'away from the sun');
         expect(game.shadows.passing.single.flap, isTrue, reason: 'a bird');
-        if (!upright) await binding.takeScreenshot('shadows-sunset');
+        if (!upright) {
+          await takeStageScreenshot(binding, tester, 'shadows-sunset');
+        }
       });
 
       // 4. The moonlit night: the cat's shadow looms before the cat comes in ...

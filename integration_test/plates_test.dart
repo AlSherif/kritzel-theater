@@ -22,6 +22,7 @@ import 'fixtures/test_photos.dart';
 import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/tapping.dart';
 
 /// Background plates and "Cut more from this image" on a real device with the real OpenCV: the
 /// owner's real cat photo is scanned and its figures saved; the drawing's automatic background
@@ -54,10 +55,7 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key) async {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
-    final finder = find.byKey(ValueKey(key));
-    await bringIntoReach(tester, finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await tester.pumpAndSettle();
   }
 
@@ -67,7 +65,7 @@ void main() {
 
   /// Taps "Save" (or "Add figures"): it saves at once (no role check, plan default-roles).
   Future<void> save(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey('reviewSave')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('reviewSave')));
     await settle(tester);
   }
 
@@ -110,14 +108,15 @@ void main() {
       // Scan (turned upright: the dog's up is the photo's left side, three quarter turns) and
       // save the found figures.
       await tapKey(tester, 'scanDrawing');
-      await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('scanPickPhotos')));
       await settle(tester);
       for (var i = 0; i < 3; i++) {
         await tapKey(tester, 'scanRotate');
       }
-      await tester.tap(find.byKey(const ValueKey('scanSave')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('scanSave')));
       await settle(tester);
-      await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
+      await tapWhenFree(
+          tester, find.byKey(const ValueKey('scanReviewFigures')));
       await settle(tester);
       expect(controllerOf(tester).phase, ReviewPhase.editing);
       await save(tester);
