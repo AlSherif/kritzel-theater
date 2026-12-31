@@ -512,8 +512,9 @@ day is probably night"; `skyTimeHint`, `StoryPlace.skyTime`): a place whose pict
 says night; a sun says day, which a scene has anyway; both, or neither, say nothing. The request tells the writer
 beside such a place's lights (`skyNightNote`, 74 characters, in the stager's request and the playwright's
 commission: "Drawn moon or stars: a night scene, unless the play wants another time."), and the answer's mapping
-(`sceneLookOf`'s `defaultTime`) gives a scene on that place the night only when its look names no time, or a new
-scene has no look; a time the writer names always holds. The place's default before this was the day in every
+(`sceneLookOf`'s `defaultTime`) gives a new scene on that place the night only when its look names no time and no `sunny` weather, or it has
+no look; a time the writer names always holds, a change round never turns an existing scene to night, and the
+playwright's note is decided over a stage set's places together. The place's default before this was the day in every
 case. Each figure lists its light and glow words (`FigureFacts.light`,
 `glow`, out of its tag list). The tone's start looks (`ToneLooks` on each tone card, `looks` in the card file: weather,
 time, mood look, variants; `moodLooks` for a mood without a tone; both the part `playwright`'s) go into the wish; for one own place and no prompt

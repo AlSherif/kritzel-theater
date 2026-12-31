@@ -54,19 +54,19 @@ String lightWordOf(LightSourceKind kind) => switch (kind) {
 ///
 /// Sunshine and night exclude each other (owner, 2026-12-31: "if we add sunshine to a scene we
 /// should hide moon and stars and vice versa"): while a step's light [claim]s the sky
-/// ([skyClaimOf]), sunshine hides the moon and the stars and a night light hides the sun,
-/// whatever the time. A claim only hides: it shows nothing the time hides. [asDrawn] still
-/// keeps everything.
+/// ([skyClaimOf]), sunshine shows the sun and hides the moon and the stars, and a night light
+/// shows the moon and the stars and hides the sun, whatever the time (sunshine without the sun
+/// that makes it would look odd). A room without a sky still shows none, and [asDrawn] keeps
+/// everything.
 bool skyBodyShown(String word, TimeLook? time,
     {bool asDrawn = false, SkyClaim? claim}) {
   if (asDrawn) return true;
-  switch ((claim, word)) {
-    case (SkyClaim.sunshine, 'moon' || 'star') || (SkyClaim.night, 'sun'):
-      return false;
-    default:
+  const bodies = {'sun', 'moon', 'star'};
+  if (time != null && !time.hasSky) return !bodies.contains(word);
+  if (claim != null && bodies.contains(word)) {
+    return (word == 'sun') == (claim == SkyClaim.sunshine);
   }
   if (time == null) return true;
-  if (!time.hasSky) return !const {'sun', 'moon', 'star'}.contains(word);
   return switch (word) {
     'sun' => time.sunUp,
     'moon' || 'star' => !time.fullDay,

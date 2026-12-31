@@ -569,25 +569,33 @@ The drawn lights and the lighting steps of format v5 (plan
   - **How it hides.** A layer, a canvas item and a cast figure fade by their opacity (1.2 s, at once under reduced
     motion). One painted on the plate hides under a cover of sky: `PlateSkyCover`
     (`lighting/presentation/plate_sky_cover.dart`), mounted by the backdrop view over its drawing and under
-    everything else, inside the grade, at the light's box widened by `skyCoverMargin`. Its picture is `skyPatch`
+    everything else (the drawn clouds too), inside the grade, at the light's box widened by `skyCoverMargin`
+    (the soft edge lies in the widening; at the drawing's edge the cover ends hard). A view reads its drawing's
+    pixels once for all its covers (`drawingPixels`), and a cover stands as the time has it the moment its picture
+    is there, without a fade at a scene's start. Its picture is `skyPatch`
     (`lighting/domain/sky_patch.dart`): the drawing's colours from a ring around the box, continued across it; a
     ring step far from the ring's median colour (a ray, a neighbouring drawing) takes the median. The lights set the
     cover's `hidden` as they set a layer's opacity, so it fades the same way, and the body's glow goes with it. The
     port `LitBackdrop.skyCovers` hands the covers to the lights. The plate itself is not painted again (ADR-0015's
     paint-out needs the cut-out's mask and makes a new stored plate; the cover needs only the light's box, works for
-    a whole drawing too and changes nothing stored). Its limits: what crosses the box (a cloud in front of the sun)
-    is covered with it, and strokes that reach far past the box stay. A box with no room around it gets no cover and
+    a whole drawing too and changes nothing stored). The trade-off: what crosses the box is covered with it (in the
+    boats sample the upper part of a wind swirl beside the sun; a cloud in front of a sun would be), and strokes
+    that reach far past the box stay. The better way, painting the body out of the plate from its mask and playing
+    its cut-out as a layer, is a follow-up in `TASKS.md` ("Paint a hidden sky body out of the plate"). A box with no room around it gets no cover and
     stays as drawn.
   - **`asDrawn` keeps all,** under any time and any added light.
   - **Sunshine and night exclude each other** (owner, 2026-12-31: "if we add sunshine to a scene we should hide moon
     and stars and vice versa"). While a light effect of the sun lasts (`light:sun` and its details, or a light whose
-    source is a drawn sun) the drawn moon and stars, the stars a step added and the night's own hide; while one of
-    the moon or the stars lasts (`light:moon`, `light:star` and their details, or a light on a drawn moon or star)
-    the drawn sun hides (`skyClaimOf`, `StageLights.claimSky`; the claim made last counts, it ends with its effect
-    and with the scene). A claim only hides: sunshine at night does not show a sun the night hides. A change of
-    time (a `LookStep`'s time, a `time:` state or a transition such as `transition:day-to-night`; "daylight" is the
-    time `day`) claims nothing: the new time hides what it does not show, by the lists above. Every other light
-    (lamp, candle, fire, window, torch, cool, magic, lightning, the plain `light`) claims nothing.
+    source is a drawn sun) the drawn sun shows, at night too, with the glow of its day, and the drawn moon and stars,
+    the stars a step added and the night's own hide. While one of the moon lasts (`light:moon` and its details, or a
+    light on a drawn moon or star) the drawn moon and stars show, by day too, and the drawn sun hides. `light:star`
+    and its details do the same, but only while the time shows stars: by day the effect shows none, so it takes no
+    sun away (at sunset it does). The rule is `skyBodyShown`'s `claim` (`skyClaimOf`, `StageLights.claimSky`); the
+    claim made last counts, and it ends with its effect and with the scene. Everything fades as with the time. A
+    room without a sky shows none whatever is added. A change of time (a `LookStep`'s time, a `time:` state or a
+    transition such as `transition:day-to-night`; "daylight" is the time `day`) claims nothing: the new time hides
+    what it does not show, by the lists above. Every other light (lamp, candle, fire, window, torch, cool, magic,
+    lightning, the plain `light`) claims nothing.
 - **No added sky, except small stars of light** (plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md),
   2026-12-26; amended by the owner 2026-12-30). The stage adds no sun, moon or clouds of its own (the corner sky
   went): only drawn ones show, hide and glow by the time. A night whose picture shows no drawn stars gets a few faint

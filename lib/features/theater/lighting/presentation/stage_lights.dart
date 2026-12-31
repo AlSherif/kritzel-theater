@@ -52,6 +52,9 @@ class _Source {
   /// opacity does.
   final PlateSkyCover? cover;
 
+  /// Whether the lights have set [cover] once.
+  bool coverSet = false;
+
   /// How far it shows now (0..1): a layer's or canvas item's opacity, a painted sky body's cover;
   /// anything else painted on the drawing always shows.
   double get shown => item?.opacity ?? (1 - (cover?.hidden ?? 0));
@@ -495,7 +498,7 @@ class StageLights extends PositionComponent {
       LightWordKind.rainbow => rainbowGlow,
       LightWordKind.source => s.light.colour == 'changing'
           ? _magicOf('changing', LightStrength.normal)
-          : _coloured(stageGlow(s.kind, _look), s.light.colour),
+          : _coloured(_defaultGlow(s.kind, s.light.kind), s.light.colour),
     };
   }
 
@@ -633,8 +636,35 @@ class StageLights extends PositionComponent {
   /// Whether a sky body of the light word [word] shows now: by the time, the scene's
   /// `skyBodies` and the lights the steps added ([claimSky]).
   bool _shows(String word) => skyBodyShown(word, _look.timeLook,
-      asDrawn: _scene.skyBodies == SkyBodies.asDrawn,
-      claim: _skyClaims.values.lastOrNull);
+      asDrawn: _scene.skyBodies == SkyBodies.asDrawn, claim: _skyClaim);
+
+  /// The sky claim that counts now: the one made last, leaving out the stars' while the time
+  /// shows no stars (`light:star` shows none by day, so it takes no sun away either).
+  SkyClaim? get _skyClaim {
+    final stars = skyBodyShown('star', _look.timeLook);
+    for (final c in _skyClaims.values.toList().reversed) {
+      if (!c.whileStars || stars) return c.claim;
+    }
+    return null;
+  }
+
+  /// Whether an added light alone shows a sky body of [word] now (the time would hide it):
+  /// it glows as at its own time of day.
+  bool _broughtOut(String word) =>
+      _isSkyBody(word) &&
+      _scene.skyBodies != SkyBodies.asDrawn &&
+      _shows(word) &&
+      !skyBodyShown(word, _look.timeLook);
+
+  /// The default glow of a light source of [kind] with the light word [word]: the look's
+  /// ([stageGlow]); a sky body an added light brought out glows as by its day or its night.
+  GlowLook _defaultGlow(LightSourceKind kind, String word) => _broughtOut(word)
+      ? scaledGlow(
+          glowFor(kind,
+              mood: _look.motion,
+              time: kind == LightSourceKind.sun ? SkyTime.day : SkyTime.night),
+          _look.glow)
+      : stageGlow(kind, _look);
 
   static bool _isSkyBody(String word) =>
       lightWordKind(word) == LightWordKind.source &&
@@ -644,14 +674,16 @@ class StageLights extends PositionComponent {
         LightSourceKind.star,
       }.contains(lightKindOf(word));
 
-  final _skyClaims = <String, SkyClaim>{};
+  final _skyClaims = <String, ({SkyClaim claim, bool whileStars})>{};
 
   /// The light effect [key] claims the sky until [endSkyClaim] (owner, 2026-12-31: sunshine
-  /// hides the moon and the stars, a night light the sun); the claim made last counts.
-  void claimSky(String key, SkyClaim claim) {
+  /// shows the sun and hides the moon and the stars, a night light the other way round); the
+  /// claim made last counts. With [whileStars] (the stars' effect) it counts only while the
+  /// time shows stars.
+  void claimSky(String key, SkyClaim claim, {bool whileStars = false}) {
     _skyClaims
       ..remove(key)
-      ..[key] = claim;
+      ..[key] = (claim: claim, whileStars: whileStars);
     _dirty = true;
   }
 
@@ -672,8 +704,13 @@ class StageLights extends PositionComponent {
     for (final s in _sources) {
       // A sun, moon or star painted on the drawing hides under its cover of sky (owner,
       // 2026-12-31: "the sun should not be visible at night even a drawn one").
+      // Its patch is read after the view is built: the first time it is there, it stands as
+      // the time has it at once, as a layer does at a scene's start (code review).
       if (s.cover case final cover? when cover.ready) {
-        cover.hidden = 1 - _toward(1 - cover.hidden, _target(s.light.kind), dt);
+        final target = _target(s.light.kind);
+        cover.hidden =
+            s.coverSet ? 1 - _toward(1 - cover.hidden, target, dt) : 1 - target;
+        s.coverSet = true;
       }
       final item = s.item;
       if (item == null) continue;
@@ -716,7 +753,8 @@ class StageLights extends PositionComponent {
                     magic: _magicOf('changing', LightStrength.normal)
                   )
                 : (
-                    source: _coloured(stageGlow(lightKindOf(words.kind), _look),
+                    source: _coloured(
+                        _defaultGlow(lightKindOf(words.kind), words.kind),
                         words.colour),
                     magic: null
                   ),

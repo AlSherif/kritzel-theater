@@ -624,7 +624,8 @@ Scene _mapScene(
       : null;
   final writtenLook = sceneLookOf(draft.look, request, idOf, report,
       isRole: (who) => castFigure.containsKey(roleIdOf(who)),
-      defaultTime: place?.skyTime);
+      // Only a new scene: a change round never turns a scene to night by itself.
+      defaultTime: old == null ? place?.skyTime : null);
   final look = switch (foldedTime) {
     // A new scene without a look plays at the time its picture's sky suggests.
     null when identical(writtenLook, SceneLook.plain) && old == null => switch (

@@ -1676,8 +1676,8 @@ void main() {
       expect(source(game, 'moon', 1), (shown: 0.0, glows: false));
       expect(source(game, 'star'), (shown: 0.0, glows: false));
       expect(game.figures[fox]!.light.visibility, 0);
-      // The sun itself stays as the time has it: the claim only hides.
-      expect(source(game, 'sun').shown, 0);
+      // The sunshine brings the drawn sun out, with its glow.
+      expect(source(game, 'sun'), (shown: 1.0, glows: true));
       await game.effect(const StageEffectEnd(category: 'light'));
       await advance(game, const Duration(seconds: 3));
       expect(source(game, 'moon', 0).shown, 1);
@@ -1701,29 +1701,69 @@ void main() {
       expect(game.lights.starLights?.sky.count, 80);
     });
 
-    test('moonlight or stars a step adds by day hide the drawn sun', () async {
-      for (final id in ['light:moon', 'light:star']) {
-        final scenes = [lightScene('day', SceneLook())];
-        final game = await stage(scenes, sources: [
-          ...screenLights,
-          PlateLight(const SpriteBox(0.7, 0.4, 0.8, 0.5), LightWords('sun')),
-        ]);
+    test(
+        'moonlight a step adds by day hides the drawn sun and brings the drawn '
+        'moon out', () async {
+      final scenes = [lightScene('day', SceneLook())];
+      final game = await stage(scenes, sources: [
+        ...screenLights,
+        PlateLight(const SpriteBox(0.7, 0.4, 0.8, 0.5), LightWords('sun')),
+      ]);
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'sun', 0).shown, 1);
+      expect(source(game, 'moon').shown, 0);
+      game.effect(StageEffectStep(const EffectId('light:moon'))).ignore();
+      await advance(game, const Duration(milliseconds: 300));
+      expect(source(game, 'sun', 0).shown, inExclusiveRange(0, 1));
+      expect(source(game, 'moon').shown, inExclusiveRange(0, 1));
+      await advance(game, const Duration(seconds: 3));
+      expect(source(game, 'sun', 0), (shown: 0.0, glows: false));
+      expect(source(game, 'sun', 1), (shown: 0.0, glows: false));
+      expect(source(game, 'moon'), (shown: 1.0, glows: true));
+      await game.effect(const StageEffectEnd(category: 'light'));
+      await advance(game, const Duration(seconds: 3));
+      expect(source(game, 'sun', 0).shown, 1);
+      expect(source(game, 'sun', 1).shown, 1);
+      expect(source(game, 'moon').shown, 0);
+    });
+
+    test(
+        'stars a step adds take the sun away only while the time shows stars: '
+        'at sunset, not by day', () async {
+      Future<double> sunWith(String time) async {
+        final scenes = [lightScene(time, SceneLook(time: LookId(time)))];
+        final game = await stage(scenes);
         await play(game, 0, scenes[0]);
-        expect(source(game, 'sun', 0).shown, 1, reason: id);
-        game.effect(StageEffectStep(EffectId(id))).ignore();
-        await advance(game, const Duration(milliseconds: 300));
-        expect(source(game, 'sun', 0).shown, inExclusiveRange(0, 1),
-            reason: id);
+        expect(source(game, 'sun').shown, 1, reason: time);
+        game.effect(StageEffectStep(const EffectId('light:star'))).ignore();
         await advance(game, const Duration(seconds: 3));
-        expect(source(game, 'sun', 0), (shown: 0.0, glows: false), reason: id);
-        expect(source(game, 'sun', 1), (shown: 0.0, glows: false), reason: id);
-        // The moon stays hidden by the day: the claim shows nothing.
-        expect(source(game, 'moon').shown, 0, reason: id);
-        await game.effect(const StageEffectEnd(category: 'light'));
-        await advance(game, const Duration(seconds: 3));
-        expect(source(game, 'sun', 0).shown, 1, reason: id);
-        expect(source(game, 'sun', 1).shown, 1, reason: id);
+        return source(game, 'sun').shown;
       }
+
+      expect(await sunWith('day'), 1, reason: 'no stars by day, the sun stays');
+      expect(await sunWith('sunset'), 0);
+    });
+
+    test(
+        'a night scene\'s painted sun stands hidden as soon as its cover is '
+        'there, without a fade; the cover lies under the drawn clouds',
+        () async {
+      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+      final game = await stage(scenes, sources: [
+        PlateLight(const SpriteBox(0.7, 0.05, 0.9, 0.25), LightWords('sun')),
+      ], clouds: const [
+        PlateCloud(SpriteBox(0.6, 0.02, 0.8, 0.14))
+      ]);
+      await game.beginScene(0, scenes[0]);
+      final view = game.views.single;
+      final cover = view.skyCovers.single.cover;
+      for (var i = 0; i < 200 && !cover.ready; i++) {
+        await advance(game, const Duration(milliseconds: 16));
+      }
+      expect(cover.ready, isTrue);
+      await advance(game, const Duration(milliseconds: 16));
+      expect(cover.hidden, 1);
+      expect(cover.priority, lessThan(view.drawnClouds!.priority));
     });
 
     test(

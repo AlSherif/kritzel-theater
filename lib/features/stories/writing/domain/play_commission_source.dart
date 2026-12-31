@@ -133,7 +133,10 @@ PlayCommission commissionOf(StoryRequest request,
               '${screens.length > 1 ? ' (${screens.length} places in a row, '
                   'played in order)' : ''}.'
               '${lights.isEmpty ? '' : ' Its lights: ${describeLights(lights)}.'}'
-              '${screens.any((p) => p.skyTime != null) ? ' $skyNightNote' : ''}';
+              // The lights of all its places are told together, so the hint is theirs together.
+              '${skyTimeHint([
+                        for (final l in lights) l.kind
+                      ]) == null ? '' : ' $skyNightNote'}';
         }(),
     ],
     wish: prompt.isEmpty ? null : prompt,

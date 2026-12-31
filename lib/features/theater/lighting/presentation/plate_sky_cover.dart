@@ -14,23 +14,36 @@ import '../domain/sky_patch.dart';
 /// mounts it over its drawing, inside the grade, so the night tints it like the paper beside
 /// it.
 ///
-/// [image] is the drawing and [source] the body's box in its pixels (already widened by
+/// [image] is the drawing, `pixels` its pixels ([drawingPixels]) and [source] the body's box in its pixels (already widened by
 /// [skyCoverMargin]); the component stands at that box in the view's units. The widening holds
 /// the cover's soft edge, so the box itself is covered whole. A box whose patch
 /// can't be made ([ready] stays false: no room around it, or the pixels can't be read) covers
 /// nothing, and the sun stays as drawn.
+/// The pixels of [image] as straight RGBA, read once however many covers ask (a drawing with
+/// a dozen painted stars is read back once, not a dozen times; code review).
+Future<ByteData?> Function() drawingPixels(ui.Image image) {
+  Future<ByteData?>? read;
+  return () =>
+      read ??= image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+}
+
 class PlateSkyCover extends PositionComponent {
   PlateSkyCover({
     required ui.Image image,
+    required Future<ByteData?> Function() pixels,
     required ui.Rect source,
     this.atEdge = (left: false, top: false, right: false, bottom: false),
     required super.position,
     required super.size,
     super.priority,
   })  : _image = image,
+        _pixels = pixels,
         _source = source;
 
   final ui.Image _image;
+
+  /// The drawing's pixels, read once for all the covers of a view ([drawingPixels]).
+  Future<ByteData?> Function()? _pixels;
   final ui.Rect _source;
   ui.Image? _patch;
 
@@ -47,8 +60,8 @@ class PlateSkyCover extends PositionComponent {
   @override
   Future<void> onLoad() async {
     try {
-      final data =
-          await _image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+      final data = await _pixels?.call();
+      _pixels = null;
       if (data == null) return;
       final pixels = skyPatch(
         data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),

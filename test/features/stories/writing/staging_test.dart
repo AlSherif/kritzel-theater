@@ -115,7 +115,7 @@ void main() {
     test('a look without a time, and a scene without a look, play at night',
         () {
       expect(
-          timeOf(const ['moon', 'star'], 'sunny clouds.fluffy'), LookIds.night);
+          timeOf(const ['moon', 'star'], 'clear clouds.fluffy'), LookIds.night);
       expect(timeOf(const ['moon'], null), LookIds.night);
     });
 
@@ -127,6 +127,26 @@ void main() {
       expect(timeOf(const ['sun'], 'sunny clouds.fluffy'), LookIds.day);
       expect(timeOf(const ['sun', 'moon'], 'sunny clouds.fluffy'), LookIds.day);
       expect(timeOf(const ['lamp'], null), LookIds.day);
+      // Sunshine and night exclude each other: a sunny scene is a day.
+      expect(
+          timeOf(const ['moon', 'star'], 'sunny clouds.fluffy'), LookIds.day);
+    });
+
+    test('a change round never turns a scene to night by itself', () {
+      final request = requestWith(const ['moon']);
+      final answer = answerOf('write_staged');
+      final scene = (answer['scenes']! as List).first as Map<String, Object?>;
+      scene['look'] = 'rainy day';
+      final (:script, mapped: _) = mapWrittenStory(readStory(answer), request);
+      expect(script.scenes.first.look.time, LookIds.day);
+      // The change round's answer drops the time.
+      final again = jsonDecode(jsonEncode(scriptAsAnswer(script, request)))
+          as Map<String, Object?>;
+      ((again['scenes']! as List).first as Map<String, Object?>)['look'] =
+          'rainy';
+      final changed = mapChangedStory(readStory(again), request, script);
+      expect(changed.script.scenes.first.id, script.scenes.first.id);
+      expect(changed.script.scenes.first.look.time, LookIds.day);
     });
 
     test('the request tells the writer, as a hint, only where it holds', () {
@@ -142,6 +162,25 @@ void main() {
               .places
               .single,
           endsWith(' Its lights: sun; moon.'));
+      // A stage set's places are told together: a sun on one of them, and no note.
+      final two = switch (buildStoryRequest(meadowBrief(),
+          deck: shippedCraftDeck,
+          language: 'de',
+          stageSets: [meadowSet()],
+          facts: meadowFacts,
+          lights: {
+            screenRefOf(const StageSetId('set1'), const ScreenId('a')): [
+              LightTags('sun'),
+            ],
+            screenRefOf(const StageSetId('set1'), const ScreenId('b')): [
+              LightTags('moon'),
+            ],
+          })) {
+        StoryRequestReady(:final request) => request,
+        StoryRequestTooMuch() => throw StateError('too much'),
+      };
+      expect(commissionOf(two, audience: 'child').places.single,
+          isNot(contains(skyNightNote)));
       for (final kinds in [
         const ['sun'],
         const ['sun', 'moon'],

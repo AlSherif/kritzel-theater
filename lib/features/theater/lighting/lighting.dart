@@ -26,7 +26,7 @@ export 'presentation/lighting_steps.dart' show LightingSteps;
 export 'presentation/lit_backdrop.dart' show LitBackdrop;
 export 'presentation/lit_sprite.dart' show LitSprite;
 export 'domain/sky_patch.dart' show skyCoverMargin;
-export 'presentation/plate_sky_cover.dart' show PlateSkyCover;
+export 'presentation/plate_sky_cover.dart' show PlateSkyCover, drawingPixels;
 export 'presentation/scene_look_layer.dart' show SceneLookLayer;
 export 'presentation/sprite_light.dart' show SpriteArt, SpriteLight;
 export 'presentation/stage_lighting.dart' show StageLighting;

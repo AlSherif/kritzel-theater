@@ -416,7 +416,7 @@ final class StageEffectPlayer {
                   catalog.lightSource(sourceWordOf(plan.preset)))
               : null,
         ));
-    lighting.lights.claimSky(key, SkyClaim.night);
+    lighting.lights.claimSky(key, SkyClaim.night, whileStars: true);
     return () {
       lighting.lights.endStars(key);
       lighting.lights.endSkyClaim(key);

@@ -18,6 +18,7 @@ import '../../lighting/lighting.dart'
         LitBackdrop,
         PlateCloud,
         PlateSkyCover,
+        drawingPixels,
         StageCloud,
         skyCoverMargin;
 import '../domain/sprite_turn.dart';
@@ -113,8 +114,10 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
           add(drawnClouds!);
         }
         // A sun, moon or star painted on the drawing gets a cover of sky for the times that
-        // hide it (owner, 2026-12-31), over the drawing and under everything else.
+        // hide it (owner, 2026-12-31), over the drawing (added after it, at its priority) and
+        // under everything else, the drawn clouds included.
         if (sprite != null && drawingRect != null) {
+          final pixels = drawingPixels(sprite.image);
           for (final box in skyBodies) {
             final wide = SpriteBox(
               math.max(0, box.left - box.width * skyCoverMargin),
@@ -126,6 +129,7 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
             final from = sprite.srcPosition, of = sprite.srcSize;
             final cover = PlateSkyCover(
               image: sprite.image,
+              pixels: pixels,
               source: Rect.fromLTRB(
                 from.x + (at.left - area.left) / area.width * of.x,
                 from.y + (at.top - area.top) / area.height * of.y,
@@ -140,7 +144,7 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
               ),
               position: Vector2(at.left, at.top),
               size: Vector2(at.width, at.height),
-              priority: 0,
+              priority: -1,
             );
             skyCovers.add((box: box, cover: cover));
             add(cover);

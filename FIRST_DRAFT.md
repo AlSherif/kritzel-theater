@@ -2983,10 +2983,15 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     scene has anyway. The writer is told beside the place ("Drawn moon or stars: a night scene, unless the play
     wants another time.") and may set any time: creativity is king.
   - **Sunshine and night exclude each other.** While a step's sunshine lasts (`light:sun`, a light on a drawn sun),
-    the drawn moon and stars and every added star hide; while moonlight or stars a step added last (`light:moon`,
-    `light:star`, a light on a drawn moon or star), the drawn sun hides. Both fade; "as drawn" keeps the drawing. A
-    change of time (also "daylight", which is the time `day`) hides by the time's own rule. The added light only
-    hides: sunshine at night does not bring a drawn sun out that the night hides.
+    the drawn sun shows, at night too, with its glow ("sunshine without the sun that makes it would look odd"), and
+    the drawn moon and stars and every added star hide; while a step's moonlight lasts (`light:moon`, a light on a
+    drawn moon or star), the drawn moon and stars show, by day too, and the drawn sun hides. Stars a step adds
+    (`light:star`) do the same only while the time shows stars: by day they show nothing and take no sun away.
+    Everything fades; "as drawn" keeps the drawing. A change of time (also "daylight", which is the time `day`)
+    hides by the time's own rule.
+  - **Still open, as follow-ups in `TASKS.md`:** scenes made without the writer (the editor's "Add scene", a story
+    from the family's own lines) do not take the drawn sky's time yet; and the cover of a painted body also covers
+    what crosses its box (in the boats sample a part of a wind swirl beside the sun).
   - **Stars use the freed sky:** where a hidden sun was painted, stars may stand.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
   makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row

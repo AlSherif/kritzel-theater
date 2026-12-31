@@ -488,7 +488,11 @@ SceneLook sceneLookOf(DraftLook? look, StoryRequest request,
   if (weather == null) report.need('a scene without a weather');
   return SceneLook(
     weather: weather ?? request.startLooks?.weather ?? LookIds.clear,
-    time: lookIdOf(timeWord, 'time', report) ?? defaultTime ?? LookIds.day,
+    // The picture's night holds only where the look says no time and no sunshine: a `sunny`
+    // scene is a day (sunshine and night exclude each other).
+    time: lookIdOf(timeWord, 'time', report) ??
+        (weather?.id == 'sunny' ? null : defaultTime) ??
+        LookIds.day,
     nightStrength: _named(TimeStrength.values, look.timeStrength,
         TimeStrength.normal, 'time strength', report, AiWishKind.time),
     lightOn: switch (look.lightOn) {
