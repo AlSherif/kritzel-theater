@@ -302,7 +302,14 @@ void main() {
           await tester.pump();
           final rect = tester.getRect(button);
           expect(rect.shortestSide, greaterThanOrEqualTo(48), reason: key);
-          expect(stage.contains(rect.center), isTrue, reason: key);
+          // Held upright the black under the stage takes them, so the last picture stays
+          // free; held sideways they stand over the covered stage.
+          if (size.height > size.width) {
+            expect(rect.top, greaterThanOrEqualTo(stage.bottom), reason: key);
+            expect(rect.bottom, lessThanOrEqualTo(size.height), reason: key);
+          } else {
+            expect(stage.contains(rect.center), isTrue, reason: key);
+          }
           await tester.tap(button);
           await tester.pump();
         }

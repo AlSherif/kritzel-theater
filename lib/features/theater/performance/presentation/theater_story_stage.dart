@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/audio/audio.dart'
     show AudioPlayback, VoiceSource;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show themedRoute;
 import 'package:material_ui/material_ui.dart';
 
 import 'show_choice.dart';
@@ -49,8 +50,7 @@ final class TheaterStoryStage implements StoryStage {
 
   @override
   Future<void> tryOnStage(BuildContext context, {StageSetId? stageSet}) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => TryOnStageScreen(
-              choice: stageSet == null ? null : StageSetShow(stageSet),
-              voice: voice)));
+      Navigator.of(context).push(themedRoute<void>((_) => TryOnStageScreen(
+          choice: stageSet == null ? null : StageSetShow(stageSet),
+          voice: voice)));
 }

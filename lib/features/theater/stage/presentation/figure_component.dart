@@ -223,19 +223,13 @@ class FigureComponent extends PositionComponent implements LitSprite {
   /// The head point in stage units: the top centre of the figure's current bounds (for the speech
   /// bubble's tail).
   Vector2 get headPoint {
-    final corners = [
-      for (final corner in [
-        Vector2.zero(),
-        Vector2(artSize.x, 0),
-        Vector2(0, artSize.y),
-        artSize,
-      ])
-        _art.absolutePositionOf(corner),
-    ];
-    final xs = corners.map((c) => c.x);
-    final top = corners.map((c) => c.y).reduce(math.min);
-    return Vector2((xs.reduce(math.min) + xs.reduce(math.max)) / 2, top);
+    final bounds = stageBounds;
+    return Vector2(bounds.center.dx, bounds.top);
   }
+
+  /// The middle of the mouth in stage units (where a speech bubble's tail aims); null for a
+  /// figure without one.
+  Vector2? get mouthPoint => _mouth?.absoluteCenter;
 
   /// Whether the sprite has a mouth that opens and closes while the figure talks.
   bool get hasMouth => _mouth != null;

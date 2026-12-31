@@ -11,6 +11,7 @@ import '../features/stories/stories.dart'
         StoryStage,
         lookVocabularyOverridesFrom,
         storyStageOverrides;
+import 'stage_dress.dart';
 import '../features/theater/theater.dart'
     show
         StageSound,
@@ -30,12 +31,14 @@ import '../features/theater/theater.dart'
 /// `ai_access`, read when the show opens, with the id as it is stored, so the stage gives an id
 /// it doesn't know its soft answer; a setting that can't be read (`AudienceRules.unread`, an id
 /// no version knows, or a failed read) plays soft, too. And it fills the stage's sound port
-/// ([stageSoundOverrides]).
+/// ([stageSoundOverrides]) and its dress port with the family's look ([stageDressOverrides],
+/// ADR-0043).
 /// Part of `appOverrides()`.
 List<Override> stageOverrides({StoryStage stage = const TheaterStoryStage()}) =>
     [
       ...storyStageOverrides(stage),
       ...stageSoundOverrides(),
+      ...stageDressOverrides(),
       ...lookVocabularyOverridesFrom(TheaterLookVocabulary.of),
       showAudienceProvider.overrideWith((ref) => () async {
             try {

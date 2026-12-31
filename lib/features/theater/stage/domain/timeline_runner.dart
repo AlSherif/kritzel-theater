@@ -217,8 +217,15 @@ class TimelineRunner {
       RoleSpeaker(:final role) => (_cast[role]?.name ?? role.value, role),
     };
     final line = _line(speaker, text);
-    _stage.showCaption(Caption(speakerName: name, text: text, role: role));
-    if (recording != null && await _playClip(recording)) {
+    // A recording is looked up first: the caption knows how long the line plays, so a long
+    // line's pages share that time (plan design-settings-theater, Decision 8).
+    final clip = recording == null ? null : await _clipOf(recording);
+    _stage.showCaption(Caption(
+        speakerName: name,
+        text: text,
+        role: role,
+        length: clip?.playedLength ?? lineLength(text, line.shape.speed)));
+    if (clip != null && await _playClip(clip)) {
       _checkCancelled();
       _stage.clearCaption();
       return;
@@ -241,11 +248,11 @@ class TimelineRunner {
     _stage.clearCaption();
   }
 
-  /// Plays the clip of [recording]; false when there is none or it can't play (the voice speaks
-  /// the line then). Throws [_Cancelled] when the show was cancelled meanwhile.
-  Future<bool> _playClip(ClipRef recording) async {
-    final clips = _clips, playback = _playback;
-    if (clips == null || playback == null) return false;
+  /// The clip of [recording]; null when there is none or no player (the voice speaks the line
+  /// then). Throws [_Cancelled] when the show was cancelled meanwhile.
+  Future<Clip?> _clipOf(ClipRef recording) async {
+    final clips = _clips;
+    if (clips == null || _playback == null) return null;
     Clip? clip;
     try {
       clip = await clips.clip(recording);
@@ -253,7 +260,14 @@ class TimelineRunner {
       clip = null;
     }
     _checkCancelled();
-    if (clip == null) return false;
+    return clip;
+  }
+
+  /// Plays [clip]; false when it can't play (the voice speaks the line then). Throws
+  /// [_Cancelled] when the show was cancelled meanwhile.
+  Future<bool> _playClip(Clip clip) async {
+    final playback = _playback;
+    if (playback == null) return false;
     try {
       var played = false;
       final playing = playback.play(clip).then((_) => played = true);

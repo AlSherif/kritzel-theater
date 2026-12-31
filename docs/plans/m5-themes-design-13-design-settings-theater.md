@@ -286,6 +286,35 @@ format change, no new dependency, no AI spend. VCS writes as the batch pipeline 
   through ports; the stage entry's compile closure is guarded), ADR-0041, PR #303 (device tests on a PR only when
   needed) and the stars and drawn sky bodies (PR #299); the plan is adapted to them, each adjustment below. No story
   format is touched, no new dependency, no new sound, 0 USD.
+- 2026-12-31, T4a to T4d (captions and speech bubbles) and the frame of T3 built; adjustments and decisions: (1) **the
+  stage's dress is a port** (`StageDress`, `stageDressProvider`, ADR-0043): the plan built the overlay on `themes`,
+  but since ADR-0040 the stage entry's compile closure holds other modules only through model entries, so the stage
+  cannot import `themes`; the stage decides size, pages, tone and place and asks the dress to draw plate, bubble,
+  letters, frame marks, end actions and notes; its own `PlainStageDress` is the default (the web stage, the lab), the
+  app fills it with `LookStageDress` (`lib/app/stage_dress.dart`, `stageDressOverrides()` in `stageOverrides`). (2)
+  The rules are pure Dart in `stage/domain/caption_rules.dart` (tone, subtitle place, five bubble places with the
+  score, tail tip, pages and their times); `CaptionStage` gives the overlay the stage's facts after the frame (the
+  lesson of the build-time write), each tied to its line so a bubble never shows as a subtitle for a frame. (3)
+  `Caption` carries the line's expected `length`; the runner resolves a recording before it shows the caption, so a
+  recorded line's pages follow the clip's length. (4) Pages turn at 85 % of their share (`pageLead`): a voice may be
+  faster than the estimate, and a page never stays past its words; the name stands on every page of a subtitle,
+  underlined, no bold. (5) The tone is read when a line appears and kept for the line (not only at a scene change: a
+  night step inside a scene changes it for the next line). (6) A bubble's text is at most 14 − 1.4 units wide (the
+  bubble with its padding stays within 14); "Text only" keeps a bubble's line and tail without a fill. (7) **No pause,
+  skip or caption switch exists in the code** (the frame has the close mark and the end's actions only); building them
+  is new function beyond a design plan: a follow-up in `TASKS.md`. (8) The frame's marks fade three seconds after the
+  last touch and come back on any touch; the faded close mark still takes a tap; they never fade with a screen reader
+  or at the end. (9) "Nothing of the frame overlaps the stage" holds where the black frame has room: at the end the
+  ways on stand in the black under the stage when at least 104 points are free (a phone or tablet held upright), else
+  over the covered stage as before (16:9 and 16:10 screens have no frame to stand in); the close mark stays in the
+  corner, over the picture only on screens without side bars. (10) Stage settings: the rows "Caption font" and
+  "Caption background" (`theater.captionFont`, `theater.captionBackground`, both with safe fallbacks), the preview in
+  the family's look inside the parents' area; the tiles are the look's `DrawnTile`. (11) `performance`: "Try on stage"
+  on `PaperScreen` with "Play" as the heading's roomy action (always in view; the floating button is gone), notes
+  instead of snack bars, `themedRoute`. Size mark: `lib/features/theater/stage` is at 9,148 of 9,000 lines (about
+  8,300 before); the named next cut is a part `captions` below `stage` (the rules, the overlay and the dress, about
+  1,100 lines), entered in `TASKS.md`. Checks: `flutter analyze` clean, boundaries 0 violations, `flutter test
+  test/features/theater test/architecture test/app` green.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

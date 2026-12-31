@@ -25,7 +25,7 @@ import 'figure_component.dart';
 import 'placeholder_sprite.dart';
 import 'scene_change.dart';
 import 'scene_drawings.dart';
-import 'speaker_head_writer.dart';
+import 'caption_stage.dart';
 import 'stage_clock.dart';
 import 'stage_image_loading.dart';
 import 'script_twins.dart';
@@ -160,11 +160,17 @@ class TheaterGame extends FlameGame with StageClock implements StagePort {
   /// The caption on screen; null = none. Disposed by the screen that owns the game.
   final ValueNotifier<Caption?> caption = ValueNotifier(null);
 
-  /// The speaking figure's head point in stage units (top centre of its bounds), updated every
-  /// frame while a role on stage speaks; null otherwise. Disposed by the screen that owns the game.
-  final ValueNotifier<Offset?> speakerHead = ValueNotifier(null);
-  late final SpeakerHeadWriter _head =
-      SpeakerHeadWriter(speakerHead, attached: () => isAttached);
+  /// What the caption overlay knows of the stage, written after the frame ([CaptionStage]):
+  /// the speaking figure's head point ([speakerHead], stage units; null while no role on
+  /// stage speaks) and the [captionFacts]. Disposed by the screen that owns the game.
+  late final CaptionStage _captions = CaptionStage(
+      attached: () => isAttached,
+      figures: () => _onStage,
+      line: () => (line: caption.value, role: caption.value?.role),
+      openings: () => _mask.openings,
+      look: () => _looks.look);
+  ValueNotifier<Offset?> get speakerHead => _captions.head;
+  ValueNotifier<CaptionFacts> get captionFacts => _captions.facts;
 
   SpeakerCueStyle _cueStyle;
   bool _reduceMotion = false;
@@ -494,19 +500,12 @@ class TheaterGame extends FlameGame with StageClock implements StagePort {
     _drawings.flushReleased();
     super.updateTree(dt);
     _mask.openings = _openings.openings();
-    _updateSpeakerHead();
+    _captions.update();
     _checkPause();
   }
 
   /// The black frame around the stage opening (tests and the probe).
   StageOpeningMask get openingMask => _mask;
-
-  void _updateSpeakerHead() {
-    final role = caption.value?.role;
-    final figure = role == null ? null : _onStage[role];
-    final head = figure == null || !figure.isMounted ? null : figure.headPoint;
-    _head.write(head == null ? null : Offset(head.x, head.y));
-  }
 
   /// Stores a decoded [sprite] through [store], unless the stage was removed meanwhile: then its
   /// image is released at once (a close during loading must not leak decoded images).
@@ -1096,7 +1095,7 @@ class TheaterGame extends FlameGame with StageClock implements StagePort {
   @override
   void onRemove() {
     _removed = true;
-    _head.close();
+    _captions.close();
     // Release the decoded sprites (native memory) when the stage goes away.
     for (final sprite in _sprites.values) {
       sprite?.image.dispose();

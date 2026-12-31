@@ -42,6 +42,15 @@ export 'stage/presentation/figure_component.dart' show TalkMotion;
 export 'stage/presentation/theater_game.dart' show StageActivity;
 export 'stage/presentation/show_audience.dart'
     show ShowAudience, showAudienceProvider;
+export 'stage/domain/caption_rules.dart' show CaptionLight;
+export 'stage/domain/stage_style.dart' show CaptionBackground;
+export 'stage/presentation/stage_dress.dart'
+    show
+        CaptionInks,
+        PlainStageDress,
+        StageDress,
+        StageMark,
+        stageDressProvider;
 export 'stage/presentation/stage_sound.dart'
     show StagePlayback, StageSound, stageSoundProvider;
 export 'stage/presentation/theater_screen.dart'
