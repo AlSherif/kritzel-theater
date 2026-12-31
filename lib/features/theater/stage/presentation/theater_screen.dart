@@ -240,10 +240,10 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     _touched();
     // The show's pause takes over from the engine's own pause in the background.
     _game.pauseWhenBackgrounded = false;
-    _lifecycle = AppLifecycleListener(onStateChange: (state) {
-      // Background, a call, the app switcher: the show holds and stays held on return.
-      if (state != AppLifecycleState.resumed) _pause();
-    });
+    // The app no longer shown (background, a call taken, the app switcher): the show holds
+    // and stays held on return. Not on `inactive`: Android passes through it when the theater
+    // turns the screen to landscape, and with a pulled-down shade or another window focused.
+    _lifecycle = AppLifecycleListener(onHide: _pause);
     Future.wait([_game.loaded, _readStyles()]).then((_) {
       if (!mounted || _closed) return;
       _play();
