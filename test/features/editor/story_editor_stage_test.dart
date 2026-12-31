@@ -226,11 +226,14 @@ void main() {
       expect(foxIn(stored(), 0).at.x, 0.5, reason: 'scene 1 is unchanged');
       expect(game(tester).figures[fox]!.sizeFactor, closeTo(saved.scale, 1e-6));
 
+      // The "saved" note lies at the top edge for a moment; then the heading is free again.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
       await tap(tester, 'editorUndo');
       expect(game(tester).figures[fox]!.sizeFactor, 1);
       await tap(tester, 'editorUndo');
       expect(game(tester).figures[fox]!.position.x, closeTo(800, 1e-3));
-      expect(tester.widget<IconButton>(key('editorUndo')).onPressed, isNull);
+      expect(actionEnabled(tester, 'editorUndo'), isFalse);
       await tap(tester, 'editorRedo');
       expect(game(tester).figures[fox]!.position.x, closeTo(400, 6));
     });
@@ -436,7 +439,7 @@ void main() {
     expect(key('editorNoFigures'), findsOneWidget);
     // Leaving the chooser changes nothing.
     await tap(tester, 'editorFigureClose');
-    expect(tester.widget<IconButton>(key('editorUndo')).onPressed, isNull);
+    expect(actionEnabled(tester, 'editorUndo'), isFalse);
   });
 
   setUp(() {

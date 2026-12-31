@@ -13,6 +13,7 @@ import '../../support/fake_usage.dart';
 import '../../support/look_app.dart';
 import '../audio/recordings/recording_fakes.dart';
 import 'editor_fakes.dart';
+import '../../support/finding.dart';
 
 const sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -106,15 +107,14 @@ void main() {
         expect(key('editorScene-0'), findsOneWidget);
         expect(key('editorScene-1'), findsOneWidget);
         expect(key('editorLine-1'), findsOneWidget);
-        expect(find.text('Hello, I am the fox and this is my home.'),
-            findsOneWidget);
+        expect(
+            saying('Hello, I am the fox and this is my home.'), findsOneWidget);
 
         // Scene 2: its two lines, the second inside a together step.
         await tap(tester, 'editorScene-1');
-        expect(find.text('Where is my friend the owl today, I wonder.'),
+        expect(saying('Where is my friend the owl today, I wonder.'),
             findsOneWidget);
-        expect(
-            find.text('There she is, up in the old oak tree!'), findsOneWidget);
+        expect(saying('There she is, up in the old oak tree!'), findsOneWidget);
 
         // Tap the second line: its text large; change it.
         await tap(tester, 'editorLine-1');
@@ -122,7 +122,7 @@ void main() {
         await tester.enterText(
             key('editorLineField'), 'There she is, high up in the oak!');
         await tap(tester, 'editorLineDone');
-        expect(find.text('There she is, high up in the oak!'), findsOneWidget);
+        expect(saying('There she is, high up in the oak!'), findsOneWidget);
         expect(stories.saves, 0);
 
         // Record it.
@@ -178,7 +178,7 @@ void main() {
     await tester.scrollUntilVisible(key('editorUnknownSteps'), 200,
         scrollable: find.descendant(
             of: key('editorLines'), matching: find.byType(Scrollable)));
-    expect(find.text('2 steps this app can\'t show'), findsOneWidget);
+    expect(saying('2 steps this app can\'t show'), findsOneWidget);
     await tap(tester, 'editorLine-0');
     await tester.enterText(key('editorLineField'), 'Changed.');
     await tap(tester, 'editorLineDone');
@@ -189,24 +189,24 @@ void main() {
 
   testWidgets('undo and redo; leaving with changes asks', (tester) async {
     await pump(tester);
-    expect(tester.widget<IconButton>(key('editorUndo')).onPressed, isNull);
+    expect(actionEnabled(tester, 'editorUndo'), isFalse);
     await tap(tester, 'editorLine-0');
     await tester.enterText(key('editorLineField'), 'Once there was a fox.');
     await tap(tester, 'editorLineDone');
-    expect(find.text('Once there was a fox.'), findsOneWidget);
+    expect(saying('Once there was a fox.'), findsOneWidget);
     await tap(tester, 'editorUndo');
-    expect(find.text('Once there was a fox.'), findsNothing);
-    expect(tester.widget<FilledButton>(key('editorSave')).onPressed, isNull);
+    expect(saying('Once there was a fox.'), findsNothing);
+    expect(actionEnabled(tester, 'editorSave'), isFalse);
     await tap(tester, 'editorRedo');
-    expect(find.text('Once there was a fox.'), findsOneWidget);
+    expect(saying('Once there was a fox.'), findsOneWidget);
 
     // Back: asks; "Cancel" stays, "Discard" leaves without saving.
-    await tester.pageBack();
+    await tester.tap(backMark());
     await tester.pumpAndSettle();
     expect(key('editorLeaveDialog'), findsOneWidget);
     await tap(tester, 'editorLeaveCancel');
     expect(key('editorLines'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(backMark());
     await tester.pumpAndSettle();
     await tap(tester, 'editorLeaveDiscard');
     expect(key('editorLines'), findsNothing);
@@ -218,7 +218,7 @@ void main() {
     await tap(tester, 'editorLine-0');
     await tester.enterText(key('editorLineField'), 'Once there was a fox.');
     await tap(tester, 'editorLineDone');
-    await tester.pageBack();
+    await tester.tap(backMark());
     await tester.pumpAndSettle();
     await tap(tester, 'editorLeaveSave');
     expect(key('editorLines'), findsNothing);
@@ -233,7 +233,7 @@ void main() {
     await record(tester);
     await tap(tester, 'editorLineDone');
     expect(recordings.recordingsById, hasLength(1));
-    await tester.pageBack();
+    await tester.tap(backMark());
     await tester.pumpAndSettle();
     await tap(tester, 'editorLeaveDiscard');
     await tester.pumpAndSettle();
@@ -273,8 +273,8 @@ void main() {
     await tap(tester, 'editorLine-0');
     await tester.enterText(key('editorLineField'), '   ');
     await tap(tester, 'editorLineDone');
-    expect(find.text('A line needs words.'), findsOneWidget);
-    expect(tester.widget<FilledButton>(key('editorSave')).onPressed, isNull);
+    expect(saying('A line needs words.'), findsOneWidget);
+    expect(actionEnabled(tester, 'editorSave'), isFalse);
   });
 
   testWidgets('a save that fails says so and keeps the changes',
@@ -285,8 +285,8 @@ void main() {
     await tester.enterText(key('editorLineField'), 'Once there was a fox.');
     await tap(tester, 'editorLineDone');
     await tap(tester, 'editorSave');
-    expect(find.text("The story couldn't be saved."), findsOneWidget);
-    expect(tester.widget<FilledButton>(key('editorSave')).onPressed, isNotNull);
+    expect(saying("The story couldn't be saved."), findsOneWidget);
+    expect(actionEnabled(tester, 'editorSave'), isTrue);
   });
 
   testWidgets('plays the story as edited from the chosen scene',
@@ -307,7 +307,7 @@ void main() {
   testWidgets('a story that is gone can\'t be edited', (tester) async {
     await pump(tester, story: const StoryId('gone'));
     expect(key('editorCannotOpen'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(backMark());
     await tester.pumpAndSettle();
     expect(key('openEditor'), findsOneWidget);
   });

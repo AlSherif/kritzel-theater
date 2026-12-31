@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'story_editor_screen.dart';
@@ -12,6 +13,7 @@ final class EditorStoryEditing implements StoryEditing {
 
   @override
   Future<void> edit(BuildContext context, StoryId story, {LinePath? at}) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => StoryEditorScreen(story: story, at: at)));
+      Navigator.of(context).push(themedRoute<void>(
+        (_) => StoryEditorScreen(story: story, at: at),
+      ));
 }
