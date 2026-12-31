@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show ActionRank, DrawnIcon, KIcons, KritzelButton, PaperCard, showNote;
 import 'package:material_ui/material_ui.dart';
 
 import 'hint_providers.dart';
@@ -44,14 +46,13 @@ class _HintSettingCardState extends ConsumerState<HintSettingCard> {
   }
 
   Future<void> _playAllAgain() async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final done = AppLocalizations.of(context).hintsPlayAgainDone;
     try {
       await ref.read(hintMemoryProvider).forgetAll();
     } on Object {
       return;
     }
-    messenger?.showSnackBar(SnackBar(content: Text(done)));
+    if (mounted) showNote(context, done);
   }
 
   @override
@@ -59,10 +60,8 @@ class _HintSettingCardState extends ConsumerState<HintSettingCard> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final on = _on;
-    return Card(
+    return PaperCard(
       key: const ValueKey('hintSetting'),
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
@@ -71,8 +70,7 @@ class _HintSettingCardState extends ConsumerState<HintSettingCard> {
             SwitchListTile(
               key: const ValueKey('hintsOn'),
               minTileHeight: 72,
-              secondary: Icon(Icons.volume_up_rounded,
-                  size: 32, color: theme.colorScheme.primary),
+              secondary: DrawnIcon(KIcons.volume, size: 32),
               title:
                   Text(l10n.hintsSetting, style: theme.textTheme.titleMedium),
               subtitle: Text(l10n.hintsSettingHint),
@@ -83,14 +81,12 @@ class _HintSettingCardState extends ConsumerState<HintSettingCard> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton.icon(
+                child: KritzelButton(
                   key: const ValueKey('hintsPlayAgain'),
+                  label: l10n.hintsPlayAgain,
+                  icon: KIcons.replay,
+                  rank: ActionRank.secondary,
                   onPressed: () => unawaited(_playAllAgain()),
-                  icon: const Icon(Icons.replay),
-                  label: Text(l10n.hintsPlayAgain),
-                  style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 56),
-                      textStyle: theme.textTheme.titleMedium),
                 ),
               ),
             ),

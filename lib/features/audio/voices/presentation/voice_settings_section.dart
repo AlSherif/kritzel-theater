@@ -5,6 +5,18 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show
+        ActionRank,
+        DrawnIcon,
+        IconAction,
+        KIcons,
+        KritzelButton,
+        KritzelThemeScope,
+        PaperCard,
+        SurfaceKind,
+        WaitingMark,
+        showNote;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/flutter_tts_voice.dart';
@@ -244,7 +256,6 @@ class _VoiceSettingsSectionState extends ConsumerState<VoiceSettingsSection> {
 
   Future<void> _speakPreview(String code, String tag,
       {bool narrator = false}) async {
-    final messenger = ScaffoldMessenger.of(context);
     final unavailable = AppLocalizations.of(context).voiceUnavailable;
     final sample = lookupAppLocalizations(Locale(code)).voiceSample;
     await _saving;
@@ -258,7 +269,7 @@ class _VoiceSettingsSectionState extends ConsumerState<VoiceSettingsSection> {
             : const RoleLineSpeaker('preview', VoiceShape.standard),
       ));
     } on VoiceUnavailable {
-      messenger.showSnackBar(SnackBar(content: Text(unavailable)));
+      if (mounted) showNote(context, unavailable);
     }
   }
 
@@ -284,7 +295,7 @@ class _VoiceSettingsSectionState extends ConsumerState<VoiceSettingsSection> {
         if (voices == null)
           const Padding(
             padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: WaitingMark()),
           )
         else
           Column(
@@ -423,7 +434,7 @@ class _LanguageVoices extends StatelessWidget {
     final personal = voices.where((v) => v.personal).toList();
     final narratorVoice = personal.where((v) => v.id == narratorId).firstOrNull;
     final narratorChoice = narratorVoice ?? personal.firstOrNull;
-    return Card(
+    return PaperCard(
       key: ValueKey('voices-$code'),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -439,15 +450,12 @@ class _LanguageVoices extends StatelessWidget {
                 runSpacing: 8,
                 children: [
                   Text(heading, style: textTheme.titleLarge),
-                  FilledButton.tonalIcon(
+                  KritzelButton(
                     key: ValueKey('preview-$code'),
+                    label: l10n.voicePreview,
+                    icon: KIcons.volume,
+                    rank: ActionRank.secondary,
                     onPressed: onPreview,
-                    icon: const Icon(Icons.volume_up, size: 28),
-                    label: Text(l10n.voicePreview),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(140, 56),
-                      textStyle: textTheme.titleMedium,
-                    ),
                   ),
                 ],
               ),
@@ -490,14 +498,11 @@ class _LanguageVoices extends StatelessWidget {
                 title: Text(l10n.personalVoiceNarratorOnly),
                 subtitle: Text(
                     l10n.personalVoiceNarratorOnlyHint(narratorChoice.name)),
-                secondary: IconButton(
+                secondary: IconAction(
                   key: ValueKey('preview-narrator-$code'),
-                  tooltip: l10n.personalVoiceNarratorPreview,
-                  iconSize: 28,
-                  constraints:
-                      const BoxConstraints(minWidth: 56, minHeight: 56),
+                  icon: KIcons.volume,
+                  label: l10n.personalVoiceNarratorPreview,
                   onPressed: onNarratorPreview,
-                  icon: const Icon(Icons.volume_up),
                 ),
               ),
           ],
@@ -532,31 +537,30 @@ class _InstallHint extends StatelessWidget {
       TargetPlatform.iOS || TargetPlatform.macOS => l10n.voiceHintIos,
       _ => l10n.voiceHintAndroid,
     };
-    return Card(
+    return Padding(
       key: ValueKey('voiceHint-$code'),
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      color: theme.colorScheme.tertiaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.tips_and_updates,
-                size: 32, color: theme.colorScheme.onTertiaryContainer),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.voiceHintTitle, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 4),
-                  Text(steps),
-                ],
-              ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: KritzelThemeScope.of(context).shapes.surface(
+            SurfaceKind.note,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DrawnIcon(KIcons.hints, size: 32),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.voiceHintTitle,
+                          style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text(steps),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 }
@@ -581,25 +585,35 @@ class _PremiumHintState extends State<_PremiumHint> {
       TargetPlatform.iOS || TargetPlatform.macOS => l10n.voiceHintIos,
       _ => l10n.voiceHintAndroid,
     };
-    return Card(
+    return PaperCard(
       key: const ValueKey('premiumHint'),
-      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
+            // The hint with "How?" beside it where both fit, else "How?" under it.
+            Wrap(
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
               children: [
-                Icon(Icons.tips_and_updates_outlined,
-                    color: theme.colorScheme.primary),
-                const SizedBox(width: 12),
-                Expanded(child: Text(l10n.voiceHintShort)),
-                TextButton(
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const DrawnIcon(KIcons.hints),
+                      const SizedBox(width: 12),
+                      Flexible(child: Text(l10n.voiceHintShort)),
+                    ],
+                  ),
+                ),
+                KritzelButton(
                   key: const ValueKey('premiumHintHow'),
+                  label: l10n.voiceHintHow,
+                  rank: ActionRank.secondary,
                   onPressed: () => setState(() => _open = !_open),
-                  style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-                  child: Text(l10n.voiceHintHow),
                 ),
               ],
             ),
