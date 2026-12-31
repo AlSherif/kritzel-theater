@@ -315,6 +315,33 @@ format change, no new dependency, no AI spend. VCS writes as the batch pipeline 
   8,300 before); the named next cut is a part `captions` below `stage` (the rules, the overlay and the dress, about
   1,100 lines), entered in `TASKS.md`. Checks: `flutter analyze` clean, boundaries 0 violations, `flutter test
   test/features/theater test/architecture test/app` green.
+- 2026-12-31, **finished on Opus** (the owner, 2026-12-31: "finish plan 13 on Opus"; the Fable session stopped on
+  Fable's usage limit, the coordinator saved its uncommitted work as a WIP commit). No redesign: the built look is kept,
+  only what checks and the review find is fixed. **T1 and T2 confirmed** from the file state: the hub and every page
+  behind the gate (Look, Language, Stage, Sound and speech, AI with the model picker, Kritzel AI and the subscription
+  row, "What the AI asked for" in `ParentAreaScope`, About, the app's own Licences page, Developer) are `ParentPage`s
+  with `PaperRow`/`PaperSection` and drawn icons; the parent gate takes the look through Material's theme
+  (`ParentGateLook`, `lib/core` imports no module; `themes` puts `parentGateLook` into every `ThemeData`), every
+  caller and so every gate unchanged; the notes fix (owner on plan 12: a note covered a heading's actions on wide
+  screens) via `HeadingActions.onTop`. `full_sheet.dart`, `roomy_title.dart` and their test helpers removed (plan
+  12's follow-up, ticked). The WIP commit split into eight Conventional Commits (themes, notes fix, gate, ai_access,
+  audio, app, removal, tests) plus the review fix and the docs. Checks on that state: `flutter analyze` clean, `dart
+  format` clean, boundaries 0 violations (`PAST MARK` theater/stage 9,148 and stories/writing, as before), SPDX 0,
+  full `flutter test` 6,501 passed, 304 skipped (Linux-only golden comparisons), 0 failed. `/code-review` medium: one
+  finding, fixed (`captionPages` read a letter of an emptied word: a RangeError in build when a one-letter word or a
+  long speaker name filled the plate; now an emptied word is dropped, a page where not even one letter fits takes the
+  rest, and a subtitle leaves out a name that alone fills its lines; tests added). T5 docs: ADR-0043 complete and
+  linked (architecture §9 list, ADR index), design system, `themes`, `ai_access`, `audio`, `theater` pages updated;
+  `TASKS.md`: follow-ups for the missing pause/skip/caption switch (owner 2026-12-31: "plan a pause function soon for
+  the player", noted on "Player pause/resume" too) and the `captions` part cut for the size mark.
+- 2026-12-31, **paused** at the coordinator's request (tool update). Nothing pushed. My emulator and the APK build
+  were stopped (AVDs `plan13_phone`, `plan13_tablet` kept for the resume). **Next step:** finish the docs impact check
+  (a sentence in `theater.md` "Pages" on the review fix; a `docs/log.md` entry; stale-reference grep), run the OKF
+  validator; then `.github/scripts/write_test_entry.sh` and `flutter build apk --debug --flavor play --target
+  integration_test/suite_entry.dart`, cold-boot `plan13_phone`/`plan13_tablet`, run settings, ai_settings,
+  about, kritzel_ai, voice_settings, own_voice, screen_hints, story_audience, sample_show, speaker_cues, shadows,
+  stage_preview with `android_settle.sh`; U35 check; screenshots to `build/owner-pictures/plan13-*.png`; then
+  delivery (merge origin/main, push, goldens.yml, PR via pr-summary, no merge).
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
