@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -14,84 +15,135 @@ import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart'
     show EffectsLook;
 import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/effect_looks_lab.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/theater/stage/scene_looks_test.dart' show catalog;
 import '../../features/theater/stage/theater_fakes.dart';
+import '../../support/stage_sound.dart';
 
-/// Frames of the effect kinds that still have a paper and a crayon look (hearts, confetti,
-/// falling leaves, wind's leaves, fireflies, rising stars), played by the real theater screen
-/// on the demo meadow by day and at night, for the comparison page of plan weather-renderers'
-/// Decision 6. Skipped unless `KRITZEL_CRAYON_SHOTS` names the folder the PNG frames go to
-/// (`<kind>-<style>-<time>/NNN.png`: a 640 × 360 part of the 1280 × 720 stage, 12 a second); `KRITZEL_CRAYON_ONLY` keeps the
-/// clips whose name starts with one of its comma-separated prefixes.
+/// The comparison rig of plan effect-looks (from the spike's rig for plan weather-renderers'
+/// Decision 6): each effect kind played by the real theater screen on the demo meadow (made-up
+/// drawings only) by day and at night, once in today's look and once in the new one
+/// ([EffectLooksLab]), from the same script, figures, seed and frames.
+///
+/// Skipped unless `KRITZEL_CRAYON_SHOTS` names the folder the PNG frames go to
+/// (`<look>/<kind>-<time>/NNN.png`, a 640 × 360 part of the 1280 × 720 stage, 12 a second) with
+/// one contact sheet per kind and time (`sheets/<kind>-<time>.png`: today's look above, the new
+/// one below, the same frames). `KRITZEL_CRAYON_ONLY` keeps the clips whose kind starts with one
+/// of its comma-separated prefixes; `KRITZEL_CRAYON_LOOK` (`today` or `new`) one look;
+/// `KRITZEL_CRAYON_DETAIL` the detail level (`full` by default).
+const _fox = RoleId('fox');
+const _owl = RoleId('owl');
+
+/// One kind: its [steps], played again after [again] seconds (a burst, so a clip has more than
+/// one to show), and whether today's stage has a look for it ([today]; the new effects have none).
+typedef _Kind = ({List<TimelineStep> steps, double? again, bool today});
+
+StageEffectStep _effect(String id,
+        {RoleId? target,
+        StagePoint? at,
+        Map<String, Object> settings = const {}}) =>
+    StageEffectStep(EffectId(id),
+        target: target,
+        at: at,
+        strength: 0.8,
+        settings: EffectSettings(settings));
+
+_Kind _kind(List<TimelineStep> steps, {double? again, bool today = true}) =>
+    (steps: steps, again: again, today: today);
+
+final _kinds = <String, _Kind>{
+  'plain': _kind(const []),
+  'hearts': _kind([_effect('magic:hearts', target: _fox)], again: 2.2),
+  'confetti': _kind([_effect('magic:confetti', target: _fox)], again: 2.2),
+  'leaves': _kind([_effect('weather:leaves')]),
+  'wind': _kind([_effect('weather:wind')]),
+  'fireflies': _kind([_effect('magic:fireflies', target: _fox)]),
+  'stars': _kind([_effect('magic:rising-stars', target: _fox)]),
+  'magic': _kind(const [
+    ParticlesStep(ParticlesKind.magic,
+        from: RoleTarget(_fox), to: RoleTarget(_owl))
+  ], again: 3),
+  'impact': _kind(const [
+    ParticlesStep(ParticlesKind.impact, from: RoleTarget(_fox), directionDeg: 0)
+  ], again: 1.6),
+  'smoke':
+      _kind(const [ParticlesStep(ParticlesKind.smoke, from: RoleTarget(_fox))]),
+};
+
+/// The part of the 1280 × 720 stage the frames show, so the pieces are large enough to compare.
+const _window = Rect.fromLTWH(140, 200, 640, 360);
+
+/// The clips' length (frames, 12 a second).
+const _frames = 72;
+
+/// The frames a contact sheet shows.
+const _sheetFrames = [6, 12, 18, 24, 36, 54];
+
+ValidScript _show(String name, _Kind kind, LookId time) {
+  final script = StoryScript(
+    cast: const [
+      CastMember(id: _fox, name: 'Fox', figure: FigureRef('demo-fox')),
+      CastMember(id: _owl, name: 'Owl', figure: FigureRef('demo-owl')),
+    ],
+    scenes: [
+      Scene(
+        id: name,
+        backdrop: const ImageBackdrop(DrawingRef('demo-meadow')),
+        look: SceneLook(time: time, weather: LookIds.clear),
+        onStage: const [
+          Placement(role: _fox, at: StagePoint(0.3, 0.8)),
+          Placement(role: _owl, at: StagePoint(0.54, 0.8)),
+        ],
+        timeline: [
+          const WaitStep(Duration(milliseconds: 250)),
+          ...kind.steps,
+          if (kind.again case final seconds?) ...[
+            WaitStep(Duration(milliseconds: (seconds * 1000).round())),
+            ...kind.steps,
+          ],
+          const WaitStep(Duration(milliseconds: 9000)),
+        ],
+      ),
+    ],
+  );
+  return switch (validateScript(script)) {
+    ValidScript() && final valid => valid,
+    InvalidScript(:final issues) => throw StateError('$name: $issues'),
+  };
+}
+
 void main() {
   final out = Platform.environment['KRITZEL_CRAYON_SHOTS'];
   final only = Platform.environment['KRITZEL_CRAYON_ONLY']?.split(',');
+  final onlyLook = Platform.environment['KRITZEL_CRAYON_LOOK'];
+  final detail = StageDetail.values
+      .byName(Platform.environment['KRITZEL_CRAYON_DETAIL'] ?? 'full');
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  tearDown(() => EffectLooksLab.newLooks = false);
 
-  // The part of the 1280 × 720 stage the frames show, so the pieces are large enough to compare.
-  const window = Rect.fromLTWH(140, 140, 640, 360);
-  const fox = RoleId('fox');
-  const owl = RoleId('owl');
-  final kinds = <String, EffectId?>{
-    'plain': null,
-    'hearts': const EffectId('magic:hearts'),
-    'confetti': const EffectId('magic:confetti'),
-    'leaves': const EffectId('weather:leaves'),
-    'wind': const EffectId('weather:wind'),
-    'fireflies': const EffectId('magic:fireflies'),
-    'stars': const EffectId('magic:rising-stars'),
-  };
+  test('the clips are valid scripts (their inputs hold)', () {
+    for (final MapEntry(key: name, value: kind) in _kinds.entries) {
+      expect(_show(name, kind, LookIds.day).script.scenes.single.timeline,
+          hasLength(greaterThan(1)),
+          reason: name);
+    }
+  });
 
-  ValidScript show(String kind, EffectId? effect, LookId time) {
-    final step = effect == null
-        ? null
-        : StageEffectStep(effect,
-            target: kind == 'leaves' || kind == 'wind' ? null : fox,
-            strength: 0.8);
-    final script = StoryScript(
-      cast: const [
-        CastMember(id: fox, name: 'Fox', figure: FigureRef('demo-fox')),
-        CastMember(id: owl, name: 'Owl', figure: FigureRef('demo-owl')),
-      ],
-      scenes: [
-        Scene(
-          id: 's',
-          backdrop: const ImageBackdrop(DrawingRef('demo-meadow')),
-          look: SceneLook(time: time, weather: LookIds.clear),
-          onStage: const [
-            Placement(role: fox, at: StagePoint(0.36, 0.86)),
-            Placement(role: owl, at: StagePoint(0.7, 0.86)),
-          ],
-          timeline: [
-            const WaitStep(Duration(milliseconds: 600)),
-            if (step != null) step,
-            // A burst again, so a loop of the clip has something to show.
-            if (kind == 'hearts' || kind == 'confetti') ...[
-              const WaitStep(Duration(milliseconds: 2200)),
-              step!,
-            ],
-            const WaitStep(Duration(milliseconds: 9000)),
-          ],
-        ),
-      ],
-    );
-    return switch (validateScript(script)) {
-      ValidScript() && final valid => valid,
-      InvalidScript(:final issues) => throw StateError('$issues'),
-    };
-  }
-
-  for (final MapEntry(key: kind, value: effect) in kinds.entries) {
-    for (final look in [EffectsLook.paper, EffectsLook.crayon]) {
-      for (final (timeName, time) in [
-        ('day', LookIds.day),
-        ('night', LookIds.night)
-      ]) {
-        final name = '$kind-${look.name}-$timeName';
-        testWidgets(name, (tester) async {
+  for (final MapEntry(key: kindName, value: kind) in _kinds.entries) {
+    for (final (timeName, time) in [
+      ('day', LookIds.day),
+      ('night', LookIds.night)
+    ]) {
+      final clip = '$kindName-$timeName';
+      final skip = out == null ||
+          out.isEmpty ||
+          (only != null && !only.any(kindName.startsWith));
+      for (final look in ['today', 'new']) {
+        testWidgets('$look $clip', (tester) async {
+          EffectLooksLab.newLooks = look == 'new';
           tester.view.physicalSize = const Size(1280, 720);
           tester.view.devicePixelRatio = 1;
           addTearDown(tester.view.reset);
@@ -106,20 +158,21 @@ void main() {
             key: key,
             child: ProviderScope(
               key: UniqueKey(),
+              overrides: stageSoundOverrides(),
               child: MaterialApp(
                 debugShowCheckedModeBanner: false,
                 locale: const Locale('en'),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 home: TheaterScreen(
-                  script: show(kind, effect, time),
+                  script: _show(kindName, kind, time),
                   language: 'en-US',
                   images: const DemoImages(),
                   voice: FakeVoice(CallLog()),
                   looks: catalog,
                   audience: StoryAudience.adult,
-                  effectsLook: look,
-                  detail: StageDetail.full,
+                  effectsLook: EffectsLook.paper,
+                  detail: detail,
                   onProbe: (p) => probe = p,
                 ),
               ),
@@ -132,22 +185,23 @@ void main() {
             await breathe();
           }
           expect(probe?.sceneIndex, 0);
-          final dir = Directory('$out/$name')..createSync(recursive: true);
-          final frames = kind == 'plain' ? 40 : 120;
-          for (var i = 0; i < frames; i++) {
+          final dir = Directory('$out/$look/$clip')
+            ..createSync(recursive: true);
+          var most = 0;
+          for (var i = 0; i < _frames; i++) {
             await tester.pump(const Duration(microseconds: 83333));
             await breathe();
-            if (kind == 'plain' && i != frames - 1) continue;
+            most = math.max(most, probe!.lighting.particles);
             await tester.runAsync(() async {
               final boundary = key.currentContext!.findRenderObject()!
                   as RenderRepaintBoundary;
               final whole = await boundary.toImage();
               final recorder = ui.PictureRecorder();
               ui.Canvas(recorder).drawImage(
-                  whole, Offset(-window.left, -window.top), ui.Paint());
+                  whole, Offset(-_window.left, -_window.top), ui.Paint());
               final image = await recorder
                   .endRecording()
-                  .toImage(window.width.toInt(), window.height.toInt());
+                  .toImage(_window.width.toInt(), _window.height.toInt());
               whole.dispose();
               final png =
                   await image.toByteData(format: ui.ImageByteFormat.png);
@@ -156,15 +210,60 @@ void main() {
                   .writeAsBytesSync(png!.buffer.asUint8List());
             });
           }
+          // The clip shows its effect: without particles the frames compare nothing.
+          expect(most, kindName == 'plain' ? 0 : greaterThan(0), reason: clip);
           // ignore: avoid_print
-          print('CRAYON_SHOTS $name ${probe?.activity}');
+          print('CRAYON_SHOTS $look $clip: at most $most particles');
         },
-            skip: out == null ||
-                out.isEmpty ||
-                (only != null && !only.any(name.startsWith)) ||
-                (kind == 'plain' && look == EffectsLook.crayon),
+            skip: skip ||
+                (onlyLook != null && onlyLook != look) ||
+                (look == 'today' && !kind.today),
             timeout: Timeout.none);
       }
+
+      testWidgets('sheet $clip', (tester) async {
+        await tester.runAsync(() async {
+          await _sheet(out!, clip);
+        });
+      }, skip: skip, timeout: Timeout.none);
     }
   }
+}
+
+/// Writes the contact sheet of [clip]: today's look (when it has one) above the new one, the
+/// same frames ([_sheetFrames]) at half size.
+Future<void> _sheet(String out, String clip) async {
+  const w = 320.0, h = 180.0, gap = 6.0;
+  final looks = [
+    for (final look in ['today', 'new'])
+      if (Directory('$out/$look/$clip').existsSync()) look
+  ];
+  if (looks.isEmpty) return;
+  final width = _sheetFrames.length * (w + gap) - gap;
+  final height = looks.length * (h + gap) - gap;
+  final recorder = ui.PictureRecorder();
+  final canvas = ui.Canvas(recorder)
+    ..drawRect(Rect.fromLTWH(0, 0, width, height),
+        ui.Paint()..color = const Color(0xFFFFFFFF));
+  for (final (row, look) in looks.indexed) {
+    for (final (column, frame) in _sheetFrames.indexed) {
+      final file = File('$out/$look/$clip/${'$frame'.padLeft(3, '0')}.png');
+      final codec = await ui.instantiateImageCodec(file.readAsBytesSync());
+      final image = (await codec.getNextFrame()).image;
+      canvas.drawImageRect(
+          image,
+          Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+          Rect.fromLTWH(column * (w + gap), row * (h + gap), w, h),
+          ui.Paint()..filterQuality = ui.FilterQuality.medium);
+      image.dispose();
+      codec.dispose();
+    }
+  }
+  final sheet =
+      await recorder.endRecording().toImage(width.round(), height.round());
+  final png = await sheet.toByteData(format: ui.ImageByteFormat.png);
+  sheet.dispose();
+  File('$out/sheets/$clip.png')
+    ..createSync(recursive: true)
+    ..writeAsBytesSync(png!.buffer.asUint8List());
 }

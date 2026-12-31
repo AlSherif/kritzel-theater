@@ -261,3 +261,20 @@ flowchart LR
 None open. Revision 1's three questions are answered in "The owner's answers".
 
 ## Execution notes (nonbinding)
+
+- Start (2026-12-31): the start condition changed: the owner decided on 2026-12-31 that this plan runs on Opus right
+  after the pause button, the lighting clean-up and the captions split, before "Themes & design" closes and before
+  figure-roles (`FIRST_DRAFT.md`, "Windows, lighting, the order and look sounds"); all three are merged (PRs #317,
+  #318, #319). This run does T1, T2, T3 and the code of T4; it stops before T5 (the Fable subagent has no quota until
+  2027-01-03), so today's looks stay the default and nothing is removed. Nothing is pushed.
+- Start: `main` moved from the baseline `242db758` to `77e1dd6d`: the parts `scene_look` and `captions`, the weather's
+  strengths, windows as lights and the pause (the Flame engine stops). The plan's paths hold; the new renderers move
+  only in `update`, so they stand still while the show is paused. The uncommitted state before the first edit: clean.
+- T1 done (2026-12-31): the rig cherry-picked from `fe884a92` and extended (`test/eval/looks/crayon_comparison_test.dart`):
+  the switch today/new, the kinds, `<look>/<kind>-<time>/NNN.png` and one contact sheet per kind and time; each clip
+  checks its script and that particles played. Today's frames of the nine kinds (and a plain stage) by day and at
+  night are in `build/eval/effect-looks`. Decisions: the lab switch is `EffectLooksLab.newLooks` in `weather`
+  (off by default, read when a stage is built; T5 deletes it with the old looks); bursts play twice in a clip (one
+  alone fills less than half of it); both figures stand closer together, so the magic stream fits the frame.
+  Finding: today's built-in impact (`ParticlesStep(impact)`) plays hot sparks since plan weather-renderers, not paper
+  dashes, as this plan's text says.
