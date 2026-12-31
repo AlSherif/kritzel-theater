@@ -66,6 +66,10 @@ import 'theater_clips.dart';
 /// synthesized voice gets the same pitch and speed for a role. At the start the voice gets all
 /// the show's lines in order ([VoiceSource.prepare]), so it can render them ahead.
 ///
+/// [pause] holds the show (plan player-pause): the stage, the voice and the clip player hold
+/// where they are, and no further step starts until [resume]; the show then goes on from
+/// where it was. A pause before [play] holds the show before its first scene.
+///
 /// A runner plays once. Errors of the stage propagate out of [play].
 class TimelineRunner {
   TimelineRunner({
@@ -94,6 +98,10 @@ class TimelineRunner {
   final _cancelSignal = Completer<void>();
   var _started = false;
   var _cancelled = false;
+  var _ended = false;
+
+  /// Open while the show plays; while it is held ([pause]) the next port call waits for it.
+  Completer<void>? _goOn;
   var _voiceFailed = false;
   var _cast = <RoleId, CastMember>{};
   var _voices = <RoleId, Voice>{};
@@ -110,15 +118,15 @@ class TimelineRunner {
     _voice.prepare(_lines(script)).ignore();
     try {
       for (final (index, scene) in script.scenes.indexed) {
-        _checkCancelled();
+        await _ready();
         await _guard(_stage.beginScene(index, scene));
         if (index == 0) {
-          _checkCancelled();
+          await _ready();
           await _guard(_stage.open(script.opening));
         }
         final travel = scene.travel;
         if (travel != null) {
-          _checkCancelled();
+          await _ready();
           await Future.wait([
             _guard(_stage.scroll(travel)),
             _steps(travel.during),
@@ -127,13 +135,41 @@ class TimelineRunner {
         await _steps(scene.timeline);
       }
       if (script.scenes.isNotEmpty) {
-        _checkCancelled();
+        await _ready();
         await _guard(_stage.close(script.closing));
       }
     } on Object {
       // After cancel, play ends quietly, whatever the pending port calls did.
       if (!_cancelled) rethrow;
+    } finally {
+      _ended = true;
     }
+  }
+
+  /// Whether the show is held ([pause]).
+  bool get paused => _goOn != null;
+
+  /// Holds the show: the stage's clock, the voice's line and the clip playing hold where they
+  /// are, and no further step starts until [resume]. Does nothing when already held, after the
+  /// show ended or after [cancel].
+  void pause() {
+    if (paused || _ended || _cancelled) return;
+    _goOn = Completer<void>();
+    _stage.pause();
+    _voice.pause().ignore();
+    _playback?.pause().ignore();
+  }
+
+  /// Goes on after [pause], from where the show was held. Does nothing when not held.
+  void resume() {
+    final goOn = _goOn;
+    if (goOn == null) return;
+    _goOn = null;
+    if (_cancelled) return;
+    _stage.resume();
+    _voice.resume().ignore();
+    _playback?.resume().ignore();
+    goOn.complete();
   }
 
   /// Stops the show: stops the voice; after this the runner makes no further port calls and
@@ -153,7 +189,7 @@ class TimelineRunner {
   }
 
   Future<void> _step(TimelineStep step) async {
-    _checkCancelled();
+    await _ready();
     switch (step) {
       case SayStep(:final speaker, :final text, :final recording):
         await _say(speaker, text, recording);
@@ -292,6 +328,14 @@ class TimelineRunner {
 
   void _checkCancelled() {
     if (_cancelled) throw const _Cancelled();
+  }
+
+  /// Throws [_Cancelled] after a cancel; while the show is held, waits until it goes on.
+  Future<void> _ready() async {
+    _checkCancelled();
+    for (var goOn = _goOn; goOn != null; goOn = _goOn) {
+      await _guard(goOn.future);
+    }
   }
 }
 

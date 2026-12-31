@@ -17,8 +17,17 @@ abstract interface class VoiceSource {
   Future<void> speak(SpokenLine line);
 
   /// Ends the current line at once; a pending [speak] completes normally. Pending preparation
-  /// is dropped.
+  /// is dropped. A paused source is no longer paused after it.
   Future<void> stop();
+
+  /// Holds the current line where it is, and a line asked for meanwhile, until [resume] (plan
+  /// player-pause): a pending [speak] doesn't complete while the source is paused. A source
+  /// whose engine can't hold a line ends it and speaks it again on [resume], from where its
+  /// engine can (at worst the line's beginning). Never throws; a second call does nothing.
+  Future<void> pause();
+
+  /// Goes on with the line held by [pause]; nothing when not paused. Never throws.
+  Future<void> resume();
 }
 
 /// The voice source can't speak (no engine, language not available, the engine reported an error).

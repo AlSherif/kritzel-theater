@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:kritzel_theater/core/pausable_timer.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../effects/effects.dart';
@@ -88,9 +88,14 @@ class CaptionOverlay extends StatefulWidget {
     this.dress = const PlainStageDress(),
     this.safe = EdgeInsets.zero,
     this.layout,
+    this.paused,
   });
 
   final ValueListenable<Caption?> caption;
+
+  /// Whether the show is held (plan player-pause): a long line's page doesn't turn meanwhile;
+  /// null: never held.
+  final ValueListenable<bool>? paused;
 
   /// Where the stage box lies in the overlay (logical pixels); the font scales with its height.
   final Rect stageBox;
@@ -142,7 +147,7 @@ class _CaptionOverlayState extends State<CaptionOverlay> {
   bool _nameShown = true;
   final Map<int, _Measured> _measured = {};
   int _page = 0;
-  Timer? _turn;
+  PausableTimer? _turn;
 
   /// The bubble's place: chosen for a page, where its speaker stood then.
   BubbleSpot? _spot;
@@ -153,6 +158,7 @@ class _CaptionOverlayState extends State<CaptionOverlay> {
   void initState() {
     super.initState();
     widget.caption.addListener(_lineChanged);
+    widget.paused?.addListener(_pauseChanged);
   }
 
   @override
@@ -162,14 +168,25 @@ class _CaptionOverlayState extends State<CaptionOverlay> {
       old.caption.removeListener(_lineChanged);
       widget.caption.addListener(_lineChanged);
     }
+    if (!identical(old.paused, widget.paused)) {
+      old.paused?.removeListener(_pauseChanged);
+      widget.paused?.addListener(_pauseChanged);
+      _pauseChanged();
+    }
   }
 
   @override
   void dispose() {
     _turn?.cancel();
     widget.caption.removeListener(_lineChanged);
+    widget.paused?.removeListener(_pauseChanged);
     super.dispose();
   }
+
+  bool get _held => widget.paused?.value ?? false;
+
+  /// The show was held or goes on: the page's time holds with it.
+  void _pauseChanged() => _held ? _turn?.pause() : _turn?.resume();
 
   void _lineChanged() {
     if (!mounted) return;
@@ -190,11 +207,11 @@ class _CaptionOverlayState extends State<CaptionOverlay> {
     final length = caption.length;
     if (length == null || _page >= _pages.length - 1) return;
     final times = pageTimes(_pages, length * CaptionOverlay.pageLead);
-    _turn = Timer(times[_page], () {
+    _turn = PausableTimer(times[_page], () {
       if (!mounted || !identical(widget.caption.value, caption)) return;
       setState(() => _page = math.min(_page + 1, _pages.length - 1));
       _schedule(caption);
-    });
+    }, paused: _held);
   }
 
   @override

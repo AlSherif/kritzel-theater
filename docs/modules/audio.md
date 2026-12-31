@@ -25,7 +25,7 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
 `audio.dictation.allowDeviceService` (`shared_preferences`, absent = off); the recordings (`audio.sqlite`, files
 `<app documents>/audio/<id>.m4a`, unkept takes in `<app documents>/audio/takes/`).
 **Public interface:** `lib/features/audio/audio.dart`:
-- `VoiceSource` (port: `prepare(lines)`, `speak(SpokenLine)`, `stop`) with `VoiceUnavailable`; `SpokenLine(text,
+- `VoiceSource` (port: `prepare(lines)`, `speak(SpokenLine)`, `stop`, `pause`, `resume`) with `VoiceUnavailable`; `SpokenLine(text,
   language, speaker)` with `LineSpeaker` (`NarratorSpeaker`, `RoleLineSpeaker(role, shape)`), `VoiceShape(pitch,
   speed)` and `VoiceLimits`.
 - `deviceVoiceProvider` (makes the voice of a show on this device: the own voice or the device's text-to-speech as the
@@ -42,7 +42,7 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
 - `QuietPlayback` (port: `playQuietly(asset, gain:)`, `stop`) with `DeviceQuietPlayback`: a short sound from the
   app's bundle, quietly, beside whatever else sounds (plan motion-and-sound, Decision 8). The app shell plays the
   look's sounds through it; `audio` knows nothing about what the sounds are for.
-- `AudioPlayback` (port: `play(Clip)`, `stop`) with `Clip` (`path`, `ClipFormat` `wav`/`m4a`, `duration`, the trim
+- `AudioPlayback` (port: `play(Clip)`, `stop`, `pause`, `resume`) with `Clip` (`path`, `ClipFormat` `wav`/`m4a`, `duration`, the trim
   points `start` and `end`, `playedLength`) and
   `PlaybackUnavailable`; `DevicePlayback` (the player of this device, one per show, `dispose` frees it).
 - `Dictation` (port: `availability(language)` → `DictationAvailability` `onDevice | deviceService | none`;
@@ -257,6 +257,21 @@ the voice it picks (the app voice while its pack is present). When the automatic
 the full hint card explains how to install better free voices (iOS: Spoken Content voices; Android: the engine's voice data).
 The screen builds one `FlutterTts` for the list and the preview, because each `FlutterTts` takes over the plugin's
 callbacks.
+
+### Pause (plan [player-pause](../plans/m5-single-player-pause.md))
+`VoiceSource.pause` holds the current line, and a line asked for meanwhile, until `resume`; a pending `speak` doesn't
+complete while held, and `stop` ends a held line as before. `AudioPlayback` has the same pair for clips.
+- `AudioPlayerPlayback`: `AudioPlayer.pause`/`resume`, its end and grace timers held (`PausableTimer` from
+  `lib/core/pausable_timer.dart`; the early-completion guard moves by the time held); a clip asked for while held
+  starts on resume.
+- `NeuralVoice`: holds its player and the render limit (a pause never makes the own voice give up); rendering goes on.
+- `FlutterTtsVoice` (flutter_tts 4.2.5): `pause` stops the engine (not the plugin's own pause) and ignores the answer
+  to the stopped `speak` (Android: 0); an answer of 1 still ends the line (it ended as the pause came). It follows the
+  engine's current word (`setProgressHandler`), and `resume` speaks the rest from that word, ending the line on that
+  answer; iOS and Android 8+ report every word, older Android engines none, so there the line starts again. The
+  plugin's pause is avoided: on Android a second pause before the resumed rest reported a word cut it by the old
+  offset (words lost), on iOS it holds only at the next word, so a quick resume queued the whole line again.
+- `RoutingVoice` passes both to the own voice and the system voice.
 
 ### Personal Voice (iOS 17+)
 The parent's own Apple Personal Voice can speak the shows on their devices; it is never shipped or sent (it stays

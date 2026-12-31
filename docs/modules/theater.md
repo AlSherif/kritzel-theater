@@ -195,8 +195,15 @@ clock instead (words at `ScriptLimits.wordsPerMinute` × voice speed, the formul
 every further line of the run. `cancel()` stops the voice; the runner then makes no further port calls and `play`
 completes at once without error. A runner plays once; errors of the stage propagate out of `play`. A line with a `recording` asks
 `TheaterClips.clip`; when a clip resolves, `AudioPlayback.play` plays it from its trim start raced against the stage
-clock (its played length, `Clip.playedLength`, plus 1 s, then it is stopped); no clips port, no clip, no playback or an error: the voice speaks the line. There is no
-pause yet.
+clock (its played length, `Clip.playedLength`, plus 1 s, then it is stopped); no clips port, no clip, no playback or an error: the voice speaks the line.
+
+**Pause** (plan [player-pause](../plans/m5-single-player-pause.md)): `pause()` holds the show and `resume()` goes on
+from where it was (`paused` reads it). The runner closes a gate before every port call (each scene's `beginScene`,
+the opening, a travel, each step, the closing), so no step starts while held, and holds the three ports themselves:
+`StagePort.pause` (the `TheaterGame` stops its engine, `StageClock.pause`, so every visual and every stage-clock wait
+stops; a test's `resumeEngine` through the probe can't undo it), `VoiceSource.pause` and `AudioPlayback.pause` (see
+[audio](audio.md)). A pause before `play` holds the show before its first scene; a pause after the end or a cancel
+does nothing; `cancel()` ends a held show at once. The runner itself has no timer.
 
 How the voices set language, voice, pitch and rate, and how they fail, is `audio`'s ([audio](audio.md), "The system
 voice's adapter"); the runner only needs `speak` to complete or throw.
@@ -246,7 +253,17 @@ picture) and the frame's marks on top. **The frame's dress** (plan
 look's buttons and paper note; where no look is around, as in a test that builds the theater in a bare app, it wears
 `PlainStageDress` too), unwired the stage wears `PlainStageDress` (Material glyphs and buttons). The marks
 fade three seconds after the last touch and come back with a tap on the stage; a faded close mark still takes its
-tap; they never fade for a screen reader or at a show's end. At the end the ways on ("Play again", "Edit", "Made
+tap; they never fade for a screen reader or at a show's end. **Pause** (plan
+[player-pause](../plans/m5-single-player-pause.md)): while a show plays, the pause mark stands top right, opposite the
+close mark (`StageMark.pause`; held, `StageMark.play` labelled "Go on"). It holds the show (`TimelineRunner.pause`);
+held, the marks don't fade, a veil (`PausedVeil`, `show_pause.dart`) dims the stage under the captions and a big
+"Go on" (the dress's primary `endAction`) stands in the stage's middle (`PausedGoOn`; a tap anywhere on the stage goes
+on too); the frame's play mark, the space bar (while no control has the keyboard focus) and the media play/pause key (`PauseKeys`) go on as well. A tap on the
+playing stage only shows the marks. The app no longer shown (`AppLifecycleListener.onHide`: background, a call taken,
+the app switcher) holds the show, and it stays held on return (not `inactive`: Android passes through it when the
+theater turns the screen, and with a pulled-down shade); the screen turns off Flame's own background pause
+(`pauseWhenBackgrounded = false`). The caption overlay holds a long line's page (`CaptionOverlay.paused`), and the
+`GameWidget` takes no focus (it would swallow every key). The probe reads `showPaused`. At the end the ways on ("Play again", "Edit", "Made
 together") stand below the stage where the frame leaves at least 104 points there (a phone in portrait, a tablet),
 else on the stage's lower edge. While it is open the
 app is landscape-only and immersive; on close both return to the app defaults (Flutter can't read the previous

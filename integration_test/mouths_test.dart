@@ -196,6 +196,12 @@ class _HeldVoice implements VoiceSource {
     _released = true;
     endLine();
   }
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 class _NoStageSets implements StageSetCatalog {

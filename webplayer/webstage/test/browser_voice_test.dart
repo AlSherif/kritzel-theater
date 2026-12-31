@@ -25,6 +25,14 @@ final class FakeSpeech implements SpeechEngine {
 
   @override
   void cancel() => cancelled++;
+
+  var pauses = 0, resumes = 0;
+
+  @override
+  void pause() => pauses++;
+
+  @override
+  void resume() => resumes++;
 }
 
 const voices = [
@@ -102,5 +110,15 @@ void main() {
     final speech = FakeSpeech();
     await BrowserVoice(speech, voices, const VoiceSettings()).stop();
     expect(speech.cancelled, 1);
+  });
+
+  test(
+      'pause and resume hold and continue the browser\'s speech (plan player-pause)',
+      () async {
+    final speech = FakeSpeech();
+    final voice = BrowserVoice(speech, voices, const VoiceSettings());
+    await voice.pause();
+    await voice.resume();
+    expect((speech.pauses, speech.resumes), (1, 1));
   });
 }

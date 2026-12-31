@@ -46,8 +46,17 @@ abstract interface class AudioPlayback {
   /// end, or at once after [stop]. Throws [PlaybackUnavailable] when the clip can't be played.
   Future<void> play(Clip clip);
 
-  /// Ends the current clip at once; a pending [play] completes normally.
+  /// Ends the current clip at once; a pending [play] completes normally. A paused player is no
+  /// longer paused after it.
   Future<void> stop();
+
+  /// Holds the current clip where it is, and a clip asked for meanwhile, until [resume] (plan
+  /// player-pause): a pending [play] doesn't complete while paused. Never throws; a second call
+  /// does nothing.
+  Future<void> pause();
+
+  /// Goes on with the clip held by [pause]; nothing when not paused. Never throws.
+  Future<void> resume();
 }
 
 /// The clip can't be played (no audio output, unreadable file, the player reported an error).
