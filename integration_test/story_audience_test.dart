@@ -16,6 +16,7 @@ import '../test/support/stage_sound.dart';
 import 'support/parent_gate.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// "Who are the stories for?" on a real device with the real preferences (plan story-audiences):
 /// start screen → settings (parent gate) → AI → four choices with the looks' names, kids chosen →
@@ -133,7 +134,7 @@ void main() {
 
       // Close the AI settings and open them again: the choice is kept.
       // (`pageBack` looks for the tooltip 'Back', which reads 'Zurück' in German.)
-      await tester.tap(find.byType(BackButton));
+      await goBack(tester);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('aiAudience-little')), findsNothing);
       await openAiSettings();

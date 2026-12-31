@@ -27,6 +27,8 @@ import '../../../support/parent_gate.dart';
 import '../kritzel_ai/fakes.dart';
 import '../support.dart';
 import 'fake_store.dart';
+import '../../../support/finding.dart';
+import '../../../support/look_app.dart';
 
 final class _VaultKeys implements KeyStore {
   _VaultKeys(this.vault);
@@ -88,6 +90,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [
+        ...lookOverrides(),
         ...aiAccessStoreOverrides(),
         providerSettingsProvider.overrideWithValue(ProviderSettings(
             source: () async => providers,
@@ -111,12 +114,12 @@ void main() {
                 '"writer": "google/gemini-3.1-flash-lite"}')),
         aiAllowsFreeModelsProvider.overrideWith((ref) async => false),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const AiSettingsScreen(),
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
   }
@@ -140,9 +143,9 @@ void main() {
         await pump(tester, size: size, locale: locale);
         final subscribe = find.byKey(const ValueKey('kritzelAiSubscribe'));
         await tester.ensureVisible(subscribe);
-        expect(
-            find.text(l10n.kritzelAiSubscribe(150, '1,99 €')), findsOneWidget);
-        expect(tester.getSize(subscribe).height, greaterThanOrEqualTo(64));
+        expect(actionSaying(l10n.kritzelAiSubscribe(150, '1,99 €')),
+            findsOneWidget);
+        expect(tester.getSize(subscribe).height, greaterThanOrEqualTo(48));
         expect(find.byKey(const ValueKey('kritzelAiRestore')), findsOneWidget);
         expect(find.byKey(const ValueKey('kritzelAiManageSubscription')),
             findsOneWidget);

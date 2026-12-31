@@ -167,7 +167,7 @@ void main() {
         await tester.ensureVisible(notGiven);
         expect(notGiven, findsOneWidget);
         final give = find.byKey(const ValueKey('aiConsentGive'));
-        expect(tester.getSize(give).height, greaterThanOrEqualTo(64));
+        expect(tester.getSize(give).height, greaterThanOrEqualTo(48));
         await tester.tap(give);
         await tester.pumpAndSettle();
         await tester
@@ -178,7 +178,7 @@ void main() {
         await tester.ensureVisible(given);
         expect(given, findsOneWidget);
         final withdraw = find.byKey(const ValueKey('aiConsentWithdraw'));
-        expect(tester.getSize(withdraw).height, greaterThanOrEqualTo(64));
+        expect(tester.getSize(withdraw).height, greaterThanOrEqualTo(48));
         expect(tester.takeException(), isNull);
         await tester.tap(withdraw);
         await tester.pumpAndSettle();

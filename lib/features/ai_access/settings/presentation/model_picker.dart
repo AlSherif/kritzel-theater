@@ -3,6 +3,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/search_field.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnIcon, KIcons, PaperScreen, ParentAreaScope, WaitingMark;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
@@ -76,8 +78,7 @@ class _ModelPickerState extends ConsumerState<ModelPicker> {
         key: ValueKey('aiModel-${model.id}'),
         minTileHeight: 72,
         selected: chosen,
-        leading: Icon(
-            chosen ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+        leading: DrawnIcon(chosen ? KIcons.doneCircle : KIcons.radio),
         title: Text(model.name),
         subtitle: Text(
             '${model.id}\n${typicalPrice(l10n, model, language, widget.slot)}'),
@@ -89,10 +90,11 @@ class _ModelPickerState extends ConsumerState<ModelPicker> {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.aiChooseModel)),
-      body: SafeArea(
-        child: Center(
+    return ParentAreaScope(
+      child: PaperScreen(
+        title: l10n.aiChooseModel,
+        screenId: 'aiModelPicker',
+        body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: Column(
@@ -156,7 +158,7 @@ class _ModelPickerState extends ConsumerState<ModelPicker> {
                         child: Text(l10n.aiModelsOffline,
                             key: const ValueKey('aiModelsOffline')),
                       ),
-                    _ => const Center(child: CircularProgressIndicator()),
+                    _ => const Center(child: WaitingMark()),
                   },
                 ),
               ],

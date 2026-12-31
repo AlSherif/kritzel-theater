@@ -3,6 +3,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/parent_gate.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show
+        ActionRank,
+        ActionSpec,
+        KritzelButton,
+        PaperCard,
+        PaperDialog,
+        showPaperDialog,
+        themedRoute;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
@@ -79,8 +88,8 @@ Future<UnsuitableInputChoice> resolveUnsuitableInput(BuildContext context,
         },
       ),
   ];
-  final chosen = await showDialog<Object>(
-    context: context,
+  final chosen = await showPaperDialog<Object>(
+    context,
     builder: (_) => _UnsuitableInputDialog(
         audience: unsuitableAudienceName(l10n, audience), rows: rows),
   );
@@ -100,8 +109,9 @@ Future<void> _openAiSettings(BuildContext context) async {
       !context.mounted) {
     return;
   }
-  await Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()));
+  await Navigator.of(context).push(themedRoute<void>(
+    (_) => const AiSettingsScreen(),
+  ));
 }
 
 typedef _Row = ({UnsuitableFinding finding, UnsuitablePlace place});
@@ -140,18 +150,17 @@ class _UnsuitableInputDialogState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return AlertDialog(
+    return PaperDialog(
       key: const ValueKey('unsuitableInput'),
-      scrollable: true,
-      title: Text(l10n.unsuitableInputTitle(widget.audience)),
-      content: Column(
+      title: l10n.unsuitableInputTitle(widget.audience),
+      body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l10n.unsuitableInputIntro),
           const SizedBox(height: 12),
           for (final (i, row) in widget.rows.indexed)
-            Card(
+            PaperCard(
               key: ValueKey('unsuitableRow-$i'),
               child: Padding(
                 padding: const EdgeInsets.all(12),
@@ -167,12 +176,11 @@ class _UnsuitableInputDialogState
                     const SizedBox(height: 8),
                     Wrap(spacing: 8, runSpacing: 8, children: [
                       for (final (j, fix) in row.place.fixes.indexed)
-                        FilledButton.tonal(
+                        KritzelButton(
                           key: ValueKey('unsuitableFix-$i-$j'),
-                          style: FilledButton.styleFrom(
-                              minimumSize: const Size(0, 48)),
+                          label: fix.label,
+                          rank: ActionRank.secondary,
                           onPressed: () => Navigator.of(context).pop(fix),
-                          child: Text(fix.label),
                         ),
                       for (final word in row.finding.words)
                         _fine.contains(word)
@@ -183,12 +191,11 @@ class _UnsuitableInputDialogState
                                     '“$word”: ${l10n.unsuitableWordMarkedFine}',
                                     key: ValueKey('unsuitableFine-$i-$word')),
                               )
-                            : TextButton(
+                            : KritzelButton(
                                 key: ValueKey('unsuitableMarkFine-$i-$word'),
-                                style: TextButton.styleFrom(
-                                    minimumSize: const Size(0, 48)),
+                                label: l10n.unsuitableWordFine(word),
+                                rank: ActionRank.secondary,
                                 onPressed: () => _markFine(word),
-                                child: Text(l10n.unsuitableWordFine(word)),
                               ),
                     ]),
                   ],
@@ -198,20 +205,19 @@ class _UnsuitableInputDialogState
         ],
       ),
       actions: [
-        TextButton(
+        ActionSpec(
           key: const ValueKey('unsuitableClose'),
-          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          label: l10n.unsuitableClose,
+          rank: ActionRank.secondary,
           onPressed: () =>
               Navigator.of(context).pop(UnsuitableInputChoice.closed),
-          child: Text(l10n.unsuitableClose),
         ),
         if (_allFine)
-          FilledButton(
+          ActionSpec(
             key: const ValueKey('unsuitableTryAgain'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+            label: l10n.unsuitableTryAgain,
             onPressed: () =>
                 Navigator.of(context).pop(UnsuitableInputChoice.tryAgain),
-            child: Text(l10n.unsuitableTryAgain),
           ),
       ],
     );
@@ -244,36 +250,33 @@ Future<UnsuitableAnswerChoice> resolveUnsuitable(BuildContext context,
     required List<String> words,
     bool canShow = true}) async {
   final l10n = AppLocalizations.of(context);
-  final choice = await showDialog<UnsuitableAnswerChoice>(
-    context: context,
-    builder: (dialog) => AlertDialog(
+  final choice = await showPaperDialog<UnsuitableAnswerChoice>(
+    context,
+    builder: (dialog) => PaperDialog(
       key: const ValueKey('unsuitableAnswer'),
-      scrollable: true,
-      title: Text(
-          l10n.unsuitableAnswerTitle(unsuitableAudienceName(l10n, audience))),
-      content: Text(l10n.unsuitableAnswerText(words.join(', '))),
+      title: l10n.unsuitableAnswerTitle(unsuitableAudienceName(l10n, audience)),
+      body: Text(l10n.unsuitableAnswerText(words.join(', '))),
       actions: [
-        TextButton(
+        ActionSpec(
           key: const ValueKey('unsuitableClose'),
-          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          label: l10n.unsuitableClose,
+          rank: ActionRank.secondary,
           onPressed: () =>
               Navigator.of(dialog).pop(UnsuitableAnswerChoice.closed),
-          child: Text(l10n.unsuitableClose),
         ),
         if (canShow)
-          OutlinedButton(
+          ActionSpec(
             key: const ValueKey('unsuitableShowAnyway'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+            label: l10n.unsuitableShowAnyway,
+            rank: ActionRank.secondary,
             onPressed: () =>
                 Navigator.of(dialog).pop(UnsuitableAnswerChoice.showAnyway),
-            child: Text(l10n.unsuitableShowAnyway),
           ),
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('unsuitableRetry'),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+          label: l10n.unsuitableTryAgain,
           onPressed: () =>
               Navigator.of(dialog).pop(UnsuitableAnswerChoice.tryAgain),
-          child: Text(l10n.unsuitableTryAgain),
         ),
       ],
     ),
