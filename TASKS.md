@@ -628,9 +628,12 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
   - the night at about a quarter of full brightness, and a "pitch black" setting, only when a story asks (Q7); since 2026-12-26 (the owner: "The outlines for pitch black dont look good"): a very dark scene with a faint soft glow along the figures' contours, where lights still light what is near them, as a darker dark room.
 - [ ] **Lighting clean-up** ([review](docs/evaluations/architecture-review-lighting-size.md); owner, 2026-12-31: "as
   recommended", executed on Opus, the review is the brief):
-  - [ ] The cover over a painted sun or star (`PlateSkyCover`) is made once instead of on every frame, with S8
-  - [ ] S1: the scene's look moves out of `theater/lighting` into its own part `scene_look` (a pure move) with a size
-    mark of 2,000 lines; `lighting` keeps 6,000; after plan design-settings-theater, before plan B
+  - [x] The cover over a painted sun or star (`PlateSkyCover`) is made once instead of on every frame, with S8 — done
+    2026-12-31 (PR #314; [theater, "Sky bodies by time"](docs/modules/theater.md#lights))
+  - [x] S1: the scene's look moves out of `theater/lighting` into its own part `scene_look` (a pure move) with a size
+    mark of 2,000 lines; `lighting` keeps 6,000; after plan design-settings-theater, before plan B — done 2026-12-31,
+    with S7 (the shadows are `lighting`'s next named cut;
+    [ADR-0023](docs/architecture/adr/0023-theater-performs-stories-keep-formats.md), amendment "The part `scene_look`")
   - [ ] S2 to S4, before the next work on windows: one owner for the windows' light, `stage_lights.dart` split inside
     the part
 - [ ] Zoom for tall pictures (owner, 2026-12-25, lights round Q5: "agreed, plan zoom for later"): a picture much narrower than the stage may be zoomed, cutting a little, in place of wide black bars → later, its own task
