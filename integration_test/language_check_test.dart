@@ -35,6 +35,7 @@ import 'support/start_app.dart';
 import 'support/pipeline_answers.dart';
 import 'support/typing.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// The language check on a real device (plan language-check, T3): a gateway that runs the real
 /// word check over what the real writer sends (a made-up listed word, "zonk"; nothing leaves the
@@ -72,19 +73,7 @@ void main() {
   }
 
   Future<void> tapFinder(WidgetTester tester, Finder finder) async {
-    await waitFor(tester, finder);
-    final clock = Stopwatch()..start();
-    final free = finder.hitTestable();
-    while (true) {
-      await tester.ensureVisible(finder.first);
-      await tester.pumpAndSettle();
-      if (shows(free)) break;
-      expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
-          reason: '$finder never took a tap');
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      await tester.pump();
-    }
-    await tester.tap(free.first);
+    await tapWhenFree(tester, finder);
     await settle(tester);
   }
 
