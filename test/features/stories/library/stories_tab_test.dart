@@ -34,6 +34,12 @@ class LanguageVoice implements VoiceSource {
 
   @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 /// A story on paper with one narrated line, in [language], made from [sources].

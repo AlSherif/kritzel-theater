@@ -136,6 +136,9 @@ abstract interface class TheaterProbe {
   /// What the captions know of the stage now ([CaptionFacts], stage units).
   CaptionFacts get captionFacts;
 
+  /// Whether the family holds the show (plan player-pause): the stage's engine is paused.
+  bool get showPaused;
+
   /// How [role]'s figure talks (plan mouths): whether it has a mouth, whether it talks now, how
   /// it moves ([TalkMotion]; null: it doesn't move) and how far its mouth is open (0 closed);
   /// null when the role is not on stage.
@@ -164,6 +167,9 @@ class _GameProbe implements TheaterProbe {
 
   @override
   CaptionFacts get captionFacts => _game.captionFacts.value;
+
+  @override
+  bool get showPaused => _game.showPaused;
 
   @override
   int? get sceneIndex => _game.sceneIndex;

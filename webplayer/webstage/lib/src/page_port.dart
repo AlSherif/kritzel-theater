@@ -54,6 +54,13 @@ abstract interface class SpeechEngine {
       required double pitch,
       required double rate});
 
-  /// Ends the current utterance and drops queued ones.
+  /// Ends the current utterance and drops queued ones; a held engine is no longer held.
   void cancel();
+
+  /// Holds the current utterance, and one asked for meanwhile, until [resume] (plan
+  /// player-pause).
+  void pause();
+
+  /// Goes on after [pause].
+  void resume();
 }

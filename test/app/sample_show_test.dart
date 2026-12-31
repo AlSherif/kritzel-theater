@@ -30,6 +30,12 @@ class InstantVoice implements VoiceSource {
 
   @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 /// Every step of [script], children of `together` groups and travel steps included.

@@ -42,7 +42,7 @@ with the look picked at the first start and, in the settings, offers the one aft
 - the icons, read-only, in `assets/themes/icons/<form>.json` (format `kritzel-theater.themes.icons`, version 1: a
   form's name, its palette and loose-line colour, and `icons`: id → drawing in the icon path format): `kids.json`
   (form `pencil`), `teens.json` (`streetArt`), `little.json` (`blobs`), `grown.json` (`sketch`), each with the twenty
-  ids the look check drew, and `common.json` (form `common`: all 140 ids of `KIcons`, drawn in the preset's medium);
+  ids the look check drew, and `common.json` (form `common`: all 141 ids of `KIcons`, drawn in the preset's medium);
   and the logos in `assets/themes/logos.json` (format `kritzel-theater.themes.logos`: id → form and drawing);
 - per preset in `presets.json`: the optional `readingFontSizeFactor` (what a size is multiplied by so the reading
   font's small letters are as high in every look; measured from the font files; absent: 1);
