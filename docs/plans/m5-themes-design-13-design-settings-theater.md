@@ -278,6 +278,14 @@ format change, no new dependency, no AI spend. VCS writes as the batch pipeline 
 2026-12-26 (below).
 
 ## Execution notes (nonbinding)
+- 2026-12-31, start: executed on Fable (a design plan), in the worktree `../kritzel-theater-next` on
+  `feat/design-settings-theater`. Baseline `06016929` → `72a49b53` (`origin/main` `1be861e7`, plan 12 merged as PR
+  #304, plus the coordinator's notes commit of plan 12, which goes up with this branch's first push); working tree
+  clean, nothing of the owner's to preserve. Since the plan was written main gained plans 10 to 12 as built (the
+  conversion steps and checks of design system section 10 and their components), ADR-0040 (the stage is wired
+  through ports; the stage entry's compile closure is guarded), ADR-0041, PR #303 (device tests on a PR only when
+  needed) and the stars and drawn sky bodies (PR #299); the plan is adapted to them, each adjustment below. No story
+  format is touched, no new dependency, no new sound, 0 USD.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
