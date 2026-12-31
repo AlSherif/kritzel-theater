@@ -351,3 +351,4 @@ None open. Revision 1's three questions are answered in "The owner's answers".
 - Full `flutter test` on `56b046e9`, with no edits during the run (2026-12-31): 6,653 passed, 0 failed, 466 skipped (on
   macOS the goldens aren't compared). Format, analyze, boundaries, SPDX and the docs validator pass.
 - Next: the draft PR and the 18 goldens from CI, "Measure all" (T4), then T5 on Fable from 2027-01-03.
+- 2026-12-31 (goldens): draft PR #321 opened; the 18 goldens written by its golden job (run 53050247313), looked at as one sheet (day and night at the three detail levels) and committed; the other stage goldens are unchanged. Open: "Measure all", T5 to T7.
