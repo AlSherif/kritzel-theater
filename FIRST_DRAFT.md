@@ -3006,6 +3006,25 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     from the family's own lines) do not take the drawn sky's time yet; and the cover of a painted body also covers
     what crosses its box (in the boats sample a part of a wind swirl beside the sun).
   - **Stars use the freed sky:** where a hidden sun was painted, stars may stand.
+- **Windows are light sources (owner, 2026-12-31, verbatim: "windows can be considered a light source too, by default
+  the should have a mild glow and light shining out of them based on thr time of day. And stronger variants avsilable
+  if the writer calls for it"; no plan, 0 USD, no format change).**
+  - **By themselves, by the time of day, with no story step:** a house seen from outside glows mildly warm from its
+    drawn windows at dusk, in the blue hour and at night, and casts a little light around them; by day nothing. In a
+    room, daylight comes in by day as before (a patch on the floor per window); at night the window shows a faint
+    cold glow from outside, and under a moon the moon's light with its patch.
+  - **This changes what the scan's "optional" means for a window:** the scan marks nearly every window as one that
+    "could glow but needn't", and such a window stayed dark until a story lit it. A window now glows by the time of
+    day whether or not it is marked so; a story can still switch it off (a glow step with strength off, or
+    `lightSources: off` for the scene). Lamps, screens and magic things keep the old meaning.
+  - **For the writer:** `light:window` lights the scene's drawn windows at any time of day, `faint` or `bright` by
+    the strength words, in a tint when named; `sunbeam` and `moonbeam` (German: `sonnenstrahl`, `mondstrahl`) add a
+    visible shaft of light from the window to the floor, golden or silver; `moonlight` tints it silver. The writer's
+    menu stays as long as it was (the words are understood, not listed); a place's light list now says "window
+    (glows in the dark)".
+  - **Windows are scenery under the cut-out goal above:** the scan marks whole figures, so a house whose windows
+    should glow one by one needs its windows as parts (follow-up in `TASKS.md`); a window drawn by itself (a room's)
+    works today.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
   makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row
   of "Made together" can open the filtered tab ("makes sense - add the filter"); the size mark of

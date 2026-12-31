@@ -582,6 +582,20 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
   wind swirl beside the sun); with the cut-outs the cover is only the fallback for pictures without them. It changes
   what the scan cuts out, as do the picture zones ([plan](docs/plans/m5-single-picture-zones.md)) and "Details the
   scan sees become parts, and parts may come off" (below): plan the three together.
+- [x] **Drawn windows give light by the time of day** (owner, 2026-12-31: "windows can be considered a light source
+  too, by default the should have a mild glow and light shining out of them based on thr time of day. And stronger
+  variants avsilable if the writer calls for it"; FIRST_DRAFT.md, same section; no plan): a house's windows glow
+  warm and light what is around them at dusk, in the blue hour and at night; a room's window lets the daylight in by
+  day and shows a cold glow (the moon's light under a moon) at night; `light:window` lights them at any time, with
+  `faint`, `bright`, `sunbeam` and `moonbeam`. Windows are scenery under the cut-out goal above.
+  - [ ] **A house's windows as parts:** the scan marks whole figures as lights, so a house tagged `window` glows as
+    one box, and the sample pack's houses carry glow words without a light kind (their windows don't glow at all);
+    with "Details the scan sees become parts" (below) each drawn window becomes a part with the light kind `window`.
+    Plan it with the cut-out goal above.
+  - [ ] **A detail's `strength` in `effects.json` is not applied** (found while building the window presets): the
+    resolver puts it into the step's settings, where nothing reads it (`weather:rain:drizzle`, `downpour`,
+    `weather:snow:light`, `heavy`); the strength words (`faint`, `bright`) do work. Decide: apply it as the step's
+    strength, or drop it from the definitions.
 - [ ] **Scenes made without the writer take the drawn sky's time** (follow-up of the sky bodies rule, owner
   2026-12-31): a scene added in the editor, or a story from the family's own lines, on a picture with a drawn moon or
   stars and no sun starts by day, since only the writer's mapping uses the hint (`skyTimeHint`); give those scenes
