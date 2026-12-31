@@ -11,7 +11,7 @@ batch: single
 revision: 1
 mode: detailed
 baseline: 40fcde4b
-approval: "not approved yet: written 2026-12-31 on the recommended answers to Q1-Q7; the owner's answers and approval are open"
+approved: "owner, 2026-12-31 ('approve the picture zones plan as recommended'): Q1-Q7 answered as recommended; budget up to 1.00 USD"
 ---
 # M5 · Single plan · Picture zones: the scan says where the sky, the ground and the water are
 
@@ -281,6 +281,8 @@ shared, not copied (T6), and the stage's zone type lives in `effects`, the stage
 ## Questions for the owner
 
 Each has the recommended answer the plan is written on.
+
+**Answered by the owner on 2026-12-31:** "approve the picture zones plan as recommended": Q1 to Q7 as recommended.
 
 - **Q1. How should the zones be found?** Recommended: the AI scan answers them in the request it already sends.
   It costs no extra request (today about 0.08 cent a drawing; the answer grows by a few dozen tokens, an estimate T3 measures). Alternatives:
