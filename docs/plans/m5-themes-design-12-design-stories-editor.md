@@ -209,6 +209,14 @@ VCS writes as the batch pipeline describes. Blocking questions: none.
   `screen_story_page` (phone and tablet: the role mark on a stage set's figure is drawn, no Material icon). No
   other picture changed.
 - Intent (remote writes): push the goldens' commit and open the pull request.
+- Result: the goldens' commit pushed (`cb9cb905`); pull request #304 opened
+  (https://github.com/AlSherif/kritzel-theater/pull/304). It conflicted with `main` in `docs/log.md` (main had gained
+  the picture-zones plan's docs, PR #302): `origin/main` merged into the branch, both log entries kept, pushed as
+  `37fe2d56` (docs only from main, so the local gates stand); the body's links point at that head. Runs on
+  `37fe2d56`: CI 52890819700, Platform 52890819695, Goldens 52890819691 (CLA 52890816336 passed). Of the 16
+  changed goldens the two kinds were looked at on one picture each (`comp_steps_kids_phone`,
+  `screen_stage_set_page_kids_phone`), the new ones as local previews and three of the Linux pictures. Handed back
+  to the coordinator, who watches CI; not merged by this session.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
