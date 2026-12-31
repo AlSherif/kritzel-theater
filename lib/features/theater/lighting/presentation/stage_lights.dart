@@ -78,6 +78,19 @@ class _Source {
 /// its own).
 typedef _StepGlow = ({bool off, LightStrength strength, String? colour});
 
+/// A drawn window of a room that gives light now: the window ([source]) with where it is
+/// ([box], stage units), where its patch lies on the floor ([patch]), the patch's [strength]
+/// and [colour] (ARGB), and how strongly its light shows as a shaft by itself ([beam], 0: not
+/// at all).
+typedef _RoomWindow = ({
+  _Source source,
+  ui.Rect box,
+  ui.Offset patch,
+  double strength,
+  int colour,
+  double beam,
+});
+
 /// The drawn lights on the stage (plan lights-and-toolkit, Decisions 4–6 and 8, and the glow
 /// step of Decision 7); `TheaterGame` only calls it. The component itself is the glow layer
 /// over the graded stage.
@@ -104,6 +117,9 @@ typedef _StepGlow = ({bool off, LightStrength strength, String? colour});
 ///   it ([shadedGlow]); a focus spotlight of a step wins over it.
 /// - Up to three pools of light keep the night lit where it shines (the looks spike's K12: the
 ///   steps' targets first, then the time's light, then the strongest sources).
+/// - Drawn windows give light by the time of day ([windowLook]; owner, 2026-12-31): a glow and
+///   a little light around them outdoors, a patch on a room's floor, and in a room a shaft down
+///   to each patch from the two biggest windows ([windowBeams], drawn by `LightingSteps`).
 ///
 /// They always play (review "Lighting & looks", F6): until [use] gives the look definitions
 /// the empty catalog's fallbacks colour the glows.
@@ -474,6 +490,7 @@ class StageLights extends PositionComponent {
     grade.picture = _picture(offset);
     _chooseLights(offset);
     _contourGlows();
+    _snapped = _snap;
     _snap = false;
   }
 
@@ -1085,14 +1102,17 @@ class StageLights extends PositionComponent {
   }
 
   /// The colour of a shaft of light from a window now (ARGB): the key's in a room whose time
-  /// has one (the daylight, the moon's light), else a window's own warm light.
+  /// has one (the moon's light; the daylight leaning toward a pale gold, [daylightShaftOf], so
+  /// its shaft shows on white paper: owner, 2026-12-31, "we always want to see the beam"),
+  /// else a window's own warm light.
   int get windowShaftColour {
     final key = grade.rig.key;
-    if (!grade.indoors) return _catalog.lightSource('window').colour;
-    if (key.shining > 0.05) return key.colour;
-    return darkSky(_look.timeLook)
-        ? coldWindowColour
-        : _catalog.lightSource('window').colour;
+    final warm = _catalog.lightSource('window').colour;
+    if (!grade.indoors) return warm;
+    if (key.shining > 0.05) {
+      return key.moon ? key.colour : daylightShaftOf(key.colour);
+    }
+    return darkSky(_look.timeLook) ? coldWindowColour : warm;
   }
 
   /// The glow of the window [s] now: its look's ([windowGlow]), in the asked colour, the
@@ -1406,7 +1426,6 @@ class StageLights extends PositionComponent {
   ///   below it, as strong as the stage is dark, for the biggest [maxWindowLights] windows.
   /// A window a glow step switched off gives none of its own (the key's patch stays).
   List<PracticalCandidate> _windowPatches(ui.Offset offset) {
-    final key = grade.rig.key;
     final rig = grade.shownRig;
     final lightsOff = _scene.lightSources == LightSources.off;
     const w = StageGeometry.width, h = StageGeometry.height;
@@ -1416,30 +1435,16 @@ class StageLights extends PositionComponent {
     final out = <PracticalCandidate>[];
     var n = 0;
     if (grade.indoors) {
-      final daylight = key.shining > 0.05 ? math.min(0.7, key.shining) : 0.0;
-      for (final s in _sources) {
-        if (!_isWindow(s)) continue;
-        final look =
-            off(s) ? darkWindow : _windowLookOf(s, lightsOff: lightsOff);
-        final strength = math.max(daylight, look.patch ?? 0.0);
-        if (strength <= 0.05) continue;
-        final box = s.box.shift(offset);
-        final y = math.min(h * 0.92, math.max(box.bottom + h * 0.08, h * 0.75));
-        final own = (look.patch ?? 0.0) > daylight;
+      for (final r in _roomWindows(offset)) {
         out.add((
           name: 'window#${n++}',
           practical: Practical(
-            x: box.center.dx / w,
-            y: y / h,
+            x: r.patch.dx / w,
+            y: r.patch.dy / h,
             rx: window.radius,
             ry: window.radiusY,
-            colour: (own ? _askedOf(s)?.colour : null) ??
-                (key.shining > 0.05
-                    ? key.colour
-                    : look.cold
-                        ? coldWindowColour
-                        : window.colour),
-            strength: strength,
+            colour: r.colour,
+            strength: r.strength,
             inner: window.inner,
           ),
         ));
@@ -1473,6 +1478,120 @@ class StageLights extends PositionComponent {
     }
     return out;
   }
+
+  /// The drawn windows of a room that give light now ([_windowPatches]; none outside a room),
+  /// each a [_RoomWindow]. The patch is the key's by day and under a moon, or the one a
+  /// `light:window` asks for; a window a glow step switched off keeps only the key's patch and
+  /// no shaft; while the scene's light sources are off or its rig is the picture as drawn,
+  /// only an asked window light shows as a shaft.
+  List<_RoomWindow> _roomWindows(ui.Offset offset) {
+    if (!grade.indoors) return const [];
+    final key = grade.rig.key;
+    final lightsOff = _scene.lightSources == LightSources.off;
+    const h = StageGeometry.height;
+    final window = _catalog.lightSource('window');
+    final daylight = key.shining > 0.05 ? math.min(0.7, key.shining) : 0.0;
+    final quiet = lightsOff || grade.rig.isAsDrawn;
+    final out = <_RoomWindow>[];
+    for (final s in _sources) {
+      if (!_isWindow(s)) continue;
+      final off = _windowOff(s);
+      final look = off ? darkWindow : _windowLookOf(s, lightsOff: lightsOff);
+      final own = look.patch ?? 0.0;
+      final strength = math.max(daylight, own);
+      if (strength <= 0.05) continue;
+      final box = s.box.shift(offset);
+      out.add((
+        source: s,
+        box: box,
+        patch: ui.Offset(box.center.dx,
+            math.min(h * 0.92, math.max(box.bottom + h * 0.08, h * 0.75))),
+        strength: strength,
+        colour: (own > daylight ? _askedOf(s)?.colour : null) ??
+            (key.shining > 0.05
+                ? key.colour
+                : look.cold
+                    ? coldWindowColour
+                    : window.colour),
+        beam: off ? 0.0 : math.max(quiet ? 0.0 : daylight, own),
+      ));
+    }
+    return out;
+  }
+
+  /// The most windows whose light shows as a shaft (the biggest ones): an asked one's
+  /// (`light:window` with `beam: visible`) and the room's own ([windowBeams]) together.
+  static const int maxWindowShafts = 2;
+
+  /// Where a shaft of light from the window [box] comes from and where it lands (stage units):
+  /// from the window's middle into the stage, away from the nearer side, down to the floor
+  /// beside it, or onto [onto] (a role a `light:window` aims at). One rule for the shafts a
+  /// story asks for and the ones a room's windows give by themselves.
+  static ({ui.Offset origin, ui.Rect target}) windowShaft(ui.Rect box,
+      {ui.Rect? onto}) {
+    const w = StageGeometry.width, h = StageGeometry.height;
+    final side = box.center.dx < w / 2 ? 1.0 : -1.0;
+    return (
+      origin: box.center,
+      target: onto ??
+          ui.Rect.fromCenter(
+              center: ui.Offset(
+                  (box.center.dx + side * h * 0.1).clamp(0.0, w), h * 0.82),
+              width: math.max(box.width * 1.6, h * 0.22),
+              height: h * 0.2),
+    );
+  }
+
+  /// The shafts of light a room's windows give by themselves now (owner, 2026-12-31: "when
+  /// inside and light shines in from the window, we always want to see the beam"): one from
+  /// each window that lays a patch on the floor ([_roomWindows]: by day, under a moon, or as a
+  /// `light:window` asks), from the biggest [maxWindowShafts], with no story step. Each has its
+  /// window ([window], an identity for the stage to keep its shaft by), its place
+  /// ([windowShaft]), its patch's strength ([strength], 0..0.7) and its colour (an asked
+  /// window light's, else [windowShaftColour]). A window a `light:window` draws a shaft from
+  /// has none of these, and the windows it draws them from count toward [maxWindowShafts], so
+  /// no window has two shafts and no room more than two. None outdoors, on a moonless night
+  /// (its faint cold glow lays no patch), in a dark room or pitch black, while the scene's
+  /// light sources are off, in a rig as drawn, and from a window a glow step switched off.
+  List<
+      ({
+        Object window,
+        ui.Offset origin,
+        ui.Rect target,
+        double strength,
+        int colour,
+      })> get windowBeams {
+    final room = _roomWindows(_offset);
+    if (room.isEmpty) return const [];
+    final asked = _sources
+        .where((s) =>
+            _isWindow(s) && !_windowOff(s) && (_askedOf(s)?.shaft ?? false))
+        .length;
+    final free = math.max(0, maxWindowShafts - asked);
+    if (free == 0) return const [];
+    final lit = [
+      for (final r in room)
+        if (r.beam > 0.05 && !(_askedOf(r.source)?.shaft ?? false)) r,
+    ]..sort((a, b) =>
+        (b.box.width * b.box.height).compareTo(a.box.width * a.box.height));
+    final colour = windowShaftColour;
+    return [
+      for (final r in lit.take(free))
+        if (windowShaft(r.box) case final at)
+          (
+            window: r.source,
+            origin: at.origin,
+            target: at.target,
+            strength: math.min(0.7, r.beam),
+            colour: _askedOf(r.source)?.colour ?? colour,
+          ),
+    ];
+  }
+
+  /// Whether the last frame began a scene's light afresh (a new scene or view): what the
+  /// lights show then is there at once, without fading in.
+  bool get snapped => _snapped;
+  bool _snapped = true;
 
   /// Each figure's contour glow in the dark (pitch black's `dark` block): the speaker's
   /// stronger, fading out where the practicals' light (and a flash) reaches it

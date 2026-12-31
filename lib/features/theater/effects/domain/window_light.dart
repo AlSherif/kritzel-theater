@@ -114,6 +114,23 @@ WindowLook windowLook(TimeLook time,
 /// The cold light of the night outside a room's window (ARGB), where no moon gives its own.
 const int coldWindowColour = 0xFFCFDCFF;
 
+/// The pale gold the daylight's shaft from a room's window leans toward (ARGB; owner,
+/// 2026-12-31: "we always want to see the beam"): the daylight's own colour is near white and
+/// would not show on white paper. Paler than a `sunbeam`'s golden.
+const int daylightShaftColour = 0xFFFFCF6E;
+
+/// The colour of a shaft of daylight from a room's window: the key's [daylight] colour (ARGB)
+/// seven tenths of the way to [daylightShaftColour].
+int daylightShaftOf(int daylight) {
+  int mix(int shift) {
+    final a = (daylight >> shift) & 0xFF,
+        b = (daylightShaftColour >> shift) & 0xFF;
+    return (a + (b - a) * 0.7).round() & 0xFF;
+  }
+
+  return 0xFF000000 | mix(16) << 16 | mix(8) << 8 | mix(0);
+}
+
 /// The glow of a drawn window that looks as [window] under [look] (null: none): a window's
 /// glow as at night ([glowFor]) by the mood and the scene looks' glow scale, dimmed by the
 /// weather, times the window's own factor; in [colour] (ARGB) when given, else cold from

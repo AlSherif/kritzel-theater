@@ -39,7 +39,10 @@ class DirectedLight extends PositionComponent with Fading {
   /// Where the light lands (stage units); its pool is an ellipse over the rect's lower part.
   /// The host may move it (the light follows a walking figure).
   ui.Rect target;
-  final int colour;
+
+  /// Its colour (ARGB). The host may change it (a room's window shaft takes the light of a
+  /// changing time).
+  int colour;
   final double spreadDeg;
   final LightStrength strength;
   final bool reduceMotion;
@@ -52,6 +55,10 @@ class DirectedLight extends PositionComponent with Fading {
 
   /// A hard (harsh) edge: a sharper rim and more contrast.
   final bool hardEdge;
+
+  /// A factor on how strongly it shows (0..1; 1: as its [strength] says). The host may change
+  /// it (a room's window shaft follows its patch of light).
+  double gain = 1;
   final int _seed;
 
   /// The flicker's brightness factor now (1 when steady).
@@ -74,8 +81,9 @@ class DirectedLight extends PositionComponent with Fading {
 
   @override
   void render(ui.Canvas canvas) {
-    if (level <= 0) return;
-    final s = strength.value * level * flickerLevel * (hardEdge ? 1.2 : 1);
+    if (level <= 0 || gain <= 0) return;
+    final s =
+        strength.value * gain * level * flickerLevel * (hardEdge ? 1.2 : 1);
     final c = ui.Color(colour);
     final sway = reduceMotion ? 0.0 : math.sin(_clock * 0.7) * 0.015;
     final half = spreadDeg / 2 * math.pi / 180;

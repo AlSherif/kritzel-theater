@@ -116,4 +116,18 @@ void main() {
           greaterThan(0.1));
     });
   });
+
+  test(
+      'a shaft of daylight leans toward a pale gold, so it shows on white paper '
+      '(owner, 2026-12-31)', () {
+    final white = daylightShaftOf(0xFFFFFFFF);
+    expect(white >> 24, 0xFF);
+    // Red stays full; green and blue go down, blue the most: warm, not white.
+    expect((white >> 16) & 0xFF, 0xFF);
+    expect((white >> 8) & 0xFF, lessThan(0xFF));
+    expect(white & 0xFF, lessThan((white >> 8) & 0xFF));
+    // Seven tenths of the way: still paler than the gold itself.
+    expect(white & 0xFF, greaterThan(daylightShaftColour & 0xFF));
+    expect(daylightShaftOf(daylightShaftColour), daylightShaftColour);
+  });
 }

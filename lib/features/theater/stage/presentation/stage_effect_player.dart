@@ -457,7 +457,7 @@ final class StageEffectPlayer {
   }
 
   /// The most shafts of light a `light:window` draws (from the biggest windows).
-  static const int maxWindowShafts = 2;
+  static const int maxWindowShafts = StageLights.maxWindowShafts;
 
   /// A `light:window` on the scene's drawn windows (owner, 2026-12-31): they give light as the
   /// step asks, at any time of day: by its strength faint (under 0.35), mild or bright (from
@@ -506,13 +506,13 @@ final class StageEffectPlayer {
         only: named);
     final beams = <String>[];
     if (shaft) {
-      const w = StageGeometry.width, h = StageGeometry.height;
       final count = named != null
           ? 1
           : math.min(maxWindowShafts, lights.windowBoxes.length);
       final hard = settings.word('edge') == 'hard';
-      // Where the shaft [i] comes from and lands now: its window (the picture may pan), into
-      // the stage, away from the nearer side, down to the floor, or onto the step's target.
+      // Where the shaft [i] comes from and lands now: its window (the picture may pan), by
+      // the windows' one rule ([StageLights.windowShaft]), or onto the step's target. Its
+      // window gives no shaft of its own meanwhile (StageLights.windowBeams).
       ({ui.Offset origin, ui.Rect target})? place(int i) {
         final ui.Rect? box;
         if (named != null) {
@@ -524,16 +524,7 @@ final class StageEffectPlayer {
         if (box == null) return null;
         final aimed =
             step.target == null ? null : onStage()[step.target!]?.stageBounds;
-        final side = box.center.dx < w / 2 ? 1.0 : -1.0;
-        return (
-          origin: box.center,
-          target: aimed ??
-              ui.Rect.fromCenter(
-                  center: ui.Offset(
-                      (box.center.dx + side * h * 0.1).clamp(0.0, w), h * 0.82),
-                  width: math.max(box.width * 1.6, h * 0.22),
-                  height: h * 0.2),
-        );
+        return StageLights.windowShaft(box, onto: aimed);
       }
 
       for (var i = 0; i < count; i++) {

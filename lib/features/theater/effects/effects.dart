@@ -126,6 +126,7 @@ export 'domain/window_light.dart'
         askedWindowLight,
         coldWindowColour,
         darkWindow,
+        daylightShaftOf,
         windowGlow,
         windowLook;
 export 'presentation/colour_wash.dart' show ColourWash;
