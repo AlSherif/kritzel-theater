@@ -129,7 +129,19 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('aiPasteKeyField')),
           '  sk-or-v1-integration  ');
-      await tester.tap(find.byKey(const ValueKey('aiPasteKeyConfirm')));
+      // With the keyboard up on a tablet held sideways the dialog scrolls, and it moves
+      // while the keyboard's insets still arrive: tap once the confirm is in reach.
+      final confirm = find.byKey(const ValueKey('aiPasteKeyConfirm'));
+      final reach = Stopwatch()..start();
+      while (true) {
+        await tester.ensureVisible(confirm);
+        await tester.pump(const Duration(milliseconds: 100));
+        if (confirm.hitTestable().evaluate().isNotEmpty) break;
+        if (reach.elapsed > const Duration(seconds: 20)) {
+          fail('the key dialog\'s confirm never came in reach');
+        }
+      }
+      await tester.tap(confirm);
       await tester.pumpAndSettle();
       // Right after connecting: the consent, in short points.
       await waitFor(tester, find.byKey(const ValueKey('aiConsentDialog')),
