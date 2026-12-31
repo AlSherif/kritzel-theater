@@ -585,13 +585,6 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
   wind swirl beside the sun); with the cut-outs the cover is only the fallback for pictures without them. It changes
   what the scan cuts out, as do the picture zones ([plan](docs/plans/m5-single-picture-zones.md)) and "Details the
   scan sees become parts, and parts may come off" (below): plan the three together.
-- [ ] **Lighting clean-up** ([review](docs/evaluations/architecture-review-lighting-size.md); owner, 2026-12-31: "as
-  recommended", executed on Opus, the review is the brief):
-  - [ ] The cover over a painted sun or star (`PlateSkyCover`) is made once instead of on every frame, with S8
-  - [ ] S1: the scene's look moves out of `theater/lighting` into its own part `scene_look` (a pure move) with a size
-    mark of 2,000 lines; `lighting` keeps 6,000; after plan design-settings-theater, before plan B
-  - [ ] S2 to S4, before the next work on windows: one owner for the windows' light, `stage_lights.dart` split inside
-    the part
 - [ ] **Scenes made without the writer take the drawn sky's time** (follow-up of the sky bodies rule, owner
   2026-12-31): a scene added in the editor, or a story from the family's own lines, on a picture with a drawn moon or
   stars and no sun starts by day, since only the writer's mapping uses the hint (`skyTimeHint`); give those scenes
@@ -615,6 +608,13 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
   - drawn stars (figures, and props at night) are used; stars a story asks for are tiny point lights without a sprite (Q2);
   - beams hidden unless the story asks (Q4);
   - the night at about a quarter of full brightness, and a "pitch black" setting, only when a story asks (Q7); since 2026-12-26 (the owner: "The outlines for pitch black dont look good"): a very dark scene with a faint soft glow along the figures' contours, where lights still light what is near them, as a darker dark room.
+- [ ] **Lighting clean-up** ([review](docs/evaluations/architecture-review-lighting-size.md); owner, 2026-12-31: "as
+  recommended", executed on Opus, the review is the brief):
+  - [ ] The cover over a painted sun or star (`PlateSkyCover`) is made once instead of on every frame, with S8
+  - [ ] S1: the scene's look moves out of `theater/lighting` into its own part `scene_look` (a pure move) with a size
+    mark of 2,000 lines; `lighting` keeps 6,000; after plan design-settings-theater, before plan B
+  - [ ] S2 to S4, before the next work on windows: one owner for the windows' light, `stage_lights.dart` split inside
+    the part
 - [ ] Zoom for tall pictures (owner, 2026-12-25, lights round Q5: "agreed, plan zoom for later"): a picture much narrower than the stage may be zoomed, cutting a little, in place of wide black bars → later, its own task
 - [x] Figure balancing (owner, 2026-12-25, lights round Q6: "yep"): figure sizes balanced when a stage set is made and through a "Balance" button in the editor, never during a show; the sample pack rebalanced once → its own task (the lights round's report, section 6) — done 2026-12-28 in plan [figure-balancing](docs/plans/m5-lights-stage-7-figure-balancing.md)
 - [x] Stage set screens reach the theater as 16:9 flats (the plate contained on paper, painted by `drawings`), so the stage opening of plan lights-quick-wins is the whole stage in every stage-set story: the paper beside a tall plate stays and the rest rule doesn't apply. **Decided by the owner 2026-12-26: option (a)** ("Should I add (a) to the start of 'Lights & stage'?": "yes"): the flat image's plate rectangle, computed by `drawings`' contain rule and served to the theater (`StageSetCatalog.flatPicture`, `TheaterImages.picture`; nothing stored) → batch "Lights & stage", plan 1, P1 to P3 ([plan](docs/plans/m5-lights-stage-1-lighting-part.md)) — done with that plan (2026-12-26)
