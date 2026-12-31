@@ -9,7 +9,7 @@ import '../domain/caption_rules.dart';
 import '../domain/stage_style.dart';
 
 /// The marks the frame around the stage shows.
-enum StageMark { close, replay, turnDevice }
+enum StageMark { close, replay, turnDevice, pause, play }
 
 /// A caption's colours in a tone: its plate, the text on it and its outline.
 typedef CaptionInks = ({Color plate, Color text, Color line});
@@ -231,6 +231,8 @@ final class PlainStageDress implements StageDress {
         StageMark.close => Icons.close,
         StageMark.replay => Icons.replay,
         StageMark.turnDevice => Icons.screen_rotation,
+        StageMark.pause => Icons.pause,
+        StageMark.play => Icons.play_arrow,
       };
 }
 

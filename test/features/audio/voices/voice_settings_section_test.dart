@@ -452,6 +452,12 @@ class _SavedVoiceRecorder implements VoiceSource {
 
   @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 /// A device whose text-to-speech never answers the voice list.

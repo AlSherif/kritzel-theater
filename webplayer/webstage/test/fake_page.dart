@@ -85,6 +85,12 @@ final class _SilentSpeech implements SpeechEngine {
 
   @override
   void cancel() {}
+
+  @override
+  void pause() {}
+
+  @override
+  void resume() {}
 }
 
 /// A bundle index of [stories] (id, input, letter, title, language).

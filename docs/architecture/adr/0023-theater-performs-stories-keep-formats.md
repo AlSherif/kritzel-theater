@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0023: Module structure: the theater performs, stories keep the formats, an editor composes"
-description: Accepted - seven top-level modules; story_script becomes the part stories/script; the theater has the parts stage, effects and performance, depends on stories, drawings and audio and owns the Play, Try on stage and Play through screens, which stories reaches through the StoryStage port wired in lib/app; stories exposes a narrow StageSetCatalog and the playable story; a new editor module (created by plan record-in-place) composes one story editor and owns no stories; interfaces stay with their owners; domain purity is checked over the import closure. Amended 2026-12-26 with a part lighting between looks and stage, behind the ports LitSprite and LitBackdrop.
+description: Accepted - seven top-level modules; story_script becomes the part stories/script; the theater has the parts stage, effects and performance, depends on stories, drawings and audio and owns the Play, Try on stage and Play through screens, which stories reaches through the StoryStage port wired in lib/app; stories exposes a narrow StageSetCatalog and the playable story; a new editor module (created by plan record-in-place) composes one story editor and owns no stories; interfaces stay with their owners; domain purity is checked over the import closure. Amended 2026-12-26 with a part lighting between looks and stage, behind the ports LitSprite and LitBackdrop, 2026-12-29 with a part weather and 2026-12-31 with a part scene_look.
 tags: [adr, structure, modules, theater, stories, editor, boundaries, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:30:00Z }
 ---
@@ -173,3 +173,18 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
 - **Entries:** `effects.dart` and `effects_model.dart` show only what the other parts use, `weather.dart` too (guard
   `test/architecture/theater_entries_test.dart`); tests, tools and labs reach anything else through the parts' files.
   `theater.dart` and the other parts' entries are unchanged. No behaviour changed.
+
+## Amendment: the part `scene_look` (2026-12-31, [review of the lighting code](../../evaluations/architecture-review-lighting-size.md) S1)
+- **Why:** `lighting` passed its mark of 6,000 lines and held two subjects that only meet in the stage: the scene's
+  look and the drawn lights, steps and shadows. The owner chose the cut over a higher mark (2026-12-31, "as
+  recommended").
+- **The part:** `theater` has seven enforced parts: `effects`; `weather → effects`; `looks → effects`;
+  `scene_look → effects, looks, weather`; `lighting → scene_look, effects, looks, weather`;
+  `stage → lighting, scene_look, effects, looks, weather`; `performance → stage, lighting, effects, looks`
+  (`parts.theater`). `scene_look` holds `SceneLookLayer` (the rig's one writer, ADR-0036) and `DrawnClouds` in
+  `presentation/` and the cloud values (`stage_cloud.dart`) in `domain/`, with the model entry
+  `scene_look_model.dart`. `lighting` uses it only for the cloud values, through that entry.
+- **Marks:** `scene_look` 2,000 lines, `lighting` stays at 6,000 (the owner's decision). `lighting`'s next named cut is
+  the shadows.
+- **Unchanged outside:** `theater.dart`, `theater_stage.dart` and `TheaterImages` export the same names; the stage entry
+  (ADR-0040) now exports from six stage parts. A pure move: no behaviour changed.

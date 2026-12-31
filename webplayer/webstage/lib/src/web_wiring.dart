@@ -74,4 +74,10 @@ final class SilentPlayback implements AudioPlayback {
 
   @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }

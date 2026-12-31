@@ -52,6 +52,21 @@ class FakePlayback implements AudioPlayback {
     final current = playing;
     if (current != null && !current.isCompleted) current.complete();
   }
+
+  var pauses = 0;
+  var resumes = 0;
+
+  @override
+  Future<void> pause() async {
+    pauses++;
+    log.add('pause clip');
+  }
+
+  @override
+  Future<void> resume() async {
+    resumes++;
+    log.add('resume clip');
+  }
 }
 
 const _clip = Clip(

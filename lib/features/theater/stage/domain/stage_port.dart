@@ -42,6 +42,14 @@ abstract interface class StagePort {
 
   /// Removes the caption on screen, if any.
   void clearCaption();
+
+  /// Holds the stage (plan player-pause): its clock stops, so no visual moves and no wait
+  /// passes until [resume]; a pending Future completes only after it. A second call does
+  /// nothing.
+  void pause();
+
+  /// Goes on after [pause]; nothing when not paused.
+  void resume();
 }
 
 /// A spoken line on screen.

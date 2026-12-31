@@ -25,6 +25,7 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
 import '../../effects/effects.dart';
 import '../../lighting/lighting.dart';
 import '../../looks/looks.dart' show LookCatalog;
+import '../../scene_look/scene_look.dart' show SceneLookLayer;
 import '../../weather/weather.dart';
 import 'effect_plays.dart';
 import 'figure_component.dart';

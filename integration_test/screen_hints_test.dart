@@ -200,6 +200,12 @@ class _HintVoice implements VoiceSource {
     stops++;
     finishAll();
   }
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 /// Listens on the device; hears nothing until stopped.

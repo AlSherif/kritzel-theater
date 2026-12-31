@@ -101,6 +101,18 @@ class RoutingVoice implements VoiceSource {
     await Future.wait([_neural.stop(), _system.stop()]);
   }
 
+  /// Holds both voices: whichever speaks the current line holds it, and a line routed while
+  /// paused waits in its voice.
+  @override
+  Future<void> pause() async {
+    await Future.wait([_neural.pause(), _system.pause()]);
+  }
+
+  @override
+  Future<void> resume() async {
+    await Future.wait([_neural.resume(), _system.resume()]);
+  }
+
   /// The family's choice for [line] is one of the app's own voices.
   Future<bool> _ownVoiceFor(SpokenLine line) async {
     if (_neuralFailed) return false;

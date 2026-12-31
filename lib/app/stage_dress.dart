@@ -125,6 +125,8 @@ final class LookStageDress implements StageDress {
         StageMark.close => KIcons.close,
         StageMark.replay => KIcons.replay,
         StageMark.turnDevice => KIcons.turnDevice,
+        StageMark.pause => KIcons.pause,
+        StageMark.play => KIcons.play,
       };
 
   @override
