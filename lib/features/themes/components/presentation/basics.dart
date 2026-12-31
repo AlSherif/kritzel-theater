@@ -120,11 +120,56 @@ class ScreenHeading extends StatelessWidget {
                   showPenTip: penTip),
             ),
           ),
-          ...actions,
+          if (actions.isNotEmpty) HeadingActions(children: actions),
         ],
       ),
     );
   }
+}
+
+/// A heading's own actions, at its end. Known to the note at the top edge, which keeps clear
+/// of them on a wide screen ([HeadingActions.onTop]; the owner's feedback on plan
+/// design-stories-editor: a "saved" note covered "Undo" on a wide screen).
+class HeadingActions extends StatefulWidget {
+  const HeadingActions({super.key, required this.children});
+
+  final List<Widget> children;
+
+  static final _shown = <State<HeadingActions>>[];
+
+  /// Where the actions of the screen on top lie, in the screen's coordinates; null where
+  /// that screen's heading has none (or a sheet or dialog covers it).
+  static Rect? onTop() {
+    for (final state in _shown.reversed) {
+      if (!state.mounted) continue;
+      if (!(ModalRoute.of(state.context)?.isCurrent ?? true)) continue;
+      final box = state.context.findRenderObject();
+      if (box is! RenderBox || !box.attached || !box.hasSize) continue;
+      return box.localToGlobal(Offset.zero) & box.size;
+    }
+    return null;
+  }
+
+  @override
+  State<HeadingActions> createState() => _HeadingActionsState();
+}
+
+class _HeadingActionsState extends State<HeadingActions> {
+  @override
+  void initState() {
+    super.initState();
+    HeadingActions._shown.add(this);
+  }
+
+  @override
+  void dispose() {
+    HeadingActions._shown.remove(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Row(mainAxisSize: MainAxisSize.min, children: widget.children);
 }
 
 /// A whole screen in the look (the conversion steps of the design plans): the paper ground,
@@ -547,6 +592,160 @@ class _PaperCardState extends State<PaperCard> {
       ),
     );
   }
+}
+
+/// One row of a list (design system section 9; the settings hub and a page's entries): a
+/// drawn [icon], the [title], a [hint] under it and what stands at the row's end ([trailing];
+/// a row that opens something shows the look's chevron), on the look's card. At least 72
+/// points high; it grows with its texts.
+class PaperRow extends StatelessWidget {
+  const PaperRow({
+    super.key,
+    this.icon,
+    required this.title,
+    this.hint,
+    this.trailing,
+    this.onTap,
+  });
+
+  final IconId? icon;
+  final String title;
+  final String? hint;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = math.min(componentScaleOf(context), 1.4);
+    final textTheme = Theme.of(context).textTheme;
+    return PaperCard(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: 72 * k),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16 * k, vertical: 10),
+          child: Row(
+            children: [
+              if (icon case final icon?) ...[
+                DrawnIcon(icon, size: 36 * k),
+                SizedBox(width: 16 * k),
+              ],
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: textTheme.titleLarge),
+                    if (hint case final hint?)
+                      Text(hint, style: textTheme.bodyMedium),
+                  ],
+                ),
+              ),
+              if (trailing != null || onTap != null) ...[
+                SizedBox(width: 8 * k),
+                trailing ?? DrawnIcon(KIcons.chevron, size: 24 * k),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A section of a page (design system section 9; the settings' pages): the look's card
+/// around a headline (a drawn [icon], the [title] and what stands at its end, [trailing]) and
+/// the section's [children] in a column.
+class PaperSection extends StatelessWidget {
+  const PaperSection({
+    super.key,
+    this.icon,
+    required this.title,
+    this.trailing,
+    this.children = const [],
+  });
+
+  final IconId? icon;
+  final String title;
+  final Widget? trailing;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = math.min(componentScaleOf(context), 1.4);
+    return PaperCard(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20 * k, 16, 20 * k, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                if (icon case final icon?) ...[
+                  DrawnIcon(icon, size: 32 * k),
+                  SizedBox(width: 12 * k),
+                ],
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(title,
+                        style: Theme.of(context).textTheme.titleLarge),
+                  ),
+                ),
+                if (trailing case final trailing?) trailing,
+              ],
+            ),
+            if (children.isNotEmpty) const SizedBox(height: 8),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A page of the area behind the parent gate (design system section 1; the settings hub and
+/// every page reached from it): always the grown-ups' look with graphite as line
+/// ([ParentAreaScope]), the written [title] with the back mark, and [child] in one scrolling
+/// column, at most [maxWidth] wide, in the middle.
+class ParentPage extends StatelessWidget {
+  const ParentPage({
+    super.key,
+    required this.title,
+    required this.screenId,
+    required this.child,
+    this.actions = const [],
+    this.maxWidth = 720,
+    this.scrollKey,
+  });
+
+  final String title, screenId;
+  final Widget child;
+  final List<Widget> actions;
+  final double maxWidth;
+
+  /// The key of the page's scroll view (a test scrolls it).
+  final Key? scrollKey;
+
+  @override
+  Widget build(BuildContext context) => ParentAreaScope(
+        child: PaperScreen(
+          title: title,
+          screenId: screenId,
+          actions: actions,
+          body: SingleChildScrollView(
+            key: scrollKey,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 /// The library's tabs as paper tabs, book tabs or neon words (design system section 9). With
