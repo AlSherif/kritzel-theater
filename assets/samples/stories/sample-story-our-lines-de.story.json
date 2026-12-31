@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 7,
+ "version": 8,
  "story": {
   "id": "sample-story-our-lines-de",
   "title": "Die langweilige Steinsuche",
@@ -20,9 +20,42 @@
   "brief": {
    "prompt": null,
    "ownLines": [
-    "der orange Oktopus: Ich habe meinen Stein verloren.",
-    "der rote Krebs: Ich helfe dir suchen.",
-    "der orange Oktopus: Da ist er ja, neben der Burg!"
+    {
+     "speaker": {
+      "kind": "figure",
+      "figures": [
+       {
+        "name": "der orange Oktopus",
+        "ref": null
+       }
+      ]
+     },
+     "text": "Ich habe meinen Stein verloren."
+    },
+    {
+     "speaker": {
+      "kind": "figure",
+      "figures": [
+       {
+        "name": "der rote Krebs",
+        "ref": null
+       }
+      ]
+     },
+     "text": "Ich helfe dir suchen."
+    },
+    {
+     "speaker": {
+      "kind": "figure",
+      "figures": [
+       {
+        "name": "der orange Oktopus",
+        "ref": null
+       }
+      ]
+     },
+     "text": "Da ist er ja, neben der Burg!"
+    }
    ],
    "tone": "unbearablyBoring",
    "genre": null,

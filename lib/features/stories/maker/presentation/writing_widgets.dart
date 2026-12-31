@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import 'speaker_picker.dart';
 import 'story_maker_controller.dart';
 
 /// The widest the maker and the review lay their content out (centred on a tablet).
@@ -138,12 +139,17 @@ class WritingProblemCard extends StatelessWidget {
                 dailyLimitResetsAt: dailyLimitResetsAt,
                 allowance: aiUsesAllowance(context)),
           MakerInvalid() => l10n.makerInvalid,
-          MakerOwnLinesLost(:final lost) => l10n.makerOwnLinesLost([
-              for (final line in lost)
-                line.speaker == null
-                    ? line.text
-                    : '${line.speaker}: ${line.text}',
-            ].join(' / ')),
+          MakerOwnLinesLost(:final lost, :final misgiven) => [
+              for (final (lines, message) in [
+                (lost, l10n.makerOwnLinesLost),
+                (misgiven, l10n.makerOwnLinesMisgiven),
+              ])
+                if (lines.isNotEmpty)
+                  message([
+                    for (final line in lines)
+                      '${speakerLabel(l10n, line.speaker)}: ${line.text}',
+                  ].join(' / ')),
+            ].join(' '),
           MakerNotSaved() => l10n.makerNotSaved,
           MakerFailed() => l10n.actionFailed,
           MakerUnsuitableRequest(:final audience) =>

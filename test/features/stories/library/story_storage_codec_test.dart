@@ -106,7 +106,7 @@ void main() {
       expect(story.basedOn, const StoryId('s-first'));
       final brief = story.brief!;
       expect(brief.prompt, 'A cat and a dog find a rainbow.');
-      expect(brief.ownLines, ['Cat: Meow.', 'Narrator: The end.']);
+      expect(brief.ownLines, ownLinesOf(['Cat: Meow.', 'Narrator: The end.']));
       expect((brief.tone, brief.genre, brief.seed),
           ('funny', 'fairyTale', 'aNewFriend'));
       expect(brief.stageSets, const [StageSetId('set-1')]);
@@ -166,6 +166,15 @@ void main() {
       });
       expect(story.extras['lookPack'], 'night-market');
       expect(story.brief!.extras['hint'], 'made with one tap');
+      // Format v8: an own line's and its speaking figure's unknown keys, and a speaker of a
+      // kind this version doesn't know, whole.
+      final lines = story.brief!.ownLines;
+      expect(lines.first.extras['mood'], 'shy');
+      expect((lines.first.speaker as FigureSpeaks).extras['pet'], true);
+      final chorus = lines.last.speaker as OtherSpeaker;
+      expect(chorus.kind, 'together');
+      expect(chorus.rest.values.keys, ['figures', 'loud']);
+      expect(chorus.figures, isEmpty);
       expect((story.content as ScriptedStory).extras.keys, ['pages']);
       final script = _script(story);
       // An unknown mood plays as the default and is kept as read.
@@ -207,7 +216,7 @@ void main() {
       expect(withUnknown.runtimeType, known.runtimeType);
     });
 
-    test('a known step that doesn\'t read is rejected in a version 7 document',
+    test('a known step that doesn\'t read is rejected in a version 8 document',
         () {
       final json = good('minimal.json') as Map<String, Object?>;
       final wait = _objects(json).firstWhere((o) => o['type'] == 'wait');
@@ -221,7 +230,7 @@ void main() {
     test('a newer document reads as far as this version understands it', () {
       final json = good(newerFixture);
       final story = decodeStory(json);
-      expect(story.newerFormatVersion, 8);
+      expect(story.newerFormatVersion, storyFormatVersion + 1);
       expect(story.madeByNewerVersion, isTrue);
       expect(story.marks.map((m) => m.name), ['favourite']);
       // A well-formed audience this version doesn't know is kept.
@@ -255,7 +264,7 @@ void main() {
     });
   });
 
-  group('format v7', () {
+  group('format v7 and v8', () {
     test('a story for the little ones round-trips with its audience', () {
       final every = decodeStory(good('every_feature.json'));
       final little = every.copyWith(audience: StoryAudience.little);
@@ -268,7 +277,7 @@ void main() {
 
     test('the brief holds "Everyone plays" and who was left out (ADR-0035)',
         () {
-      final story = decodeStory(good('every_feature_v7.json'));
+      final story = decodeStory(good('every_feature_v8.json'));
       expect(story.brief!.everyonePlays, isTrue);
       expect(story.brief!.leftOut, const [FigureRef('f-dog')]);
       // Not asked: false and nobody left out.
@@ -277,13 +286,49 @@ void main() {
       expect(plain.leftOut, isEmpty);
     });
 
-    test('a v7 brief keeps a key it doesn\'t know (ADR-0026)', () {
-      final json = good('every_feature_v7.json') as Map<String, Object?>;
+    test('a brief keeps a key it doesn\'t know (ADR-0026)', () {
+      final json = good('every_feature_v8.json') as Map<String, Object?>;
       final brief = (json['story'] as Map<String, Object?>)['brief']
           as Map<String, Object?>;
       brief['understudies'] = ['f-owl'];
       final story = decodeStory(json);
       expect(story.brief!.extras['understudies'], ['f-owl']);
+      expect(encodeStory(story), json);
+    });
+
+    test('every kind of speaker of an own line round-trips (ADR-0043)', () {
+      final lines = decodeStory(good('every_feature_v8.json')).brief!.ownLines;
+      expect(lines, everyTypeStory().brief!.ownLines);
+      expect([for (final line in lines) line.speaker.kind],
+          ['figure', 'oneOf', 'anyone', 'narrator']);
+      final one = lines[0].speaker as FigureSpeaks;
+      expect((one.name, one.ref), ('Cat', const FigureRef('f-cat')));
+      // A figure known by name only has no ref: written as null.
+      final several = lines[1].speaker as OneOfSpeaks;
+      expect([for (final f in several.figures) f.ref],
+          [const FigureRef('f-cat'), null]);
+      final json = encodeStory(decodeStory(good('every_feature_v8.json')));
+      final written =
+          ((json['story'] as Map)['brief'] as Map)['ownLines'] as List;
+      expect(written[1], {
+        'speaker': {
+          'kind': 'oneOf',
+          'figures': [
+            {'name': 'Cat', 'ref': 'f-cat'},
+            {'name': 'Dog', 'ref': null},
+          ],
+        },
+        'text': 'Look, a rainbow!',
+      });
+      expect(written[3], {
+        'speaker': {'kind': 'narrator', 'figures': <Object?>[]},
+        'text': 'The end.',
+      });
+    });
+
+    test('a speaker of an unknown kind is kept whole and written back', () {
+      final json = good('unknown_parts.json') as Map<String, Object?>;
+      final story = decodeStory(json);
       expect(encodeStory(story), json);
     });
 

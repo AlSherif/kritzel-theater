@@ -130,7 +130,7 @@ StoryBrief meadowBrief({
 }) =>
     StoryBrief(
       prompt: prompt,
-      ownLines: ownLines,
+      ownLines: ownLinesOf(ownLines),
       tone: tone,
       genre: genre,
       seed: seed,

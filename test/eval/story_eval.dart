@@ -397,7 +397,8 @@ StoryRequestBuild requestOf(StoryInput input, WriterPrompt prompt,
   return buildStoryRequest(
     StoryBrief(
       prompt: prompt.text.isEmpty ? null : prompt.text,
-      ownLines: prompt.ownLines,
+      // The harness writes them `Name: words`; rows at its edge.
+      ownLines: ownLinesOf(prompt.ownLines),
       tone: prompt.tone,
       genre: prompt.genre,
       seed: prompt.seed,

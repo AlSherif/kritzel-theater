@@ -73,7 +73,7 @@ void main() {
         inputs: MakerInputs(
             figures: [FigureRef(h.figures['Ball']!.id.value)],
             prompt: prompt,
-            ownLines: lines,
+            ownLines: parseOwnLines(lines),
             ownLinesMode: lines.isNotEmpty,
             language: locale));
     await h.pump(

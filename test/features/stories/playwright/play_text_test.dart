@@ -283,23 +283,90 @@ void main() {
         ];
 
     test('own lines are kept word for word, in their order', () {
-      expect(
-          lostOwnLines(
-              play,
-              commission(own: [
-                (speaker: 'Mimi', text: ' Where is my ball? '),
-                (speaker: null, text: 'Once upon a time.'),
-                (speaker: 'Bello', text: 'Woof'),
-              ])),
-          [
-            (speaker: null, text: 'Once upon a time.'),
-            (speaker: 'Bello', text: 'Woof'),
-          ]);
+      expect([
+        for (final line in lostOwnLines(
+            play,
+            commission(own: [
+              CommissionLine(' Where is my ball? ', speakers: const ['Mimi']),
+              CommissionLine('Once upon a time.'),
+              CommissionLine('Woof', speakers: const ['Bello']),
+            ])))
+          line.text,
+      ], [
+        'Once upon a time.',
+        'Woof'
+      ]);
       expect(problemsOf(play, commission()), isEmpty);
       expect(
-          problemsOf(play, commission(own: [(speaker: null, text: 'Gone.')]))
-              .single,
+          problemsOf(play, commission(own: [CommissionLine('Gone.')])).single,
           contains('"Gone." (Narrator) is missing or changed'));
+    });
+
+    test('an own line is said by whom it was given to (ADR-0043)', () {
+      List<String> misgiven(CommissionLine line,
+              {List<CommissionFigure>? figures}) =>
+          [
+            for (final l in misgivenOwnLines(
+                play, commission(own: [line], figures: figures)))
+              l.text,
+          ];
+      const ball = 'Where is my ball?';
+      // The right speaker, upper and lower case aside.
+      expect(misgiven(CommissionLine(ball, speakers: const ['mimi'])), isEmpty);
+      // Another figure of the commission.
+      expect(misgiven(CommissionLine(ball, speakers: const ['Bello'])), [ball]);
+      // "One of": met by any of them, not met by another.
+      expect(misgiven(CommissionLine(ball, speakers: const ['Bello', 'Mimi'])),
+          isEmpty);
+      expect(
+          misgiven(CommissionLine(ball, speakers: const ['Bello', 'Rex']),
+              figures: [
+                CommissionFigure(name: 'Mimi'),
+                CommissionFigure(name: 'Bello'),
+                CommissionFigure(name: 'Rex'),
+              ]),
+          [ball]);
+      // The narrator's line by a figure, a figure's line by the narrator.
+      expect(misgiven(CommissionLine(ball)), [ball]);
+      expect(
+          misgiven(
+              CommissionLine('Once upon a time.', speakers: const ['Mimi'])),
+          ['Once upon a time.']);
+      // "Anyone": any figure; the narrator only when the commission has no figure.
+      expect(misgiven(CommissionLine(ball, anyone: true)), isEmpty);
+      expect(misgiven(CommissionLine('Once upon a time.', anyone: true)),
+          ['Once upon a time.']);
+      expect(
+          misgiven(CommissionLine('Once upon a time.', anyone: true),
+              figures: const []),
+          isEmpty);
+      // A speaker the commission doesn't list may be the figure in the story's language.
+      expect(
+          misgiven(CommissionLine(ball, speakers: const ['Katze']),
+              figures: [CommissionFigure(name: 'Katze')]),
+          isEmpty);
+      // A lost line is lost, not misgiven; the problem names who should say it.
+      expect(
+          misgiven(CommissionLine('Gone.', speakers: const ['Mimi'])), isEmpty);
+      expect(
+          problemsOf(
+              play,
+              commission(own: [
+                CommissionLine(ball, speakers: const ['Bello', 'Rex'])
+              ])).single,
+          'the family\'s line "Where is my ball?" is said by the wrong '
+          'speaker: it is said by one of Bello, Rex (you choose who fits)');
+    });
+
+    test('who says an own line, as a request names it', () {
+      expect(CommissionLine('x').saidBy('Narrator'), 'Narrator');
+      expect(CommissionLine('x', speakers: const ['Mimi']).saidBy('N'), 'Mimi');
+      expect(CommissionLine('x', speakers: const ['A', 'B']).saidBy('N'),
+          'one of A, B (you choose who fits)');
+      expect(
+          CommissionLine('x', anyone: true).saidBy('N'),
+          'any figure (you choose who fits; the narrator only when no figure '
+          'is on stage)');
     });
 
     test('the length band with its tolerance; the little ones have their own',

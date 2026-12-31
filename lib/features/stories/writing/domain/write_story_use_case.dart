@@ -378,7 +378,8 @@ final class WriteStory {
 
   /// [run]'s play staged by [stage], as one story: the steps' sends and costs summed, the
   /// play's left problems in its needs. A family's own line the play lost is reported with the
-  /// story the family may keep ([AuthorOwnLinesLost]).
+  /// story the family may keep ([AuthorOwnLinesLost]), and so is one said by somebody it was
+  /// not given to.
   Future<AuthoredStory> _staged(StoryRequest request,
       pw.PlayCommission commission, pw.Play play, pw.PlayRun run,
       {required Future<AuthoredStory> Function() stage,
@@ -399,11 +400,16 @@ final class WriteStory {
       if (shortened) 'a short play (no room for a full one)': 1,
     });
     paid.add(pw.StepReceipt(costUsd: staged.costUsd, sends: staged.sends));
+    // The play holds the lines (its check); who says them is checked on the staged script,
+    // by the figures themselves (ADR-0043).
     final lost = pw.lostOwnLines(play, commission);
-    if (lost.isEmpty) return story;
+    final asked = askedLines(request);
+    final misgiven = misgivenOwnLines(story.script, asked);
+    if (lost.isEmpty && misgiven.isEmpty) return story;
     throw AuthorOwnLinesLost([
-      for (final line in lost) OwnLine(line.speaker, line.text),
-    ], story: story);
+      for (final (i, line) in commission.ownLines.indexed)
+        if (lost.contains(line)) asked[i].line,
+    ], misgiven: misgiven, story: story);
   }
 
   static AuthorProblem _authorProblemOf(pw.PlaywrightProblem problem) {

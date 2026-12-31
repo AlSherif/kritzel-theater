@@ -1,0 +1,346 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'package:kritzel_theater/features/audio/audio.dart' show DictationButton;
+import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/app_localizations.dart';
+import '../../library/library.dart';
+import '../../script/script.dart' show FigureRef;
+import '../../writing/writing.dart' show maxMakerLineLength, maxMakerOwnLines;
+import 'speaker_picker.dart';
+
+/// "My own lines" (ADR-0043): one row per line, each with its speaker picked first. "Add a
+/// line" opens the speaker picker and then the new row with its field focused; a row shows its
+/// speaker as a chip (a tap picks again), its words (typed, or said through the row's own
+/// microphone), a handle to move it and a delete button. A row whose figure the story no longer
+/// has is marked ([gone]) until the family picks again or deletes it. The words are kept as
+/// typed: nothing in them is read as a name.
+///
+/// The rows live here while the section is shown (their fields and focus); every change is
+/// reported through [onChanged] ([typed] while the family types).
+class OwnLinesSection extends StatefulWidget {
+  const OwnLinesSection({
+    super.key,
+    required this.rows,
+    required this.figures,
+    required this.dictationLanguage,
+    required this.onChanged,
+    this.checkGone = true,
+  });
+
+  /// The rows to start from.
+  final List<OwnLine> rows;
+
+  /// The story's figures that can be picked, in the order the picker shows them.
+  final List<SpeakerChoice> figures;
+  final String dictationLanguage;
+  final void Function(List<OwnLine> rows, {required bool typed}) onChanged;
+
+  /// Whether rows are marked whose figure is not among [figures] (off until the library was
+  /// read).
+  final bool checkGone;
+
+  @override
+  State<OwnLinesSection> createState() => OwnLinesSectionState();
+}
+
+class _Row {
+  _Row(this.id, OwnLine line)
+      : speaker = line.speaker,
+        line = line,
+        text = TextEditingController(text: line.text);
+
+  final int id;
+  LineSpeaker speaker;
+
+  /// The line as it came, for what this version doesn't know of it.
+  final OwnLine line;
+  final TextEditingController text;
+  final focus = FocusNode();
+
+  OwnLine get value => line.withSpeaker(speaker).withText(text.text);
+
+  void dispose() {
+    text.dispose();
+    focus.dispose();
+  }
+}
+
+class OwnLinesSectionState extends State<OwnLinesSection> {
+  var _nextId = 0;
+  late final List<_Row> _rows = [
+    for (final line in widget.rows) _Row(_nextId++, line),
+  ];
+
+  @override
+  void dispose() {
+    for (final row in _rows) {
+      row.dispose();
+    }
+    super.dispose();
+  }
+
+  void _report({bool typed = false}) =>
+      widget.onChanged([for (final row in _rows) row.value], typed: typed);
+
+  /// The row of the request's own line [line] (rows with words, 0 first); null when gone.
+  _Row? _rowOfLine(int line) {
+    final written = [
+      for (final row in _rows)
+        if (row.text.text.trim().isNotEmpty) row,
+    ];
+    return line >= 0 && line < written.length ? written[line] : null;
+  }
+
+  /// Shows the request's own line [line] with its field focused and its words selected.
+  void focusLine(int line) {
+    final row = _rowOfLine(line);
+    if (row == null) return;
+    row.focus.requestFocus();
+    row.text.selection =
+        TextSelection(baseOffset: 0, extentOffset: row.text.text.length);
+  }
+
+  /// Deletes the request's own line [line].
+  void removeLine(int line) {
+    final row = _rowOfLine(line);
+    if (row != null) _delete(row);
+  }
+
+  Map<FigureRef, String?> get _present =>
+      {for (final figure in widget.figures) figure.ref: figure.name};
+
+  List<FigureSpeaks> _goneOf(_Row row) =>
+      widget.checkGone ? goneSpeakers(row.speaker, _present) : const [];
+
+  Future<void> _add() async {
+    if (_rows.length >= maxMakerOwnLines) return;
+    FocusScope.of(context).unfocus();
+    final speaker = await pickSpeaker(context, figures: widget.figures);
+    if (speaker == null || !mounted) return;
+    final row = _Row(_nextId++, OwnLine(speaker, ''));
+    setState(() => _rows.add(row));
+    _report();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _rows.contains(row)) row.focus.requestFocus();
+    });
+  }
+
+  Future<void> _repick(_Row row) async {
+    final speaker = await pickSpeaker(context,
+        figures: widget.figures, current: row.speaker);
+    if (speaker == null || !mounted || !_rows.contains(row)) return;
+    setState(() => row.speaker = speaker);
+    _report();
+  }
+
+  void _delete(_Row row) {
+    setState(() => _rows.remove(row));
+    // The field may still hold the focus for this frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => row.dispose());
+    _report();
+  }
+
+  void _move(int from, int to) {
+    setState(() => _rows.insert(to, _rows.removeAt(from)));
+    _report();
+  }
+
+  /// Said words join the row's own, after a blank; the row keeps to its length.
+  void _said(_Row row, String said) {
+    if (!_rows.contains(row)) return;
+    final text = row.text.text.trimRight();
+    var joined = text.isEmpty ? said : '$text $said';
+    if (joined.runes.length > maxMakerLineLength) {
+      joined = String.fromCharCodes(joined.runes.take(maxMakerLineLength));
+    }
+    row.text.text = joined;
+    row.text.selection = TextSelection.collapsed(offset: joined.length);
+    _report();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final full = _rows.length >= maxMakerOwnLines;
+    return Column(
+      key: const ValueKey('makerOwnLines'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(l10n.makerOwnLinesEmpty,
+                key: const ValueKey('makerOwnLinesEmpty'),
+                style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ReorderableListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          itemCount: _rows.length,
+          onReorderItem: _move,
+          itemBuilder: (context, i) => Padding(
+            key: ValueKey(_rows[i].id),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _rowOf(context, i),
+          ),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: KritzelButton(
+            key: const ValueKey('ownLineAdd'),
+            rank: ActionRank.secondary,
+            onPressed: full ? null : _add,
+            icon: KIcons.add,
+            label: l10n.makerOwnLinesAdd,
+          ),
+        ),
+        if (full)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+                l10n.makerOwnLinesTooMuch(maxMakerOwnLines, maxMakerLineLength),
+                key: const ValueKey('makerOwnLinesFull'),
+                style: Theme.of(context).textTheme.bodyMedium),
+          ),
+      ],
+    );
+  }
+
+  Widget _rowOf(BuildContext context, int i) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final row = _rows[i];
+    final gone = _goneOf(row);
+    final speaker = row.speaker;
+    return KritzelThemeScope.of(context).shapes.surface(
+          SurfaceKind.note,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Tooltip(
+                      message: l10n.makerLineSpeakerChange,
+                      child: ActionChip(
+                        key: ValueKey('ownLineSpeaker-$i'),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        avatar: speaker is FigureSpeaks && speaker.ref != null
+                            ? SizedBox.square(
+                                dimension: 24,
+                                child: FigureSprite(
+                                    figure: FigureId(speaker.ref!.id)))
+                            : DrawnIcon(speakerIconOf(speaker), size: 22),
+                        label: Text(speakerLabel(l10n, speaker),
+                            overflow: TextOverflow.ellipsis),
+                        onPressed: () => _repick(row),
+                      ),
+                    ),
+                  ),
+                ),
+                ReorderableDragStartListener(
+                  index: i,
+                  child: Semantics(
+                    label: l10n.makerLineMove,
+                    child: SizedBox.square(
+                      key: ValueKey('ownLineMove-$i'),
+                      dimension: 48,
+                      child:
+                          const Center(child: DrawnIcon(KIcons.move, size: 28)),
+                    ),
+                  ),
+                ),
+                IconAction(
+                  key: ValueKey('ownLineDelete-$i'),
+                  icon: KIcons.delete,
+                  label: l10n.makerLineDelete,
+                  onPressed: () => _delete(row),
+                ),
+              ]),
+              if (gone.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const DrawnIcon(KIcons.warning, size: 22),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                            l10n.makerLineGone(
+                                [for (final f in gone) f.name].join(', ')),
+                            key: ValueKey('ownLineGone-$i'),
+                            style: theme.textTheme.bodyMedium
+                                ?.copyWith(color: theme.colorScheme.error)),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 4),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: TextField(
+                    key: ValueKey('ownLineText-$i'),
+                    controller: row.text,
+                    focusNode: row.focus,
+                    minLines: 1,
+                    maxLines: 3,
+                    maxLength: maxMakerLineLength,
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.done,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      hintText: l10n.makerLineHint,
+                      counterText: '',
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: (_) => _report(typed: true),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                DictationButton(
+                  key: ValueKey('ownLineDictate-${row.id}'),
+                  language: widget.dictationLanguage,
+                  onText: (said) => _said(row, said),
+                ),
+              ]),
+            ],
+          ),
+        );
+  }
+}
+
+/// The story's figures a line's speaker can be picked from (ADR-0043): the chosen figures,
+/// then the figures standing on the chosen stage sets, each once, plates left out; a figure
+/// goes by its name in the library, else by the one it has where it stands, else by
+/// [unnamed].
+List<SpeakerChoice> speakerChoicesOf({
+  required Iterable<FigureRef> chosen,
+  required Iterable<({FigureRef figure, String? name})> placed,
+  required Map<FigureId, Figure> library,
+  required String unnamed,
+}) {
+  final names = <FigureRef, String?>{};
+  for (final ref in chosen) {
+    names.putIfAbsent(ref, () => null);
+  }
+  for (final p in placed) {
+    names.update(p.figure, (name) => name ?? p.name, ifAbsent: () => p.name);
+  }
+  String? named(String? name) =>
+      name == null || name.trim().isEmpty ? null : name.trim();
+  return [
+    for (final MapEntry(key: ref, value: placedName) in names.entries)
+      if (library[FigureId(ref.id)] case final figure? when !figure.isPlate)
+        (
+          ref: ref,
+          name: named(figure.name) ?? named(placedName) ?? unnamed,
+        ),
+  ];
+}

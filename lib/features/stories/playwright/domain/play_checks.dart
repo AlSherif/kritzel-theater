@@ -56,22 +56,55 @@ Play stageable(Play play) {
   return Play(play.title, scenes);
 }
 
-/// The own lines of [commission] that [play] doesn't say word for word in their order: looked
-/// for one after the other among the play's lines (a line is found when a spoken text equals
-/// it, blanks around it aside). Empty when every line is kept.
-List<CommissionLine> lostOwnLines(Play play, PlayCommission commission) {
-  final spoken = [for (final line in play.lines) line.text.trim()];
-  final lost = <CommissionLine>[];
+/// Where [play] says each own line of [commission] word for word, in their order: looked for
+/// one after the other among the play's lines (a line is found at the first spoken text after
+/// the one before it that equals it, blanks around it aside); null where there is none.
+List<PlayLine?> _found(Play play, PlayCommission commission) {
+  final spoken = play.lines;
+  final found = <PlayLine?>[];
   var at = 0;
   for (final line in commission.ownLines) {
-    final found = spoken.indexWhere((s) => s == line.text.trim(), at);
-    if (found < 0) {
-      lost.add(line);
-    } else {
-      at = found + 1;
-    }
+    final i = spoken.indexWhere((s) => s.text.trim() == line.text.trim(), at);
+    found.add(i < 0 ? null : spoken[i]);
+    if (i >= 0) at = i + 1;
   }
-  return lost;
+  return found;
+}
+
+/// The own lines of [commission] that [play] doesn't say word for word in their order. Empty
+/// when every line is kept.
+List<CommissionLine> lostOwnLines(Play play, PlayCommission commission) {
+  final found = _found(play, commission);
+  return [
+    for (final (i, line) in commission.ownLines.indexed)
+      if (found[i] == null) line,
+  ];
+}
+
+/// The own lines of [commission] that [play] says word for word, but by somebody they were
+/// not given to (ADR-0043): the narrator's line by a figure, a figure's line by the narrator,
+/// a line by another figure of the commission than its speakers, a line for anyone by the
+/// narrator while the commission has figures. A speaker the commission doesn't list is no
+/// problem here (a figure's name may be said in the story's language); the staged script is
+/// checked by the figures themselves.
+List<CommissionLine> misgivenOwnLines(Play play, PlayCommission commission) {
+  final known = {for (final f in commission.figures) f.name.toLowerCase()};
+  bool fits(CommissionLine line, String? by) {
+    if (by == null) {
+      return line.narrator || (line.anyone && commission.figures.isEmpty);
+    }
+    if (line.anyone) return true;
+    if (line.narrator) return false;
+    final name = by.toLowerCase();
+    return line.speakers.any((s) => s.toLowerCase() == name) ||
+        !known.contains(name);
+  }
+
+  final found = _found(play, commission);
+  return [
+    for (final (i, line) in commission.ownLines.indexed)
+      if (found[i] case final said? when !fits(line, said.speaker)) line,
+  ];
 }
 
 /// The most words a play of [commission] may have before it is asked shorter: its length
@@ -94,7 +127,8 @@ List<String> speakersOf(Play play) => {
 /// What is wrong with [play] for [commission], as short English sentences a repair request
 /// names; empty when nothing is. None of them makes the play unusable: a play with a problem is
 /// asked again once, and kept when the second answer is no better.
-/// - an own line of the family's is missing or changed;
+/// - an own line of the family's is missing or changed, or said by somebody it was not given
+///   to;
 /// - the play is longer than its length band allows, or far shorter;
 /// - who speaks: more than [maxSpeakers] speak, or a figure speaks although the commission
 ///   has none. A speaker the commission doesn't list by name is not a problem: a figure's name
@@ -105,8 +139,11 @@ List<String> playProblems(Play play, PlayCommission commission) {
   final problems = <String>[];
   for (final line in lostOwnLines(play, commission)) {
     problems.add('the family\'s line "${line.text}" '
-        '(${line.speaker ?? narratorName}) is missing or changed: say it word '
+        '(${line.saidBy(narratorName)}) is missing or changed: say it word '
         'for word, in its order');
+  }
+  for (final line in misgivenOwnLines(play, commission)) {
+    problems.add(misgivenProblem(line.text, line.saidBy(narratorName)));
   }
   final most = maxWordsOf(commission);
   if (play.words > most) {
@@ -131,3 +168,8 @@ List<String> playProblems(Play play, PlayCommission commission) {
   }
   return problems;
 }
+
+/// The repair's sentence for an own line said by somebody else than [saidBy].
+String misgivenProblem(String text, String saidBy) =>
+    'the family\'s line "$text" is said by the wrong speaker: it is said by '
+    '$saidBy';

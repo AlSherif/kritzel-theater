@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import '../../stage_sets/stage_sets_model.dart' show StageSetId;
+import '../domain/own_line.dart';
 import '../domain/story.dart';
 import '../domain/story_audience.dart';
 import 'story_format_json.dart';
@@ -145,7 +146,7 @@ class StoryFormatReader extends JsonReading {
     ]);
     return StoryBrief(
       prompt: nullable(o['prompt'], o.at('prompt'), string),
-      ownLines: list(o['ownLines'], o.at('ownLines'), string),
+      ownLines: list(o['ownLines'], o.at('ownLines'), ownLine),
       tone: nullable(o['tone'], o.at('tone'), string),
       genre: nullable(o['genre'], o.at('genre'), string),
       seed: nullable(o['seed'], o.at('seed'), string),
@@ -158,6 +159,62 @@ class StoryFormatReader extends JsonReading {
           (json, path) => FigureRef(string(json, path))),
       extras: o.extras,
     );
+  }
+
+  /// One of the family's own lines with its speaker (format v8, ADR-0043).
+  OwnLine ownLine(Object? json, String path) {
+    final o = object(json, path, const ['speaker', 'text']);
+    return OwnLine(
+      lineSpeaker(o['speaker'], o.at('speaker')),
+      string(o['text'], o.at('text')),
+      extras: o.extras,
+    );
+  }
+
+  /// A line's speaker: one of the known kinds with its figures (one for `figure`, two or more
+  /// for `oneOf`, none for `narrator` and `anyone`); a well-formed kind this version doesn't
+  /// know is kept whole as an [OtherSpeaker] (ADR-0026).
+  LineSpeaker lineSpeaker(Object? json, String path) {
+    if (json is! Map<String, Object?>) invalidAt(path, 'expected an object');
+    if (!json.containsKey('kind')) invalidAt('$path.kind', 'missing key');
+    final kind = string(json['kind'], '$path.kind');
+    const known = {'narrator', 'figure', 'oneOf', 'anyone'};
+    if (!known.contains(kind)) {
+      if (!OtherSpeaker.isWellFormed(kind)) {
+        invalidAt('$path.kind', 'not a well-formed speaker kind');
+      }
+      return OtherSpeaker(kind,
+          rest: JsonExtras({
+            for (final MapEntry(:key, :value) in json.entries)
+              if (key != 'kind') key: value,
+          }));
+    }
+    final o = object(json, path, const ['kind', 'figures']);
+    final figures = list(o['figures'], o.at('figures'), (json, path) {
+      final f = object(json, path, const ['name', 'ref']);
+      final name = string(f['name'], f.at('name'));
+      if (name.trim().isEmpty) invalidAt(f.at('name'), 'an empty name');
+      return FigureSpeaks(name,
+          ref: nullable(f['ref'], f.at('ref'),
+              (json, path) => FigureRef(string(json, path))),
+          extras: f.extras);
+    });
+    Never count(String expected) =>
+        invalidAt(o.at('figures'), 'expected $expected for "$kind"');
+    switch (kind) {
+      case 'figure':
+        if (figures.length != 1) count('one figure');
+        return figures.single;
+      case 'oneOf':
+        if (figures.length < 2) count('two or more figures');
+        return OneOfSpeaks(figures);
+      case 'narrator':
+        if (figures.isNotEmpty) count('no figure');
+        return const NarratorSpeaks();
+      default:
+        if (figures.isNotEmpty) count('no figure');
+        return const AnyoneSpeaks();
+    }
   }
 
   StoryContent content(Object? json, String path) {

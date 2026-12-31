@@ -30,6 +30,8 @@ export 'domain/play_checks.dart'
         leastLength,
         lengthTolerance,
         lostOwnLines,
+        misgivenOwnLines,
+        misgivenProblem,
         maxWordsOf,
         minWordsOf,
         playProblems,
@@ -42,6 +44,7 @@ export 'domain/play_commission.dart'
         CastPart,
         CommissionFigure,
         CommissionLine,
+        saidByOf,
         CommissionText,
         PlayCommission,
         PlayLength;

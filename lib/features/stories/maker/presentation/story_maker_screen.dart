@@ -22,15 +22,17 @@ import '../../stage_sets/stage_sets.dart';
 import '../../writing/writing.dart';
 import 'library_trip.dart';
 import 'maker_providers.dart';
+import 'own_lines_section.dart';
 import 'playbill.dart';
 import 'story_maker_controller.dart';
+import 'speaker_picker.dart';
 import 'story_review_screen.dart';
 import 'unsuitable_places.dart';
 import 'writing_widgets.dart';
 
 /// "Make a story" (plan prompt-screen, Decision 3): the picked stage sets and figures as chips
 /// (more from the library's choosers), the wish (an idea, typed or said through `audio`'s
-/// [DictationButton], or "My own lines"), tone, genre and, without a prompt, a story idea
+/// [DictationButton], or "My own lines": rows with their speakers, [OwnLinesSection]), tone, genre and, without a prompt, a story idea
 /// ("Surprise me" picks one), the story's language, the send notice and "Write the story".
 /// The switch "The AI may add more from the library" (plan story-types-b-c) lets the writer take
 /// candidates from the library too; "Get more from the library" opens the library through the
@@ -58,14 +60,15 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     inputs: widget.inputs,
   );
   late final _prompt = TextEditingController(text: widget.inputs.prompt);
-  late final _lines = TextEditingController(text: widget.inputs.ownLines);
   final _promptFocus = FocusNode();
-  final _linesFocus = FocusNode();
+  final _ownLines = GlobalKey<OwnLinesSectionState>();
   late final Random _random = widget.random ?? Random();
   // The review took the session over.
   var _handedOver = false;
   Map<StageSetId, StageSet> _sets = const {};
   Map<FigureId, Figure> _figures = const {};
+  // The library was read: a row whose speaker's figure is gone can be told.
+  var _loaded = false;
 
   // What was made during trips into the library: first and marked "New" in the choosers.
   final _newSets = <StageSetId>{};
@@ -88,9 +91,7 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     _c.removeListener(_changed);
     if (!_handedOver) _c.dispose();
     _prompt.dispose();
-    _lines.dispose();
     _promptFocus.dispose();
-    _linesFocus.dispose();
     super.dispose();
   }
 
@@ -106,6 +107,7 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
       setState(() {
         _sets = {for (final s in sets) s.id: s};
         _figures = {for (final f in figures) f.id: f};
+        _loaded = true;
       });
     } on Object {
       // The chips show what they can; the choosers say there is nothing.
@@ -125,7 +127,7 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
   }
 
   Future<void> _write() async {
-    if (!canWrite(_c.inputs) || _c.busy) return;
+    if (!_canWrite || _c.busy) return;
     FocusScope.of(context).unfocus();
     if (!await _c.fits() || !mounted) return;
     if (!await ensureAiSend(context,
@@ -176,65 +178,79 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     }
   }
 
-  /// Shows the idea (or the own lines) field focused, with the first flagged [words] (or own line
-  /// [line]) selected.
+  /// Shows the idea field focused with the first flagged [words] selected, or (with
+  /// [ownLines]) own line [line] in its row.
   void _focusText(
       {required bool ownLines, List<String> words = const [], int? line}) {
     if (!mounted) return;
     if (_c.inputs.ownLinesMode != ownLines) {
       _update(_c.inputs.copyWith(ownLinesMode: ownLines));
     }
-    final controller = ownLines ? _lines : _prompt;
-    final text = controller.text;
+    if (ownLines) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && line != null) _ownLines.currentState?.focusLine(line);
+      });
+      return;
+    }
+    final text = _prompt.text;
     var selection = TextSelection.collapsed(offset: text.length);
-    if (line != null) {
-      final span = _ownLineSpan(text, line);
-      if (span != null) {
-        selection = TextSelection(baseOffset: span.$1, extentOffset: span.$2);
-      }
-    } else {
-      final lower = text.toLowerCase();
-      for (final word in words) {
-        final at = lower.indexOf(word.toLowerCase());
-        if (at >= 0) {
-          selection =
-              TextSelection(baseOffset: at, extentOffset: at + word.length);
-          break;
-        }
+    final lower = text.toLowerCase();
+    for (final word in words) {
+      final at = lower.indexOf(word.toLowerCase());
+      if (at >= 0) {
+        selection =
+            TextSelection(baseOffset: at, extentOffset: at + word.length);
+        break;
       }
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      (ownLines ? _linesFocus : _promptFocus).requestFocus();
-      controller.selection = selection;
+      _promptFocus.requestFocus();
+      _prompt.selection = selection;
     });
   }
 
-  /// Removes own line [line] (counted as the request counts them: non-empty lines).
+  /// Removes own line [line] (counted as the request counts them: rows with words).
   void _removeOwnLine(int line) {
-    final text = _lines.text;
-    final span = _ownLineSpan(text, line);
-    if (span == null) return;
-    final before = text.substring(0, span.$1);
-    var after = text.substring(span.$2);
-    if (after.startsWith('\n')) after = after.substring(1);
-    final joined = '$before$after';
-    _lines.text = joined;
-    _update(_c.inputs.copyWith(ownLines: joined));
+    if (_ownLines.currentState case final rows?) return rows.removeLine(line);
+    // The rows are not shown (the idea is): taken out of the inputs.
+    final written = [
+      for (final (i, row) in _c.inputs.ownLines.indexed)
+        if (row.text.trim().isNotEmpty) i,
+    ];
+    if (line < 0 || line >= written.length) return;
+    _update(_c.inputs
+        .copyWith(ownLines: [..._c.inputs.ownLines]..removeAt(written[line])));
   }
 
-  /// Where own line [line] (the request's numbering: non-empty lines, 0 first) is in [text].
-  static (int, int)? _ownLineSpan(String text, int line) {
-    var offset = 0, index = 0;
-    for (final raw in text.split('\n')) {
-      if (raw.trim().isNotEmpty) {
-        if (index == line) return (offset, offset + raw.length);
-        index++;
-      }
-      offset += raw.length + 1;
-    }
-    return null;
+  /// The story's figures a line's speaker is picked from: the chosen ones, then those on the
+  /// chosen stage sets.
+  List<SpeakerChoice> get _speakers {
+    final inputs = _c.inputs;
+    return speakerChoicesOf(
+      chosen: inputs.figures,
+      placed: [
+        for (final id in inputs.stageSets)
+          for (final screen in _sets[id]?.screens ?? const <StageScreen>[])
+            for (final p in screen.figures) (figure: p.figure, name: p.name),
+      ],
+      library: _figures,
+      unnamed: AppLocalizations.of(context).speakerUnnamed,
+    );
   }
+
+  /// Whether a row of the own lines names a figure the story no longer has (told once the
+  /// library was read): it blocks "Write" until the family picks again or deletes the row.
+  bool get _speakerGone {
+    final inputs = _c.inputs;
+    if (!inputs.ownLinesMode || !_loaded) return false;
+    final present = {for (final f in _speakers) f.ref: f.name};
+    return inputs.ownLines.any((row) =>
+        row.text.trim().isNotEmpty &&
+        goneSpeakers(row.speaker, present).isNotEmpty);
+  }
+
+  bool get _canWrite => canWrite(_c.inputs) && !_speakerGone;
 
   /// "Show anyway" for a story the language check flagged: the parent gate, then it is kept and
   /// reviewed like any other.
@@ -361,7 +377,18 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     return PaperScreen(
       title: l10n.makeStory,
       screenId: 'storyMaker',
-      actions: [ScreenHint(id: 'maker', text: l10n.hintMaker)],
+      actions: [
+        // The own lines explain themselves: their own hint, played once by itself too.
+        _c.inputs.ownLinesMode
+            ? ScreenHint(
+                key: const ValueKey('hint-makerOwnLines'),
+                id: 'makerOwnLines',
+                text: l10n.hintMakerOwnLines)
+            : ScreenHint(
+                key: const ValueKey('hint-maker'),
+                id: 'maker',
+                text: l10n.hintMaker),
+      ],
       body: Stack(children: [
         ListView(
           key: const ValueKey('storyMaker'),
@@ -390,7 +417,7 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
                 const SizedBox(height: 12),
                 KritzelButton(
                   key: const ValueKey('makerWrite'),
-                  onPressed: canWrite(_c.inputs) && !_c.busy ? _write : null,
+                  onPressed: _canWrite && !_c.busy ? _write : null,
                   icon: KIcons.storyCreate,
                   label: l10n.makerWrite,
                 ),
@@ -490,23 +517,16 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     final l10n = AppLocalizations.of(context);
     final inputs = _c.inputs;
     final ownLines = inputs.ownLinesMode;
-    final controller = ownLines ? _lines : _prompt;
     void append(String said) {
-      final text = controller.text.trimRight();
-      var joined = text.isEmpty
-          ? said
-          : ownLines
-              ? '$text\n$said'
-              : '$text $said';
+      final text = _prompt.text.trimRight();
+      var joined = text.isEmpty ? said : '$text $said';
       // Said text skips the field's length cap: the prompt keeps to it here.
-      if (!ownLines && joined.runes.length > maxMakerPromptLength) {
+      if (joined.runes.length > maxMakerPromptLength) {
         joined = String.fromCharCodes(joined.runes.take(maxMakerPromptLength));
       }
-      controller.text = joined;
-      controller.selection = TextSelection.collapsed(offset: joined.length);
-      _update(ownLines
-          ? inputs.copyWith(ownLines: joined)
-          : inputs.copyWith(prompt: joined));
+      _prompt.text = joined;
+      _prompt.selection = TextSelection.collapsed(offset: joined.length);
+      _update(inputs.copyWith(prompt: joined));
     }
 
     return [
@@ -533,58 +553,46 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
             _update(inputs.copyWith(ownLinesMode: s.first)),
       ),
       const SizedBox(height: 12),
-      wishNote(
-        context,
-        children: [
-          Expanded(
-            child: ownLines
-                ? TextField(
-                    key: const ValueKey('makerOwnLines'),
-                    controller: _lines,
-                    focusNode: _linesFocus,
-                    minLines: 4,
-                    maxLines: 10,
-                    maxLength: maxMakerOwnLines * (maxMakerLineLength + 1),
-                    decoration: InputDecoration(
-                      labelText: l10n.makerOwnLinesLabel,
-                      helperText: l10n.makerOwnLinesHelp,
-                      errorText: withinMakerLimits(inputs)
-                          ? null
-                          : l10n.makerOwnLinesTooMuch(
-                              maxMakerOwnLines, maxMakerLineLength),
-                      errorMaxLines: 3,
-                      helperMaxLines: 3,
-                      border: const OutlineInputBorder(),
-                      alignLabelWithHint: true,
-                    ),
-                    onChanged: (text) =>
-                        _update(inputs.copyWith(ownLines: text), typed: true),
-                  )
-                : TextField(
-                    key: const ValueKey('makerPrompt'),
-                    controller: _prompt,
-                    focusNode: _promptFocus,
-                    minLines: 2,
-                    maxLines: 6,
-                    maxLength: maxMakerPromptLength,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: l10n.makerPromptLabel,
-                      hintText: l10n.makerPromptHint,
-                      border: const OutlineInputBorder(),
-                      alignLabelWithHint: true,
-                    ),
-                    onChanged: (text) =>
-                        _update(inputs.copyWith(prompt: text), typed: true),
-                  ),
-          ),
-          const SizedBox(width: 12),
-          DictationButton(
-            language: _dictationLanguage(inputs.language),
-            onText: append,
-          ),
-        ],
-      ),
+      if (ownLines)
+        OwnLinesSection(
+          key: _ownLines,
+          rows: inputs.ownLines,
+          figures: _speakers,
+          checkGone: _loaded,
+          dictationLanguage: _dictationLanguage(inputs.language),
+          onChanged: (rows, {required typed}) =>
+              _update(_c.inputs.copyWith(ownLines: rows), typed: typed),
+        )
+      else
+        wishNote(
+          context,
+          children: [
+            Expanded(
+              child: TextField(
+                key: const ValueKey('makerPrompt'),
+                controller: _prompt,
+                focusNode: _promptFocus,
+                minLines: 2,
+                maxLines: 6,
+                maxLength: maxMakerPromptLength,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: l10n.makerPromptLabel,
+                  hintText: l10n.makerPromptHint,
+                  border: const OutlineInputBorder(),
+                  alignLabelWithHint: true,
+                ),
+                onChanged: (text) =>
+                    _update(inputs.copyWith(prompt: text), typed: true),
+              ),
+            ),
+            const SizedBox(width: 12),
+            DictationButton(
+              language: _dictationLanguage(inputs.language),
+              onText: append,
+            ),
+          ],
+        ),
     ];
   }
 

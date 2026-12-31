@@ -90,8 +90,34 @@ final class CommissionFigure {
   final List<String> tags;
 }
 
-/// One of the family's own lines: who says it (null: the narrator) and its words.
-typedef CommissionLine = ({String? speaker, String text});
+/// One of the family's own lines (ADR-0043): its words and who says it, by the names the play
+/// uses: the one of [speakers], one of several (the playwright chooses), any figure
+/// ([anyone]), or, with neither, the narrator.
+final class CommissionLine {
+  CommissionLine(this.text,
+      {List<String> speakers = const [], this.anyone = false})
+      : speakers = List.unmodifiable(speakers);
+
+  final String text;
+  final List<String> speakers;
+  final bool anyone;
+
+  bool get narrator => speakers.isEmpty && !anyone;
+
+  /// Who says it, as a request names it ([narrator]: the narrator's name there).
+  String saidBy(String narrator) => saidByOf(speakers, anyone, narrator);
+}
+
+/// Who says an own line, as a request names it: the one of [speakers], "one of" several,
+/// any figure ([anyone]), else the [narrator].
+String saidByOf(List<String> speakers, bool anyone, String narrator) =>
+    switch (speakers) {
+      _ when anyone => 'any figure (you choose who fits; the narrator only '
+          'when no figure is on stage)',
+      [] => narrator,
+      [final one] => one,
+      _ => 'one of ${speakers.join(', ')} (you choose who fits)',
+    };
 
 /// A text of the family's the commission carries, with the place it comes from (the kinds and
 /// refs are the consumer's; the word check names the place of a word it finds).

@@ -133,7 +133,8 @@ final class StoryRecipe {
 
   StoryBrief brief(String language) => StoryBrief(
         prompt: prompts[language],
-        ownLines: ownLines[language] ?? const [],
+        // By name, as the recipe writes them (`Name: words`).
+        ownLines: ownLinesOf(ownLines[language] ?? const []),
         tone: tone,
         genre: genre,
         // A seed only without a prompt (the maker's rule).

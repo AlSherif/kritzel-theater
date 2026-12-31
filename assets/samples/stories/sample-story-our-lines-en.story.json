@@ -1,6 +1,6 @@
 {
  "format": "kritzel-theater.story",
- "version": 7,
+ "version": 8,
  "story": {
   "id": "sample-story-our-lines-en",
   "title": "A Very Boring Day in the Aquarium",
@@ -20,9 +20,42 @@
   "brief": {
    "prompt": null,
    "ownLines": [
-    "Octopus: I have lost my stone.",
-    "Crab: I will help you look.",
-    "Octopus: There it is, next to the castle!"
+    {
+     "speaker": {
+      "kind": "figure",
+      "figures": [
+       {
+        "name": "Octopus",
+        "ref": null
+       }
+      ]
+     },
+     "text": "I have lost my stone."
+    },
+    {
+     "speaker": {
+      "kind": "figure",
+      "figures": [
+       {
+        "name": "Crab",
+        "ref": null
+       }
+      ]
+     },
+     "text": "I will help you look."
+    },
+    {
+     "speaker": {
+      "kind": "figure",
+      "figures": [
+       {
+        "name": "Octopus",
+        "ref": null
+       }
+      ]
+     },
+     "text": "There it is, next to the castle!"
+    }
    ],
    "tone": "unbearablyBoring",
    "genre": null,

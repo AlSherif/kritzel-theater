@@ -3,7 +3,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/stories/writing/domain/own_lines.dart';
+import 'package:kritzel_theater/features/stories/library/library_model.dart'
+    show FigureSpeaks, ownLinesOf;
 import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart'
     show commissionOf;
 import 'package:kritzel_theater/features/stories/writing/writing.dart'
@@ -190,8 +191,8 @@ void main() {
         expect(own, isNotEmpty);
         for (final line in own) {
           expect(line.text, isNot(contains('{')), reason: job.id);
-          if (!line.narrator) {
-            expect(cast.speakers, contains(line.speaker), reason: job.id);
+          if (line.speaker case FigureSpeaks(:final name)) {
+            expect(cast.speakers, contains(name), reason: job.id);
           }
         }
         // No line is the narrator's by accident: a narrator line says so.
@@ -199,7 +200,8 @@ void main() {
           expect(raw, contains(': '), reason: job.id);
         }
         // At least one line is a figure's.
-        expect(own.any((l) => !l.narrator), isTrue, reason: job.id);
+        expect(own.any((l) => l.speaker is FigureSpeaks), isTrue,
+            reason: job.id);
       }
     });
 

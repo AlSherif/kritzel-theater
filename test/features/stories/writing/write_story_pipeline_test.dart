@@ -110,7 +110,7 @@ void main() {
     final inputs = MakerInputs(
       stageSets: const [StageSetId('set1')],
       prompt: ownLines.isEmpty ? 'Hoppel sucht seinen Ball.' : '',
-      ownLines: ownLines,
+      ownLines: parseOwnLines(ownLines),
       ownLinesMode: ownLines.isNotEmpty,
       language: 'de',
       tone: shippedCraftDeck.tones.first.id,
@@ -220,7 +220,8 @@ void main() {
     await writer().write(onMeadow(ownLines: 'Hoppel: Wo ist mein Ball?'));
     final own = playwright.commissions.last;
     expect(own.wish, isNull);
-    expect(own.ownLines.single, (speaker: 'Hoppel', text: 'Wo ist mein Ball?'));
+    expect(own.ownLines.single.saidBy('Narrator'), 'Hoppel');
+    expect(own.ownLines.single.text, 'Wo ist mein Ball?');
     expect(own.texts.map((t) => t.kind), contains(SentTextKind.ownLine));
     final words = [
       ...commission.places,

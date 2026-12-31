@@ -285,7 +285,7 @@ void main() {
     expect(c.problem, isA<MakerInvalid>());
     final written = await FakeScriptAuthor().write(meadowRequest());
     author.failNext = AuthorOwnLinesLost(
-        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        const [OwnLine(FigureSpeaks('Hoppel'), 'Wo ist mein Ball?')],
         story: written);
     await c.write();
     final lost = c.problem as MakerOwnLinesLost;
@@ -454,26 +454,39 @@ void main() {
       expect(briefOf(idea).prompt, 'Ein Ball.');
       expect(briefOf(idea).seed, isNull);
       expect(briefOf(idea.copyWith(prompt: '')).seed, 'rescue');
-      final lines = idea.copyWith(
-          ownLinesMode: true, ownLines: 'Hoppel: Hallo!\n\n  Ende.  ');
+      // Rows (ADR-0043): each with its speaker; a row without words is not a line yet, and
+      // the words are kept as typed (a name and a colon in them are words).
+      const hoppel = FigureSpeaks('Hoppel', ref: FigureRef('rabbit'));
+      final lines = idea.copyWith(ownLinesMode: true, ownLines: const [
+        OwnLine(hoppel, '  Hallo!  '),
+        OwnLine(AnyoneSpeaks(), '   '),
+        OwnLine(NarratorSpeaks(), 'Mimi: Ende.'),
+      ]);
       expect(briefOf(lines).prompt, isNull);
-      expect(briefOf(lines).ownLines, ['Hoppel: Hallo!', 'Ende.']);
+      expect(briefOf(lines).ownLines, const [
+        OwnLine(hoppel, 'Hallo!'),
+        OwnLine(NarratorSpeaks(), 'Mimi: Ende.'),
+      ]);
       expect(briefOf(lines).seed, 'rescue');
       expect(canWrite(lines), isTrue);
-      expect(canWrite(lines.copyWith(ownLines: ' \n ')), isFalse);
+      expect(
+          canWrite(
+              lines.copyWith(ownLines: const [OwnLine(AnyoneSpeaks(), ' ')])),
+          isFalse);
+      expect(canWrite(lines.copyWith(ownLines: const [])), isFalse);
       expect(canWrite(idea.copyWith(prompt: '')), isTrue);
     });
 
     test('inputs come back from a brief', () {
       final inputs = MakerInputs.ofBrief(
           StoryBrief(
-              ownLines: const ['A: b'],
+              ownLines: const [OwnLine(FigureSpeaks('A'), 'b')],
               genre: 'ballad',
               stageSets: const [StageSetId('set1')]),
           language: 'en',
           sources: const [DrawingRef('d')]);
       expect(inputs.ownLinesMode, isTrue);
-      expect(inputs.ownLines, 'A: b');
+      expect(inputs.ownLines, const [OwnLine(FigureSpeaks('A'), 'b')]);
       expect(inputs.genre, 'ballad');
       expect(inputs.pictures, const [DrawingRef('d')]);
     });
@@ -536,7 +549,7 @@ void main() {
     final written = await FakeScriptAuthor().write(meadowRequest());
     author.hold();
     author.failNext = AuthorOwnLinesLost(
-        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        const [OwnLine(FigureSpeaks('Hoppel'), 'Wo ist mein Ball?')],
         story: written);
     final writing = c.write();
     await pumpEventQueue();
@@ -555,7 +568,7 @@ void main() {
     final changed =
         await FakeScriptAuthor(title: 'Kept').write(meadowRequest());
     author.failNext = AuthorOwnLinesLost(
-        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        const [OwnLine(FigureSpeaks('Hoppel'), 'Wo ist mein Ball?')],
         story: changed);
     expect(await c.sendChanges(), isFalse);
     expect(c.problem, isA<MakerOwnLinesLost>());
@@ -569,14 +582,17 @@ void main() {
   });
 
   test('the maker keeps own lines and the prompt within the brief limits', () {
-    MakerInputs lines(String text) =>
-        MakerInputs(ownLinesMode: true, ownLines: text, language: 'de');
-    expect(canWrite(lines(List.filled(maxMakerOwnLines, 'A: hi').join('\n'))),
-        isTrue);
-    expect(
-        canWrite(lines(List.filled(maxMakerOwnLines + 1, 'A: hi').join('\n'))),
-        isFalse);
-    expect(canWrite(lines('A: ${'x' * maxMakerLineLength}')), isFalse);
+    MakerInputs lines(List<String> texts) => MakerInputs(
+        ownLinesMode: true,
+        ownLines: [
+          for (final text in texts) OwnLine(const FigureSpeaks('A'), text)
+        ],
+        language: 'de');
+    expect(canWrite(lines(List.filled(maxMakerOwnLines, 'hi'))), isTrue);
+    expect(canWrite(lines(List.filled(maxMakerOwnLines + 1, 'hi'))), isFalse);
+    // A row's words count, not who says them.
+    expect(canWrite(lines(['x' * maxMakerLineLength])), isTrue);
+    expect(canWrite(lines(['x' * (maxMakerLineLength + 1)])), isFalse);
     expect(
         canWrite(
             MakerInputs(prompt: 'x' * maxMakerPromptLength, language: 'de')),

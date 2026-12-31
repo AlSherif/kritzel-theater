@@ -3,7 +3,7 @@
 import 'package:kritzel_theater/features/resources/resources.dart'
     show LightTags;
 
-import '../../library/library_model.dart' show StoryBrief;
+import '../../library/library_model.dart' show OwnLine, StoryBrief;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets_model.dart'
     show
@@ -19,11 +19,18 @@ import '../../stage_sets/stage_sets_model.dart'
         screenRefOf;
 import 'effect_menu_text.dart';
 import 'look_choices_text.dart';
-import 'own_lines.dart';
+import 'play_commission_source.dart' show askedLines;
 import 'required_cast.dart';
 import 'sent_texts.dart';
 import '../../playwright/playwright_model.dart'
-    show CardPicks, CraftCard, CraftDeck, FactDeck, ToneLooks, dealCards;
+    show
+        CardPicks,
+        CraftCard,
+        CraftDeck,
+        FactDeck,
+        ToneLooks,
+        dealCards,
+        saidByOf;
 
 part 'story_request_text.dart';
 
@@ -313,7 +320,9 @@ final class StoryRequest {
         ].nonNulls;
     if (brief.prompt case final prompt?) yield prompt;
     for (final line in ownLines) {
-      if (line.speaker case final speaker?) yield speaker;
+      for (final figure in line.speaker.figures) {
+        yield figure.name;
+      }
       yield line.text;
     }
     for (final figure in figures) {
@@ -359,7 +368,10 @@ final class StoryRequest {
       yield (
         kind: SentTextKind.ownLine,
         ref: '$i',
-        text: [line.speaker, line.text].nonNulls.join(': '),
+        text: [
+          for (final figure in line.speaker.figures) figure.name,
+          line.text,
+        ].join(': '),
       );
     }
     for (final figure in figures) {
@@ -517,7 +529,7 @@ StoryRequestBuild buildStoryRequest(
     return StoryRequest._(
       brief: brief,
       language: language,
-      ownLines: ownLinesOf(brief.ownLines),
+      ownLines: brief.ownLines,
       tone: dealt.tone,
       genre: dealt.genre,
       seed: dealt.idea,
