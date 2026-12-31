@@ -27,8 +27,21 @@ void main() {
 
   final summary = <String>[];
   void report(String line) {
+    debugPrint('player_pause: $line');
     summary.add(line);
     binding.reportData = {...?binding.reportData, 'summary': summary};
+  }
+
+  /// A screenshot while frames keep coming: Android captures the next rendered frame, and a
+  /// held stage (its game loop paused) asks for none.
+  Future<void> screenshot(WidgetTester tester, String name) async {
+    var taken = false;
+    final shot = binding.takeScreenshot(name).whenComplete(() => taken = true);
+    final clock = Stopwatch()..start();
+    while (!taken && clock.elapsed < const Duration(seconds: 30)) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await shot.timeout(const Duration(seconds: 5));
   }
 
   testWidgets('pause holds the sample show; "Go on" plays it to its end',
@@ -74,6 +87,7 @@ void main() {
     // Into the line: its caption laid out, the voice speaking.
     await tester.pump(const Duration(milliseconds: 600));
 
+    report('first caption shown');
     await tester.tap(pauseMark);
     await waitFor('held', () => probe!.showPaused && shows(goOn),
         limit: const Duration(seconds: 10));
@@ -82,8 +96,8 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(game.played, heldAt, reason: 'no show time passes while held');
     expect(game.caption.value?.text, line, reason: 'the caption stays');
-    await tester.pump();
-    await binding.takeScreenshot('pause-paused');
+    report('held: no show time passed in 3 s');
+    await screenshot(tester, 'pause-paused');
     report('held at ${heldAt.toStringAsFixed(2)} s of the show, line kept');
 
     // The app leaves the foreground and comes back: the show stays held.
@@ -96,8 +110,10 @@ void main() {
       AppLifecycleState.resumed,
     ]) {
       tester.binding.handleAppLifecycleStateChanged(state);
-      await tester.pump(const Duration(milliseconds: 100));
+      // No pump: a hidden app draws no frames, so a pump would wait for one forever.
+      await Future<void>.delayed(const Duration(milliseconds: 100));
     }
+    await tester.pump(const Duration(milliseconds: 100));
     expect(probe!.showPaused, isTrue);
     expect(game.played, heldAt);
     report('held through background and back');
@@ -107,7 +123,7 @@ void main() {
         limit: const Duration(seconds: 30));
     expect(probe!.showPaused, isFalse);
     await tester.pump(const Duration(milliseconds: 300));
-    await binding.takeScreenshot('pause-playing');
+    await screenshot(tester, 'pause-playing');
 
     final toEnd = await waitFor(
         'the end', () => shows(find.byKey(const ValueKey('replay'))));

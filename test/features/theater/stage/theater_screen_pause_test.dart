@@ -156,6 +156,18 @@ void main() {
     expect(probes.single.showPaused, isFalse);
   });
 
+  testWidgets(
+      'a passing inactive (the screen turning, a pulled-down shade) does not hold the show',
+      (tester) async {
+    await openShow(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(probes.single.showPaused, isFalse);
+    expect(voice.pauses, 0);
+  });
+
   testWidgets('leaving the app holds the show; it stays held on return',
       (tester) async {
     await openShow(tester);
