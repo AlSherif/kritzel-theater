@@ -125,27 +125,30 @@ class _SpeakerPickerState extends State<_SpeakerPicker> {
         // The title scrolls with the tiles, so a low sheet (a phone held sideways, large
         // text) keeps room for them; the buttons of "One of these …" stay in view.
         Flexible(
-          child: CustomScrollView(shrinkWrap: true, slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: WrittenText(
-                    several == null
-                        ? l10n.speakerPickTitle
-                        : l10n.speakerOneOfTitle,
-                    key: const ValueKey('speakerPickerTitle'),
-                    size: WrittenSize.title,
-                    maxLines: 3),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.all(12),
-              sliver: SliverGrid(
-                gridDelegate: libraryGridOf(context),
-                delegate: SliverChildListDelegate(tiles),
-              ),
-            ),
-          ]),
+          child: CustomScrollView(
+              key: const ValueKey('speakerPickerList'),
+              shrinkWrap: true,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: WrittenText(
+                        several == null
+                            ? l10n.speakerPickTitle
+                            : l10n.speakerOneOfTitle,
+                        key: const ValueKey('speakerPickerTitle'),
+                        size: WrittenSize.title,
+                        maxLines: 3),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.all(12),
+                  sliver: SliverGrid(
+                    gridDelegate: libraryGridOf(context),
+                    delegate: SliverChildListDelegate(tiles),
+                  ),
+                ),
+              ]),
         ),
         if (several != null)
           Padding(

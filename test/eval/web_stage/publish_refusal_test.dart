@@ -42,27 +42,54 @@ void main() {
         'web-stage-dry-run');
   });
 
-  test('reads a run\'s format 6 story as format 7, and no older one', () {
-    // `asCurrentStoryFormat` knows only the step from 6 to 7.
-    expect(storyFormatVersion, 7);
+  test('reads a run\'s format 6 or 7 story as format 8, and no older one', () {
+    // `asCurrentStoryFormat` knows only the steps from 6 and 7 to 8.
+    expect(storyFormatVersion, 8);
     final old = {
       ...story,
       'version': 6,
       'story': {
         ...(story['story']! as Map<String, Object?>),
-        'brief': {'figures': <String>[]},
+        'brief': {
+          'figures': <String>[],
+          'ownLines': ['Mia: Hello.', 'The end.'],
+        },
       },
     };
     final read = asCurrentStoryFormat(old)! as Map<String, Object?>;
-    expect(read['version'], 7);
-    expect((read['story']! as Map)['brief'],
-        {'everyonePlays': false, 'leftOut': <String>[], 'figures': <String>[]});
-    expect(
-        checkedForPublish(id, record(withStory: {...story, 'version': 6}),
-                fiveWay, madeUp)
-            .id
-            .value,
-        'web-stage-dry-run');
+    expect(read['version'], 8);
+    expect((read['story']! as Map)['brief'], {
+      'everyonePlays': false,
+      'leftOut': <String>[],
+      'figures': <String>[],
+      'ownLines': [
+        {
+          'speaker': {
+            'kind': 'figure',
+            'figures': [
+              {'name': 'Mia', 'ref': null},
+            ],
+          },
+          'text': 'Hello.',
+        },
+        {
+          'speaker': {'kind': 'narrator', 'figures': <Object?>[]},
+          'text': 'The end.',
+        },
+      ],
+    });
+    for (final version in const [6, 7]) {
+      expect(
+          checkedForPublish(
+                  id,
+                  record(withStory: {...story, 'version': version}),
+                  fiveWay,
+                  madeUp)
+              .id
+              .value,
+          'web-stage-dry-run',
+          reason: 'format $version');
+    }
     final older = {...story, 'version': 5};
     expect(asCurrentStoryFormat(older), same(older));
     expect(

@@ -248,11 +248,14 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
                   index: i,
                   child: Semantics(
                     label: l10n.makerLineMove,
-                    child: SizedBox.square(
+                    // The whole square takes the finger, not only the icon's strokes.
+                    child: MetaData(
                       key: ValueKey('ownLineMove-$i'),
-                      dimension: 48,
-                      child:
-                          const Center(child: DrawnIcon(KIcons.move, size: 28)),
+                      behavior: HitTestBehavior.opaque,
+                      child: const SizedBox.square(
+                        dimension: 48,
+                        child: Center(child: DrawnIcon(KIcons.move, size: 28)),
+                      ),
                     ),
                   ),
                 ),

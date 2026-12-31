@@ -26,7 +26,7 @@
       "figures": [
        {
         "name": "Octopus",
-        "ref": null
+        "ref": "sample-tanks-0"
        }
       ]
      },
@@ -38,7 +38,7 @@
       "figures": [
        {
         "name": "Crab",
-        "ref": null
+        "ref": "sample-tanks-3"
        }
       ]
      },
@@ -50,7 +50,7 @@
       "figures": [
        {
         "name": "Octopus",
-        "ref": null
+        "ref": "sample-tanks-0"
        }
       ]
      },

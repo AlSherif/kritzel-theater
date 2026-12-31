@@ -71,7 +71,10 @@ void main() {
     await h.fill(tester);
     final maker = StoryMakerScreen(
         inputs: MakerInputs(
-            figures: [FigureRef(h.figures['Ball']!.id.value)],
+            figures: [
+          for (final name in const ['Ball', 'Mia'])
+            FigureRef(h.figures[name]!.id.value),
+        ],
             prompt: prompt,
             ownLines: parseOwnLines(lines),
             ownLinesMode: lines.isNotEmpty,
@@ -151,12 +154,18 @@ void main() {
     expect(find.byKey(const ValueKey('unsuitableFix-0-1')), findsOneWidget);
     await h.tapKey(tester, 'unsuitableFix-0-1');
     await tester.pumpAndSettle();
-    expect(
+    // The row is gone, the others keep their speakers and words.
+    expect([
+      for (var i = 0; i < 2; i++)
         tester
-            .widget<TextField>(find.byKey(const ValueKey('makerOwnLines')))
+            .widget<TextField>(find.byKey(ValueKey('ownLineText-$i')))
             .controller!
             .text,
-        'Mia: Hallo\nMia: Tschüss');
+    ], [
+      'Hallo',
+      'Tschüss'
+    ]);
+    expect(find.byKey(const ValueKey('ownLineText-2')), findsNothing);
   });
 
   testWidgets('every word marked fine: sent again', (tester) async {

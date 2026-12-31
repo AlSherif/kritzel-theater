@@ -379,6 +379,32 @@ void main() {
         isA<Written>());
   });
 
+  test(
+      'an own line the staged story gives to somebody else: the problem '
+      'carries the story (ADR-0043)', () async {
+    // The play says it by Hoppel; the stager gives every line to the narrator.
+    author.everyLineByNarrator = true;
+    final end = await writer().write(onMeadow(ownLines: 'Hoppel: Juhu!'))
+        as WriteFailed;
+    final problem = end.problem! as AuthorOwnLinesLost;
+    expect(problem.lost, isEmpty);
+    expect(problem.misgiven.single.text, 'Juhu!');
+    expect(problem.story, isNotNull);
+    expect(await stories.stories(), isEmpty);
+    // Said by Hoppel's role, the story is written.
+    author.everyLineByNarrator = false;
+    final written =
+        await writer().write(onMeadow(ownLines: 'Hoppel: Juhu!')) as Written;
+    final script = written.authored.script;
+    final rabbit =
+        script.cast.singleWhere((c) => c.figure == const FigureRef('rabbit'));
+    final said = script.scenes
+        .expand((s) => s.timeline)
+        .whereType<SayStep>()
+        .singleWhere((s) => s.text == 'Juhu!');
+    expect((said.speaker as RoleSpeaker).role, rabbit.id);
+  });
+
   test('a problem left in the play is counted in the story\'s needs', () async {
     playwright.problems = const ['too long'];
     final end = await writer().write(onMeadow()) as Written;

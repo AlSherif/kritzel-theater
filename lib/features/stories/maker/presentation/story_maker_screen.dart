@@ -381,11 +381,11 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
         // The own lines explain themselves: their own hint, played once by itself too.
         _c.inputs.ownLinesMode
             ? ScreenHint(
-                key: const ValueKey('hint-makerOwnLines'),
+                key: const ValueKey('makerHintOwnLines'),
                 id: 'makerOwnLines',
                 text: l10n.hintMakerOwnLines)
             : ScreenHint(
-                key: const ValueKey('hint-maker'),
+                key: const ValueKey('makerHintIdea'),
                 id: 'maker',
                 text: l10n.hintMaker),
       ],

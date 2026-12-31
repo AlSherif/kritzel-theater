@@ -605,13 +605,18 @@ void main() {
       await h.tapKey(tester, 'makerModeOwnLines');
       // Own lines without a line can't be written.
       expect(actionEnabled(tester, 'makerWrite'), isFalse);
-      await tester.enterText(find.byKey(const ValueKey('makerOwnLines')),
-          'Mia: Where is my ball?');
+      // A line gets its speaker first (the rows' own tests: own_lines_section_test.dart).
+      await h.tapKey(tester, 'ownLineAdd');
+      await h.tapKey(tester, 'speakerFigure-${h.figures['Mia']!.id.value}');
+      await tester.enterText(
+          find.byKey(const ValueKey('ownLineText-0')), 'Has anyone seen it?');
       await tester.pump();
       await write(tester);
       final request = author.requests.single;
       expect(request.language, 'en');
-      expect(request.ownLines, isNotEmpty);
+      expect(request.ownLines.single.text, 'Has anyone seen it?');
+      expect(request.ownLines.single.speaker,
+          FigureSpeaks('Mia', ref: FigureRef(h.figures['Mia']!.id.value)));
       expect(tester.takeException(), isNull);
     });
 

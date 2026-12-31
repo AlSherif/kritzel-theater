@@ -22,7 +22,17 @@ import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
         littlePreamble,
         parseWordList;
 import 'package:kritzel_theater/features/stories/library/library.dart'
-    show StoryAudience;
+    show
+        AnyoneSpeaks,
+        FigureSpeaks,
+        LineSpeaker,
+        NarratorSpeaks,
+        OneOfSpeaks,
+        OwnLine,
+        StoryAudience,
+        StoryBrief;
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show StageSetId;
 import 'package:kritzel_theater/features/stories/ai_wishes/ai_wishes_model.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
@@ -178,6 +188,51 @@ void main() {
         throwsA(isA<AuthorOwnLinesLost>()
             .having((l) => l.lost.single.text, 'lost', 'Ich habe Hunger.')));
     expect(_text(lost.requests[1]), contains('"Ich habe Hunger."'));
+  });
+
+  test(
+      'an own line said by somebody it was not given to is repaired once, '
+      'then reported (ADR-0043)', () async {
+    const text = 'Wo ist nur mein Ball?';
+    StoryRequest given(LineSpeaker speaker) => meadowRequest(
+        brief: StoryBrief(
+            ownLines: [OwnLine(speaker, text)],
+            stageSets: const [StageSetId('set1')],
+            figures: const [FigureRef('cat')]));
+    // The story says it by Hoppel (the rabbit): right for him, for one of him and the cat,
+    // and for anyone.
+    for (final speaker in [
+      const FigureSpeaks('Hase', ref: FigureRef('rabbit')),
+      OneOfSpeaks(const [
+        FigureSpeaks('Mimi', ref: FigureRef('cat')),
+        FigureSpeaks('Hoppel', ref: FigureRef('rabbit')),
+      ]),
+      const AnyoneSpeaks(),
+    ]) {
+      final kept = _FakeGateway([_answer('write_valid')]);
+      expect(
+          (await OpenRouterScriptAuthor(kept).write(given(speaker))).sends, 1,
+          reason: '$speaker');
+    }
+    // Given to the cat or to the narrator: one repair, then reported with the story.
+    for (final (speaker, saidBy) in [
+      (const FigureSpeaks('Mimi', ref: FigureRef('cat')), 'Mimi'),
+      (const NarratorSpeaks(), 'narrator'),
+    ]) {
+      final gateway =
+          _FakeGateway([_answer('write_valid'), _answer('write_valid')]);
+      await expectLater(
+          OpenRouterScriptAuthor(gateway).write(given(speaker)),
+          throwsA(isA<AuthorOwnLinesLost>()
+              .having((l) => l.lost, 'lost', isEmpty)
+              .having((l) => l.misgiven.single.text, 'misgiven', text)
+              .having((l) => l.story, 'story', isNotNull)
+              .having((l) => l.sends, 'sends', 2)));
+      expect(
+          _text(gateway.requests[1]),
+          contains('the family\'s line "$text" is said by the wrong speaker: '
+              'it is said by $saidBy'));
+    }
   });
 
   test('failures come one to one and are never retried', () async {
