@@ -26,6 +26,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/busy.dart';
 import 'fixtures/test_photos.dart';
 import 'support/item_pages.dart';
 import 'support/made_together.dart';
@@ -33,6 +34,7 @@ import 'support/one_tap_gateway.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// "Story in one tap" from what the library already holds, on a device (plan
 /// one-tap-from-anywhere) with the real OpenCV, the cut-out model the build carries and a fake
@@ -59,9 +61,7 @@ void main() {
     while (clock.elapsed < const Duration(seconds: 60)) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
-          ? 0
-          : calm + 1;
+      calm = shows(busyMarks()) ? 0 : calm + 1;
       if (calm >= 3) break;
     }
     await tester.pumpAndSettle();
@@ -260,7 +260,7 @@ void main() {
     await tapKey(tester, 'stageSetStoryInOneTap');
     await waitFor(tester, find.byType(OneTapScreen));
     await waitFor(tester, find.byKey(const ValueKey('oneTapStageSet')));
-    expect(find.text(l10n.oneTapStartsOnStageSet), findsOneWidget);
+    expect(shown(l10n.oneTapStartsOnStageSet), findsOneWidget);
     await binding.takeScreenshot('one-tap-from-stage-set-en');
     final parts = gateway.parts;
     await tapKey(tester, 'oneTapGo', settled: false);

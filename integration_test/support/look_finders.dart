@@ -13,11 +13,20 @@ import 'package:material_ui/material_ui.dart';
 /// (their words are written, so `find.text` doesn't find them).
 Finder saying(String label) => find.bySemanticsLabel(label);
 
+/// What shows [text] on a screen in the look: written by the look (a heading, a dialog's
+/// title, an action's label: strokes, not a `Text`), set as a `Text` or typed into a field.
+Finder shown(String text) => find.byWidgetPredicate((w) =>
+    (w is WrittenText && w.text == text) ||
+    (w is Text && w.data == text) ||
+    (w is EditableText && w.controller.text == text) ||
+    (w is Pressable && w.label == text));
+
 /// Leaves the screen on top the way its back mark does: the look's back mark on a screen in
 /// the look, else the app bar's back button (whose tooltip is localized, so no `pageBack`).
 Future<void> goBack(WidgetTester tester) async {
   for (final key in const [
     'screenHeadingBack',
+    'editorLineClose',
     'figureSheetClose',
     'stageSetSheetClose',
   ]) {

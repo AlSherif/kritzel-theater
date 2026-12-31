@@ -17,9 +17,11 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/busy.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
+import 'support/look_finders.dart';
 
 /// Records with the device's microphone instead of the stand-in (locally, after granting the
 /// simulator the microphone: `xcrun simctl privacy <udid> grant microphone <bundle id>`).
@@ -103,9 +105,7 @@ void main() {
     while (clock.elapsed < const Duration(seconds: 30)) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
-          ? 0
-          : calm + 1;
+      calm = shows(busyMarks()) ? 0 : calm + 1;
       if (calm >= 3) break;
     }
     await tester.pumpAndSettle();
@@ -210,14 +210,14 @@ void main() {
     // Edit → the editor with the two scenes.
     await tapKey(tester, 'editStory-fox');
     expect(find.byKey(const ValueKey('editorScene-1')), findsOneWidget);
-    expect(find.text(_line1), findsOneWidget);
+    expect(shown(_line1), findsOneWidget);
     await binding.takeScreenshot('editor');
 
     // Scene 2, its first line: record, listen, keep.
     await tapKey(tester, 'editorScene-1');
     await tapKey(tester, 'editorLine-0');
     await tapKey(tester, 'editorRecord');
-    expect(find.text(_line3), findsWidgets);
+    expect(shown(_line3), findsWidgets);
     await tapKey(tester, 'recordStart');
     final recordFor = Stopwatch()..start();
     while (recordFor.elapsed < const Duration(seconds: 2)) {
@@ -260,12 +260,12 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(tester);
     await tapKey(tester, 'editorLineDone');
-    expect(find.text('It ran to the river.'), findsOneWidget);
+    expect(shown('It ran to the river.'), findsOneWidget);
     await tapKey(tester, 'editorUndo');
-    expect(find.text(_line2), findsOneWidget);
+    expect(shown(_line2), findsOneWidget);
     await tapKey(tester, 'editorRedo');
-    expect(find.text('It ran to the river.'), findsOneWidget);
-    await tester.pageBack();
+    expect(shown('It ran to the river.'), findsOneWidget);
+    await goBack(tester);
     await settle(tester);
     expect(find.byKey(const ValueKey('editorLeaveDialog')), findsOneWidget);
     await tapKey(tester, 'editorLeaveDiscard');
@@ -283,7 +283,7 @@ void main() {
     await tester.enterText(
         find.byKey(const ValueKey('soundRenameField')), 'The shiny stone');
     await tapKey(tester, 'soundRenameSave');
-    expect(find.text('The shiny stone'), findsOneWidget);
+    expect(shown('The shiny stone'), findsOneWidget);
     await tapKey(tester, 'soundPlay-$id');
     if (!_realRecorder) {
       expect(listen.played.last.path, endsWith('$id.m4a'));

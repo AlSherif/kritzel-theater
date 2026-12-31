@@ -29,6 +29,7 @@ import 'package:kritzel_theater/features/drawings/review/presentation/review_scr
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/busy.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/finding.dart' show actionEnabled;
 import '../test/support/synthetic_photo.dart';
@@ -73,11 +74,7 @@ void main() {
     for (var i = 0; i < 600; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      if (i >= 3 &&
-          find
-              .byType(CircularProgressIndicator, skipOffstage: false)
-              .evaluate()
-              .isEmpty) {
+      if (i >= 3 && busyMarks().evaluate().isEmpty) {
         break;
       }
     }

@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/library_story.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// Versions and "Translate this story" (plan versions-and-translation) on a device, with a
 /// fake gateway behind the real translator (nothing leaves the device): a stored German story
@@ -102,7 +103,7 @@ void main() {
 
     // Translate version 2 into English from its card's menu.
     await w.tapKey(tester, 'storyMenu-$second');
-    expect(find.text('Translate into English'), findsOneWidget);
+    expect(shown('Translate into English'), findsOneWidget);
     await w.tapKey(tester, 'translateStory-$second');
     expect(find.byKey(const ValueKey('translateStory')), findsOneWidget);
     await w.tapKey(tester, 'translateStart');
@@ -117,7 +118,7 @@ void main() {
     expect(
         find.descendant(
             of: find.byKey(const ValueKey('reviewRole-fuchs')),
-            matching: find.text('Fox')),
+            matching: shown('Fox')),
         findsOneWidget,
         reason: 'the role name');
 
@@ -138,12 +139,12 @@ void main() {
     expect(
         find.descendant(
             of: find.byKey(ValueKey('storyVersions-$id')),
-            matching: find.text('Version 3')),
+            matching: shown('Version 3')),
         findsOneWidget);
     expect(
         find.descendant(
             of: find.byKey(ValueKey('storyLanguages-$id')),
-            matching: find.text('EN · DE')),
+            matching: shown('EN · DE')),
         findsOneWidget);
     await binding.takeScreenshot('story-versions-en');
     await w.tapKey(tester, 'storyVersions-$id');
@@ -166,7 +167,7 @@ void main() {
     await w.tapKey(tester, 'library');
     await w.tapKey(tester, 'libraryTab-stories');
     await w.tapKey(tester, 'storyMenu-home');
-    expect(find.text('Ins Deutsche übersetzen'), findsOneWidget);
+    expect(shown('Ins Deutsche übersetzen'), findsOneWidget);
     await w.tapKey(tester, 'translateStory-home');
     await binding.takeScreenshot('story-translate-de');
     await w.tapKey(tester, 'translateStart');
@@ -179,7 +180,7 @@ void main() {
     expect(
         find.descendant(
             of: find.byKey(const ValueKey('reviewRole-fuchs')),
-            matching: find.text('Fuchs')),
+            matching: shown('Fuchs')),
         findsOneWidget,
         reason: 'the role name');
     expect(tester.takeException(), isNull);

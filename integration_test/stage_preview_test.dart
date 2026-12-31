@@ -24,6 +24,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/busy.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/test_photos.dart';
@@ -61,8 +62,7 @@ void main() {
     for (var i = 0; i < 600; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      if (i >= 3 &&
-          !shows(find.byType(CircularProgressIndicator, skipOffstage: false))) {
+      if (i >= 3 && !shows(busyMarks())) {
         break;
       }
     }
@@ -296,7 +296,8 @@ void main() {
     await tapKey(tester, 'stageSetAdd-${fox.id.value}');
     expect(
         tester
-            .widget<ChoiceTile>(find.byKey(const ValueKey('stageRole-actor')))
+            .widget<LookChoiceTile>(
+                find.byKey(const ValueKey('stageRole-actor')))
             .selected,
         isTrue,
         reason: 'the fox starts with its default role');
@@ -305,7 +306,8 @@ void main() {
     await tapKey(tester, 'stageSetAdd-${tree.id.value}');
     expect(
         tester
-            .widget<ChoiceTile>(find.byKey(const ValueKey('stageRole-fixed')))
+            .widget<LookChoiceTile>(
+                find.byKey(const ValueKey('stageRole-fixed')))
             .selected,
         isTrue);
     await tapKey(tester, 'stageSetMakesSounds');

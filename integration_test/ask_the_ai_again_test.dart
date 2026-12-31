@@ -21,10 +21,12 @@ import 'package:kritzel_theater/features/drawings/library/presentation/library_p
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/busy.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// "Ask the AI again" on a real device with a fake AI (no key, no request leaves the device;
 /// plan ask-the-ai-again): the AI scan found a fox in a drawing and called it "Foxy"; the
@@ -46,9 +48,7 @@ void main() {
     while (clock.elapsed < const Duration(seconds: 30)) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
-          ? 0
-          : calm + 1;
+      calm = shows(busyMarks()) ? 0 : calm + 1;
       if (calm >= 3) break;
     }
     await tester.pumpAndSettle();
@@ -123,7 +123,7 @@ void main() {
       await tapKey(tester, 'library');
       await tapKey(tester, 'libraryTab-figures');
       await tapKey(tester, 'figure-${fox.id.value}');
-      expect(find.text(de ? 'Fuchs' : 'fox'), findsWidgets);
+      expect(shown(de ? 'Fuchs' : 'fox'), findsWidgets);
 
       await tapKey(tester, 'figureAskAgain');
       expect(find.byKey(const ValueKey('askAgainQuestion')), findsOneWidget);
@@ -134,7 +134,7 @@ void main() {
       await tapKey(tester, 'askAgainClose');
 
       final dragon = de ? 'Drache' : 'dragon';
-      expect(find.text(dragon), findsWidgets);
+      expect(shown(dragon), findsWidgets);
       expect((await library.figure(fox.id))!.name, 'Rusty',
           reason: 'the family\'s name stays');
       expect((await library.figureMetadata(fox.id))!.description!.what, dragon);
@@ -147,7 +147,7 @@ void main() {
       // the AI's too), here none.
       await tapKey(tester, 'fieldUndo-what');
       expect((await library.figureMetadata(fox.id))!.description!.what, isNull);
-      expect(find.text(dragon), findsNothing);
+      expect(shown(dragon), findsNothing);
       expect(find.byKey(const ValueKey('figureAskAgain')), findsOneWidget);
     });
   }

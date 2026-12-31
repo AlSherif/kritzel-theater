@@ -29,6 +29,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/busy.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
@@ -37,6 +38,7 @@ import 'support/typing.dart';
 import 'support/start_app.dart';
 import 'support/pipeline_answers.dart';
 import 'support/look_finders.dart';
+import '../test/support/finding.dart' show actionEnabled;
 
 /// "Make a story" on a real device (plan prompt-screen): a fake gateway behind the real writer
 /// answers in the LLM format (nothing leaves the device; the parent's consent is seeded). The
@@ -63,9 +65,7 @@ void main() {
     while (clock.elapsed < const Duration(seconds: 30)) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
-          ? 0
-          : calm + 1;
+      calm = shows(busyMarks()) ? 0 : calm + 1;
       if (calm >= 3) break;
     }
     await tester.pumpAndSettle();
@@ -284,12 +284,7 @@ void main() {
     // aims).
     await typeInto(tester, change, 'The ball is in the pond.');
     await settle(tester);
-    expect(
-        tester
-            .widget<FilledButton>(
-                find.byKey(const ValueKey('reviewSendChanges')))
-            .onPressed,
-        isNotNull,
+    expect(actionEnabled(tester, 'reviewSendChanges'), isTrue,
         reason: 'the change is typed');
     await binding.takeScreenshot('make-story-change');
     await tapKey(tester, 'reviewSendChanges');
