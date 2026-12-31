@@ -221,6 +221,8 @@ or a per-install Kritzel AI key.
   Development tools that never ship (owner, 2026-12-25: wrangler and Miniflare for `services/key_service`) may bring
   transitive packages outside the allowlist (LGPL libvips binaries via sharp, 0BSD, CC0); the licence checks cover
   shipped packages only.
+  Development-only Dart packages (`dev_dependencies`, never shipped) may also be under the Boost Software License 1.0
+  (owner, 2026-12-31: "allow boost"; `json_schema`, which checks the stories' formats in the tests).
   Fonts (owner, 2026-12-22 and 2026-12-25; ADR-0031, plan themes-module): fonts may be Apache-2.0 or OFL-1.1; stroke
   data made from an OFL font stays under OFL-1.1 and carries none of its reserved names; Hershey Sans ships under the
   Hershey fonts' terms with their credit lines. Every font and stroke file in `assets/themes/` sits beside its licence
