@@ -95,7 +95,9 @@ void main() {
   }
 
   PresetId lookNow(WidgetTester tester) =>
-      KritzelThemeScope.of(tester.element(find.byType(Scaffold).first))
+      // the family's look: the home screen's, under the parents' area's own look
+      KritzelThemeScope.of(
+              tester.element(find.byType(Scaffold, skipOffstage: false).first))
           .preset
           .id;
 
@@ -120,7 +122,7 @@ void main() {
     await tapShown(tester, card(id));
     // nothing is offered in the middle of choosing
     expect(offerAudience, findsNothing);
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(backMark());
     await tester.pumpAndSettle();
   }
 
@@ -130,7 +132,7 @@ void main() {
     await tapShown(tester, find.byKey(ValueKey('aiAudience-$id')));
     // nothing covers the AI settings while the parent is in them
     expect(offerLook, findsNothing);
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(backMark());
     await tester.pumpAndSettle();
   }
 
@@ -294,16 +296,15 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(await storedAudience(), isNull);
-      // the message is gone before the parent goes on
-      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
-          .removeCurrentSnackBar();
+      // the note at the top edge is gone before the parent goes on: a tap takes it away
+      await tester.tap(find.byKey(const ValueKey('lookNote')));
       await tester.pumpAndSettle();
       await openSettings(tester);
       await pickLookInSettings(tester, 'kids');
       expect(offerAudience, findsNothing);
       await tapShown(tester, find.byKey(const ValueKey('settingsLook')));
       await tapShown(tester, find.byKey(const ValueKey('lookPreset-teens')));
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await tester.pumpAndSettle();
       expect(offerAudience, findsOneWidget);
       await tester.tap(yes);
@@ -458,7 +459,7 @@ void main() {
       await tapShown(tester, find.byKey(const ValueKey('settingsLook')));
       await tapShown(tester, find.byKey(const ValueKey('lookSounds')));
       await tapShown(tester, find.byKey(const ValueKey('lookLessMotion')));
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await tester.pumpAndSettle();
       expect(offerAudience, findsNothing);
       expect(await storedAudience(), 'adult');
@@ -570,7 +571,7 @@ void main() {
       await tapShown(tester, find.byKey(const ValueKey('settingsAi')));
       await tapShown(tester, find.byKey(const ValueKey('aiAudience-little')));
       await tapShown(tester, find.byKey(const ValueKey('aiAudience-adult')));
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await tester.pumpAndSettle();
       expect(saying(l10n.lookOfferLookBody('For grown-ups')), findsOneWidget);
       await tester.tap(keep);
@@ -586,7 +587,7 @@ void main() {
       await tapShown(tester, find.byKey(const ValueKey('settingsAi')));
       await tapShown(tester, find.byKey(const ValueKey('aiAudience-teen')));
       await tapShown(tester, find.byKey(const ValueKey('aiAudience-child')));
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await tester.pumpAndSettle();
       expect(offerLook, findsNothing);
       expect(store.memory.offeredLookFor, isEmpty);

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/app/about_screen.dart';
+import 'package:kritzel_theater/app/licences_screen.dart';
 import 'package:kritzel_theater/app/app_language.dart';
 import 'package:kritzel_theater/app/settings_screen.dart';
 import 'package:kritzel_theater/app/sound_and_speech_screen.dart';
@@ -15,6 +17,7 @@ import 'package:kritzel_theater/features/ai_access/gateway/presentation/ai_provi
 import 'package:kritzel_theater/features/stories/stories.dart'
     show AiWishesScreen;
 import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show PaperRow;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -202,11 +205,28 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('settingsAbout')));
       await tester.pumpAndSettle();
       expect(find.byType(AboutScreen), findsOneWidget);
+      LicenseRegistry.addLicense(() => Stream.value(
+          const LicenseEntryWithLineBreaks(
+              ['made_up_package'], 'Made-up terms')));
+      addTearDown(LicenseRegistry.reset);
       await tester
           .ensureVisible(find.byKey(const ValueKey('settingsLicences')));
       await tester.tap(find.byKey(const ValueKey('settingsLicences')));
       await tester.pumpAndSettle();
-      expect(find.byType(LicensePage), findsOneWidget);
+      // The licences page in the parents' area's look: the registry's packages, each
+      // opening its texts.
+      expect(find.byType(LicencesScreen), findsOneWidget);
+      expect(find.byType(LicensePage), findsNothing);
+      expect(
+          saying(lookupAppLocalizations(const Locale('en')).settingsLicences),
+          findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(PaperRow), findsWidgets);
+      await tester.tap(find.byKey(const ValueKey('licence-made_up_package')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('licenceTexts')), findsOneWidget);
+      expect(saying('Made-up terms'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

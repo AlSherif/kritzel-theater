@@ -2774,5 +2774,19 @@
   "scanSavingTitle": "Saving the picture",
   "@scanSavingTitle": {"description": "Title of the scan while a cropped picture is saved."},
   "scanDoneTitle": "Scanned",
-  "@scanDoneTitle": {"description": "Title of the scan's last step, which shows the pictures saved and offers to find the figures."}
+  "@scanDoneTitle": {"description": "Title of the scan's last step, which shows the pictures saved and offers to find the figures."},
+  "captionFontTitle": "Caption font",
+  "@captionFontTitle": {"description": "Stage settings: heading of the caption font choice."},
+  "captionFontAsLook": "As the look",
+  "@captionFontAsLook": {"description": "Caption font: the font of the look the family chose."},
+  "captionBackgroundTitle": "Caption background",
+  "@captionBackgroundTitle": {"description": "Stage settings: heading of the choice of what lies behind a caption's text."},
+  "captionBackgroundSoft": "Soft",
+  "@captionBackgroundSoft": {"description": "Caption background: a see-through plate or bubble (the default)."},
+  "captionBackgroundSolid": "Solid",
+  "@captionBackgroundSolid": {"description": "Caption background: a nearly opaque plate or bubble."},
+  "captionBackgroundTextOnly": "Text only",
+  "@captionBackgroundTextOnly": {"description": "Caption background: no plate, the letters carry an outline."},
+  "captionBackgroundTextOnlyHint": "Text only hides the least and is harder to read.",
+  "@captionBackgroundTextOnlyHint": {"description": "Stage settings: one line under the caption background choice about \"Text only\"."}
 }

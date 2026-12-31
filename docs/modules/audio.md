@@ -246,7 +246,9 @@ the store is unavailable. The keys keep their legacy `theater.` names from when 
 2026-12-19: the family's stored choices survive the move; no migration).
 
 `VoiceSettingsSection` (headed "Voices", first on the settings hub's "Sound and speech" page, next to the theater's
-"Stage", behind the parent gate) shows the tempo choice, an always-shown one-line hint
+"Stage", behind the parent gate; since plan design-settings-theater in the parents' area's look: `PaperCard`s, drawn
+icons, the look's buttons, notes at the top edge, as are `PersonalVoiceCard`, `DictationSettingCard` and
+`HintSettingCard`; radio rows and switches stay Material in the look's theme) shows the tempo choice, an always-shown one-line hint
 that premium and enhanced system voices are free ("How?" expands the platform's install steps) and, per app language with the app's own first, the local voices: "Automatic: best voice" (with the
 voice it picks now) and every voice with its quality label and locale. A choice is saved at once; "Listen" speaks a
 sample sentence in that language with the saved choice (through `RoutingVoice`, so the app voice speaks when chosen).

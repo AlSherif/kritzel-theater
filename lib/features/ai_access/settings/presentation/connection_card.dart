@@ -4,6 +4,18 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show
+        ActionRank,
+        ActionSpec,
+        DrawnIcon,
+        IconId,
+        KIcons,
+        KritzelButton,
+        PaperCard,
+        PaperDialog,
+        WaitingMark,
+        showPaperDialog;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
@@ -27,34 +39,33 @@ class ConnectionCard extends ConsumerWidget {
           spacing: 12,
           runSpacing: 12,
           children: [
-            FilledButton.icon(
+            KritzelButton(
               key: const ValueKey('aiConnect'),
-              style: bigButtonStyle,
+              label: again ? l10n.aiReconnect : l10n.aiConnect,
+              icon: KIcons.signIn,
               onPressed: () => _connectByLogin(context, ref),
-              icon: const Icon(Icons.login),
-              label: Text(again ? l10n.aiReconnect : l10n.aiConnect),
             ),
-            OutlinedButton.icon(
+            KritzelButton(
               key: const ValueKey('aiPasteKey'),
-              style: bigOutlinedStyle,
+              label: l10n.aiPasteKey,
+              icon: KIcons.key,
+              rank: ActionRank.secondary,
               onPressed: () => _pasteKey(context, ref),
-              icon: const Icon(Icons.key),
-              label: Text(l10n.aiPasteKey),
             ),
           ],
         );
 
-    final disconnect = OutlinedButton.icon(
+    final disconnect = KritzelButton(
       key: const ValueKey('aiDisconnect'),
-      style: bigOutlinedStyle,
+      label: l10n.aiDisconnect,
+      icon: KIcons.unlink,
+      rank: ActionRank.secondary,
       onPressed: () => _disconnect(context, ref),
-      icon: const Icon(Icons.link_off),
-      label: Text(l10n.aiDisconnect),
     );
 
-    final (IconData icon, String title, List<Widget> body) = switch (state) {
+    final (IconId icon, String title, List<Widget> body) = switch (state) {
       AiDisconnected() => (
-          Icons.cloud_off,
+          KIcons.cloudOff,
           l10n.aiNotConnected,
           [
             Text(l10n.aiConnectHint),
@@ -63,7 +74,7 @@ class ConnectionCard extends ConsumerWidget {
           ],
         ),
       AiWaitingForLogin() => (
-          Icons.hourglass_top,
+          KIcons.waiting,
           l10n.aiWaiting,
           [
             Text(l10n.aiWaitingHint),
@@ -72,17 +83,17 @@ class ConnectionCard extends ConsumerWidget {
             const SizedBox(height: 16),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton(
+              child: KritzelButton(
                 key: const ValueKey('aiCancelLogin'),
-                style: bigOutlinedStyle,
+                label: l10n.cancel,
+                rank: ActionRank.secondary,
                 onPressed: notifier.cancelLogin,
-                child: Text(l10n.cancel),
               ),
             ),
           ],
         ),
       AiConnected(:final info) => (
-          Icons.cloud_done,
+          KIcons.cloudDone,
           l10n.aiConnected,
           [
             if (info == null)
@@ -101,7 +112,7 @@ class ConnectionCard extends ConsumerWidget {
           ],
         ),
       AiKeyRejected() => (
-          Icons.key_off,
+          KIcons.keyOff,
           l10n.aiKeyRejected,
           [
             connectButtons(again: true),
@@ -112,7 +123,7 @@ class ConnectionCard extends ConsumerWidget {
         ),
     };
 
-    return Card(
+    return PaperCard(
       key: ValueKey('aiConnection-${state.runtimeType}'),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -120,7 +131,7 @@ class ConnectionCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              Icon(icon, size: 36),
+              DrawnIcon(icon, size: 36),
               const SizedBox(width: 12),
               Expanded(child: Text(title, style: textTheme.headlineSmall)),
             ]),
@@ -164,9 +175,8 @@ Future<void> _connectByLogin(BuildContext context, WidgetRef ref) async {
 
 Future<void> _pasteKey(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
-  final failure = await showDialog<Object?>(
-    context: context,
-    // While the key is checked the dialog stays, so its result is shown.
+  final failure = await showPaperDialog<Object?>(
+    context,
     barrierDismissible: false,
     builder: (_) => const _PasteKeyDialog(),
   );
@@ -184,20 +194,21 @@ Future<void> _pasteKey(BuildContext context, WidgetRef ref) async {
 
 Future<void> _disconnect(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.aiDisconnectQuestion),
-      content: Text(l10n.aiDisconnectHint),
+  final confirmed = await showPaperDialog<bool>(
+    context,
+    builder: (dialogContext) => PaperDialog(
+      title: l10n.aiDisconnectQuestion,
+      body: Text(l10n.aiDisconnectHint),
       actions: [
-        TextButton(
+        ActionSpec(
+          label: l10n.cancel,
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(l10n.cancel),
         ),
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('aiDisconnectConfirm'),
+          label: l10n.aiDisconnect,
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(l10n.aiDisconnect),
         ),
       ],
     ),
@@ -236,11 +247,11 @@ class _PasteKeyDialogState extends ConsumerState<_PasteKeyDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final dialog = AlertDialog(
-      title: Text(l10n.aiPasteKeyTitle),
-      content: _checking
+    final dialog = PaperDialog(
+      title: l10n.aiPasteKeyTitle,
+      body: _checking
           ? Row(children: [
-              const CircularProgressIndicator(),
+              const WaitingMark(),
               const SizedBox(width: 16),
               Expanded(child: Text(l10n.aiChecking)),
             ])
@@ -255,14 +266,15 @@ class _PasteKeyDialogState extends ConsumerState<_PasteKeyDialog> {
               onSubmitted: (_) => _submit(),
             ),
       actions: [
-        TextButton(
+        ActionSpec(
+          label: l10n.cancel,
+          rank: ActionRank.secondary,
           onPressed: _checking ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
         ),
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('aiPasteKeyConfirm'),
+          label: l10n.aiPasteKeyConfirm,
           onPressed: _checking ? null : _submit,
-          child: Text(l10n.aiPasteKeyConfirm),
         ),
       ],
     );

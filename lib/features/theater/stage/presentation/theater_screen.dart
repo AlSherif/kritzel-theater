@@ -18,8 +18,10 @@ import '../domain/theater_clips.dart';
 import '../domain/theater_images.dart';
 import '../domain/timeline_runner.dart';
 import 'caption_overlay.dart';
+import 'caption_stage.dart';
 import 'figure_component.dart' show TalkMotion;
 import 'show_audience.dart';
+import 'stage_dress.dart';
 import 'stage_sound.dart';
 import 'stage_pace.dart';
 import 'stage_readouts.dart';
@@ -36,23 +38,34 @@ final class ShowEndAction {
       {required this.id,
       required this.label,
       required this.icon,
+      this.mark,
       required this.onPressed});
 
   /// Its button's key.
   final String id;
   final String Function(AppLocalizations l10n) label;
+
+  /// A plain glyph for it, and what the stage's dress may know it by ([StageDress.endAction];
+  /// the app: the look's icon id).
   final IconData icon;
+  final Object? mark;
   final void Function(BuildContext context) onPressed;
 }
 
 /// Plays a validated story script as a paper-puppet show.
 ///
-/// The stage is the largest 16:9 box that fits the screen (the rest is letterbox, ADR-0007), with
-/// the captions on top. While the screen is open it is landscape-only and immersive. The show
-/// starts once the stage has loaded; at the end "Play again" appears, with the [endActions]
-/// beside it (a stored story's "Edit" and "Made together"). The close button stops
-/// the show and leaves at any time. The speaker cue and caption styles and the effects look are
-/// read from the stage settings once when the screen opens; a show doesn't change style mid-run.
+/// The stage is the largest 16:9 box that fits the screen (the rest is the black frame,
+/// ADR-0007), with the captions on top ([CaptionOverlay], on the screen's stack: a subtitle
+/// hangs in the black under the picture where there is room). While the screen is open it is
+/// landscape-only and immersive. The show starts once the stage has loaded; at the end "Play
+/// again" appears with the [endActions] beside it (a stored story's "Edit" and "Made
+/// together"): in the black under the stage where it is high enough, else over the covered
+/// stage. The close mark stops the show and leaves at any time; it fades three seconds after
+/// the last touch (never with a screen reader, never at the end) and comes back with any
+/// touch, and its place takes a tap all the while. The frame and the captions are drawn by the
+/// stage's dress ([stageDressProvider], ADR-0043). The speaker cue and caption styles, the
+/// caption font and background and the effects look are read from the stage settings once when
+/// the screen opens; a show doesn't change style mid-run.
 class TheaterScreen extends ConsumerStatefulWidget {
   const TheaterScreen({
     super.key,
@@ -64,6 +77,8 @@ class TheaterScreen extends ConsumerStatefulWidget {
     this.playback,
     this.cueStyle,
     this.captionStyle,
+    this.captionBackground,
+    this.captionFont,
     this.effectsLook,
     this.weatherLooks,
     this.looks,
@@ -103,6 +118,13 @@ class TheaterScreen extends ConsumerStatefulWidget {
   /// The caption style; null = the stage settings' (tests).
   final CaptionStyle? captionStyle;
 
+  /// The caption background; null = the stage settings' (tests).
+  final CaptionBackground? captionBackground;
+
+  /// The caption font's family, when [captionBackground] is given too (tests); null = "As the
+  /// look", or the stage settings' when [captionBackground] is null.
+  final String? captionFont;
+
   /// The effects look over the story's style; null = the stage settings' (tests).
   final EffectsLook? effectsLook;
 
@@ -133,9 +155,11 @@ class TheaterScreen extends ConsumerStatefulWidget {
   /// otherwise. For tests of a screen they don't build themselves (the app's sample show).
   @visibleForTesting
   static TheaterProbe? probeOf(BuildContext context) => switch (context) {
-        StatefulElement(state: _TheaterScreenState(:final _game))
+        StatefulElement(
+          state: _TheaterScreenState(:final _game, :final _captionLayout)
+        )
             when _game.isLoaded =>
-          _GameProbe(_game),
+          _GameProbe(_game, _captionLayout),
         _ => null,
       };
 
@@ -144,8 +168,11 @@ class TheaterScreen extends ConsumerStatefulWidget {
 }
 
 /// Letterbox color around the stage: black, like the frame around the stage opening (plan
-/// lights-quick-wins).
+/// lights-quick-wins; the owner, 2026-12-26: it stays black in every look).
 const _letterbox = Color(0xFF000000);
+
+/// How long the frame's marks stay after the last touch.
+const _marksStay = Duration(seconds: 3);
 
 class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   late final TheaterGame _game = TheaterGame(
@@ -169,6 +196,16 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   /// The player this screen made (and frees when it closes); null when the caller passed one.
   StagePlayback? _madePlayback;
   CaptionStyle _captionStyle = StagePreferences.defaultCaptionStyle;
+  CaptionBackground _captionBackground =
+      StagePreferences.defaultCaptionBackground;
+  String? _captionFont;
+
+  /// What the caption overlay laid out last (the probe).
+  final _captionLayout = CaptionLayoutHolder();
+
+  /// Whether the frame's marks show, and the timer that fades them.
+  var _marksShown = true;
+  Timer? _marksTimer;
   TimelineRunner? _runner;
 
   /// The show holds the sound focus while the theater is open, so no spoken screen hint talks
@@ -194,13 +231,23 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     ]));
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
+    _touched();
     Future.wait([_game.loaded, _readStyles()]).then((_) {
       if (!mounted || _closed) return;
       _play();
       // After the show started (a failing test callback must not keep it from playing); the opening
       // transition has only just begun.
-      widget.onProbe?.call(_GameProbe(_game));
+      widget.onProbe?.call(_GameProbe(_game, _captionLayout));
     });
+  }
+
+  /// A touch anywhere: the frame's marks show, and fade three seconds later.
+  void _touched() {
+    _marksTimer?.cancel();
+    _marksTimer = Timer(_marksStay, () {
+      if (mounted) setState(() => _marksShown = false);
+    });
+    if (!_marksShown && mounted) setState(() => _marksShown = true);
   }
 
   /// Reads the styles (constructor overrides first) before the show starts.
@@ -213,6 +260,11 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     final preferences = StagePreferences();
     final cue = widget.cueStyle ?? await preferences.cueStyle();
     final caption = widget.captionStyle ?? await preferences.captionStyle();
+    final background =
+        widget.captionBackground ?? await preferences.captionBackground();
+    final font = widget.captionBackground != null
+        ? widget.captionFont
+        : await preferences.captionFont();
     final look = widget.effectsLook ?? await preferences.effectsLook();
     final weatherLooks =
         widget.weatherLooks ?? await preferences.weatherLooks();
@@ -246,7 +298,11 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     _game.useLooks(looks,
         weatherLooks: weatherLooks.on, limits: limitsFor(audience));
     _game.cueStyle = cue;
-    setState(() => _captionStyle = caption);
+    setState(() {
+      _captionStyle = caption;
+      _captionBackground = background;
+      _captionFont = font;
+    });
   }
 
   /// The family's audience for a show without a story; the little ones' when the setting can't
@@ -345,8 +401,10 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     _claim?.release();
     _runner?.cancel();
     unawaited(_madePlayback?.release());
+    _marksTimer?.cancel();
     _game.caption.dispose();
     _game.speakerHead.dispose();
+    _game.captionFacts.dispose();
     // Flutter can't read the previous preferences; the app sets none, so restore Flutter's
     // defaults (all orientations, both system bars).
     unawaited(SystemChrome.setPreferredOrientations(const []));
@@ -358,6 +416,11 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final dress = ref.watch(stageDressProvider);
+    final safe = MediaQuery.paddingOf(context);
+    // With a screen reader the marks stay: what can't be seen can't be found by touch.
+    final marks =
+        _marksShown || _finished || MediaQuery.accessibleNavigationOf(context);
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
@@ -367,119 +430,141 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
       },
       child: Scaffold(
         backgroundColor: _letterbox,
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final box = StageGeometry.stageBox(constraints.biggest);
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned.fromRect(
-                  rect: box,
-                  child: ClipRect(
-                    key: const ValueKey('stage'),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        GameWidget(game: _game),
-                        CaptionOverlay(
-                          caption: _game.caption,
-                          stageHeight: box.height,
-                          style: _captionStyle,
-                          speakerHead: _game.speakerHead,
-                        ),
-                        if (_finished)
-                          Center(
-                            // Scrolls when the ways on don't fit a low stage at a large text
-                            // size.
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.all(16),
-                              child: Wrap(
-                                key: const ValueKey('showEnd'),
-                                alignment: WrapAlignment.center,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: 16,
-                                runSpacing: 12,
-                                children: [
-                                  FilledButton.icon(
-                                    key: const ValueKey('replay'),
-                                    onPressed: _play,
-                                    icon: const Icon(Icons.replay, size: 40),
-                                    label: Text(l10n.theaterReplay),
-                                    style: FilledButton.styleFrom(
-                                      minimumSize: const Size(220, 72),
-                                      textStyle: const TextStyle(fontSize: 26),
-                                    ),
-                                  ),
-                                  for (final action in widget.endActions)
-                                    FilledButton.tonalIcon(
-                                      key: ValueKey(action.id),
-                                      onPressed: () =>
-                                          action.onPressed(context),
-                                      icon: Icon(action.icon, size: 32),
-                                      label: Text(action.label(l10n)),
-                                      style: FilledButton.styleFrom(
-                                        minimumSize: const Size(160, 64),
-                                        textStyle:
-                                            const TextStyle(fontSize: 22),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                      ],
+        body: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _touched(),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final box = StageGeometry.stageBox(constraints.biggest);
+              final unit = box.height * StageGeometry.captionFontFraction;
+              final below = constraints.maxHeight - safe.bottom - box.bottom;
+              // The ways on at the end stand in the black under the stage where it is high
+              // enough for them, else over the covered stage.
+              final endBelow = below >= _endBandHeight;
+              // A subtitle's two-line slot under the picture stays free of the note.
+              final noteTop = box.bottom + unit * _subtitleSlotUnits;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned.fromRect(
+                    rect: box,
+                    child: ClipRect(
+                      key: const ValueKey('stage'),
+                      child: GameWidget(game: _game),
                     ),
                   ),
-                ),
-                SafeArea(
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: IconButton.filled(
-                        key: const ValueKey('close'),
-                        onPressed: _close,
-                        tooltip: l10n.theaterClose,
-                        iconSize: 32,
-                        constraints:
-                            const BoxConstraints(minWidth: 56, minHeight: 56),
-                        style: IconButton.styleFrom(
-                          backgroundColor: const Color(0xCC000000),
-                          foregroundColor: Colors.white,
+                  Positioned.fill(
+                    child: CaptionOverlay(
+                      caption: _game.caption,
+                      stageBox: box,
+                      style: _captionStyle,
+                      background: _captionBackground,
+                      fontFamily: captionFontOf(
+                          _captionFont, dress.captionFonts(context)),
+                      facts: _game.captionFacts,
+                      dress: dress,
+                      safe: safe,
+                      layout: _captionLayout,
+                    ),
+                  ),
+                  if (_finished)
+                    Positioned(
+                      left: safe.left,
+                      right: safe.right,
+                      top: endBelow ? box.bottom : box.top,
+                      bottom: endBelow
+                          ? safe.bottom
+                          : constraints.maxHeight - box.bottom,
+                      child: Center(
+                        // Scrolls when the ways on don't fit a low place at a large text
+                        // size.
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: Wrap(
+                            key: const ValueKey('showEnd'),
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 16,
+                            runSpacing: 12,
+                            children: [
+                              KeyedSubtree(
+                                key: const ValueKey('replay'),
+                                child: dress.endAction(context,
+                                    label: l10n.theaterReplay,
+                                    icon: Icons.replay,
+                                    mark: StageMark.replay,
+                                    primary: true,
+                                    onPressed: _play),
+                              ),
+                              for (final action in widget.endActions)
+                                KeyedSubtree(
+                                  key: ValueKey(action.id),
+                                  child: dress.endAction(context,
+                                      label: action.label(l10n),
+                                      icon: action.icon,
+                                      mark: action.mark,
+                                      primary: false,
+                                      onPressed: () =>
+                                          action.onPressed(context)),
+                                ),
+                            ],
+                          ),
                         ),
-                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  // Portrait (an iPad keeps it with multitasking on): the stage is a strip; the
+                  // note below it suggests turning the device (usability review U15).
+                  if (!_finished &&
+                      constraints.maxHeight > constraints.maxWidth &&
+                      constraints.maxHeight - safe.bottom - noteTop >= 64)
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      top: noteTop,
+                      child: Center(
+                        child: KeyedSubtree(
+                          key: const ValueKey('turnDevice'),
+                          child: dress.frameNote(context,
+                              mark: StageMark.turnDevice,
+                              text: l10n.theaterTurnDevice),
+                        ),
+                      ),
+                    ),
+                  SafeArea(
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: AnimatedOpacity(
+                          key: const ValueKey('frameMarks'),
+                          opacity: marks ? 1 : 0,
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 300),
+                          child: KeyedSubtree(
+                            key: const ValueKey('close'),
+                            child: dress.frameMark(context,
+                                mark: StageMark.close,
+                                label: l10n.theaterClose,
+                                onPressed: _close),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                // Portrait (an iPad keeps it with multitasking on): the stage is a strip; the
-                // band below it suggests turning the device (usability review U15).
-                if (constraints.maxHeight > constraints.maxWidth &&
-                    constraints.maxHeight - box.bottom >= 64)
-                  Positioned(
-                    left: 16,
-                    right: 16,
-                    top: box.bottom + 16,
-                    child: Row(
-                      key: const ValueKey('turnDevice'),
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.screen_rotation,
-                            color: Colors.white70, size: 32),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Text(l10n.theaterTurnDevice,
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 18)),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
   }
 }
+
+/// The least height of the black under the stage that takes the ways on at a show's end.
+const _endBandHeight = 104.0;
+
+/// How far under the picture the "turn the device" note starts, in caption units: under a
+/// subtitle's two lines at the largest counted text size, with its gaps.
+const _subtitleSlotUnits = 5.4;

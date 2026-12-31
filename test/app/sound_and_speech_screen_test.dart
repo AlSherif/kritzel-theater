@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../features/audio/dictation/dictation_fakes.dart';
 import '../features/audio/voices/voice_fakes.dart';
 import '../support/finding.dart';
+import '../support/look_app.dart';
 
 class _NoVoices implements VoiceCatalog {
   @override
@@ -45,12 +46,13 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...lookOverrides(),
         voicePacksProvider.overrideWithValue(noVoicePacks),
         dictationProvider
             .overrideWithValue(FakeDictation(DictationAvailability.onDevice)),
         hintMemoryProvider.overrideWithValue(memory),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -61,7 +63,7 @@ void main() {
             preview: FakeVoice(CallLog()),
           ),
         ),
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
   }

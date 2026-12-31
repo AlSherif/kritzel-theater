@@ -7,6 +7,8 @@ import 'package:kritzel_theater/features/audio/audio.dart' show VoiceSource;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
     show figureCatalogProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show showNote, themedRoute;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -27,7 +29,7 @@ ShowTexts showTexts(AppLocalizations l10n) => (
 /// Plays [set] through in the theater: its screens in path order (see [buildStageSetShow]),
 /// its live figures whose library figure is [available] in place, then the [extras] from the
 /// library entering on the first screen. A [stored] stage set uses its stored flat images
-/// ([StageSetCatalog.showImages]). Tells with a snack bar if an image could not be painted.
+/// ([StageSetCatalog.showImages]). Tells with a note if an image could not be painted.
 Future<void> playStageSet(
   BuildContext context,
   ProviderContainer providers,
@@ -38,16 +40,13 @@ Future<void> playStageSet(
   VoiceSource? voice,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
   final casting =
       stageSetCasting(set, extras: extras.length, available: available);
   final images = await providers
       .read(stageSetCatalogProvider)
       .showImages(set, casting, stored: stored);
-  if (images.failed) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
-  }
   if (!context.mounted) return;
+  if (images.failed) showNote(context, l10n.actionFailed);
   final script = buildStageSetShow(set,
       casting: casting,
       flats: images.flats,
@@ -78,8 +77,8 @@ void openShow(
   switch (validateScript(script)) {
     case ValidScript valid:
       final languageCode = Localizations.localeOf(context).languageCode;
-      Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => TheaterScreen(
+      Navigator.of(context).push(themedRoute<void>(
+        (_) => TheaterScreen(
           script: valid,
           language: languageCode == 'de' ? 'de-DE' : 'en-US',
           images: StageTheaterImages(providers.read(figureCatalogProvider),

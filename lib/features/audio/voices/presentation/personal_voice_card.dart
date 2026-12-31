@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnIcon, IconId, KIcons, PaperCard, PaperRow;
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/personal_voice.dart';
@@ -29,40 +31,33 @@ class PersonalVoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return switch (access) {
       PersonalVoiceAccess.unsupported => const SizedBox.shrink(),
-      PersonalVoiceAccess.notDetermined => Card(
+      PersonalVoiceAccess.notDetermined => KeyedSubtree(
           key: const ValueKey('personalVoice'),
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: ListTile(
+          child: PaperRow(
             key: const ValueKey('personalVoiceRequest'),
-            minTileHeight: 72,
-            leading: Icon(Icons.record_voice_over,
-                size: 32, color: theme.colorScheme.primary),
-            title:
-                Text(l10n.personalVoiceUse, style: theme.textTheme.titleMedium),
-            subtitle: Text(l10n.personalVoiceUseHint),
-            trailing: const Icon(Icons.chevron_right),
+            icon: KIcons.speaks,
+            title: l10n.personalVoiceUse,
+            hint: l10n.personalVoiceUseHint,
             onTap: onRequest,
           ),
         ),
       PersonalVoiceAccess.denied => _Note(
           key: const ValueKey('personalVoiceDenied'),
-          icon: Icons.voice_over_off,
+          icon: KIcons.silent,
           title: l10n.personalVoiceDenied,
           text: l10n.personalVoiceDeniedHint,
         ),
       PersonalVoiceAccess.authorized when !hasVoice => _Note(
           key: const ValueKey('personalVoiceNone'),
-          icon: Icons.record_voice_over_outlined,
+          icon: KIcons.speaks,
           title: l10n.personalVoiceNone,
           text: l10n.personalVoiceNoneHint,
         ),
       PersonalVoiceAccess.authorized => _Note(
           key: const ValueKey('personalVoiceReady'),
-          icon: Icons.record_voice_over,
+          icon: KIcons.speaks,
           title: l10n.personalVoiceLabel,
           text: l10n.personalVoiceReady,
         ),
@@ -78,21 +73,20 @@ class _Note extends StatelessWidget {
     required this.text,
   });
 
-  final IconData icon;
+  final IconId icon;
   final String title;
   final String text;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
+    return PaperCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 32, color: theme.colorScheme.primary),
+            DrawnIcon(icon, size: 32),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

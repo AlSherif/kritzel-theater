@@ -583,21 +583,22 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   "Not a figure" (a cut-out put back into its picture) is a correction of the scan and has no gate: one question
   that names the users, for every cut-out, through `drawings`' `putFigureBack`
   ([ADR-0034](adr/0034-a-figure-put-back-plates-follow.md)).
-  Now a minimal one (`confirmByParent` in `lib/core/widgets/parent_gate.dart`): a dialog with an adult wording and a
-  button held for 2 s with a progress ring; it guards the settings hub (stage, sound and speech, and AI settings) and deleting drawings,
-  figures, stage sets and stories. On a short screen (phone landscape) the texts sit beside the ring, which shrinks to the
-  height there is (at least 96 px).
-- **Shared sheet and chip widgets** (`lib/core/widgets`, plan exploration-fixes; since plan design-stories-editor
-  every sheet opens with `themes`' `showPaperSheet`, and `full_sheet.dart` and `roomy_title.dart` have no user left:
-  their removal is listed in `TASKS.md`): full-height modal sheets opened with
-  `showFullSheet` (`full_sheet.dart`: safe area, a 48 px close button with "Close", optionally an own snack bar host so
-  a note shows above the sheet); chips with a remove "×" use `RemovableChip` (`removable_chip.dart`, a 48 × 48 target).
+  The gate is `confirmByParent` in `lib/core/widgets/parent_gate.dart`: a dialog with an adult wording and a
+  multiplication asked in words, answered on a number pad (owner, 2026-12-17). `lib/core` imports no module, so the
+  gate takes the look through Material's theme: `themes` puts a `ParentGateLook` into every `ThemeData` it builds
+  (like `GlyphLook`), and the gate then opens with `showPaperDialog` in the look of the place that asks and sits on
+  the look's dialog paper (plan design-settings-theater); a theme without it shows Material's dialog. On a short
+  screen (phone landscape) and on a wide one that is not tall (a 16:10 tablet held sideways) the pad lies beside the
+  texts.
+- **Shared chip and field widgets** (`lib/core/widgets`, plan exploration-fixes; every sheet opens with `themes`'
+  `showPaperSheet`, and `full_sheet.dart` and `roomy_title.dart` were removed by plan design-settings-theater once
+  no screen used them):
+  chips with a remove "×" use `RemovableChip` (`removable_chip.dart`, a 48 × 48 target).
   Every search and text filter is `SearchField` (`search_field.dart`, plan
   [library-polish](../plans/m4-single-library-polish.md), owner 2026-12-19): the search icon and, while it holds text,
   an "X" (48 × 48, "Clear search") that clears it, tells the screen and keeps the focus; today the model picker's
   search, later the Stories tab's and the pickers'. `test/architecture/search_field_guard_test.dart` finds a search
   field built outside it. Chip filters hold no text and keep their "All" chip as the reset.
-  The full gate design is an M5 task.
 - **Story format and stage sets** ([ADR-0022](adr/0022-story-script-format-v2.md)): a stored story refers to a stage
   set screen by an opaque `ScreenRef`; `stories` resolves it to the screen's current flat image and palette for each
   play (a copy, never stored), so a story plays an edited screen as it is now. The theater plays only scripts validated
@@ -754,6 +755,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 - [ADR-0040](adr/0040-the-stage-is-wired-through-ports.md): the stage is wired through ports and also runs in a browser (accepted 2026-12-30, plan web-stage-spike; built in its first pull request): pure model entries for `stories` and `audio`, pure by their compile closure; the stage's sound port; the stage entry `theater_stage.dart`; the web stage as a second composition root.
 - [ADR-0041](adr/0041-three-kinds-of-module-entry.md): three kinds of module entry, and purity is a compile closure (accepted 2026-12-30, plan module-model-entries): model entries where needed in every module, pure by their compile closure; the barrel unchanged as the interface for the app; the wiring entry named, not built (follow-up 3); domain purity checked on the compile closure; barrels show port-typed providers only; no pub workspace packages for now.
 - [ADR-0042](adr/0042-pictures-are-checked-on-the-device-before-sharing.md): pictures are checked on the device before sharing (accepted 2026-12-30, plan image-check): Marqo's nsfw-image-detection-384 as a pinned pack in the part `drawings/image_check`; flagged at 0.8 for every audience; an export warns ("share anyway" behind the parent gate), an upload is blocked; the result is never stored, logged or sent; never before an AI send or at scan time.
+- [ADR-0043](adr/0043-the-stage-is-dressed-through-a-port.md): the stage is dressed through a port (accepted 2026-12-31, plan design-settings-theater): the frame's marks and notes and the captions' plates, bubbles, fonts and colours come through `StageDress` (`stageDressProvider`), filled by the app with the family's look (`lib/app/stage_dress.dart`), plain when unwired; the stage keeps every caption rule.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask

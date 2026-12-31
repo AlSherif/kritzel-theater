@@ -18,6 +18,7 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../support/finding.dart';
+import '../support/look_app.dart';
 
 /// "About and legal" (plan privacy-and-store-texts, T2): the Impressum from its asset, the privacy
 /// summary, the allowance terms only in a store build, help, the source code and the licences;
@@ -273,13 +274,13 @@ void main() {
 }
 
 Widget _app(Locale locale, List<Override> overrides) => ProviderScope(
-      overrides: overrides,
-      child: MaterialApp(
+      overrides: [...lookOverrides(), ...overrides],
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const AboutScreen(),
-      ),
+      )),
     );
 
 /// An asset bundle of [assets] with their asset manifest, as a build writes it; a missing key

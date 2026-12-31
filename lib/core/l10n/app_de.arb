@@ -1385,5 +1385,12 @@
   "scanAdjustTitle": "Papier markieren",
   "scanFindingTitle": "Papier suchen",
   "scanSavingTitle": "Bild speichern",
-  "scanDoneTitle": "Gescannt"
+  "scanDoneTitle": "Gescannt",
+  "captionFontTitle": "Schrift der Texte",
+  "captionFontAsLook": "Wie das Aussehen",
+  "captionBackgroundTitle": "Hintergrund der Texte",
+  "captionBackgroundSoft": "Zart",
+  "captionBackgroundSolid": "Deckend",
+  "captionBackgroundTextOnly": "Nur Text",
+  "captionBackgroundTextOnlyHint": "„Nur Text“ verdeckt am wenigsten und ist schwerer zu lesen."
 }

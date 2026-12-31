@@ -179,7 +179,7 @@ void main() {
           expect(saying('Figure “Rumpel”'), findsOneWidget);
           expect(saying(l10n.unsuitableWords('zonk')), findsOneWidget);
           expect(saying(l10n.unsuitablePlaceExtraRules), findsOneWidget);
-          expect(saying(l10n.unsuitableFixExtraRules), findsOneWidget);
+          expect(actionSaying(l10n.unsuitableFixExtraRules), findsOneWidget);
           // No "send anyway"; "Try again" only once every word is fine.
           expect(
               find.byKey(const ValueKey('unsuitableTryAgain')), findsNothing);

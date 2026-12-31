@@ -244,12 +244,14 @@ Future<void> setAudienceForFirstLook(
   if (!rules.chosen.isKnown || rules.chosen == audience) return settle();
   if (!context.mounted) return;
   final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  void sayKept() => messenger?.showSnackBar(SnackBar(
-      key: const ValueKey('lookFirstStartAudienceKept'),
-      // two sentences: longer than a short note stays
-      duration: const Duration(seconds: 8),
-      content: Text(l10n.lookFirstStartAudienceKept)));
+  void sayKept() {
+    if (!context.mounted) return;
+    showNote(context, l10n.lookFirstStartAudienceKept,
+        key: const ValueKey('lookFirstStartAudienceKept'),
+        // two sentences: longer than a short note stays
+        duration: const Duration(seconds: 8));
+  }
+
   if (firstStartAudiencesBehindGate.contains(audience)) {
     final texts = _audienceOfferTexts(l10n, audience);
     final allowed = texts != null &&

@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../voices/voice_fakes.dart';
 import 'dictation_fakes.dart';
 import '../../../support/finding.dart';
+import '../../../support/look_app.dart';
 
 /// Answers the setting only when the test says so.
 class _SlowPreferences extends DictationPreferences {
@@ -42,17 +43,18 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...lookOverrides(),
         voicePacksProvider.overrideWithValue(noVoicePacks),
         dictationProvider.overrideWithValue(dictation),
         dictationPreferencesProvider.overrideWithValue(DictationPreferences()),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const Scaffold(
             body: SingleChildScrollView(child: DictationSettingCard())),
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
   }
@@ -114,15 +116,16 @@ void main() {
     final slow = _SlowPreferences();
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...lookOverrides(),
         dictationProvider
             .overrideWithValue(FakeDictation(DictationAvailability.onDevice)),
         dictationPreferencesProvider.overrideWithValue(slow),
       ],
-      child: const MaterialApp(
+      child: withLook(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: DictationSettingCard()),
-      ),
+      )),
     ));
     await tester.pump();
     await tester.pumpWidget(const SizedBox());

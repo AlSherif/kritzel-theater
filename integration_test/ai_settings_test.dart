@@ -106,6 +106,9 @@ void main() {
       // The parent gate: answer its question.
       await passParentGate(tester);
       await tester.pumpAndSettle();
+      // below the fold of a tablet held sideways: the hub scrolls
+      await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
       // The store build opens on Kritzel AI without an own key: choose the own account.
@@ -114,16 +117,31 @@ void main() {
       await tester.tap(own);
       await tester.pumpAndSettle();
       // The connection is read from the secure storage first.
-      await waitFor(tester, find.text(l10n.aiNotConnected),
+      await waitFor(tester, shown(l10n.aiNotConnected),
           '"not connected" when the AI settings open');
-      expect(find.text(l10n.aiNotConnected), findsOneWidget);
+      expect(shown(l10n.aiNotConnected), findsOneWidget);
       await binding.takeScreenshot('ai-settings-disconnected-$language');
 
+      // the longer German texts put the paste button below a phone's fold
+      await tester.ensureVisible(find.byKey(const ValueKey('aiPasteKey')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('aiPasteKey')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('aiPasteKeyField')),
           '  sk-or-v1-integration  ');
-      await tester.tap(find.byKey(const ValueKey('aiPasteKeyConfirm')));
+      // With the keyboard up on a tablet held sideways the dialog scrolls, and it moves
+      // while the keyboard's insets still arrive: tap once the confirm is in reach.
+      final confirm = find.byKey(const ValueKey('aiPasteKeyConfirm'));
+      final reach = Stopwatch()..start();
+      while (true) {
+        await tester.ensureVisible(confirm);
+        await tester.pump(const Duration(milliseconds: 100));
+        if (confirm.hitTestable().evaluate().isNotEmpty) break;
+        if (reach.elapsed > const Duration(seconds: 20)) {
+          fail('the key dialog\'s confirm never came in reach');
+        }
+      }
+      await tester.tap(confirm);
       await tester.pumpAndSettle();
       // Right after connecting: the consent, in short points.
       await waitFor(tester, find.byKey(const ValueKey('aiConsentDialog')),
@@ -141,10 +159,10 @@ void main() {
       await tester.ensureVisible(given);
       await tester.pumpAndSettle();
       expect(given, findsOneWidget);
-      await tester.ensureVisible(find.text(l10n.aiConnected));
+      await tester.ensureVisible(shown(l10n.aiConnected));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.aiConnected), findsOneWidget);
-      expect(find.text(l10n.aiKeyLabel('Kritzel-Theater')), findsOneWidget);
+      expect(shown(l10n.aiConnected), findsOneWidget);
+      expect(shown(l10n.aiKeyLabel('Kritzel-Theater')), findsOneWidget);
       // The key went into the secure storage, trimmed.
       expect(await keys.read(), 'sk-or-v1-integration');
       await tester.pumpAndSettle();
@@ -155,22 +173,20 @@ void main() {
       await tester.pumpAndSettle();
       Finder inSlot(String slot, Finder finder) => find.descendant(
           of: find.byKey(ValueKey('aiSlot-$slot')), matching: finder);
-      expect(
-          inSlot('vision', find.text('Meta: Muse Ember 1.1')), findsOneWidget);
+      expect(inSlot('vision', shown('Meta: Muse Ember 1.1')), findsOneWidget);
       // The story slot's bundled default too (plan script-author, Decision 6).
       await tester.ensureVisible(find.byKey(const ValueKey('aiSlot-story')));
       await tester.pumpAndSettle();
-      expect(
-          inSlot('story', find.text('Meta: Muse Ember 1.1')), findsOneWidget);
-      expect(inSlot('story', find.text(l10n.aiSlotStory)), findsOneWidget);
+      expect(inSlot('story', shown('Meta: Muse Ember 1.1')), findsOneWidget);
+      expect(inSlot('story', shown(l10n.aiSlotStory)), findsOneWidget);
       // The writer's row above it (plan writer-slot): Gemini 3.8 Flash by default; the parent
       // picks the cheaper Muse Ember 1.1 for the writing alone.
       final writerRow = find.byKey(const ValueKey('aiSlot-writer'));
       await tester.ensureVisible(writerRow);
       await tester.pumpAndSettle();
-      expect(inSlot('writer', find.text(l10n.aiSlotWriter)), findsOneWidget);
-      expect(inSlot('writer', find.text('Google: Gemini 3.8 Flash')),
-          findsOneWidget);
+      expect(inSlot('writer', shown(l10n.aiSlotWriter)), findsOneWidget);
+      expect(
+          inSlot('writer', shown('Google: Gemini 3.8 Flash')), findsOneWidget);
       expect(
           tester.getTopLeft(writerRow).dy,
           lessThan(tester
@@ -189,7 +205,7 @@ void main() {
       await binding.takeScreenshot('ai-settings-writer-models-$language');
       await tester.tap(writerPick);
       await tester.pumpAndSettle();
-      await waitFor(tester, inSlot('writer', find.text('Meta: Muse Ember 1.1')),
+      await waitFor(tester, inSlot('writer', shown('Meta: Muse Ember 1.1')),
           'the writer\'s new model in its row');
       expect(await models.modelFor(AiModelSlot.writer), 'meta/muse-ember-1.1');
       expect(await models.modelFor(AiModelSlot.story), 'meta/muse-ember-1.1');
@@ -223,7 +239,7 @@ void main() {
       await binding.takeScreenshot('ai-settings-models-$language');
       await tester.tap(haiku);
       await tester.pumpAndSettle();
-      expect(find.text('Anthropic: Claude Haiku 5.5'), findsOneWidget);
+      expect(shown('Anthropic: Claude Haiku 5.5'), findsOneWidget);
       expect(await models.modelFor(AiModelSlot.vision),
           'anthropic/claude-haiku-5.5');
 
@@ -245,16 +261,15 @@ void main() {
           find.byKey(const ValueKey('aiModel-google/gemma-4-31b-it:free'));
       await tester.scrollUntilVisible(gemma, 80, scrollable: list);
       await tester.pumpAndSettle();
-      expect(find.text(l10n.aiUnmeasuredWarning), findsOneWidget);
+      expect(shown(l10n.aiUnmeasuredWarning), findsOneWidget);
       expect(
-          find.descendant(
-              of: gemma, matching: find.text(l10n.aiModelUnmeasured)),
+          find.descendant(of: gemma, matching: shown(l10n.aiModelUnmeasured)),
           findsOneWidget);
       expect(find.byKey(const ValueKey('aiModel-qwen/qwen3-vl-8b-instruct')),
           findsNothing);
       await binding.takeScreenshot('ai-settings-unmeasured-free-$language');
       // `pageBack` looks for the tooltip 'Back', which reads 'Zurück' in German.
-      await tester.tap(find.byType(BackButton));
+      await goBack(tester);
       await tester.pumpAndSettle();
 
       // Withdraw the consent: the key stays, nothing can be sent. The button shows once the
@@ -266,7 +281,7 @@ void main() {
       await tester.tap(withdraw);
       await waitFor(tester, find.byKey(const ValueKey('aiConsent-none')),
           'the consent card "not given" after withdrawing');
-      expect(find.text(l10n.aiConsentNotGiven), findsOneWidget);
+      expect(shown(l10n.aiConsentNotGiven), findsOneWidget);
       expect(await consent.hasCurrentConsent(), isFalse);
       expect(await keys.read(), 'sk-or-v1-integration');
 
@@ -278,9 +293,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('aiDisconnectConfirm')));
       // The state changes once the device's secure storage has deleted the key, which may be
       // after the dialog has closed (nightly iOS tablet run 50596372635).
-      await waitFor(tester, find.text(l10n.aiNotConnected),
+      await waitFor(tester, shown(l10n.aiNotConnected),
           '"not connected" after disconnecting');
-      expect(find.text(l10n.aiNotConnected), findsOneWidget);
+      expect(shown(l10n.aiNotConnected), findsOneWidget);
       expect(await keys.read(), isNull);
       // Only the key check and the model list were asked; nothing else left the app.
       expect(requests.toSet(), {'GET /api/v1/key', 'GET /api/v1/models'});
@@ -313,6 +328,9 @@ void main() {
       await tester.pumpAndSettle();
       await passParentGate(tester);
       await tester.pumpAndSettle();
+      // below the fold of a tablet held sideways: the hub scrolls
+      await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
 
@@ -328,11 +346,14 @@ void main() {
       // Under one cent is refused (plan exploration-fixes, U19).
       await typeInto(tester, limit, language == 'de' ? '0,001' : '0.001');
       await tester.pumpAndSettle();
-      expect(find.text(l10n.aiCostGateLimitTooSmall), findsOneWidget);
+      expect(shown(l10n.aiCostGateLimitTooSmall), findsOneWidget);
       expect((await costs.gate()).dailyLimitUsd, CostGate.defaultLimitUsd);
       // Open the screen again: a second typing into the same field gets the old text back
       // from Android's keyboard (`support/typing.dart`).
-      await tester.tap(find.byType(BackButton));
+      await goBack(tester);
+      await tester.pumpAndSettle();
+      // below the fold of a tablet held sideways: the hub scrolls
+      await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
@@ -377,7 +398,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('send')));
       await waitFor(tester, find.byKey(const ValueKey('parentGate')),
           'the parent gate before a paid send over the limit');
-      expect(find.text(l10n.aiCostGateAction(tiny)), findsOneWidget);
+      expect(shown(l10n.aiCostGateAction(tiny)), findsOneWidget);
       await binding.takeScreenshot('ai-cost-gate-send-$language');
       await tester.tap(find.byKey(const ValueKey('parentGateCancel')));
       await tester.pumpAndSettle();

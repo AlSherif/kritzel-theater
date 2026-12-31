@@ -2,6 +2,8 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnIcon, KIcons, PaperCard;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
@@ -20,7 +22,7 @@ class WayCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final way = this.way;
-    return Card(
+    return PaperCard(
       key: const ValueKey('aiWay'),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -28,7 +30,7 @@ class WayCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              const Icon(Icons.alt_route, size: 36),
+              const DrawnIcon(KIcons.send, size: 36),
               const SizedBox(width: 12),
               Expanded(
                   child: Text(l10n.aiWayTitle, style: textTheme.headlineSmall)),

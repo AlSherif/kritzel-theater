@@ -6,6 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import '../../features/themes/themes.dart'
+    show
+        ActionRank,
+        KIcons,
+        KritzelButton,
+        PaperCard,
+        PaperRow,
+        ParentPage,
+        themedRoute;
 import 'image_check_row.dart';
 import 'test_pack_install.dart';
 
@@ -17,23 +26,13 @@ class DeveloperEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Card(
-        child: ListTile(
-          key: const ValueKey('settingsDeveloper'),
-          minTileHeight: 88,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          leading: const Icon(Icons.build_outlined, size: 40),
-          title: Text(l10n.settingsDeveloper,
-              style: Theme.of(context).textTheme.titleLarge),
-          subtitle: Text(l10n.settingsDeveloperHint),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const DeveloperScreen())),
-        ),
-      ),
+    return PaperRow(
+      key: const ValueKey('settingsDeveloper'),
+      icon: KIcons.developer,
+      title: l10n.settingsDeveloper,
+      hint: l10n.settingsDeveloperHint,
+      onTap: () => Navigator.of(context)
+          .push(themedRoute<void>((_) => const DeveloperScreen())),
     );
   }
 }
@@ -116,80 +115,66 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    return Scaffold(
+    return ParentPage(
       key: const ValueKey(developerMarker),
-      appBar: AppBar(title: Text(l10n.settingsDeveloper)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(l10n.developerTestPackHow, style: textTheme.bodyLarge),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    key: const ValueKey('developerLoadTestStories'),
-                    style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(64)),
-                    icon: _loading
-                        ? const SizedBox.square(
-                            dimension: 24,
-                            child: CircularProgressIndicator(strokeWidth: 3))
-                        : const Icon(Icons.download),
-                    label: Text(l10n.developerLoadTestStories),
-                    onPressed: _loading ? null : _load,
-                  ),
-                  if (_result case final result?) ...[
-                    const SizedBox(height: 16),
-                    _ResultCard(
-                        textKey: const ValueKey('developerTestPackResult'),
-                        text: _resultText(l10n, result)),
-                  ],
-                  const SizedBox(height: 24),
-                  Text(l10n.developerTestPackFolders,
-                      style: textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  _Folders(
-                      textKey: const ValueKey('developerTestPackFolders'),
-                      folders: _folders),
-                  const SizedBox(height: 32),
-                  Text(l10n.developerDemoPackHow, style: textTheme.bodyLarge),
-                  const SizedBox(height: 16),
-                  FilledButton.tonalIcon(
-                    key: const ValueKey('developerLoadDemoPack'),
-                    style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(64)),
-                    icon: _loadingDemo
-                        ? const SizedBox.square(
-                            dimension: 24,
-                            child: CircularProgressIndicator(strokeWidth: 3))
-                        : const Icon(Icons.collections_outlined),
-                    label: Text(l10n.developerLoadDemoPack),
-                    onPressed: _loadingDemo ? null : _loadDemo,
-                  ),
-                  if (_demoResult case final result?) ...[
-                    const SizedBox(height: 16),
-                    _ResultCard(
-                        textKey: const ValueKey('developerDemoPackResult'),
-                        text: _resultText(l10n, result)),
-                  ],
-                  const SizedBox(height: 24),
-                  Text(l10n.developerTestPackFolders,
-                      style: textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  _Folders(
-                      textKey: const ValueKey('developerDemoPackFolders'),
-                      folders: _demoFolders),
-                  const SizedBox(height: 32),
-                  const ImageCheckRow(),
-                ],
-              ),
+      title: l10n.settingsDeveloper,
+      screenId: 'developer',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.developerTestPackHow, style: textTheme.bodyLarge),
+          const SizedBox(height: 16),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: KritzelButton(
+              key: const ValueKey('developerLoadTestStories'),
+              label: l10n.developerLoadTestStories,
+              icon: KIcons.download,
+              busy: _loading,
+              onPressed: _loading ? null : _load,
             ),
           ),
-        ),
+          if (_result case final result?) ...[
+            const SizedBox(height: 16),
+            _ResultCard(
+                textKey: const ValueKey('developerTestPackResult'),
+                text: _resultText(l10n, result)),
+          ],
+          const SizedBox(height: 24),
+          Text(l10n.developerTestPackFolders, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          _Folders(
+              textKey: const ValueKey('developerTestPackFolders'),
+              folders: _folders),
+          const SizedBox(height: 32),
+          Text(l10n.developerDemoPackHow, style: textTheme.bodyLarge),
+          const SizedBox(height: 16),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: KritzelButton(
+              key: const ValueKey('developerLoadDemoPack'),
+              label: l10n.developerLoadDemoPack,
+              icon: KIcons.pictures,
+              rank: ActionRank.secondary,
+              busy: _loadingDemo,
+              onPressed: _loadingDemo ? null : _loadDemo,
+            ),
+          ),
+          if (_demoResult case final result?) ...[
+            const SizedBox(height: 16),
+            _ResultCard(
+                textKey: const ValueKey('developerDemoPackResult'),
+                text: _resultText(l10n, result)),
+          ],
+          const SizedBox(height: 24),
+          Text(l10n.developerTestPackFolders, style: textTheme.titleMedium),
+          const SizedBox(height: 8),
+          _Folders(
+              textKey: const ValueKey('developerDemoPackFolders'),
+              folders: _demoFolders),
+          const SizedBox(height: 32),
+          const ImageCheckRow(),
+        ],
       ),
     );
   }
@@ -203,7 +188,7 @@ class _ResultCard extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => PaperCard(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(text,
