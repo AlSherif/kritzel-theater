@@ -63,19 +63,46 @@ class PausedGoOn extends StatelessWidget {
 }
 
 /// The keys that hold the show and let it go on: the space bar and the media play/pause key
-/// (a tablet's keyboard, the web stage).
-class PauseKeys extends StatelessWidget {
-  const PauseKeys({super.key, required this.onToggle, required this.child});
+/// (a tablet's keyboard, the web stage), only while a show plays or is held ([enabled]). The
+/// space bar only when no control inside has the focus: there it presses that control.
+class PauseKeys extends StatefulWidget {
+  const PauseKeys(
+      {super.key,
+      required this.enabled,
+      required this.onToggle,
+      required this.child});
 
+  final bool enabled;
   final VoidCallback onToggle;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.space): onToggle,
-          const SingleActivator(LogicalKeyboardKey.mediaPlayPause): onToggle,
-        },
-        child: Focus(autofocus: true, child: child),
-      );
+  State<PauseKeys> createState() => _PauseKeysState();
+}
+
+class _PauseKeysState extends State<PauseKeys> {
+  final _node = FocusNode(debugLabel: 'pauseKeys');
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (!widget.enabled || event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.mediaPlayPause ||
+        (key == LogicalKeyboardKey.space && node.hasPrimaryFocus)) {
+      widget.onToggle();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+      focusNode: _node, autofocus: true, onKeyEvent: _key, child: widget.child);
 }

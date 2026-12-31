@@ -157,6 +157,27 @@ void main() {
   });
 
   testWidgets(
+      'the media key toggles too; the space bar presses a focused control '
+      'instead', (tester) async {
+    await openShow(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.mediaPlayPause);
+    await tester.pump();
+    expect(probes.single.showPaused, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.mediaPlayPause);
+    await tester.pump();
+    expect(probes.single.showPaused, isFalse);
+
+    // Tab to the first control (the close mark): space presses it, the show is not held.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    final focused = FocusManager.instance.primaryFocus;
+    expect(focused?.debugLabel, isNot('pauseKeys'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    expect(probes.single.showPaused, isFalse);
+  });
+
+  testWidgets(
       'a passing inactive (the screen turning, a pulled-down shade) does not hold the show',
       (tester) async {
     await openShow(tester);

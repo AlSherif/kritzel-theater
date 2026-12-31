@@ -385,7 +385,12 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   /// Holds the show; a hold asked for before the show started holds it from its start.
   void _pause() {
     if (_paused.value || _finished || _closed) return;
-    _runner?.pause();
+    final runner = _runner;
+    if (runner != null) {
+      runner.pause();
+      // Ended, its end not shown yet: nothing left to hold.
+      if (!runner.paused) return;
+    }
     _paused.value = true;
     _marksTimer?.cancel();
     if (mounted) setState(() => _marksShown = true);
@@ -472,6 +477,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
       child: Scaffold(
         backgroundColor: _letterbox,
         body: PauseKeys(
+          enabled: !_finished && !_closed,
           onToggle: _togglePause,
           child: Listener(
             behavior: HitTestBehavior.translucent,
