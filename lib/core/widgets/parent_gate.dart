@@ -150,6 +150,11 @@ class ParentGateDialogState extends State<ParentGateDialog> {
   /// A screen less high than this (a phone in landscape) puts the number pad beside the texts.
   static const _shortScreen = 560.0;
 
+  /// A screen at least this wide and less high than [_tallScreen] (a tablet held sideways)
+  /// puts the pad beside the texts too.
+  static const _wideScreen = 1000.0;
+  static const _tallScreen = 900.0;
+
   void _digit(int d) {
     if (_typed.length >= ParentGateDialog.maxDigits) return;
     setState(() {
@@ -190,8 +195,11 @@ class ParentGateDialogState extends State<ParentGateDialog> {
     final height =
         media.size.height - media.padding.vertical - media.viewInsets.bottom;
     // A phone in landscape: the pad beside the texts, four keys a row (as the hold button
-    // before it, plan exploration-fixes, U23).
-    final short = height < _shortScreen;
+    // before it, plan exploration-fixes, U23). So also a wide tablet held sideways that is
+    // not high enough for the column (1280 × 800: the pad and "Cancel" fell below the paper's
+    // edge on the Android tablet emulator, plan design-settings-theater).
+    final short = height < _shortScreen ||
+        (media.size.width >= _wideScreen && height < _tallScreen);
     final gap = short ? 6.0 : 12.0;
     final note = switch (_note) {
       _Note.none => null,

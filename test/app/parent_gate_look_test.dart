@@ -90,6 +90,8 @@ void main() {
       ('phone landscape', Size(844, 390)),
       ('tablet portrait', Size(1024, 1366)),
       ('tablet landscape', Size(1366, 1024)),
+      // an Android tablet held sideways, less its system bars (1280 × 800)
+      ('tablet landscape 16:10', Size(1280, 740)),
     ]) {
       for (final locale in const [Locale('de'), Locale('en')]) {
         testWidgets(
