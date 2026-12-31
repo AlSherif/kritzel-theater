@@ -31,8 +31,9 @@ final _vocabulary = EffectVocabulary(categories: [
     'en': ['rain', 'rain starts'],
     'de': ['regen'],
   }, details: {
-    'downpour': EffectDetail(
-        settings: const {'strength': 0.9}, variant: const LookId('rain.heavy')),
+    'downpour':
+        EffectDetail(strength: 0.9, variant: const LookId('rain.heavy')),
+    'puddles': EffectDetail(variant: const LookId('rain.puddles')),
   }),
   EffectEntry(const EffectId('weather:storm'), aliases: const {
     'en': ['storm', 'gale'],
@@ -112,7 +113,22 @@ void main() {
     final r = _resolve('weather:rain:downpour');
     expect(r.entry!.id, const EffectId('weather:rain'));
     expect(r.variant, const LookId('rain.heavy'));
-    expect(r.settings.number('strength'), 0.9);
+    expect(r.strength, 0.9);
+    expect(r.settings.values, isEmpty);
+  });
+
+  test('a strength word wins over a detail\'s strength, wherever it stands',
+      () {
+    expect(_resolve('weather:rain downpour soft').strength, 0.3);
+    expect(_resolve('weather:rain soft downpour').strength, 0.3);
+    expect(_resolve('weather:rain soft downpour').variant,
+        const LookId('rain.heavy'));
+  });
+
+  test('a detail without a strength names none', () {
+    final r = _resolve('weather:rain puddles');
+    expect(r.variant, const LookId('rain.puddles'));
+    expect(r.strength, isNull);
   });
 
   test('a setting value in the tail', () {
