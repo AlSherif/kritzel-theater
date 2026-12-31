@@ -652,6 +652,23 @@ The drawn lights and the lighting steps of format v5 (plan
   - **By itself, a room:** by day the patch of the key's light on the floor beside each window (every window, as
     before), and no glow; under a dark sky a cold glow (`coldWindowColour`; 0.6, under a shining moon 0.8 in the moon's colour), and
     the moon's patch as before.
+  - **A room's shafts, by themselves** (owner, 2026-12-31: "when inside and light shines in from the window, we
+    always want to see the beam"): every room window that lays a patch (by day, under a moon, or as a `light:window`
+    asks) also shows a shaft from the window down to its patch, with no story step. `StageLights` says which and how
+    strong (`windowBeams`: from `_roomWindows`, the same per-window rule as the patches; the two biggest windows,
+    `StageLights.maxWindowShafts`; each with its patch's strength, 0 to 0.7, and `windowShaftColour`, or an asked
+    window light's tint); `LightingSteps` draws them (`_windowShafts`, `windowBeams`): one `DirectedLight` per
+    window at `LightStrength.normal` times `windowShaftGain` (0.6 + 0.6 × the patch, at most
+    `maxWindowShaftGain` 0.8, so always softer than an asked `sunbeam` or `moonbeam` at full), following its window
+    as the picture pans, its patch's strength (eased over `windowShaftSeconds`, 1.2 s) and colour as the time
+    changes; a new one fades in (at once when a scene begins, `StageLights.snapped`), one no longer wanted fades out.
+    The daylight's shaft colour leans toward a pale gold (`daylightShaftOf`, seven tenths of the way to
+    `daylightShaftColour`) so it shows on white paper; under a moon it is the moon's colour. Windows a `light:window`
+    draws its own shafts from have none of these and count toward the two. No shaft where no light comes in: a
+    moonless night (its faint cold glow lays no patch), a dark room or pitch black, `lightSources: off`, the rig "as
+    drawn", a window a glow step switched off, outdoors. Unlike an asked shaft they cast no shadow of their own (the
+    room's cast shadows stay as they were); like it they keep still under reduced motion (no sway) and play at every
+    detail level (ADR-0037).
   - **A time without a sky** (dark room, pitch black) keeps what it had: a window glows unless the scan marked it
     `optional`.
   - **`optional` no longer keeps a window dark** where the time has a sky: the scan marks nearly every window so.
@@ -663,7 +680,8 @@ The drawn lights and the lighting steps of format v5 (plan
     windows give light at any time of day: faint, mild or bright by the step's strength (under 0.35, from 0.8;
     `askedWindowLight`), warm from a house, as light coming in for a room (a patch even at night, cold under a dark
     sky), in a tint when named. A light aimed at a role without a visible beam plays on the role, as before. With `beam: visible` a `DirectedLight` falls from each of the two biggest windows
-    (`maxWindowShafts`; from the one the step's source names) to the floor beside it, or onto the step's target;
+    (`maxWindowShafts`; from the one the step's source names) to the floor beside it, or onto the step's target
+    (`StageLights.windowShaft`, the one place rule the room's own shafts use too);
     it follows its window and its target each frame (a pan, a walking role). A step whose source names one window
     (`lightsource:window 2`) lights only that one; a window a glow step switched off gets neither light nor shaft.
     The definition's details are presets: `sunbeam` (visible, golden), `moonbeam` (visible, silver), `moonlight`

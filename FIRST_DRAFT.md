@@ -3030,6 +3030,15 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     picture zones and "details become parts"; a lit window by day stays barely visible on white paper for now (light
     only brightens); the weather details' strengths (drizzle 0.3, downpour 0.9, light and heavy snow) are applied as
     the step's strength in the next weather or effects change.
+  - **A room's windows always show their beam (owner, 2026-12-31, verbatim: "One more thing about the windows: when
+    inside and light shines in from the window, we always want to see the beam").** In a room, every window that
+    lets light in (a patch on the floor: by day, under a moon, or as a `light:window` asks) now shows a soft shaft
+    from the window down to its patch by itself, with no story step: from the two biggest windows at most, as
+    strong as the patch and softer than an asked `sunbeam` or `moonbeam`, which stay the strong version and take
+    the soft one's place (no window has two). A daylight shaft leans toward a pale gold, since the daylight's own
+    near-white would not show on white paper; under a moon it is the moon's light. A change of time fades it with
+    the patch. No shaft where no light comes in: a moonless night's faint glow, a dark room or pitch black,
+    `lightSources: off`, a rig as drawn, a window switched off by a glow step, or outdoors.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
   makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row
   of "Made together" can open the filtered tab ("makes sense - add the filter"); the size mark of
