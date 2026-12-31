@@ -61,11 +61,50 @@ final class ParentGateQuestion {
 /// `parentGateDetail`).
 Future<bool> confirmByParent(BuildContext context,
     {required String action, String? detail}) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (_) => ParentGateDialog(action: action, detail: detail),
-  );
+  Widget dialog(BuildContext _) =>
+      ParentGateDialog(action: action, detail: detail);
+  final look = Theme.of(context).extension<ParentGateLook>();
+  final confirmed = look != null
+      ? await look.show(context, dialog)
+      : await showDialog<bool>(context: context, builder: dialog);
   return confirmed ?? false;
+}
+
+/// How the app's look draws the parent gate (plan design-settings-theater, T2): `lib/core`
+/// imports no module, so the gate takes the look through Material's theme, like [GlyphLook].
+/// The module `themes` puts this into the `ThemeData` it builds from the preset: the gate then
+/// sits on the look's dialog paper with the look's "Cancel". A theme without it (a plain test
+/// app) shows Material's dialog and buttons.
+@immutable
+class ParentGateLook extends ThemeExtension<ParentGateLook> {
+  const ParentGateLook(
+      {required this.show, required this.frame, required this.button});
+
+  /// Opens the gate's dialog in the look of the place it is opened from.
+  final Future<bool?> Function(BuildContext context, WidgetBuilder builder)
+      show;
+
+  /// The dialog's paper with its [title] around [child] (which the paper scrolls where the
+  /// screen is too short); [wide]: the pad lies beside the texts (a phone held sideways).
+  final Widget Function(BuildContext context,
+      {required Key key,
+      required String title,
+      required Widget child,
+      required bool wide}) frame;
+
+  /// A labelled action beside the pad ("Cancel"). The pad's keys stay Material's keys in the
+  /// look's theme: one grid of equal squares.
+  final Widget Function(BuildContext context,
+      {required Key key,
+      required String label,
+      required VoidCallback? onPressed}) button;
+
+  @override
+  ParentGateLook copyWith() => this;
+
+  @override
+  ParentGateLook lerp(ParentGateLook? other, double t) =>
+      t < 0.5 ? this : other ?? this;
 }
 
 /// The parent gate's dialog ([confirmByParent]); public for tests, which read its question.
@@ -159,11 +198,18 @@ class ParentGateDialogState extends State<ParentGateDialog> {
       _Note.wrong => l10n.parentGateWrong,
       _Note.newQuestion => l10n.parentGateNewQuestion,
     };
-    final cancel = TextButton(
-      key: const ValueKey('parentGateCancel'),
-      onPressed: () => Navigator.of(context).pop(false),
-      child: Text(l10n.cancel),
-    );
+    final look = theme.extension<ParentGateLook>();
+    void leave() => Navigator.of(context).pop(false);
+    final cancel = look != null
+        ? look.button(context,
+            key: const ValueKey('parentGateCancel'),
+            label: l10n.cancel,
+            onPressed: leave)
+        : TextButton(
+            key: const ValueKey('parentGateCancel'),
+            onPressed: leave,
+            child: Text(l10n.cancel),
+          );
     final answer = Semantics(
       label: l10n.parentGateAnswerLabel,
       value: _typed,
@@ -201,7 +247,19 @@ class ParentGateDialogState extends State<ParentGateDialog> {
       // A short screen: Cancel beside the answer, not in a row of its own, so that a
       // question wrapped to two lines (German, "Wie viel ist sieben mal sieben?") still fits
       // a small phone in landscape without scrolling.
-      if (short)
+      // At a large text size both have no room in one line: the answer goes below.
+      if (short && media.textScaler.scale(10) > 13)
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceAround,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [cancel, answer],
+          ),
+        )
+      else if (short)
         Row(children: [
           cancel,
           const SizedBox(width: 8),
@@ -226,6 +284,36 @@ class ParentGateDialogState extends State<ParentGateDialog> {
       onDelete: _delete,
       onConfirm: _confirm,
     );
+    final content = short
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Column(mainAxisSize: MainAxisSize.min, children: texts),
+              ),
+              const SizedBox(width: 20),
+              pad,
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [...texts, const SizedBox(height: 16), pad],
+          );
+    if (look != null) {
+      return look.frame(
+        context,
+        key: const ValueKey('parentGate'),
+        title: l10n.parentGateTitle,
+        wide: short,
+        child: short
+            ? content
+            : Column(mainAxisSize: MainAxisSize.min, children: [
+                content,
+                const SizedBox(height: 12),
+                Align(alignment: AlignmentDirectional.centerEnd, child: cancel),
+              ]),
+      );
+    }
     return AlertDialog(
       key: const ValueKey('parentGate'),
       // A short screen: less margin, and Cancel beside the answer instead of its own row.
@@ -233,24 +321,7 @@ class ParentGateDialogState extends State<ParentGateDialog> {
           ? const EdgeInsets.symmetric(horizontal: 24, vertical: 12)
           : null,
       title: Text(l10n.parentGateTitle),
-      content: SingleChildScrollView(
-        child: short
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child:
-                        Column(mainAxisSize: MainAxisSize.min, children: texts),
-                  ),
-                  const SizedBox(width: 20),
-                  pad,
-                ],
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [...texts, const SizedBox(height: 16), pad],
-              ),
-      ),
+      content: SingleChildScrollView(child: content),
       actions: short ? null : [cancel],
     );
   }
