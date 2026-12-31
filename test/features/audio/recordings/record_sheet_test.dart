@@ -7,6 +7,8 @@ import 'package:kritzel_theater/features/audio/audio.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'recording_fakes.dart';
+import '../../../support/finding.dart';
+import '../../../support/look_app.dart';
 
 const sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -38,9 +40,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
-      overrides:
-          recordingOverrides(library, recorder: recorder, playback: playback),
-      child: MaterialApp(
+      overrides: [
+        ...lookOverrides(),
+        ...recordingOverrides(library, recorder: recorder, playback: playback),
+      ],
+      child: withLook(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
@@ -60,7 +64,7 @@ void main() {
             ),
           ),
         ),
-      ),
+      )),
     ));
     await tester.tap(key('open'));
     await tester.pumpAndSettle();
@@ -89,7 +93,7 @@ void main() {
           (tester) async {
         await open(tester, size: size);
         expect(key('recordLineText'), findsOneWidget);
-        expect(find.text('Fox'), findsOneWidget);
+        expect(saying('Fox'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await recordFor(tester, const Duration(milliseconds: 600));
         expect(key('recordListen'), findsOneWidget);
