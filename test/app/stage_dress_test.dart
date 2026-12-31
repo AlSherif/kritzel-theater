@@ -104,6 +104,38 @@ void main() {
   BuildContext lookContext(WidgetTester tester) =>
       tester.element(find.byType(CaptionOverlay));
 
+  testWidgets('without a look around it, it wears the plain dress',
+      (tester) async {
+    // as a device test that builds the theater in a bare MaterialApp (shadows_test)
+    late BuildContext bare;
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) {
+      bare = context;
+      return const SizedBox();
+    })));
+    expect(dress.captionFonts(bare), isEmpty);
+    final inks = dress.captionInks(bare, CaptionLight.day);
+    expect(inks.plate, isNotNull);
+    expect(dress.captionFill(bare, CaptionLight.day, CaptionBackground.solid),
+        greaterThan(0.9));
+    await tester.pumpWidget(MaterialApp(
+        home: Builder(
+            builder: (context) => Column(children: [
+                  dress.frameMark(context,
+                      mark: StageMark.close, label: 'Close', onPressed: () {}),
+                  dress.frameNote(context,
+                      mark: StageMark.turnDevice, text: 'Turn'),
+                  dress.subtitlePlate(context,
+                      tone: CaptionLight.night,
+                      fill: 0.7,
+                      padding: EdgeInsets.zero,
+                      child: Text('Hi',
+                          style: dress.captionText(context,
+                              tone: CaptionLight.night, fontSize: 20))),
+                ]))));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Hi'), findsOneWidget);
+  });
+
   testWidgets('the caption fonts are the bundled reading fonts',
       (tester) async {
     await pump(tester, const Size(844, 390));

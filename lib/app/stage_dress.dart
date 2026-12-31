@@ -8,6 +8,7 @@ import '../features/theater/theater.dart'
         CaptionBackground,
         CaptionInks,
         CaptionLight,
+        PlainStageDress,
         StageDress,
         StageMark,
         stageDressProvider;
@@ -25,19 +26,29 @@ List<Override> stageDressOverrides() =>
 /// its under-stroke, so they read on the black frame and on any picture), the ways on at a
 /// show's end the look's actions and its notes paper notes. It reads the look of the place it
 /// is built in, so the stage settings' preview shows the family's look inside the parents'
-/// area.
+/// area. Where no look is around (a screen built without the app's look, as some device
+/// tests build the theater), it wears the stage's own [PlainStageDress] instead of failing.
 final class LookStageDress implements StageDress {
   const LookStageDress();
+
+  static const _plain = PlainStageDress();
+
+  /// Whether no look is around [context]: then the plain dress draws.
+  static bool _bare(BuildContext context) =>
+      KritzelThemeScope.maybeOf(context) == null;
 
   static CaptionTone _tone(CaptionLight tone) =>
       tone == CaptionLight.night ? CaptionTone.night : CaptionTone.day;
 
   @override
-  List<String> captionFonts(BuildContext context) =>
-      KritzelThemeScope.of(context).readingFontFactors.keys.toList()..sort();
+  List<String> captionFonts(BuildContext context) => _bare(context)
+      ? _plain.captionFonts(context)
+      : (KritzelThemeScope.of(context).readingFontFactors.keys.toList()
+        ..sort());
 
   @override
   CaptionInks captionInks(BuildContext context, CaptionLight tone) {
+    if (_bare(context)) return _plain.captionInks(context, tone);
     final colours =
         CaptionColours.of(KritzelThemeScope.of(context), _tone(tone));
     return (
@@ -50,12 +61,14 @@ final class LookStageDress implements StageDress {
   @override
   double captionFill(BuildContext context, CaptionLight tone,
           CaptionBackground background) =>
-      switch (background) {
-        CaptionBackground.soft => CaptionFill.soft(
-            CaptionColours.of(KritzelThemeScope.of(context), _tone(tone))),
-        CaptionBackground.solid => CaptionFill.solid,
-        CaptionBackground.textOnly => CaptionFill.none,
-      };
+      _bare(context)
+          ? _plain.captionFill(context, tone, background)
+          : switch (background) {
+              CaptionBackground.soft => CaptionFill.soft(CaptionColours.of(
+                  KritzelThemeScope.of(context), _tone(tone))),
+              CaptionBackground.solid => CaptionFill.solid,
+              CaptionBackground.textOnly => CaptionFill.none,
+            };
 
   @override
   TextStyle captionText(BuildContext context,
@@ -63,11 +76,17 @@ final class LookStageDress implements StageDress {
           required double fontSize,
           String? fontFamily,
           bool outlined = false}) =>
-      captionTextStyleOf(context,
-          tone: _tone(tone),
-          fontSize: fontSize,
-          fontFamily: fontFamily,
-          outlined: outlined);
+      _bare(context)
+          ? _plain.captionText(context,
+              tone: tone,
+              fontSize: fontSize,
+              fontFamily: fontFamily,
+              outlined: outlined)
+          : captionTextStyleOf(context,
+              tone: _tone(tone),
+              fontSize: fontSize,
+              fontFamily: fontFamily,
+              outlined: outlined);
 
   @override
   Widget subtitlePlate(BuildContext context,
@@ -75,8 +94,11 @@ final class LookStageDress implements StageDress {
           required double fill,
           required EdgeInsets padding,
           required Widget child}) =>
-      CaptionPlate(
-          tone: _tone(tone), fill: fill, padding: padding, child: child);
+      _bare(context)
+          ? _plain.subtitlePlate(context,
+              tone: tone, fill: fill, padding: padding, child: child)
+          : CaptionPlate(
+              tone: _tone(tone), fill: fill, padding: padding, child: child);
 
   @override
   Widget speechBubble(BuildContext context,
@@ -85,12 +107,19 @@ final class LookStageDress implements StageDress {
           Offset? tailTip,
           required EdgeInsets padding,
           required Widget child}) =>
-      SpeechBubbleFrame(
-          tone: _tone(tone),
-          fill: fill,
-          tailTip: tailTip,
-          padding: padding,
-          child: child);
+      _bare(context)
+          ? _plain.speechBubble(context,
+              tone: tone,
+              fill: fill,
+              tailTip: tailTip,
+              padding: padding,
+              child: child)
+          : SpeechBubbleFrame(
+              tone: _tone(tone),
+              fill: fill,
+              tailTip: tailTip,
+              padding: padding,
+              child: child);
 
   static IconId _icon(StageMark mark) => switch (mark) {
         StageMark.close => KIcons.close,
@@ -103,17 +132,20 @@ final class LookStageDress implements StageDress {
           {required StageMark mark,
           required String label,
           required VoidCallback onPressed}) =>
-      Tooltip(
-        message: label,
-        excludeFromSemantics: true,
-        child: Pressable(
-          label: label,
-          onPressed: onPressed,
-          minWidth: 56,
-          minHeight: 56,
-          child: OverlayMark.icon(_icon(mark), size: 40),
-        ),
-      );
+      _bare(context)
+          ? _plain.frameMark(context,
+              mark: mark, label: label, onPressed: onPressed)
+          : Tooltip(
+              message: label,
+              excludeFromSemantics: true,
+              child: Pressable(
+                label: label,
+                onPressed: onPressed,
+                minWidth: 56,
+                minHeight: 56,
+                child: OverlayMark.icon(_icon(mark), size: 40),
+              ),
+            );
 
   @override
   Widget endAction(BuildContext context,
@@ -122,19 +154,28 @@ final class LookStageDress implements StageDress {
           Object? mark,
           required bool primary,
           required VoidCallback onPressed}) =>
-      KritzelButton(
-        label: label,
-        icon: switch (mark) {
-          final IconId id => id,
-          final StageMark known => _icon(known),
-          _ => null,
-        },
-        rank: primary ? ActionRank.primary : ActionRank.secondary,
-        onPressed: onPressed,
-      );
+      _bare(context)
+          ? _plain.endAction(context,
+              label: label,
+              icon: icon,
+              mark: mark,
+              primary: primary,
+              onPressed: onPressed)
+          : KritzelButton(
+              label: label,
+              icon: switch (mark) {
+                final IconId id => id,
+                final StageMark known => _icon(known),
+                _ => null,
+              },
+              rank: primary ? ActionRank.primary : ActionRank.secondary,
+              onPressed: onPressed,
+            );
 
   @override
   Widget frameNote(BuildContext context,
           {required StageMark mark, required String text}) =>
-      PaperNote(text, icon: _icon(mark));
+      _bare(context)
+          ? _plain.frameNote(context, mark: mark, text: text)
+          : PaperNote(text, icon: _icon(mark));
 }
