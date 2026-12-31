@@ -282,6 +282,7 @@ or a per-install Kritzel AI key.
 - All architecture and code documentation is one OKF bundle in `docs/`. If it doesn't exist yet, the first skill that writes documentation starts it. The root files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`) stay outside the bundle. For a new task, read the bundle's `index.md` and the relevant concepts first, then the code. Code is authoritative for implemented behaviour; fix documentation that disagrees with it.
 - **Architecture:** lean arc42 in `docs/architecture/architecture.md`, with at least the context view (§3) and the level-1 building block view (§5) as Mermaid diagrams. ADRs in `docs/architecture/adr/`, one page per module in `docs/modules/`.
 - **Decisions:** architecture decisions (structure, technology, contracts, data, privacy mechanics) become ADRs; product decisions (scope, audience, business, naming) go into `FIRST_DRAFT.md` with a date.
+- **Effects catalog (owner, 2026-12-31):** a change to what the stage can show (effects, looks, lights, scene changes, staging tags, props) updates `docs/effects-catalog.md` in the same pull request.
 - **Plans are kept** as a record in `docs/plans/`, named by milestone, batch and the task's slug in `TASKS.md` (see "Plan names"). They carry `type: Plan` in their frontmatter, like every concept in the bundle.
 - **Sources:** the requirements source is `FIRST_DRAFT.md` (product decisions and research); related repositories: none. Record this in the `## Sources` section of `docs/index.md` when the bundle is created.
 
