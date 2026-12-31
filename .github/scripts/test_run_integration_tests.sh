@@ -112,6 +112,11 @@ case "$name" in
     echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
     echo "[  +22 ms] adb: device offline"
     exit 1 ;;
+  failing_when_lost_test) # one test had failed, the next was running when the device went away: no final result
+    echo "[ +293 ms] I/flutter ( 7952): 00:20 +1 -1: the second test"
+    echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+    echo "[  +22 ms] adb: device offline"
+    exit 1 ;;
   rebuild_test) # with --use-application-binary flutter drive should never build
     echo "[ +100 ms] Running Gradle task 'assembleDebug'..."
     shot
@@ -228,10 +233,11 @@ run_case lost 1 2 lost_once_test lost_test -- "$reset"
 expect_line lost '^device lost \(adb: device offline, no result reported\): integration_test/lost_once_test\.dart \(attempt 1, [0-9]+s\)$'
 expect_line lost '^passed integration_test/lost_once_test\.dart \(attempt 2, [0-9]+s\)$'
 expect_line lost '^not retrying integration_test/lost_test\.dart: retries for this kind of hang used up$'
-run_case not_lost 1 0 crash_test offline_only_test fail_then_lost_test -- "$reset"
+run_case not_lost 1 0 crash_test offline_only_test fail_then_lost_test failing_when_lost_test -- "$reset"
 expect_line not_lost '^failed integration_test/crash_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
 expect_line not_lost '^failed integration_test/offline_only_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
 expect_line not_lost '^failed integration_test/fail_then_lost_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+expect_line not_lost '^failed integration_test/failing_when_lost_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
 
 run_case shard_2of3 0 0 pass_a_test pass_b_test pass_c_test pass_d_test pass_e_test -- SHARD=2/3
 expect_line shard_2of3 '^shard 2/3: 2 of 5 files$'

@@ -43,7 +43,8 @@
 # - Device lost: `flutter drive` failed without a reported result, and its log shows both that the app's VM service
 #   went away ("Service has disappeared") and that adb lost the device ("adb: device offline"), as when the Android
 #   emulator drops off adb for some seconds in the middle of a test. Retried once per file. One sign alone (an app
-#   that crashed also takes its service with it) or a reported result counts as the failure it is.
+#   that crashed also takes its service with it), a reported result or a test that had already failed counts as the
+#   failure it is.
 # Retries happen only if $DEVICE_RESET is set (that command restarts the device first: iOS simulator reboot, Android
 # app and adb restart), for the first launch hang also with $LAUNCH_RESET alone. With $TIME_BUDGET (seconds since the
 # script started; unset = no limit) a file's first attempt starts only if it fits, and a retry only if it fits together with a reset (a file that doesn't fit is
@@ -231,6 +232,9 @@ run_bounded() {
 # "… +1 -1: Some tests failed.") and the driver's own lines ("All tests passed.", "Failure Details:").
 pass_pattern='All tests passed[.!][[:space:]]*$'
 fail_pattern='Some tests failed[.][[:space:]]*$|Failure Details:'
+# A test of the file failed before the end: the reporter's count of failures ("00:20 +1 -1: …") or the framework's
+# report. Such an attempt is never taken for a lost device.
+failed_test_pattern='[0-9]+:[0-9][0-9] [+][0-9]+( ~[0-9]+)? -[0-9]+: |EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK'
 
 shopt -s nullglob
 LC_COLLATE=C # the same file order (and so the same shards) on macOS and Linux
@@ -348,7 +352,7 @@ for file in "${files[@]}"; do
     fi
     if [ "$rc" -ne 0 ] && [ "$rc" -lt 124 ] && [ -z "$no_selection" ] && [ -z "$app_restart" ] &&
       grep -q -F "Service has disappeared" "$log" && grep -q -F "adb: device offline" "$log" &&
-      ! grep -q -E "$fail_pattern|$pass_pattern" "$log"; then
+      ! grep -a -q -E "$fail_pattern|$pass_pattern|$failed_test_pattern" "$log"; then
       device_lost=yes
     fi
     took=$((SECONDS - file_start))
