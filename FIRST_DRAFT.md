@@ -2948,6 +2948,16 @@ Decided by the executing session under the batch pipeline (the owner's approvals
   writer-pipeline ("sounds okay"); figure lighting's performance checks compare frames, as the mean of two runs per
   build, in place of the 1 ms raster rule ("yes").
 
+### The final round decides the writer, and its plan waits (owner, 2026-12-31): **DECIDED**
+- **The 24 pairs of V4 Pro against Gemini are dropped.** The owner, verbatim: "this we drop in favor of the final
+  round check including v4 pro, where we will see what delivers the best overall stories, or per audience stories."
+  The final round's three writer sets (the default Gemini 3.8 Flash, DeepSeek V4 Pro, Sonnet 5.5 writing with Haiku
+  5.5 staging) are compared overall and per audience, and the round picks the best writer overall or per audience.
+  "V4 Pro as the teen writer" is decided there, not by a plan of its own beforehand.
+- **The final round plan waits.** The owner, verbatim: "The final round plan should wait until all our story, effect,
+  animation etc. fixes are in." The revision of plan final-round and its budget start only after all story, effect
+  and animation work is merged.
+
 ### Picture zones: the scan finds the sky, the ground and everything in between (owner, 2026-12-31): **PLANNED, questions open**
 The owner, verbatim: "also do the scans detect the sky area? if they don't then they should, also the ground and
 everything in between. so that we can decide where stars go, where flying or swimming or walking things go etc."

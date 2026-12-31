@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-31
+* **Update**: two owner decisions on the final round (2026-12-31; `TASKS.md`, `FIRST_DRAFT.md`, "The final round decides the writer, and its plan waits"): the 24 pairs of V4 Pro against Gemini are dropped, the final round's three writer sets decide the writer overall or per audience; plan final-round's revision and budget wait until all story, effect and animation work is merged — [plan final-round](/plans/m5-story-quality-11-final-round.md).
 * **Creation**: plan picture-zones (single plan, M5; revision 1, waits for the owner's answers to its seven questions and approval; 0 USD for the planning, no AI request): the owner asked whether the scans find the sky, the ground and everything in between, "so that we can decide where stars go, where flying or swimming or walking things go". They don't. The plan: the AI scan answers a picture's zones in its one request (kind and rough box; scan format 4), `drawings` keeps them in the picture's description with the family's corrections, stage sets map them into a screen at play time, the stage reads them through `TheaterImages`; first uses are the night's added stars (the open sky) and the writer's request (each place's ground, open sky and water); pictures without zones play as today, no migration; up to 1.00 USD; ADR-0043 drafted in the plan. Also recorded: the owner confirmed four looks of the batch "Themes & design" as built — [plan picture-zones](/plans/m5-single-picture-zones.md).
 
 ## 2026-12-30
