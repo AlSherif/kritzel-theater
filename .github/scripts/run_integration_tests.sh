@@ -50,7 +50,7 @@
 # the screenshot count), for at most 30 s in its own process group; its output goes to $log_dir/captures.log and its
 # failure fails nothing. Android: `adb exec-out screencap`, the real screen as the
 # device composes it, which the test's own screenshot (an image view) may not show (plan editor-scene-looks).
-# Self-test: .github/scripts/test_run_integration_tests.sh (fake `flutter`, runs in the `checks` job).
+# Self-test: .github/scripts/test_run_integration_tests.sh (fake `flutter`, runs in the `static-checks` job).
 # Runs under macOS bash 3.2 and Linux bash 5: no associative arrays, no mapfile.
 # Usage: run_integration_tests.sh <device-id> <screenshot-dir>
 set -euo pipefail

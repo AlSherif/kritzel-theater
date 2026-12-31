@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Self-test of classify_changes.sh (CI job `checks`): which change lists skip the platform jobs (code=false) and
+# Self-test of classify_changes.sh (CI job `static-checks`): which change lists skip the platform jobs (code=false) and
 # which run the Android emulator tests on a pull request (device=true).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"

@@ -4,7 +4,7 @@
 # - `code=false` if no path touches the app, else `code=true`. Not the app: docs/**, root-level *.md,
 #   .github/ISSUE_TEMPLATE/**, .github/pull_request_template.md, cla/**, LICENSE, services/** (the key service,
 #   checked by ci.yml's `key-service` job; the device jobs don't run it; plan key-service, Decision 8), website/**
-#   and fastlane/** (published texts outside the app, checked by `checks`; plan privacy-and-store-texts).
+#   and fastlane/** (published texts outside the app, checked by `static-checks`; plan privacy-and-store-texts).
 # - `device=true` if a path needs the Android emulator tests on a pull request (owner, 2026-12-31), else
 #   `device=false`: native code (android/**, ios/**; the repository has no other native plugin code) and the
 #   shaders (shaders/**, compiled for and run only on the device's GPU), the on-device models (the pinned asset

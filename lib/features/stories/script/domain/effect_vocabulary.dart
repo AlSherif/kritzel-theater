@@ -47,14 +47,18 @@ final class EffectSettingSpec {
   bool get isNumber => min != null || max != null;
 }
 
-/// What a tail word means for a definition (`weather:rain:downpour`: strength 0.9 and the variant
-/// `rain.heavy`): settings it sets and a renderer variant.
+/// What a tail word means for a definition (`weather:rain` `downpour`: strength 0.9 and the
+/// variant `rain.downpour`): settings it sets, a renderer variant and the step's [strength] (0..1;
+/// null: the detail names none). A strength the step names itself (a strength word, or its own
+/// strength) wins over the detail's (owner, 2026-12-31).
 final class EffectDetail {
-  EffectDetail({Map<String, Object> settings = const {}, this.variant})
+  EffectDetail(
+      {Map<String, Object> settings = const {}, this.variant, this.strength})
       : settings = Map.unmodifiable(settings);
 
   final Map<String, Object> settings;
   final LookId? variant;
+  final double? strength;
 }
 
 /// One effect the theater defines (ADR-0030): its [id], what the family sees ([labels], `de` and

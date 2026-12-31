@@ -6,7 +6,7 @@
 # how often the fake $DEVICE_RESET ran; the $SHARD selection; the build-once mode ($APP_BINARY: the fake takes the
 # file from $KRITZEL_TEST_FILE; selection hangs and errors, an app restart), the flavour of a build per file
 # ($FLAVOR) and the entry generator write_test_entry.sh. Short timeouts, about a minute in all.
-# Runs under macOS bash 3.2 and Linux bash 5 (the `checks` job in ci.yml).
+# Runs under macOS bash 3.2 and Linux bash 5 (the `static-checks` job in ci.yml).
 # Usage: .github/scripts/test_run_integration_tests.sh (from anywhere)
 set -euo pipefail
 runner="$(cd "$(dirname "$0")" && pwd)/run_integration_tests.sh"
