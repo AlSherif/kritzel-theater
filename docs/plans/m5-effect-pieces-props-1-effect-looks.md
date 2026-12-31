@@ -292,3 +292,37 @@ None open. Revision 1's three questions are answered in "The owner's answers".
   - without a key (a night without a drawn moon) a weak light from above stands in, cool in the dark: the "moon edge".
   - The part `effects` can't import `weather`, so the focus marker draws its glints itself.
   Goldens: written with T3's; they can only be made on Linux (`goldens.yml`), so their files come with the first push.
+- T3 done (2026-12-31): fire in three forms, dust, smoke, sparks, impacts and trails (`weather/domain/fire.dart`,
+  `weather/presentation/{fire,trail}.dart`), played by `StageEffectPlayer._playMaterial`; seventeen definitions in six
+  categories, all `offered: false`; the script's bursts as one list with their lengths (`TimingDefaults`), kept equal
+  to the definitions by a test (P2). The new effects play from stored ids, not behind the switch: they replace nothing.
+  Decisions:
+  - fire's tongues are drawn over the scene at night too, only the bloom adds light: added tongues burned out to white;
+  - when more lights play than the level allows, the existing rule stays (`choosePracticals`: the strongest by
+    strength and reach), not "the nearest to the stage's centre" as the plan says: one rule for every light;
+  - fires, smokes and trails key by their role or point, so two figures burn at once; the old particle effects
+    (hearts, confetti, fireflies, rising stars) still share one stream, as before: the newest replaces the others;
+  - `fire` and `feuer` stay aliases of `light:fire` (an alias names one id). A definition's own bare id wins over
+    another's alias in the stage's vocabulary, and the writer's leaves out a category nothing is offered of, so
+    nothing changes for the writer until plan 4;
+  - an unknown deeper id of a category whose name is also a setting (`smoke:thick`) is read as words when the id
+    itself resolves to nothing, so it plays its parent;
+  - a breath aims by its setting `to` (a role's id, left, right, up), else the step's direction, else the way the
+    figure looks; a trail starts on a moving figure only, and a jump is no move;
+  - `LightingSteps.burstLight` takes a strength and a length, so sparks flash for theirs, within the audience's limit.
+  Goldens: 18 boards (`test/features/theater/stage/effect_looks_golden_test.dart`, day and night × three levels) and
+  `goldens.yml` extended for them; **their PNGs are pending**: they are written on Linux after the first push, and the
+  unit-test job that holds the file is red until they are committed. Two local runs gave the same pictures.
+- T4's code done (2026-12-31): `LightsBench(materials: true)` with a case per new renderer and the cap case (fire with
+  sparks and smoke, a fire trail, rain, confetti), in "Measure all" at full, lean and minimal, in the new looks; the
+  switch "New looks" in the effects lab and the effect ids lab. The cases are on the built stage rather than in the
+  effects lab, whose own stage doesn't follow the detail level. **Open: the "Measure all" run on the tablet emulator**
+  (another agent used the machine's simulators); `docs/evaluations/effects.md` has no numbers for it yet.
+- T6 prepared for what is built (2026-12-31): the mark of 7,000 for `weather`, the effects catalog, the theater page,
+  ADR-0030's and ADR-0023's amendments, the log. Left for after T5: "Stage settings" without the effects look, ADR-0028's
+  note, `TASKS.md`'s tick.
+- Checks on 2026-12-31 (local, macOS): `flutter test` 6,638 passed, 466 skipped (the goldens, compared on Linux only,
+  and the opt-in evaluations); after the last edits again `test/features/theater`, `test/features/stories/script`,
+  `test/architecture` and `test/tool`; analyze, format, boundaries (0 violations; `weather` 5,575 of 7,000 lines) and
+  SPDX clean. The rig: both looks' frames of every kind in the git-ignored `build/eval/effect-looks`.
+- Next: "Measure all" (T4), then T5 on Fable from 2027-01-03.

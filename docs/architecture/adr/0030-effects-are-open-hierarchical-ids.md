@@ -157,6 +157,12 @@ amendment, not a new ADR.
   (`time:dawn` … `time:dusk`, `dark:pitch-black`); its cap went from 1,250 to 1,400 characters (the shipped menu is
   1,395), the looks' cap stays 2,600 with shorter hints. The request is at its limits (the evals' largest 11,997 of
   12,000): the next vocabulary needs a cut elsewhere or a second request.
+- Fire and the materials (plan [effect-looks](../../plans/m5-effect-pieces-props-1-effect-looks.md), 2026-12-31): six
+  categories more, `fire`, `dust`, `smoke`, `sparks`, `impact` and `trail`, all `offered: false` until the batch's last
+  plan; no format change. The script's bursts are a list with their lengths (`StageEffectStep.burstLengths`), kept
+  equal to the definitions by a test. A category may share its name with its default definition (`fire`): that bare id
+  then wins over another definition's alias of the word, and the writer's vocabulary leaves out a category nothing is
+  offered of, so an offered alias (`fire` for `light:fire`) keeps its meaning there.
 - Tests: the id form and the resolution steps (`test/features/stories/script/effect_*_test.dart`), the definitions'
   consistency (`test/features/theater/looks/`), the stage's plays (`effect_player_test.dart`), the mapping
   (`test/features/stories/writing/`) and the migration fixtures (`test/fixtures/stories/v6/`).
