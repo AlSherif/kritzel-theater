@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -18,7 +19,7 @@ import 'what_next_screen.dart';
 /// turn, skip or save), and at the end the drawings saved in this session. The session's rules
 /// (photo queue, discarding every photo once its step is done or the screen closes early) live
 /// in [ScanSession]; this screen renders its state and forwards taps. In a crop step after the
-/// first, the app bar's back and the system back go to the previous photo's crop step (plan
+/// first, the heading's back and the system back go to the previous photo's crop step (plan
 /// ai-review-fixes), also while the next photo is read (once it is read); otherwise they leave,
 /// after asking when drawings saved in this session have no figures cut yet (plan
 /// exploration-fixes, U20). While the first photo is read or a drawing is stored, back waits.
@@ -81,76 +82,83 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     if (stop && mounted) Navigator.of(context).pop();
   }
 
+  /// What the screen shows for [phase]: one entry per step of the scan, each with its own
+  /// title (usability U7: never the flow's name while a step is worked on), its instruction
+  /// as the paper note under the heading, its spoken hint and its body. The list of steps is
+  /// open: a step that comes later ("Cover the name" before an AI scan, the suggestion to
+  /// turn a sideways photo) is one more [ScanPhase] of the session and one more entry here.
+  _ScanStep _stepOf(AppLocalizations l10n, ScanPhase phase) => switch (phase) {
+        ScanPhase.pick => _ScanStep(
+            title: l10n.scanDrawing,
+            note: l10n.scanIntro,
+            hint: ('scan.pick', l10n.hintScanPick),
+            body: _choose(l10n)),
+        ScanPhase.finding => _ScanStep(
+            title: l10n.scanFindingTitle, body: _workingView(l10n.scanFinding)),
+        ScanPhase.saving => _ScanStep(
+            title: l10n.scanSavingTitle, body: _workingView(l10n.scanSaving)),
+        ScanPhase.adjust => _ScanStep(
+            title: _session.count > 1
+                ? l10n.scanStep(_session.index + 1, _session.count)
+                : l10n.scanAdjustTitle,
+            note: _session.unreadable
+                ? '${l10n.scanUnreadable} ${l10n.scanAdjustHint}'
+                : l10n.scanAdjustHint,
+            hint: ('scan.adjust', l10n.hintScanAdjust),
+            body: _adjust(l10n)),
+        ScanPhase.done => _ScanStep(
+            title: l10n.scanDoneTitle,
+            hint: ('scan.done', l10n.hintScanDone),
+            body: _summary(l10n)),
+      };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final phase = _session.phase;
-    final title = phase == ScanPhase.adjust && _session.count > 1
-        ? l10n.scanStep(_session.index + 1, _session.count)
-        : l10n.scanDrawing;
+    final step = _stepOf(l10n, _session.phase);
     return PopScope<Object?>(
       canPop: !_session.busy && !_session.canGoBack && _session.saved.isEmpty,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: _scaffold(l10n, phase, title),
-    );
-  }
-
-  Widget _scaffold(AppLocalizations l10n, ScanPhase phase, String title) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title), actions: [
+      child: PaperScreen(
+        title: step.title,
+        screenId: 'scan',
+        pictures: true,
+        note: step.note,
         // Each step has its own hint (plan screen-hints); none while working.
-        if (switch (phase) {
-          ScanPhase.pick => ('scan.pick', l10n.hintScanPick),
-          ScanPhase.adjust => ('scan.adjust', l10n.hintScanAdjust),
-          ScanPhase.done => ('scan.done', l10n.hintScanDone),
-          ScanPhase.finding || ScanPhase.saving => null,
-        }
-            case (final id, final text))
-          ScreenHint(id: id, text: text),
-      ]),
-      body: SafeArea(
-        child: switch (phase) {
-          ScanPhase.pick => _choose(l10n),
-          ScanPhase.finding => _workingView(l10n.scanFinding),
-          ScanPhase.saving => _workingView(l10n.scanSaving),
-          ScanPhase.adjust => _adjust(l10n),
-          ScanPhase.done => _summary(l10n),
-        },
+        actions: [
+          if (step.hint case (final id, final text))
+            ScreenHint(id: id, text: text),
+        ],
+        body: step.body,
       ),
     );
   }
 
   Widget _choose(AppLocalizations l10n) {
+    final k = componentScaleOf(context);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.scanIntro,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 32),
-              _BigButton(
-                key: const ValueKey('scanTakePhoto'),
-                icon: Icons.photo_camera,
-                label: l10n.scanTakePhoto,
-                onPressed: _session.takePhoto,
-              ),
-              const SizedBox(height: 16),
-              _BigButton(
-                key: const ValueKey('scanPickPhotos'),
-                icon: Icons.photo_library,
-                label: l10n.scanPickPhotos,
-                onPressed: _session.pickPhotos,
-                tonal: true,
-              ),
-            ],
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            KritzelButton(
+              key: const ValueKey('scanTakePhoto'),
+              icon: KIcons.scanCamera,
+              label: l10n.scanTakePhoto,
+              onPressed: _session.takePhoto,
+            ),
+            SizedBox(height: 16 * k),
+            KritzelButton(
+              key: const ValueKey('scanPickPhotos'),
+              icon: KIcons.pictures,
+              label: l10n.scanPickPhotos,
+              onPressed: _session.pickPhotos,
+              rank: ActionRank.secondary,
+            ),
+          ],
         ),
       ),
     );
@@ -171,76 +179,45 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   Widget _adjust(AppLocalizations l10n) {
     final detection = _session.detection!;
-    final editor = Padding(
-      padding: const EdgeInsets.all(cornerHandleSize / 2),
-      child: CornerEditor(
-        key: ValueKey('cornerEditor${_session.index}'),
-        preview: detection.preview,
-        photoWidth: detection.width,
-        photoHeight: detection.height,
-        corners: _session.corners!,
-        onChanged: _session.moveCorners,
-      ),
+    final editor = CornerEditor(
+      key: ValueKey('cornerEditor${_session.index}'),
+      preview: detection.preview,
+      photoWidth: detection.width,
+      photoHeight: detection.height,
+      corners: _session.corners!,
+      onChanged: _session.moveCorners,
     );
-    final buttons = <Widget>[
-      OutlinedButton.icon(
-        key: const ValueKey('scanReset'),
-        onPressed: _session.resetCorners,
-        icon: const Icon(Icons.restart_alt),
-        label: Text(l10n.scanReset),
-        style: _buttonStyle,
-      ),
-      OutlinedButton.icon(
-        key: const ValueKey('scanRotate'),
-        onPressed: _session.rotate,
-        icon: const Icon(Icons.rotate_90_degrees_cw),
-        label: Text(l10n.scanRotate),
-        style: _buttonStyle,
-      ),
-      OutlinedButton.icon(
-        key: const ValueKey('scanSkip'),
-        onPressed: _session.skip,
-        icon: const Icon(Icons.skip_next),
-        label: Text(l10n.scanSkip),
-        style: _buttonStyle,
-      ),
-      FilledButton.icon(
-        key: const ValueKey('scanSave'),
-        onPressed: _session.save,
-        icon: const Icon(Icons.check),
-        label: Text(l10n.scanSave),
-        style: _buttonStyle,
-      ),
-    ];
-    final hint = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Text(
-        _session.unreadable
-            ? '${l10n.scanUnreadable} ${l10n.scanAdjustHint}'
-            : l10n.scanAdjustHint,
-        textAlign: TextAlign.center,
-      ),
+    return CropStepLayout(
+      editor: editor,
+      buttons: cropStepButtons(l10n,
+          onReset: _session.resetCorners,
+          onTurn: _session.rotate,
+          onSkip: _session.skip,
+          onSave: _session.save),
     );
-    return CropStepLayout(hint: hint, editor: editor, buttons: buttons);
   }
 
   Widget _summary(AppLocalizations l10n) {
     final saved = _session.saved;
-    final more = OutlinedButton.icon(
+    final k = componentScaleOf(context);
+    final more = KritzelButton(
       key: const ValueKey('scanMore'),
       onPressed: _analysing ? null : _session.more,
-      icon: const Icon(Icons.add_a_photo),
-      label: Text(l10n.scanMore),
-      style: _buttonStyle,
+      icon: KIcons.scanMore,
+      label: l10n.scanMore,
+      rank: ActionRank.secondary,
     );
     final thumbnails = Wrap(
-      spacing: 12,
-      runSpacing: 12,
+      spacing: 12 * k,
+      runSpacing: 12 * k,
       alignment: WrapAlignment.center,
       children: [
         for (final drawing in saved)
           SizedBox.square(
-              dimension: 120, child: DrawingThumbnail(drawing: drawing)),
+              dimension: 120 * k,
+              child: DrawingMat(
+                  padding: const EdgeInsets.all(6),
+                  child: DrawingThumbnail(drawing: drawing))),
       ],
     );
     return Center(
@@ -265,14 +242,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 spacing: 16,
                 runSpacing: 16,
                 alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   more,
-                  FilledButton.icon(
+                  KritzelButton(
                     key: const ValueKey('scanDone'),
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.check),
-                    label: Text(l10n.scanDone),
-                    style: _buttonStyle,
+                    icon: KIcons.done,
+                    label: l10n.scanDone,
                   ),
                 ],
               ),
@@ -285,17 +262,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 onBusyChanged: (busy) => setState(() => _analysing = busy),
                 leading: [
                   more,
-                  OutlinedButton.icon(
+                  KritzelButton(
                     key: const ValueKey('scanDone'),
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.check),
-                    label: Text(l10n.scanDone),
-                    style: _buttonStyle,
+                    icon: KIcons.done,
+                    label: l10n.scanDone,
+                    rank: ActionRank.secondary,
                   ),
                 ],
                 onReview: ({required analysed}) => Navigator.of(context)
-                    .pushReplacement(MaterialPageRoute<void>(
-                        builder: (_) => FigureReviewScreen(
+                    .pushReplacement(themedRoute<void>((_) =>
+                        FigureReviewScreen(
                             drawings: saved,
                             // Analysed pictures go on to the AI's results.
                             checkAiResults: analysed,
@@ -312,40 +289,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 }
 
-final _buttonStyle = findFiguresButtonStyle;
+/// One step of the scan as the screen shows it ([_ScanScreenState._stepOf]).
+class _ScanStep {
+  const _ScanStep(
+      {required this.title, required this.body, this.note, this.hint});
 
-class _BigButton extends StatelessWidget {
-  const _BigButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    this.tonal = false,
-  });
+  final String title;
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-  final bool tonal;
+  /// The step's instruction, on the paper note under the heading.
+  final String? note;
 
-  @override
-  Widget build(BuildContext context) {
-    final style = FilledButton.styleFrom(
-      minimumSize: const Size(280, 72),
-      padding: const EdgeInsets.symmetric(horizontal: 28),
-      textStyle: Theme.of(context).textTheme.titleLarge,
-    );
-    final iconWidget = Icon(icon, size: 36);
-    return tonal
-        ? FilledButton.tonalIcon(
-            onPressed: onPressed,
-            icon: iconWidget,
-            label: Text(label),
-            style: style)
-        : FilledButton.icon(
-            onPressed: onPressed,
-            icon: iconWidget,
-            label: Text(label),
-            style: style);
-  }
+  /// The step's spoken hint: its id and its text.
+  final (String, String)? hint;
+  final Widget body;
 }

@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -32,8 +33,7 @@ Future<Map<FigureId, Reassessed>> askAgainWithAi(BuildContext context,
       reassess: ReassessFigure(analyzer: analyzer, library: library),
       language: aiTextLanguageOf(context));
   try {
-    final confirmed = await showDialog<bool>(
-        context: context,
+    final confirmed = await showPaperDialog<bool>(context,
         builder: (context) =>
             _AskAgainQuestion(run: run, count: chosen.length));
     if (confirmed != true || !context.mounted) return const {};
@@ -43,8 +43,7 @@ Future<Map<FigureId, Reassessed>> askAgainWithAi(BuildContext context,
         !context.mounted) {
       return const {};
     }
-    await showDialog<void>(
-        context: context,
+    await showPaperDialog<void>(context,
         barrierDismissible: false,
         builder: (context) => _AskAgainProgressDialog(run: run));
     return {
@@ -65,40 +64,37 @@ class _AskAgainQuestion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return PaperDialog(
       key: const ValueKey('askAgainQuestion'),
-      title: Text(l10n.askAgainQuestionTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.askAgainQuestionText(count)),
-            const SizedBox(height: 12),
-            AiSendNotice.estimated(
-              pictures: count,
-              estimate: () async => switch (await run.estimate()) {
-                final cost? =>
-                  CostEstimate(minUsd: cost.minUsd, maxUsd: cost.maxUsd),
-                null => null,
-              },
-            ),
-          ],
-        ),
+      title: l10n.askAgainQuestionTitle,
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.askAgainQuestionText(count)),
+          const SizedBox(height: 12),
+          AiSendNotice.estimated(
+            pictures: count,
+            estimate: () async => switch (await run.estimate()) {
+              final cost? =>
+                CostEstimate(minUsd: cost.minUsd, maxUsd: cost.maxUsd),
+              null => null,
+            },
+          ),
+        ],
       ),
       actions: [
-        TextButton(
+        ActionSpec(
           key: const ValueKey('askAgainCancel'),
-          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          label: l10n.cancel,
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
         ),
-        FilledButton.icon(
+        ActionSpec(
           key: const ValueKey('askAgainConfirm'),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+          label: l10n.askAgainConfirm,
+          icon: KIcons.ai,
           onPressed: () => Navigator.of(context).pop(true),
-          icon: const Icon(Icons.auto_awesome),
-          label: Text(l10n.askAgainConfirm),
         ),
       ],
     );
@@ -135,24 +131,22 @@ class _AskAgainProgressDialogState extends State<_AskAgainProgressDialog> {
             widget.run.items.any((i) => i.status == AssessStatus.waiting);
         return PopScope(
           canPop: !running,
-          child: AlertDialog(
+          child: PaperDialog(
             key: const ValueKey('askAgainProgress'),
-            title: Text(l10n.askAgainRunning),
-            content: SingleChildScrollView(
-                child: FigureAssessmentProgress(run: widget.run)),
+            title: l10n.askAgainRunning,
+            body: FigureAssessmentProgress(run: widget.run),
             actions: [
               if (running && waiting)
-                TextButton(
+                ActionSpec(
                   key: const ValueKey('askAgainStop'),
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  label: l10n.aiScanStop,
+                  rank: ActionRank.secondary,
                   onPressed: widget.run.stop,
-                  child: Text(l10n.aiScanStop),
                 ),
-              FilledButton(
+              ActionSpec(
                 key: const ValueKey('askAgainClose'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                label: l10n.scanDone,
                 onPressed: running ? null : () => Navigator.of(context).pop(),
-                child: Text(l10n.scanDone),
               ),
             ],
           ),
@@ -228,8 +222,7 @@ class FigureAssessmentProgress extends StatelessWidget {
         ]);
       case AssessStatus.done:
         return Row(key: key, children: [
-          Icon(Icons.check_circle,
-              color: Theme.of(context).colorScheme.primary),
+          const DrawnIcon(KIcons.doneCircle, size: 24),
           const SizedBox(width: 8),
           Flexible(child: Text(l10n.askAgainDone(item.result!.changed))),
         ]);
@@ -245,48 +238,52 @@ class FigureAssessmentProgress extends StatelessWidget {
                 key: ValueKey('askAgainError-$index'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 4),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              // Trying again can't store it either.
-              if (failure is! AnalysisNotStored)
-                OutlinedButton.icon(
-                  key: ValueKey('askAgainRetry-$index'),
-                  style:
-                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: run.running
-                      ? null
-                      : () async {
-                          if (!await ensureAiSend(context,
-                              slot: AiModelSlot.vision,
-                              maxCostUsd: () async =>
-                                  (await run.estimate(only: index))?.maxUsd)) {
-                            return;
-                          }
-                          await run.retry(index);
-                        },
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.aiScanRetry),
-                ),
-              ...aiScanUnsuitableActions(context, failure,
-                  prefix: 'askAgain',
-                  index: index,
-                  figureName: item.figure.name,
-                  figure: item.figure.id,
-                  afterRename: () => run.reread(
-                      index,
-                      ProviderScope.containerOf(context, listen: false)
-                          .read(drawingLibraryProvider)
-                          .figure),
-                  busy: run.running,
-                  onShowAnyway: () => run.showAnyway(index)),
-              if (aiScanFailureNeedsSettings(failure))
-                TextButton.icon(
-                  key: ValueKey('askAgainSettings-$index'),
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () => openAiSettings(context),
-                  icon: const Icon(Icons.settings),
-                  label: Text(l10n.aiScanOpenSettings),
-                ),
-            ]),
+            Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  // Trying again can't store it either.
+                  if (failure is! AnalysisNotStored)
+                    KritzelButton(
+                      key: ValueKey('askAgainRetry-$index'),
+                      rank: ActionRank.secondary,
+                      onPressed: run.running
+                          ? null
+                          : () async {
+                              if (!await ensureAiSend(context,
+                                  slot: AiModelSlot.vision,
+                                  maxCostUsd: () async =>
+                                      (await run.estimate(only: index))
+                                          ?.maxUsd)) {
+                                return;
+                              }
+                              await run.retry(index);
+                            },
+                      icon: KIcons.refresh,
+                      label: l10n.aiScanRetry,
+                    ),
+                  ...aiScanUnsuitableActions(context, failure,
+                      prefix: 'askAgain',
+                      index: index,
+                      figureName: item.figure.name,
+                      figure: item.figure.id,
+                      afterRename: () => run.reread(
+                          index,
+                          ProviderScope.containerOf(context, listen: false)
+                              .read(drawingLibraryProvider)
+                              .figure),
+                      busy: run.running,
+                      onShowAnyway: () => run.showAnyway(index)),
+                  if (aiScanFailureNeedsSettings(failure))
+                    KritzelButton(
+                      key: ValueKey('askAgainSettings-$index'),
+                      rank: ActionRank.secondary,
+                      onPressed: () => openAiSettings(context),
+                      icon: KIcons.settings,
+                      label: l10n.aiScanOpenSettings,
+                    ),
+                ]),
           ],
         );
     }

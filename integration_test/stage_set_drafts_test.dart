@@ -36,11 +36,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 import '../test/fixtures/drawings/synthetic.dart';
+import '../test/support/finding.dart' show actionEnabled;
 import '../test/support/synthetic_photo.dart';
 import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/look_finders.dart';
 import 'support/start_app.dart';
 
 /// Stage set drafts from the AI scan (plan stage-set-drafts) on a real device with the real
@@ -169,10 +171,7 @@ void main() {
       await tapKey(tester, 'reviewSave');
     }
     await waitFor(tester, find.byKey(const ValueKey('aiResultsNext')));
-    while (tester
-            .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
-            .onPressed !=
-        null) {
+    while (actionEnabled(tester, 'aiResultsNext')) {
       await tapKey(tester, 'aiResultsNext');
     }
     await waitFor(tester, find.byKey(const ValueKey('aiResultsEnd')));
@@ -198,7 +197,7 @@ void main() {
       // One stage set (the switch is off): the chooser has the actors taken out already.
       expect(
           find.byKey(const ValueKey('aiResultsOnePerPhoto')), findsOneWidget);
-      expect(find.text(l10n.aiResultsMakeStageSet), findsOneWidget);
+      expect(saying(l10n.aiResultsMakeStageSet), findsOneWidget);
       Future<void> makeDraft() async {
         await tapKey(tester, 'aiResultsMakeStageSet');
         for (var image = 0; image < 2; image++) {

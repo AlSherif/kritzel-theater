@@ -22,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/look_finders.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
 
@@ -127,7 +128,7 @@ void main() {
       // Right after connecting: the consent, in short points.
       await waitFor(tester, find.byKey(const ValueKey('aiConsentDialog')),
           'the consent dialog after connecting');
-      expect(find.text(l10n.aiConsentTitle), findsOneWidget);
+      expect(saying(l10n.aiConsentTitle), findsWidgets);
       await binding.takeScreenshot('ai-consent-$language');
       final agree = find.byKey(const ValueKey('aiConsentAgree'));
       await tester.ensureVisible(agree);
@@ -356,10 +357,8 @@ void main() {
       await tester.pumpWidget(ProviderScope(
         key: UniqueKey(),
         overrides: [aiProviderProvider.overrideWithValue(client)],
-        child: MaterialApp(
+        child: lookHarnessApp(
           locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Builder(
               builder: (context) => Center(
@@ -409,10 +408,8 @@ void main() {
           aiProviderProvider
               .overrideWithValue(OpenAiCompatibleProvider(http: openRouter)),
         ],
-        child: MaterialApp(
+        child: lookHarnessApp(
           locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             appBar: AppBar(title: const Text('AiSendNotice')),
             body: Padding(

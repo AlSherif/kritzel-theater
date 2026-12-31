@@ -83,130 +83,114 @@ class _ScanWhatNextState extends ConsumerState<ScanWhatNextScreen> {
         made != null &&
         made.pictures.isNotEmpty &&
         made.pictures.length <= maxOneTapPictures;
-    const big = Size(0, 56);
-    return Scaffold(
+    final k = componentScaleOf(context);
+    final tile = Size(104 * k, 128 * k);
+    // What a family does next: tiles with the look's drawn icons (plan design-scan), one grid
+    // of equal tiles, the story first.
+    final next = <Widget>[
+      if (oneTap != null && showOneTap)
+        DrawnTile(
+          key: const ValueKey('whatNextStoryInOneTap'),
+          icon: KIcons.storyCreate,
+          label: l10n.storyInOneTap,
+          // In this screen's place: the scan is done, the story's review (or the run's
+          // rows) is where the family goes on.
+          onTap: () => oneTap(context, [for (final p in made.pictures) p.id]),
+        ),
+      if (make != null && made != null && made.pictures.isNotEmpty)
+        DrawnTile(
+          key: const ValueKey('whatNextMakeStageSet'),
+          icon: KIcons.stageSets,
+          label: l10n.whatNextMakeStageSet,
+          onTap: () => make(context, [for (final p in made.pictures) p.id],
+              onePerPhoto: false),
+        ),
+      DrawnTile(
+        key: const ValueKey('whatNextScanMore'),
+        icon: KIcons.scanMore,
+        label: l10n.whatNextScanMore,
+        onTap: () => Navigator.of(context).pushReplacement(themedRoute<void>(
+            (_) => ScanScreen(onMakeStageSet: widget.onMakeStageSet))),
+      ),
+      DrawnTile(
+        key: const ValueKey('whatNextDone'),
+        icon: KIcons.done,
+        label: l10n.scanDone,
+        onTap: () => Navigator.of(context).pop(),
+      ),
+    ];
+    return PaperScreen(
       key: const ValueKey('scanWhatNext'),
-      appBar: AppBar(title: Text(l10n.whatNextTitle)),
-      body: SafeArea(
-        child: made == null
-            ? const Center(child: CircularProgressIndicator())
-            : Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: ListView(
-                    padding: const EdgeInsets.all(24),
-                    children: [
-                      Text(l10n.whatNextFigures(made.figures.length),
-                          key: const ValueKey('whatNextFigures'),
+      title: l10n.whatNextTitle,
+      screenId: 'scanWhatNext',
+      pictures: true,
+      body: made == null
+          ? const Center(child: CircularProgressIndicator())
+          : Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 720 * k),
+                child: ListView(
+                  padding: const EdgeInsets.all(24),
+                  children: [
+                    Text(l10n.whatNextFigures(made.figures.length),
+                        key: const ValueKey('whatNextFigures'),
+                        style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 12),
+                    Wrap(spacing: 12, runSpacing: 12, children: [
+                      for (final figure in made.figures)
+                        SizedBox.fromSize(
+                          size: tile,
+                          child: LinkTile(
+                            key: ValueKey('whatNextFigure-${figure.id.value}'),
+                            title: figure.name ?? l10n.whatNextFigureUnnamed,
+                            picture: FigureSprite(figure: figure.id),
+                            onOpen: wired
+                                ? () => _open(ResourceRef(
+                                    ResourceKind.figure, figure.id.value))
+                                : null,
+                          ),
+                        ),
+                    ]),
+                    if (made.pictures.isNotEmpty) ...[
+                      const SizedBox(height: 24),
+                      Text(l10n.whatNextPictures(made.pictures.length),
                           style: theme.textTheme.titleMedium),
                       const SizedBox(height: 12),
                       Wrap(spacing: 12, runSpacing: 12, children: [
-                        for (final figure in made.figures)
-                          SizedBox(
-                            width: 104,
-                            height: 128,
+                        for (final picture in made.pictures)
+                          SizedBox.fromSize(
+                            size: tile,
                             child: LinkTile(
-                              key:
-                                  ValueKey('whatNextFigure-${figure.id.value}'),
-                              title: figure.name ?? l10n.whatNextFigureUnnamed,
-                              picture: FigureSprite(figure: figure.id),
+                              key: ValueKey(
+                                  'whatNextPicture-${picture.id.value}'),
+                              title: l10n.pictureOfDay(
+                                  MaterialLocalizations.of(context)
+                                      .formatMediumDate(
+                                          picture.createdAt.toLocal())),
+                              picture: DrawingThumbnail(drawing: picture),
                               onOpen: wired
                                   ? () => _open(ResourceRef(
-                                      ResourceKind.figure, figure.id.value))
+                                      ResourceKind.drawing, picture.id.value))
                                   : null,
                             ),
                           ),
                       ]),
-                      if (made.pictures.isNotEmpty) ...[
-                        const SizedBox(height: 24),
-                        Text(l10n.whatNextPictures(made.pictures.length),
-                            style: theme.textTheme.titleMedium),
-                        const SizedBox(height: 12),
-                        Wrap(spacing: 12, runSpacing: 12, children: [
-                          for (final picture in made.pictures)
-                            SizedBox(
-                              width: 104,
-                              height: 128,
-                              child: LinkTile(
-                                key: ValueKey(
-                                    'whatNextPicture-${picture.id.value}'),
-                                title: l10n.pictureOfDay(
-                                    MaterialLocalizations.of(context)
-                                        .formatMediumDate(
-                                            picture.createdAt.toLocal())),
-                                picture: DrawingThumbnail(drawing: picture),
-                                onOpen: wired
-                                    ? () => _open(ResourceRef(
-                                        ResourceKind.drawing, picture.id.value))
-                                    : null,
-                              ),
-                            ),
-                        ]),
-                      ],
-                      const SizedBox(height: 32),
-                      if (oneTap != null && showOneTap) ...[
-                        FilledButton.icon(
-                          key: const ValueKey('whatNextStoryInOneTap'),
-                          style: FilledButton.styleFrom(minimumSize: big),
-                          // In this screen's place: the scan is done, the story's review
-                          // (or the run's rows) is where the family goes on.
-                          onPressed: () => oneTap(
-                              context, [for (final p in made.pictures) p.id]),
-                          icon: const Icon(Icons.auto_stories),
-                          label: Text(l10n.storyInOneTap),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                      if (make != null && made.pictures.isNotEmpty) ...[
-                        () {
-                          void onPressed() => make(
-                              context, [for (final p in made.pictures) p.id],
-                              onePerPhoto: false);
-                          const key = ValueKey('whatNextMakeStageSet');
-                          const icon = Icon(Icons.theaters);
-                          final label = Text(l10n.whatNextMakeStageSet);
-                          // One filled button leads the screen.
-                          return showOneTap
-                              ? OutlinedButton.icon(
-                                  key: key,
-                                  style: OutlinedButton.styleFrom(
-                                      minimumSize: big),
-                                  onPressed: onPressed,
-                                  icon: icon,
-                                  label: label)
-                              : FilledButton.icon(
-                                  key: key,
-                                  style:
-                                      FilledButton.styleFrom(minimumSize: big),
-                                  onPressed: onPressed,
-                                  icon: icon,
-                                  label: label);
-                        }(),
-                        const SizedBox(height: 12),
-                      ],
-                      OutlinedButton.icon(
-                        key: const ValueKey('whatNextScanMore'),
-                        style: OutlinedButton.styleFrom(minimumSize: big),
-                        onPressed: () => Navigator.of(context).pushReplacement(
-                            MaterialPageRoute<void>(
-                                builder: (_) => ScanScreen(
-                                    onMakeStageSet: widget.onMakeStageSet))),
-                        icon: const Icon(Icons.add_a_photo_outlined),
-                        label: Text(l10n.whatNextScanMore),
-                      ),
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        key: const ValueKey('whatNextDone'),
-                        style: OutlinedButton.styleFrom(minimumSize: big),
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.check),
-                        label: Text(l10n.scanDone),
-                      ),
                     ],
-                  ),
+                    const SizedBox(height: 32),
+                    Wrap(
+                      key: const ValueKey('whatNextActions'),
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        for (final action in next)
+                          SizedBox(
+                              width: 148 * k, height: 132 * k, child: action),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-      ),
+            ),
     );
   }
 }

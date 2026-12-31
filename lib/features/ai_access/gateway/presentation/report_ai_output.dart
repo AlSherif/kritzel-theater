@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/parent_gate.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/ai_report.dart';
@@ -19,10 +20,8 @@ Future<void> reportAiOutput(BuildContext context, ReportContext report) async {
       !context.mounted) {
     return;
   }
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
+  await showPaperSheet<void>(
+    context,
     builder: (_) => _ReportSheet(report: report),
   );
 }
@@ -60,9 +59,9 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return SafeArea(
-      child: SingleChildScrollView(
+      child: Padding(
         key: const ValueKey('reportSheet'),
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
@@ -92,12 +91,13 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
                       style: TextStyle(color: theme.colorScheme.error)),
                 ],
                 const SizedBox(height: 12),
-                FilledButton.icon(
-                  key: const ValueKey('reportWriteMail'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                  onPressed: _write,
-                  icon: const Icon(Icons.mail_outline),
-                  label: Text(l10n.reportWriteMail),
+                Center(
+                  child: KritzelButton(
+                    key: const ValueKey('reportWriteMail'),
+                    onPressed: _write,
+                    icon: KIcons.mail,
+                    label: l10n.reportWriteMail,
+                  ),
                 ),
               ],
             ),
@@ -112,7 +112,7 @@ class _ReportSheetState extends ConsumerState<_ReportSheet> {
 Widget reportThisLabel(BuildContext context) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.flag_outlined),
+        const DrawnIcon(KIcons.report, size: 24),
         const SizedBox(width: 12),
         Text(AppLocalizations.of(context).reportThis),
       ],

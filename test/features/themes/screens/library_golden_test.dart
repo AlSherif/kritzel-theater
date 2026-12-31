@@ -188,6 +188,17 @@ void main() {
     });
 
     testWidgets('"Find parts", kids, $name', (tester) async {
+      // The figures' masks as ovals (the harness's own are 4 × 8 blocks, whose outline is
+      // a block too).
+      final oval = Uint8List(64 * 96);
+      for (var y = 0; y < 96; y++) {
+        for (var x = 0; x < 64; x++) {
+          final dx = (x + 0.5 - 32) / 32, dy = (y + 0.5 - 48) / 48;
+          if (dx * dx + dy * dy <= 1) oval[y * 64 + x] = 255;
+        }
+      }
+      h.cutter.maskOf = (_) => Mask(64, 96, oval);
+      addTearDown(() => h.cutter.maskOf = null);
       await open(tester, size, tab: 'images');
       await tap(tester, 'openDrawing-${h.room.id.value}');
       await tap(tester, 'drawingFindParts');

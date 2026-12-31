@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_analyzer.dart';
 import '../library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -152,7 +153,7 @@ void main() {
               locale: locale,
               extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
           await h.tapKey(tester, 'figure-${knight.id.value}');
-          expect(find.text(l10n.figurePartsLabel), findsOneWidget);
+          expect(saying(l10n.figurePartsLabel), findsOneWidget);
           expect(find.byKey(const ValueKey('figurePartsNone')), findsOneWidget);
           expect(find.byKey(const ValueKey('fieldUndo-parts')), findsNothing);
           await h.tapKey(tester, 'figureFindParts');
@@ -162,8 +163,7 @@ void main() {
           expect(analyzer.partsSent, isEmpty);
           await h.tapKey(tester, 'findPartsConfirm');
           expect(analyzer.partsSent, hasLength(1));
-          expect(
-              find.text(l10n.findPartsFound(2, 'arm, sword')), findsOneWidget);
+          expect(saying(l10n.findPartsFound(2, 'arm, sword')), findsOneWidget);
           await h.tapKey(tester, 'findPartsClose');
 
           expect(find.byKey(const ValueKey('partsOverlay')), findsOneWidget);
@@ -220,7 +220,7 @@ void main() {
       // The snack bar's "Undo" puts the parts back as they were, the undo to the AI's answer
       // with them (plan exploration-fixes, U18).
       final undo = find.byKey(const ValueKey('figurePartRemovedUndo'));
-      expect(find.text('Part removed'), findsOneWidget);
+      expect(saying('Part removed'), findsOneWidget);
       expect(undo.hitTestable(), findsOneWidget, reason: 'above the sheet');
       await h.tapKey(tester, 'figurePartRemovedUndo');
       final back = (await stored(tester, knight))!;
@@ -278,7 +278,7 @@ void main() {
       expect(find.byKey(const ValueKey('findPartsError-0')), findsOneWidget);
       expect(find.byKey(const ValueKey('findPartsSettings-0')), findsOneWidget);
       await h.tapKey(tester, 'findPartsRetry-0');
-      expect(find.text('1 part: arm'), findsOneWidget);
+      expect(saying('1 part: arm'), findsOneWidget);
       await h.tapKey(tester, 'findPartsClose');
       expect(find.byKey(const ValueKey('figurePart-0')), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -307,7 +307,7 @@ void main() {
           await h.tapKey(tester, 'findPartsClose');
 
           expect(find.byKey(const ValueKey('figureMouth')), findsOneWidget);
-          expect(find.text(l10n.mouthLabel), findsOneWidget);
+          expect(saying(l10n.mouthLabel), findsOneWidget);
           expect((await stored(tester, knight))!.mouth,
               NormRect(0.4, 0.2, 0.6, 0.3));
           await h.tapKey(tester, 'figureMouth');
@@ -325,7 +325,7 @@ void main() {
 
           await h.tapKey(tester, 'figureMouthRemove');
           expect(find.byKey(const ValueKey('figureMouth')), findsNothing);
-          expect(find.text(l10n.mouthRemoved), findsOneWidget);
+          expect(saying(l10n.mouthRemoved), findsOneWidget);
           final removed = (await stored(tester, knight))!;
           expect(removed.mouth, isNull);
           expect(labels(removed), ['arm'], reason: 'the parts stay');
@@ -382,7 +382,7 @@ void main() {
         for (var i = 0; i < 4; i++) {
           await h.tapKey(tester, 'aiResultsNext');
         }
-        expect(find.text('Knight'), findsWidgets);
+        expect(saying('Knight'), findsWidgets);
         await h.tapKey(tester, 'figureFindParts');
         await h.tapKey(tester, 'findPartsConfirm');
         await h.tapKey(tester, 'findPartsClose');
@@ -409,7 +409,7 @@ void main() {
               extra: [drawingAnalyzerProvider.overrideWithValue(analyzer)]);
           await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
           await h.openMore(tester);
-          expect(find.text(l10n.drawingFindParts), findsOneWidget);
+          expect(saying(l10n.drawingFindParts), findsOneWidget);
           await h.tapKey(tester, 'drawingFindParts');
           expect(find.bySemanticsLabel(l10n.findPartsTitle), findsOneWidget);
           expect(find.byKey(const ValueKey('hint-findParts')), findsOneWidget);
@@ -430,7 +430,7 @@ void main() {
 
           // Again: the question says it replaces them.
           await h.tapKey(tester, 'findPartsStart');
-          expect(find.text(l10n.findPartsReplace(1, 1)), findsOneWidget);
+          expect(saying(l10n.findPartsReplace(1, 1)), findsOneWidget);
           await h.tapKey(tester, 'findPartsCancel');
           // Leaving the knight out leaves nothing to send.
           await h.tapKey(tester, 'findPartsFigure-${knight.id.value}');

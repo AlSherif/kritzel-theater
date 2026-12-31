@@ -13,6 +13,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 DrawingAnalysis _withUnknowns() => DrawingAnalysis(
       formatVersion: 2,
@@ -79,16 +80,15 @@ void main() {
           locale: locale);
       final note = find.byKey(const ValueKey('aiResultsUnknowns'));
       expect(note, findsOneWidget);
-      expect(find.text(l10n.aiResultsUnknowns(5)), findsOneWidget);
+      expect(actionSaying(l10n.aiResultsUnknowns(5)), findsOneWidget);
       expect(tester.getSize(note).height, greaterThanOrEqualTo(48));
       await h.tapKey(tester, 'aiResultsUnknowns');
-      expect(find.text(l10n.aiResultsUnknownsTitle), findsOneWidget);
-      expect(
-          find.text('${l10n.aiResultsUnknownsFigure(1)} (Mimi) · mood_score'),
+      expect(saying(l10n.aiResultsUnknownsTitle), findsOneWidget);
+      expect(saying('${l10n.aiResultsUnknownsFigure(1)} (Mimi) · mood_score'),
           findsOneWidget);
-      expect(find.text('sunny, warm'), findsOneWidget);
+      expect(saying('sunny, warm'), findsOneWidget);
       await h.tapKey(tester, 'aiResultsUnknownsClose');
-      expect(find.text(l10n.aiResultsUnknownsTitle), findsNothing);
+      expect(saying(l10n.aiResultsUnknownsTitle), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

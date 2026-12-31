@@ -208,6 +208,12 @@ void main() {
       }
     }
 
+    testWidgets('$preset: what lies over a picture, and a screen\'s note',
+        (tester) async {
+      await _show(tester, 'comp_overlay_$preset',
+          preset: preset, child: const OverlayDemo());
+    });
+
     testWidgets('$preset: Material\'s controls in the preset\'s theme',
         (tester) async {
       await _show(tester, 'comp_form_$preset',
@@ -295,6 +301,7 @@ void main() {
                 : 'comp_${board}_${preset}_$device',
         ],
         'comp_form_$preset',
+        'comp_overlay_$preset',
         'comp_icons_$preset',
         'comp_icons_common_$preset',
       ],
@@ -303,7 +310,7 @@ void main() {
       'comp_finding_kids_scale2',
       'comp_tabs_kids_landscape',
     ];
-    expect(names, hasLength(90));
+    expect(names, hasLength(94));
     for (final name in names) {
       expect(File('$goldenDir$name.png').existsSync(), isTrue,
           reason: '$name.png');

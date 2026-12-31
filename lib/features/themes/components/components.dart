@@ -18,6 +18,7 @@ export 'presentation/basics.dart'
         IconAction,
         PaperCard,
         PaperScreen,
+        PaperNote,
         DrawnTile,
         DrawnTabs;
 export 'presentation/captions.dart'
@@ -58,6 +59,8 @@ export 'presentation/kritzel_theme_scope.dart'
 export 'presentation/preset_look_scope.dart' show PresetLookScope;
 export 'presentation/material_glyphs.dart'
     show materialGlyphFor, hasMaterialGlyph, unknownGlyph;
+export 'presentation/overlay_marks.dart'
+    show OverlayColours, overlayColoursOf, OverlayMark, StickerPiece;
 export 'presentation/pages.dart' show ItemPage, LinkTile, RelationRow, StepRow;
 export 'presentation/parts.dart' show ReadingLabel;
 export 'presentation/shapes/shape_language.dart' show ShapeLanguage;
@@ -79,6 +82,7 @@ export 'presentation/surfaces.dart'
         showPaperDialog,
         PaperDialog,
         ActionsRowOrColumn,
+        lookIsStill,
         sheetIsSidePanel;
 export 'presentation/theme_data.dart' show themeDataFor, LookColours;
 export 'presentation/themed_route.dart'

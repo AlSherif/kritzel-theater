@@ -20,6 +20,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
 import '../../support/parent_gate.dart';
+import '../../support/finding.dart';
+import '../../support/look_app.dart';
 
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -68,16 +70,17 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [
+        ...lookOverrides(),
         consentStoreProvider.overrideWithValue(ConsentStore(
             provider: openRouter, now: () => DateTime(2026, 12, 15, 10))),
         ...overrides.cast(),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: Builder(builder: body)),
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
   }
@@ -116,7 +119,7 @@ void main() {
           l10n.aiConsentWithdraw,
           l10n.aiConsentPolicy,
         ]) {
-          final found = find.text(text);
+          final found = saying(text);
           await tester.ensureVisible(found);
           expect(found, findsOneWidget);
         }
@@ -126,10 +129,13 @@ void main() {
           l10n.aiConsentWhat,
           l10n.aiConsentWho,
           l10n.aiConsentWhen,
-        ].map((t) => tester.getRect(find.text(t)).bottom).reduce(math.max);
+        ].map((t) => tester.getRect(saying(t)).bottom).reduce(math.max);
         for (final key in ['aiConsentAgree', 'aiConsentNotNow']) {
           final button = find.byKey(ValueKey(key));
-          expect(tester.getSize(button).height, greaterThanOrEqualTo(64));
+          // "Agree" is the dialog's primary action, "Not now" a secondary one (the design
+          // system's sizes: 64 and 48 points).
+          expect(tester.getSize(button).height,
+              greaterThanOrEqualTo(key == 'aiConsentAgree' ? 64 : 48));
           expect(tester.getRect(button).top, greaterThan(pointsEnd),
               reason: '$key after the three points');
           expect(
@@ -157,7 +163,7 @@ void main() {
               aiConnectionProvider.overrideWith(
                   () => _StaticConnection(const AiDisconnected())),
             ]);
-        final notGiven = find.text(l10n.aiConsentNotGiven);
+        final notGiven = saying(l10n.aiConsentNotGiven);
         await tester.ensureVisible(notGiven);
         expect(notGiven, findsOneWidget);
         final give = find.byKey(const ValueKey('aiConsentGive'));
@@ -168,7 +174,7 @@ void main() {
             .ensureVisible(find.byKey(const ValueKey('aiConsentAgree')));
         await tester.tap(find.byKey(const ValueKey('aiConsentAgree')));
         await tester.pumpAndSettle();
-        final given = find.text(l10n.aiConsentGiven(DateTime(2026, 12, 15)));
+        final given = saying(l10n.aiConsentGiven(DateTime(2026, 12, 15)));
         await tester.ensureVisible(given);
         expect(given, findsOneWidget);
         final withdraw = find.byKey(const ValueKey('aiConsentWithdraw'));
@@ -176,7 +182,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.tap(withdraw);
         await tester.pumpAndSettle();
-        expect(find.text(l10n.aiConsentNotGiven), findsOneWidget);
+        expect(saying(l10n.aiConsentNotGiven), findsOneWidget);
         expect(await stored(), isFalse);
       });
 
@@ -235,7 +241,7 @@ void main() {
                   provider: provider,
                 )),
               ]);
-          expect(find.text(text), findsOneWidget);
+          expect(saying(text), findsOneWidget);
           expect(find.textContaining(l10n.aiSendNoticeText), findsOneWidget);
           if (!consent) expect(provider.calls, isEmpty);
           expect(tester.takeException(), isNull);
@@ -370,7 +376,7 @@ void main() {
 
     Future<void> passGate(WidgetTester tester) async {
       expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
-      expect(find.text('Allow sending to OpenRouter?'), findsOneWidget);
+      expect(saying('Allow sending to OpenRouter?'), findsOneWidget);
       await passParentGate(tester);
     }
 

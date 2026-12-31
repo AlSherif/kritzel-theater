@@ -1376,5 +1376,9 @@
   "hintMadeTogether": "Hier siehst du Schritt für Schritt, was du mit diesem Bild oder dieser Geschichte gemacht hast. Tippe auf einen fertigen Schritt, um ihn anzusehen. Ein Schritt, der noch offen ist, hat einen Knopf, der ihn erledigt.",
   "chainPartsCount": "{count} von {total} Figuren",
   "chainVoicesCount": "{count} von {total} Zeilen",
-  "homeFigure": "Eine deiner Figuren"
+  "homeFigure": "Eine deiner Figuren",
+  "scanAdjustTitle": "Papier markieren",
+  "scanFindingTitle": "Papier suchen",
+  "scanSavingTitle": "Bild speichern",
+  "scanDoneTitle": "Gescannt"
 }

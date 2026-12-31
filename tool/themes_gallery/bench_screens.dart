@@ -71,4 +71,40 @@ const benchScreens = <BenchScreen>[
       'MadeTogetherScreen',
       'lib/features/stories/one_tap/presentation/made_together_screen.dart',
       'design-home-library'),
+  BenchScreen(
+      'scan',
+      'ScanScreen',
+      'lib/features/drawings/scanning/presentation/scan_screen.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'paperCrop',
+      'askPaperCorners',
+      'lib/features/drawings/scanning/presentation/paper_crop_screen.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'findFigures',
+      'findFiguresIn',
+      'lib/features/drawings/scanning/presentation/find_figures_step.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'scanWhatNext',
+      'WhatNextScreen',
+      'lib/features/drawings/scanning/presentation/what_next_screen.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'aiResults',
+      'AiResultsPager',
+      'lib/features/drawings/ai_scan/presentation/ai_results_pager.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'review',
+      'FigureReviewScreen',
+      'lib/features/drawings/review/presentation/review_screen.dart',
+      'design-scan',
+      pictures: true),
 ];

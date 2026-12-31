@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -88,9 +89,11 @@ List<Widget> aiScanUnsuitableActions(
               .read(drawingsItemLinksProvider)
               .open;
       return [
-        FilledButton.tonalIcon(
+        KritzelButton(
           key: ValueKey('${prefix}ShowWhere-$index'),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+          rank: ActionRank.secondary,
+          icon: KIcons.search,
+          label: l10n.unsuitableShowWhere,
           onPressed: () => resolveUnsuitableInput(context,
               audience: audience,
               findings: [
@@ -116,15 +119,14 @@ List<Widget> aiScanUnsuitableActions(
                           }),
                       ],
                     )),
-          icon: const Icon(Icons.search),
-          label: Text(l10n.unsuitableShowWhere),
         ),
       ];
     case AnalysisUnsuitableAnswer(kept: _?) when onShowAnyway != null:
       return [
-        OutlinedButton(
+        KritzelButton(
           key: ValueKey('${prefix}ShowAnyway-$index'),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+          rank: ActionRank.secondary,
+          label: l10n.unsuitableShowAnyway,
           onPressed: busy
               ? null
               : () async {
@@ -133,7 +135,6 @@ List<Widget> aiScanUnsuitableActions(
                   }
                   await onShowAnyway();
                 },
-          child: Text(l10n.unsuitableShowAnyway),
         ),
       ];
     default:
@@ -160,9 +161,8 @@ String aiScanSummary(AppLocalizations l10n, StoredAnalysis result) {
 /// figures.
 Future<void> checkAiResults(BuildContext context, List<Drawing> drawings,
         {MakeStageSetDrafts? onMakeStageSet}) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => AiResultsPager(
-            drawings: drawings, onMakeStageSet: onMakeStageSet)));
+    Navigator.of(context).push(themedRoute<void>((_) =>
+        AiResultsPager(drawings: drawings, onMakeStageSet: onMakeStageSet)));
 
 /// Opens the AI settings behind the parent gate.
 Future<void> openAiSettings(BuildContext context) async {
@@ -170,7 +170,7 @@ Future<void> openAiSettings(BuildContext context) async {
   if (!await confirmByParent(context, action: l10n.aiScanSettingsGate)) return;
   if (!context.mounted) return;
   await Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()));
+      .push(themedRoute<void>((_) => const AiSettingsScreen()));
 }
 
 /// Asks for consent (behind the parent gate, once) and the cost gate ([ensureAiSend]), then
@@ -214,7 +214,9 @@ class AiScanProgress extends ConsumerWidget {
                   children: [
                     SizedBox.square(
                         dimension: 72,
-                        child: DrawingThumbnail(drawing: item.drawing)),
+                        child: DrawingMat(
+                            padding: const EdgeInsets.all(4),
+                            child: DrawingThumbnail(drawing: item.drawing))),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -253,8 +255,7 @@ class AiScanProgress extends ConsumerWidget {
         ]);
       case AiScanStatus.done:
         return Row(key: key, children: [
-          Icon(Icons.check_circle,
-              color: Theme.of(context).colorScheme.primary),
+          const DrawnIcon(KIcons.doneCircle, size: 24),
           const SizedBox(width: 8),
           Flexible(child: Text(aiScanSummary(l10n, item.result!))),
         ]);
@@ -270,33 +271,36 @@ class AiScanProgress extends ConsumerWidget {
                 key: ValueKey('aiScanError-$index'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 4),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              // Trying again can't store it either.
-              if (failure is! AnalysisNotStored)
-                OutlinedButton.icon(
-                  key: ValueKey('aiScanRetry-$index'),
-                  style:
-                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: run.running
-                      ? null
-                      : () => retryAiScan(context, run, index),
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.aiScanRetry),
-                ),
-              ...aiScanUnsuitableActions(context, failure,
-                  prefix: 'aiScan',
-                  index: index,
-                  busy: run.running,
-                  onShowAnyway: () => run.showAnyway(index)),
-              if (aiScanFailureNeedsSettings(failure))
-                TextButton.icon(
-                  key: ValueKey('aiScanSettings-$index'),
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () => openAiSettings(context),
-                  icon: const Icon(Icons.settings),
-                  label: Text(l10n.aiScanOpenSettings),
-                ),
-            ]),
+            Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  // Trying again can't store it either.
+                  if (failure is! AnalysisNotStored)
+                    KritzelButton(
+                      key: ValueKey('aiScanRetry-$index'),
+                      rank: ActionRank.secondary,
+                      onPressed: run.running
+                          ? null
+                          : () => retryAiScan(context, run, index),
+                      icon: KIcons.refresh,
+                      label: l10n.aiScanRetry,
+                    ),
+                  ...aiScanUnsuitableActions(context, failure,
+                      prefix: 'aiScan',
+                      index: index,
+                      busy: run.running,
+                      onShowAnyway: () => run.showAnyway(index)),
+                  if (aiScanFailureNeedsSettings(failure))
+                    KritzelButton(
+                      key: ValueKey('aiScanSettings-$index'),
+                      rank: ActionRank.secondary,
+                      onPressed: () => openAiSettings(context),
+                      icon: KIcons.settings,
+                      label: l10n.aiScanOpenSettings,
+                    ),
+                ]),
           ],
         );
     }

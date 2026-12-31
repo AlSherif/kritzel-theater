@@ -89,15 +89,26 @@ class PartsPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = highlighted == i ? 4 : 2.5
         ..color = colour;
+      // A light line under each coloured one, so it shows on any drawing (plan design-scan,
+      // Decision 2). A figure has up to eight parts to tell apart, more than the look's two
+      // overlay colours, so the parts keep their own colours.
+      final under = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke.strokeWidth + 2.4
+        ..color = Colors.white.withValues(alpha: strong ? 0.9 : 0.3);
       if (part.box case final box?) {
-        canvas.drawRect(_rect(box, size), stroke);
+        canvas
+          ..drawRect(_rect(box, size), under)
+          ..drawRect(_rect(box, size), stroke);
       }
       if (part.attach case final attach?) {
         final point = Offset(attach.x * size.width, attach.y * size.height);
         final parent = part.attachedTo;
         if (parent != null && parent >= 0 && parent < parts.length) {
           if (parts[parent].box case final parentBox?) {
-            canvas.drawLine(point, _rect(parentBox, size).center, stroke);
+            canvas
+              ..drawLine(point, _rect(parentBox, size).center, under)
+              ..drawLine(point, _rect(parentBox, size).center, stroke);
           }
         }
         canvas.drawCircle(

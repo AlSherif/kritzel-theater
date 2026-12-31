@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/ai_request.dart';
@@ -139,7 +140,7 @@ class _AiSendNoticeState extends ConsumerState<AiSendNotice> {
             key: const ValueKey('aiSendNotice'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.cloud_upload_outlined),
+              const DrawnIcon(KIcons.send, size: 24),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(cost == null ? what : '$what $cost',

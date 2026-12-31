@@ -26,6 +26,7 @@ import 'package:kritzel_theater/features/drawings/review/presentation/review_scr
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/drawing_analysis.dart';
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyzer.dart';
+import 'package:kritzel_theater/features/drawings/scanning/presentation/corner_editor.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -236,7 +237,7 @@ void main() {
           greaterThanOrEqualTo(48));
       await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
       await settle(tester);
-      expect(find.text('Picture 1 of 2'), findsOneWidget);
+      expect(saying('Picture 1 of 2'), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-scan.adjust')), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-scan.pick')), findsNothing);
       for (final key in ['scanReset', 'scanRotate', 'scanSkip', 'scanSave']) {
@@ -251,7 +252,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
-      expect(find.text('Picture 2 of 2'), findsOneWidget);
+      expect(saying('Picture 2 of 2'), findsOneWidget);
       expect(photos[0].discarded, 0, reason: 'kept for back');
 
       await tester.tap(find.byKey(const ValueKey('scanSkip')));
@@ -301,7 +302,7 @@ void main() {
       expect(find.text('2 pictures saved'), findsOneWidget);
       // One "Find figures" (plan one-tap-story): with the AI first, the switch on.
       final analyze = find.byKey(const ValueKey('scanReviewFigures'));
-      expect(find.text('Find figures'), findsOneWidget);
+      expect(actionSaying('Find figures'), findsOneWidget);
       expect(find.byKey(const ValueKey('scanAnalyze')), findsNothing);
       expect(
           tester
@@ -355,7 +356,7 @@ void main() {
           reason: 'every picture is analysed');
       final review = find.byKey(const ValueKey('scanReviewFigures'));
       await tester.ensureVisible(review);
-      expect(tester.widget<FilledButton>(review).onPressed, isNotNull);
+      expect(actionEnabled(tester, 'scanReviewFigures'), isTrue);
       expect(tester.takeException(), isNull);
     });
   }
@@ -370,21 +371,21 @@ void main() {
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
-      expect(find.text('Picture 2 of 2'), findsOneWidget);
+      expect(saying('Picture 2 of 2'), findsOneWidget);
 
       // The app bar's back arrow: the first photo's crop step, the screen stays.
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await settle(tester);
-      expect(find.text('Picture 1 of 2'), findsOneWidget);
+      expect(saying('Picture 1 of 2'), findsOneWidget);
       expect(find.byType(ScanScreen), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
-      expect(find.text('Picture 2 of 2'), findsOneWidget);
+      expect(saying('Picture 2 of 2'), findsOneWidget);
 
       // The system back: the same.
       await tester.binding.handlePopRoute();
       await settle(tester);
-      expect(find.text('Picture 1 of 2'), findsOneWidget);
+      expect(saying('Picture 1 of 2'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('scanSkip')));
@@ -397,7 +398,7 @@ void main() {
       expect([for (final p in photos) p.discarded], [1, 1]);
       // Done with a drawing saved: back asks first (plan exploration-fixes, U20); "Continue"
       // stays, "Stop" leaves.
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await settle(tester);
       expect(
           find.byKey(const ValueKey('leaveUnreviewedDialog')), findsOneWidget);
@@ -439,7 +440,7 @@ void main() {
           size: size, photos: photos, locale: const Locale('de'));
       await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
       await settle(tester);
-      expect(find.text('Bild 1 von 3'), findsOneWidget);
+      expect(saying('Bild 1 von 3'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('scanSave')));
       // Photo 2 is being read: back twice, quickly.
       final finding = find.textContaining('Suche das Papier');
@@ -453,12 +454,12 @@ void main() {
       expect(find.byType(ScanScreen), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 200));
       await settle(tester);
-      expect(find.text('Bild 1 von 3'), findsOneWidget);
+      expect(saying('Bild 1 von 3'), findsOneWidget);
       expect(find.byType(ScanScreen), findsOneWidget);
       expect([for (final p in photos) p.discarded], [0, 0, 0]);
 
       // Photo 1 with its drawing saved: back asks; "Aufhören" drops the photos not saved.
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await settle(tester);
       expect(find.bySemanticsLabel('Hier aufhören?'), findsWidgets);
       expect(
@@ -491,7 +492,7 @@ void main() {
     expect(find.byType(ScanScreen), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 200));
     await settle(tester);
-    expect(find.text('Picture 1 of 2'), findsOneWidget);
+    expect(saying('Picture 1 of 2'), findsOneWidget);
     // Nothing saved: back from the first photo leaves at once.
     await tester.binding.handlePopRoute();
     await settle(tester);
@@ -504,8 +505,8 @@ void main() {
         size: _sizes.first.$1, photos: photos);
     await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
     await settle(tester);
-    expect(find.text('Picture 1 of 2'), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
+    expect(saying('Picture 1 of 2'), findsOneWidget);
+    await tester.tap(backMark());
     await settle(tester);
     expect(find.byType(ScanScreen), findsNothing);
     expect(await tester.runAsync(library.drawings), isEmpty);
@@ -586,7 +587,7 @@ void main() {
       await settle(tester);
     }
     expect(find.text('Mit der KI'), findsOneWidget);
-    expect(find.text('Figuren finden'), findsOneWidget);
+    expect(actionSaying('Figuren finden'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('scanReviewFigures')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('scanReviewFigures')));
@@ -596,11 +597,7 @@ void main() {
     expect(looking, findsOneWidget);
     expect(find.byKey(const ValueKey('scanReviewFigures')), findsNothing,
         reason: 'the answers aren\'t there yet: "Stop" instead');
-    expect(
-        tester
-            .widget<OutlinedButton>(find.byKey(const ValueKey('scanMore')))
-            .onPressed,
-        isNull);
+    expect(actionEnabled(tester, 'scanMore'), isFalse);
     await tester.ensureVisible(find.byKey(const ValueKey('scanAnalyzeStop')));
     await tester.tap(find.byKey(const ValueKey('scanAnalyzeStop')));
     analyzer.gate!.complete();
@@ -702,7 +699,9 @@ void main() {
         size: const Size(390, 844), photos: [photo]);
     await tester.tap(find.byKey(const ValueKey('scanTakePhoto')));
     await settle(tester);
-    expect(find.text('Scan a picture'), findsWidgets);
+    // One photo: the step's own title, never the fallback "Scan picture" (usability U7).
+    expect(saying('Mark the paper'), findsOneWidget);
+    expect(saying('Scan a picture'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('scanSave')));
     await settle(tester);
     expect(find.text('1 picture saved'), findsOneWidget);
@@ -779,7 +778,7 @@ void main() {
         size: const Size(390, 844), photos: [broken, good]);
     await tester.tap(find.byKey(const ValueKey('scanPickPhotos')));
     await settle(tester);
-    expect(find.text('Picture 2 of 2'), findsOneWidget);
+    expect(saying('Picture 2 of 2'), findsOneWidget);
     expect(find.textContaining("can't be read"), findsOneWidget);
     expect(broken.discarded, 1);
   });
@@ -796,7 +795,7 @@ void main() {
     await tester.tap(skip, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 200));
     await settle(tester);
-    expect(find.text('Picture 2 of 3'), findsOneWidget);
+    expect(saying('Picture 2 of 3'), findsOneWidget);
     expect([for (final p in photos) p.discarded], [0, 0, 0]);
   });
 
@@ -814,6 +813,82 @@ void main() {
               w.key is ValueKey<String> &&
               (w.key! as ValueKey<String>).value.startsWith('drawing-')),
           findsNWidgets(2));
+    });
+  }
+
+  // Usability U7, on a phone held upright, in German and at both text sizes: the instruction
+  // is a note under the heading; the corner handles keep their whole hit area inside the
+  // picture's mat and never lie under the note; the up mark is whole, also after "Turn".
+  for (final scale in [1.0, 2.0]) {
+    testWidgets(
+        'the paper step: the note under the heading, the handles\' hit areas and '
+        'the up mark after "Turn" (phone portrait, German, text scale $scale)',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pump(tester, const ScanScreen(),
+          size: const Size(390, 844),
+          photos: [_FakePhoto(_jpeg)],
+          locale: const Locale('de'));
+      await tester.tap(find.byKey(const ValueKey('scanTakePhoto')));
+      await settle(tester);
+      expect(saying('Papier markieren'), findsOneWidget);
+      expect(saying('Bild scannen'), findsNothing);
+      final note = find.byKey(const ValueKey('screenNote'));
+      expect(
+          find.descendant(
+              of: note,
+              matching: find.textContaining('Zieh die Punkte auf die Ecken')),
+          findsOneWidget);
+      final noteRect = tester.getRect(note);
+      final photo = tester.getRect(find.byKey(const ValueKey('scanPhoto')));
+      final editor = tester.getRect(find.byType(CornerEditor));
+      const screen = Rect.fromLTWH(0, 0, 390, 844);
+
+      void check(String when) {
+        for (var i = 0; i < 4; i++) {
+          final handle = tester.getRect(find.byKey(ValueKey('scanCorner$i')));
+          expect(handle.width >= 48 && handle.height >= 48, isTrue,
+              reason: '$when: handle $i is $handle');
+          expect(
+              editor.contains(handle.topLeft) &&
+                  editor.contains(handle.bottomRight - const Offset(.01, .01)),
+              isTrue,
+              reason: '$when: handle $i at $handle, the mat $editor');
+          expect(handle.overlaps(noteRect), isFalse,
+              reason: '$when: handle $i under the note');
+          // It takes the touch at its own middle.
+          expect(find.byKey(ValueKey('scanCorner$i')).hitTestable(),
+              findsOneWidget);
+        }
+        final mark = tester.getRect(find.byKey(const ValueKey('scanTopMark')));
+        expect(mark.isEmpty, isFalse);
+        expect(
+            photo.contains(mark.topLeft) &&
+                photo.contains(mark.bottomRight - const Offset(.01, .01)),
+            isTrue,
+            reason: '$when: the up mark $mark, the picture $photo');
+        expect(mark.overlaps(noteRect), isFalse, reason: when);
+        expect(screen.contains(mark.topLeft), isTrue);
+        expect(find.bySemanticsLabel('Oben'), findsOneWidget);
+      }
+
+      expect(noteRect.bottom <= editor.top + .01, isTrue,
+          reason: 'the note $noteRect lies over the picture\'s mat $editor');
+      check('at first');
+      for (var turn = 1; turn <= 4; turn++) {
+        await tester.ensureVisible(find.byKey(const ValueKey('scanRotate')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('scanRotate')));
+        await tester.pumpAndSettle();
+        check('after $turn × "Drehen"');
+      }
+      // A corner dragged into the paper's far corner: still whole.
+      await tester.drag(
+          find.byKey(const ValueKey('scanCorner0')), const Offset(-200, -300));
+      await tester.pumpAndSettle();
+      check('after a drag to the edge');
+      expect(tester.takeException(), isNull);
     });
   }
 

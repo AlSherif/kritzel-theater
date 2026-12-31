@@ -129,6 +129,11 @@ class ScreenHeading extends StatelessWidget {
 /// A whole screen in the look (the conversion steps of the design plans): the paper ground,
 /// the written [title] with the back mark, and the [body] below it. [screenId] is what the
 /// screen's visits are counted by; it stays the same whatever the title says.
+///
+/// [roomyActions] are actions that need room (a labelled button, undo and redo): they stand
+/// beside the heading's [actions] where the screen is at least [roomyFrom] wide, and in a row
+/// of their own under the heading, at its end, on a narrower one, so a phone's title keeps
+/// its room. [note] is the screen's instruction: a paper note under the heading.
 class PaperScreen extends StatelessWidget {
   const PaperScreen({
     super.key,
@@ -138,32 +143,112 @@ class PaperScreen extends StatelessWidget {
     this.pictures = false,
     this.leading,
     this.actions = const [],
+    this.roomyActions = const [],
+    this.note,
   });
 
   final String title, screenId;
   final bool pictures;
   final Widget? leading;
-  final List<Widget> actions;
+  final List<Widget> actions, roomyActions;
+  final String? note;
   final Widget body;
 
+  /// From this width on the roomy actions stand beside the heading.
+  static const roomyFrom = 600.0;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: PaperGround(
-          child: SafeArea(
-            child: Column(
+  Widget build(BuildContext context) {
+    final k = componentScaleOf(context);
+    return Scaffold(
+      body: PaperGround(
+        child: SafeArea(
+          child: LayoutBuilder(builder: (context, box) {
+            final beside =
+                roomyActions.isEmpty || box.maxWidth >= roomyFrom * k;
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ScreenHeading(title,
                     screenId: screenId,
                     pictures: pictures,
                     leading: leading,
-                    actions: actions),
+                    actions: [
+                      ...actions,
+                      if (beside)
+                        for (final action in roomyActions)
+                          Padding(
+                              padding: EdgeInsetsDirectional.only(start: 4 * k),
+                              child: action),
+                    ]),
+                if (!beside)
+                  Padding(
+                    key: const ValueKey('screenRoomyActions'),
+                    padding: EdgeInsets.fromLTRB(8 * k, 0, 8 * k, 4),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 4 * k,
+                        runSpacing: 4,
+                        children: roomyActions,
+                      ),
+                    ),
+                  ),
+                if (note case final text?)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(12 * k, 0, 12 * k, 4),
+                    child: PaperNote(text, key: const ValueKey('screenNote')),
+                  ),
                 Expanded(child: body),
               ],
-            ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+}
+
+/// An instruction on a screen (design system section 12, usability U7): a short text on the
+/// look's paper note, in the screen's flow (it never lies over anything). It is as wide as
+/// its text needs, at most its place's width, and stands in the middle.
+class PaperNote extends StatelessWidget {
+  const PaperNote(this.text, {super.key, this.icon});
+
+  final String text;
+
+  /// A mark before the text.
+  final IconId? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = KritzelThemeScope.of(context);
+    final k = componentScaleOf(context);
+    final words = Text(text,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium);
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 560 * math.min(k, 1.4)),
+        child: Semantics(
+          container: true,
+          child: look.shapes.surface(
+            SurfaceKind.note,
+            icon == null
+                ? words
+                : Row(mainAxisSize: MainAxisSize.min, children: [
+                    DrawnIcon(icon!, size: 26 * math.min(k, 1.4)),
+                    SizedBox(width: 8 * k),
+                    Flexible(child: words),
+                  ]),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// The theme's action (design system section 3): a torn strip, a tab or a written neon label

@@ -30,11 +30,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fixtures/drawings/synthetic.dart';
+import '../test/support/finding.dart' show actionEnabled;
 import '../test/support/synthetic_photo.dart';
 import 'support/item_pages.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/look_finders.dart';
 import 'support/start_app.dart';
 
 /// The AI scan on a real device with the real OpenCV and a fake AI (no key, no request leaves
@@ -170,7 +172,7 @@ void main() {
       await scanAll(tester, 2);
       expect(find.text(l10n.scanSaved(2)), findsOneWidget);
       // One "Find figures" with the AI (plan one-tap-story).
-      expect(find.text(l10n.scanReviewFigures), findsOneWidget);
+      expect(saying(l10n.scanReviewFigures), findsOneWidget);
       expect(find.text(l10n.findFiguresWithAi), findsOneWidget);
       expect(find.textContaining(l10n.aiSendNoticePictures(2)), findsOneWidget);
       await takeScreenshot(tester, 'ai-scan-notice-${locale.languageCode}');
@@ -207,11 +209,11 @@ void main() {
           reason: 'named by the AI, not by the family');
 
       // Check the AI's results (plan ai-results-review): the first picture, then its figures.
-      expect(find.text(l10n.aiResultsTitle), findsOneWidget);
+      expect(saying(l10n.aiResultsTitle), findsOneWidget);
       expect(find.text(l10n.aiScanPicture(1)), findsOneWidget);
       // What the AI said that the app doesn't use yet (ADR-0026, rule 4).
       expect(visible('aiResultsUnknowns'), findsOneWidget);
-      expect(find.text(l10n.aiResultsUnknowns(1)), findsWidgets);
+      expect(saying(l10n.aiResultsUnknowns(1)), findsWidgets);
       expect(visible('fieldUndo-title'), findsOneWidget);
       final first = (await library.figures(drawing: drawings.last.id))
         ..sort((a, b) => a.box.x.compareTo(b.box.x));
@@ -259,8 +261,8 @@ void main() {
         await typeInto(tester, visible('figureName'), 'Lotta',
             submit: TextInputAction.done);
         await settle(tester);
-        // The app bar's back goes to the previous page (plan ai-review-fixes), not out.
-        await tester.tap(find.byType(BackButton));
+        // The heading's back mark goes to the previous page (plan ai-review-fixes), not out.
+        await goBack(tester);
         await settle(tester);
         expect(
             find.text(l10n.aiResultsFigure(1, first.length)), findsOneWidget);
@@ -272,10 +274,7 @@ void main() {
         ..sort((a, b) => a.box.x.compareTo(b.box.x));
       expect(second, isNotEmpty);
       var putBack = false;
-      while (tester
-              .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
-              .onPressed !=
-          null) {
+      while (actionEnabled(tester, 'aiResultsNext')) {
         final atSecondPicture = find
             .text(l10n.aiScanPicture(2))
             .hitTestable()
@@ -368,7 +367,7 @@ void main() {
         findsOneWidget);
     // Right after the analysis: check the results, the same pager.
     await tapKey(tester, 'aiAnalyzeCheck');
-    expect(find.text(l10n.aiResultsTitle), findsOneWidget);
+    expect(saying(l10n.aiResultsTitle), findsOneWidget);
     await tapKey(tester, 'aiResultsDone');
     // Back on the picture's page, where the analysis was started; the tab is below it.
     expect(find.byKey(const ValueKey('picturePage')), findsOneWidget);
@@ -422,8 +421,7 @@ void main() {
     for (final f in found) {
       expect(find.byKey(ValueKey('aiBadge-${f.key}')), findsOneWidget);
     }
-    expect(
-        find.byTooltip(l10n.reviewFoundByAiBadge), findsNWidgets(found.length));
+    expect(saying(l10n.reviewFoundByAiBadge), findsNWidgets(found.length));
     await takeScreenshot(tester, 'ai-cut-assist-review-en');
     await tapKey(tester, 'reviewSave');
     // An analysed photo: the review goes on to the AI's results, where the cut assist's
@@ -437,8 +435,7 @@ void main() {
     for (var i = 0; i < 30; i++) {
       if (badge.evaluate().isNotEmpty) pagesWithBadge++;
       final next = find.byKey(const ValueKey('aiResultsNext'));
-      if (next.evaluate().isEmpty ||
-          tester.widget<FilledButton>(next).onPressed == null) {
+      if (next.evaluate().isEmpty || !actionEnabled(tester, 'aiResultsNext')) {
         break;
       }
       await tapKey(tester, 'aiResultsNext');
