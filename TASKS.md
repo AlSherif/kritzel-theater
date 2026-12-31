@@ -605,10 +605,12 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
     with "Details the scan sees become parts" (below) each drawn window becomes a part with the light kind `window`.
     Plan it with the cut-out goal above (owner, 2026-12-31: "sure": planned together with picture zones and "details
     become parts").
-- [ ] **Scenes made without the writer take the drawn sky's time** (follow-up of the sky bodies rule, owner
-  2026-12-31): a scene added in the editor, or a story from the family's own lines, on a picture with a drawn moon or
-  stars and no sun starts by day, since only the writer's mapping uses the hint (`skyTimeHint`); give those scenes
-  the hint through the lights lookup (`LightLookup`) where the editor makes them. Stored stories keep their time.
+- [x] **Scenes made without the writer take the drawn sky's time** (follow-up of the sky bodies rule, owner
+  2026-12-31; no plan): "Try on stage" and "Play through" play a picture with a drawn moon or stars and no sun at
+  night (`showLook` in the theater's `performance`, with the one rule `skyTimeHint`, now in `stories/script`); before,
+  they played by day and hid the drawn moon. The two cases this line named need no change: a story from the family's
+  own lines is written by the writer, whose mapping already uses the hint (now tested), and the story editor can't add
+  a scene ("Add scene" adds a screen to a stage set, which has no time). Stored stories keep their time.
 - [x] **A detail's `strength` in `effects.json` is applied** (found while building the window presets; owner,
   2026-12-31: "definetly"; no plan): a detail's strength is the step's strength (`EffectDetail.strength`, read by
   `resolveEffect`), so `weather:rain` `drizzle`/`niesel`/`nieselregen` play at 0.3, `downpour`/`platzregen` at 0.9,
@@ -638,6 +640,9 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
     [ADR-0023](docs/architecture/adr/0023-theater-performs-stories-keep-formats.md), amendment "The part `scene_look`")
   - [ ] S2 to S4, before the next work on windows: one owner for the windows' light, `stage_lights.dart` split inside
     the part
+  - [ ] With S2 to S4: harden `PlateSkyCover` (a code review's notes on PR #316, not reproduced): making the cover
+    stands outside the `try` that catches a failed bake, so on the web stage a failure could leave `render`; and a
+    cover that can't be drawn leaves the painted sun uncovered for that frame
 - [ ] Zoom for tall pictures (owner, 2026-12-25, lights round Q5: "agreed, plan zoom for later"): a picture much narrower than the stage may be zoomed, cutting a little, in place of wide black bars → later, its own task
 - [x] Figure balancing (owner, 2026-12-25, lights round Q6: "yep"): figure sizes balanced when a stage set is made and through a "Balance" button in the editor, never during a show; the sample pack rebalanced once → its own task (the lights round's report, section 6) — done 2026-12-28 in plan [figure-balancing](docs/plans/m5-lights-stage-7-figure-balancing.md)
 - [x] Stage set screens reach the theater as 16:9 flats (the plate contained on paper, painted by `drawings`), so the stage opening of plan lights-quick-wins is the whole stage in every stage-set story: the paper beside a tall plate stays and the rest rule doesn't apply. **Decided by the owner 2026-12-26: option (a)** ("Should I add (a) to the start of 'Lights & stage'?": "yes"): the flat image's plate rectangle, computed by `drawings`' contain rule and served to the theater (`StageSetCatalog.flatPicture`, `TheaterImages.picture`; nothing stored) → batch "Lights & stage", plan 1, P1 to P3 ([plan](docs/plans/m5-lights-stage-1-lighting-part.md)) — done with that plan (2026-12-26)

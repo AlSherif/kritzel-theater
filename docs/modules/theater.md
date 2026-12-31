@@ -146,7 +146,13 @@ plan [theater-performance](../plans/m4-story-writing-2-theater-performance.md); 
 - **Play through** (`playStageSet`): `stories`' `stageSetCasting` says who plays, its `StageSetCatalog.showImages`
   looks up or paints the screens' images (`stored: false` for an unsaved draft), `buildStageSetShow` (pure,
   `performance/domain`) builds the script (see [stories, "Path of screens"](stories.md#path-of-screens)), `openShow`
-  validates and opens the theater; a failed image tells with a snack bar and plays paper.
+  validates and opens the theater; a failed image tells with a snack bar and plays paper. Nobody set a time for these
+  scenes, so the whole show plays at the one its drawn sky suggests (`showLook` over `stories`' `skyTimeHint`; owner,
+  2026-12-31: "stars and moon are a hint that the time of day is probably night"): a moon or stars without a sun say
+  night, else the plain clear day. Everything the show displays counts: the screens' lights
+  (`StageSetShowImages.lights`), the ways' tiles (`plateLightKinds`), the cast and the extras (`figureLightKinds`), and on a whole drawing its painted
+  lights and its cut-outs (`drawingLightKinds`), so a sun that plays is never hidden by a night nobody chose. One time
+  for all screens: a moon on one screen and a sun on another give the day.
 - **Try on stage** (`TryOnStageScreen` with a `ShowChoice`), below.
 - **`TheaterStoryStage`** implements `stories`' `StoryStage` (and so `ShowStage`): `playStory`, `playStageSet` and
   `tryOnStage` call the above with the providers of the caller's scope; the app shell wires it

@@ -20,9 +20,15 @@ import 'package:kritzel_theater/features/drawings/rendering/domain/flat_images.d
 import 'package:kritzel_theater/features/drawings/rendering/presentation/rendering_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_providers.dart';
 import 'package:kritzel_theater/features/editor/editor.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show LightTags;
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
+import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
+    show screenRefOf;
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_answer.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_mapping.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/theater/stage/presentation/placeholder_sprite.dart';
@@ -37,6 +43,9 @@ import '../../support/finding.dart';
 import '../../support/real_io.dart';
 import '../../support/sync_cutter.dart';
 import '../audio/recordings/recording_fakes.dart';
+import '../stories/writing/staging_test.dart' show answerOf;
+import '../stories/writing/writing_fixtures.dart'
+    show meadowBrief, meadowRequest;
 import '../theater/stage/theater_screen_test.dart' show NoImages;
 import 'editor_fakes.dart';
 import '../../support/look_app.dart';
@@ -322,6 +331,33 @@ void main() {
       await tap(tester, 'editorSwapBackdrop');
       await tap(tester, 'screenChoicePaper');
       expect(game(tester).views.single.backdrop, isA<CanvasBackdrop>());
+    });
+  }
+
+  for (final (size, label) in sizes) {
+    testWidgets(
+        'on a $label: a story from the family\'s own lines on a picture with '
+        'a drawn moon shows its night (owner, 2026-12-31)', (tester) async {
+      // The recorded answer, its first scene without a look: nobody set its time.
+      final answer = answerOf('write_staged');
+      ((answer['scenes']! as List).first as Map<String, Object?>)
+          .remove('look');
+      final request = meadowRequest(
+          brief: meadowBrief(
+              prompt: null, ownLines: const ['Hoppel sucht seinen Ball.']),
+          lights: {
+            screenRefOf(const StageSetId('set1'), const ScreenId('a')): [
+              LightTags('moon'),
+            ],
+          });
+      final (:script, mapped: _) = mapWrittenStory(readStory(answer), request);
+      stories.storiesById[const StoryId('s1')] =
+          editableStory().withContent(ScriptedStory(script));
+      await pump(tester, size);
+      await tap(tester, 'editorShowStage');
+      expect(tester.widget<SceneStartView>(key('editorStage')).scene.look.time,
+          LookIds.night);
+      expect(game(tester).stageLook.night, isTrue);
     });
   }
 
