@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
+import 'package:kritzel_theater/features/audio/recordings/presentation/record_sheet.dart'
+    show RecordLevel;
 import 'package:material_ui/material_ui.dart';
 
 import 'recording_fakes.dart';
@@ -145,6 +147,25 @@ void main() {
     await tap(tester, 'recordListen');
     expect(playback.played, hasLength(1));
     expect(focus.holder, isNull, reason: 'released when the clip ended');
+  });
+
+  testWidgets('the drawn level is as long as the microphone is loud',
+      (tester) async {
+    Future<double> barAt(double level) async {
+      await tester.pumpWidget(lookScoped(MaterialApp(
+          home: Scaffold(
+              body: Center(
+                  child: SizedBox(
+                      width: 300, child: RecordLevel(level: level)))))));
+      await tester.pump();
+      return tester.getSize(key('recordLevelBar')).width;
+    }
+
+    expect(await barAt(0), 0);
+    expect(await barAt(0.5), 150);
+    expect(await barAt(1), 300);
+    expect(await barAt(double.nan), 0);
+    expect(await barAt(7), 300);
   });
 
   testWidgets('record again replaces the take; closing discards it',

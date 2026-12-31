@@ -575,17 +575,29 @@ class RecordLevel extends StatelessWidget {
       value: '${(shown * 100).round()} %',
       child: SizedBox(
         height: 18,
-        child: Stack(fit: StackFit.expand, children: [
-          DrawnLine(colour: colours.divider, height: 18, seed: 3),
-          ClipRect(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              widthFactor: shown,
-              child: DrawnLine(
-                  colour: colours.main, height: 18, weight: 3.2, seed: 3),
+        child: LayoutBuilder(
+          builder: (context, box) => Stack(children: [
+            Positioned.fill(
+                child: DrawnLine(colour: colours.divider, height: 18, seed: 3)),
+            // The thick line is drawn over the whole width and shown up to the level.
+            PositionedDirectional(
+              key: const ValueKey('recordLevelBar'),
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: box.maxWidth * shown,
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: AlignmentDirectional.centerStart,
+                  minWidth: box.maxWidth,
+                  maxWidth: box.maxWidth,
+                  child: DrawnLine(
+                      colour: colours.main, height: 18, weight: 3.2, seed: 3),
+                ),
+              ),
             ),
-          ),
-        ]),
+          ]),
+        ),
       ),
     );
   }
