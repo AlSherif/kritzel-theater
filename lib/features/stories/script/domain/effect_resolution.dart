@@ -34,9 +34,9 @@ enum ResolvedHow {
 /// What [resolveEffect] read: the [id] as written (form-repaired; for an alias phrase, the id it
 /// names), the definition that plays ([entry]; null for an unknown category), the [settings]
 /// the words set (the unread words under [EffectSettings.more]), the [unknownTail] (reported as an
-/// AI wish), [how] it matched, a detail's renderer [variant], and the strength, speed factor
-/// (2 = slowly, 0.5 = quickly) and place (`left`, `right`, `top`, `bottom`, `middle`) the plain
-/// words named.
+/// AI wish), [how] it matched, a detail's renderer [variant], the [strength] (a strength word's,
+/// else a detail's), and the speed factor (2 = slowly, 0.5 = quickly) and place (`left`,
+/// `right`, `top`, `bottom`, `middle`) the plain words named.
 final class ResolvedEffect {
   ResolvedEffect(
     this.id, {
@@ -124,8 +124,9 @@ const _sourceSetting = 'source';
 /// 5. when nothing below the category matched, a known word inside the unknown segment
 ///    (`sandstorm` → `storm`) or else the category's default plays.
 ///
-/// An explicit `name:value` wins over a plain word or a detail for the same setting, and a
-/// setting's plain word over a detail's preset ("a few shining stars"). Returns null when
+/// An explicit `name:value` wins over a plain word or a detail for the same setting, a
+/// setting's plain word over a detail's preset ("a few shining stars"), and a strength word over
+/// a detail's strength (`drizzle` plays at 0.3, `strong drizzle` at 0.9). Returns null when
 /// nothing in [words] names an effect.
 ResolvedEffect? resolveEffect(String words, EffectVocabulary vocabulary) {
   // A camel-case id (`transition:nightToDay`) is kebab case before the words are lowercased.
@@ -378,7 +379,7 @@ _Read _readTail(EffectVocabulary vocabulary, EffectId node, List<String> tail,
   final explicit = <String>{};
   final unknown = <String>[];
   LookId? variant;
-  double? strength, speed;
+  double? strength, detailStrength, speed;
   String? place;
 
   // What holds against what, wherever it stands: `name:value` against a plain word, a plain
@@ -435,6 +436,7 @@ _Read _readTail(EffectVocabulary vocabulary, EffectId node, List<String> tail,
         set(key, value);
       }
       variant = detail.variant ?? variant;
+      detailStrength = detail.strength ?? detailStrength;
       continue;
     }
     // A plain word of exactly one declared setting.
@@ -489,7 +491,8 @@ _Read _readTail(EffectVocabulary vocabulary, EffectId node, List<String> tail,
     settings: settings,
     unknown: unknown,
     variant: variant,
-    strength: strength,
+    // A strength word wins over a detail's strength, wherever it stands (owner, 2026-12-31).
+    strength: strength ?? detailStrength,
     speed: speed,
     place: place,
   );
