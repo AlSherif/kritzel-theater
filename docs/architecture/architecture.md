@@ -587,7 +587,9 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   button held for 2 s with a progress ring; it guards the settings hub (stage, sound and speech, and AI settings) and deleting drawings,
   figures, stage sets and stories. On a short screen (phone landscape) the texts sit beside the ring, which shrinks to the
   height there is (at least 96 px).
-- **Shared sheet and chip widgets** (`lib/core/widgets`, plan exploration-fixes): full-height modal sheets open with
+- **Shared sheet and chip widgets** (`lib/core/widgets`, plan exploration-fixes; since plan design-stories-editor
+  every sheet opens with `themes`' `showPaperSheet`, and `full_sheet.dart` and `roomy_title.dart` have no user left:
+  their removal is listed in `TASKS.md`): full-height modal sheets opened with
   `showFullSheet` (`full_sheet.dart`: safe area, a 48 px close button with "Close", optionally an own snack bar host so
   a note shows above the sheet); chips with a remove "×" use `RemovableChip` (`removable_chip.dart`, a 48 × 48 target).
   Every search and text filter is `SearchField` (`search_field.dart`, plan

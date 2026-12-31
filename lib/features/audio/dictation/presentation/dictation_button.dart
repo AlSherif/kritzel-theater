@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../playback/playback.dart';
@@ -173,28 +174,29 @@ class _DictationButtonState extends ConsumerState<DictationButton> {
       DictationProblem.noSpeech => l10n.dictationNoSpeech,
       DictationProblem.failed => l10n.dictationFailed,
     };
-    ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(SnackBar(content: Text(message)));
+    showNote(context, message);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
     final active = _active;
+    // A drawn button: the microphone on a scrap of paper cut with scissors; while it listens
+    // the scrap has the look's first colour and the mark is "stop".
     final button = SizedBox.square(
       dimension: DictationButton.dimension,
-      child: IconButton.filled(
-        key: const ValueKey('dictationButton'),
-        tooltip: active ? l10n.dictationStop : l10n.dictationSpeak,
-        iconSize: 36,
-        style: IconButton.styleFrom(
-          backgroundColor: active ? colors.error : colors.primary,
-          foregroundColor: active ? colors.onError : colors.onPrimary,
+      child: Stack(fit: StackFit.expand, children: [
+        StickerPiece(colourIndex: active ? 0 : 1, seed: 11),
+        IconAction(
+          key: const ValueKey('dictationButton'),
+          icon: active ? KIcons.stop : KIcons.mic,
+          label: active ? l10n.dictationStop : l10n.dictationSpeak,
+          size: 38,
+          target: DictationButton.dimension,
+          selected: active,
+          onPressed: _deciding ? null : () => unawaited(_tap()),
         ),
-        onPressed: _deciding ? null : () => unawaited(_tap()),
-        icon: Icon(active ? Icons.stop : Icons.mic),
-      ),
+      ]),
     );
     if (!widget.showLiveText) return button;
     return Column(

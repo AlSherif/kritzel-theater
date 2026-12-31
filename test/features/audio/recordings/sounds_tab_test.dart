@@ -91,14 +91,14 @@ void main() {
           const ResourceRef(ResourceKind.recording, 'new'): [story],
         };
         await pump(tester, size: size);
-        expect(find.text('Hello, I am the fox'), findsOneWidget);
+        expect(saying('Hello, I am the fox'), findsOneWidget);
         expect(
             tester.getTopLeft(key('sound-new')).dy <
                 tester.getTopLeft(key('sound-old')).dy,
             isTrue);
-        expect(find.text('Used in “Fox story”.'), findsOneWidget);
+        expect(saying('Used in “Fox story”.'), findsOneWidget);
         expect(key('soundUsedIn-old'), findsNothing);
-        expect(find.text('fox'), findsOneWidget);
+        expect(saying('fox'), findsOneWidget);
         expect(tester.getSize(key('soundDelete-new')).height,
             greaterThanOrEqualTo(48));
         expect(tester.takeException(), isNull);
@@ -189,7 +189,7 @@ void main() {
     await tap(tester, 'soundRenameSave');
     expect(library.recordingsById[const RecordingId('r1')]!.name,
         'The fox says hello');
-    expect(find.text('The fox says hello'), findsOneWidget);
+    expect(saying('The fox says hello'), findsOneWidget);
 
     await tap(tester, 'soundTags-r1');
     await tester.enterText(key('soundTagField'), 'Fox');
@@ -268,7 +268,7 @@ void main() {
       // By story: the story's group, then those in none.
       await groupBy(tester, 'story');
       expect(key('soundSection-s1'), findsOneWidget);
-      expect(find.text('Fox story'), findsWidgets);
+      expect(saying('Fox story'), findsWidgets);
       await tester.scrollUntilVisible(key('soundSection-none'), 100,
           scrollable: find
               .descendant(
@@ -347,7 +347,7 @@ void main() {
       await tapName('b');
       await tap(tester, 'soundsPickDelete');
       final l10n = lookupAppLocalizations(Locale(locale));
-      expect(find.text(l10n.deleteSoundsQuestion(2)), findsOneWidget);
+      expect(saying(l10n.deleteSoundsQuestion(2)), findsOneWidget);
       final detail = tester.widget<Text>(key('parentGateDetail')).data!;
       expect('Fox story'.allMatches(detail), hasLength(1));
       await holdGate(tester);

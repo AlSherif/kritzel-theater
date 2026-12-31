@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../support/real_io.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -84,7 +85,7 @@ void main() {
 
         // The room was analysed: Mia (actor) is taken out, the fixed Tree and House stay.
         expect(find.byKey(const ValueKey('fromImageAiChose')), findsOneWidget);
-        expect(find.text(l10n.fromImageAiChose), findsOneWidget);
+        expect(saying(l10n.fromImageAiChose), findsOneWidget);
         expect(takenOut(tester, 'Mia'), isTrue);
         expect(takenOut(tester, 'Tree'), isFalse);
         await h.tapKey(tester, 'fromImageNext');
@@ -141,7 +142,7 @@ void main() {
       await h.save(tester);
       expect(find.byType(StageSetEditorScreen), findsNothing);
       final [saved] = (await tester.runAsync(() => h.stageSets.stageSets()))!;
-      expect(find.text('Kulisse gespeichert'), findsOneWidget);
+      expect(saying('Kulisse gespeichert'), findsOneWidget);
       expect(find.byKey(const ValueKey('stageSetSavedOpen')), findsNothing);
       expect(tester.widget<StageSetPage>(find.byType(StageSetPage)).stageSet,
           saved.id);
@@ -192,7 +193,7 @@ void main() {
     await make();
     await h.save(tester);
     // Saved: the stage set's page, on top of the last page.
-    expect(find.text('Stage set saved'), findsOneWidget);
+    expect(saying('Stage set saved'), findsOneWidget);
     expect(find.byKey(const ValueKey('stageSetPage')), findsOneWidget);
     await h.closeSheet(tester);
     expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
@@ -216,9 +217,9 @@ void main() {
           locale: 'en',
           onePerPhoto: onePerPhoto);
       final max = StageSetLimits.maxScreens;
-      expect(find.text(l10n.fromImageProgress(1, onePerPhoto ? 8 : max)),
+      expect(saying(l10n.fromImageProgress(1, onePerPhoto ? 8 : max)),
           findsOneWidget);
-      expect(find.text(l10n.fromImagesCapped(max)),
+      expect(saying(l10n.fromImagesCapped(max)),
           onePerPhoto ? findsNothing : findsOneWidget);
     });
   }
@@ -243,7 +244,7 @@ void main() {
       await pumpUntilRealIo(tester, () => note.evaluate().isNotEmpty,
           what: 'the note that the drafts are saved');
       expect(find.byType(StageSetEditorScreen), findsNothing);
-      expect(find.text(l10n.stageSetDraftsSaved(2)), findsOneWidget);
+      expect(saying(l10n.stageSetDraftsSaved(2)), findsOneWidget);
       final sets = (await tester.runAsync(() => h.stageSets.stageSets()))!;
       expect({for (final s in sets) s.title}, {longTitle, 'Sunny day'});
       final sunny = sets.firstWhere((s) => s.title == 'Sunny day');

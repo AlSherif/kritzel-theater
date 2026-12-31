@@ -4,8 +4,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kritzel_theater/features/themes/components/presentation/parts.dart'
-    show Pressable;
 import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 

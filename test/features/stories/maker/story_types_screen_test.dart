@@ -87,16 +87,23 @@ void main() {
         '($label, $locale)', (tester) async {
       await pumpHome(tester, size, locale: locale);
       await h.tapKey(tester, 'openCreate');
-      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
-      expect(top('createFromPicture'), lessThan(top('createFromIdea')));
-      expect(top('createFromIdea'), lessThan(top('createFromLibrary')));
-      expect(find.text(l10n.createFromIdea), findsOneWidget);
-      expect(find.text(l10n.createFromIdeaLine), findsOneWidget);
-      expect(find.text(l10n.createFromLibraryLine), findsOneWidget);
+      // In reading order: above, or before it in the same row.
+      bool before(String a, String b) {
+        final first = tester.getTopLeft(find.byKey(ValueKey(a)));
+        final second = tester.getTopLeft(find.byKey(ValueKey(b)));
+        return first.dy < second.dy ||
+            (first.dy == second.dy && first.dx < second.dx);
+      }
+
+      expect(before('createFromPicture', 'createFromIdea'), isTrue);
+      expect(before('createFromIdea', 'createFromLibrary'), isTrue);
+      expect(saying(l10n.createFromIdea), findsOneWidget);
+      expect(saying(l10n.createFromIdeaLine), findsOneWidget);
+      expect(saying(l10n.createFromLibraryLine), findsOneWidget);
       // No cut-out figure yet: disabled, and it says why.
       expect(find.byKey(const ValueKey('createFromIdea-disabled')),
           findsOneWidget);
-      expect(find.text(l10n.createFromIdeaNeedsFigures), findsOneWidget);
+      expect(saying(l10n.createFromIdeaNeedsFigures), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('createFromIdea')));
       await h.settle(tester);
       expect(find.byType(OneTapScreen), findsNothing);
@@ -113,14 +120,20 @@ void main() {
           find.byKey(const ValueKey('createFromIdea-disabled')), findsNothing);
       await h.tapKey(tester, 'createFromIdea');
       expect(find.byType(OneTapScreen), findsOneWidget);
-      expect(find.text(l10n.createFromIdea), findsOneWidget);
+      expect(saying(l10n.createFromIdea), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-oneTapIdea')), findsOneWidget);
-      expect(find.text(l10n.oneTapIdeaLabel), findsOneWidget);
+      expect(saying(l10n.oneTapIdeaLabel), findsOneWidget);
       // The idea way always takes from the library: no switch, no photos.
       expect(find.byKey(const ValueKey('oneTapWithLibrary')), findsNothing);
       expect(find.byKey(const ValueKey('oneTapTakePhoto')), findsNothing);
       await tester.enterText(
           find.byKey(const ValueKey('oneTapPrompt')), 'Mia und der Ball');
+      // The list builds its end only when scrolled there, and knows its length only then.
+      await tester.scrollUntilVisible(
+          find.byKey(const ValueKey('oneTapGo')), 100,
+          scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(find.byKey(const ValueKey('oneTapGo')));
+      await tester.pumpAndSettle();
       await h.tapKey(tester, 'oneTapGo');
       await h.settle(tester);
       // The run ends on "Made together"; the review is one tap away.
@@ -146,7 +159,7 @@ void main() {
       await h.tapKey(tester, 'createFromPicture');
       final picture = find.byKey(const ValueKey('oneTapWithLibrary'));
       expect(picture, findsOneWidget);
-      expect(find.text(l10n.withLibrarySwitch), findsOneWidget);
+      expect(saying(l10n.withLibrarySwitch), findsOneWidget);
       // Off by default (owner, 2026-12-25).
       expect(tester.widget<SwitchListTile>(picture).value, isFalse);
       await h.tapKey(tester, 'oneTapWithLibrary');
@@ -155,7 +168,7 @@ void main() {
           await tester.runAsync(
               () => CreateStoryChoices().withLibrary(StoryMaking.picture)),
           isTrue);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
 
       // The maker's own switch starts off and keeps its own state.
@@ -178,7 +191,7 @@ void main() {
                   of: find.byKey(const ValueKey('storyMaker')),
                   matching: find.byType(Scrollable))
               .first);
-      expect(find.text(l10n.everyonePlays), findsOneWidget);
+      expect(saying(l10n.everyonePlays), findsOneWidget);
       expect(tester.widget<SwitchListTile>(everyone).value, isFalse);
       expect(tester.getSize(everyone).height, greaterThanOrEqualTo(48));
       await tester.ensureVisible(everyone);
@@ -208,7 +221,7 @@ void main() {
         return trip.future;
       });
       await h.tapKey(tester, 'openMaker');
-      expect(find.text(l10n.makerVisitLibrary), findsOneWidget);
+      expect(actionSaying(l10n.makerVisitLibrary), findsOneWidget);
       await tester.enterText(
           find.byKey(const ValueKey('makerPrompt')), 'Ein Fest');
       await h.tapKey(tester, 'maker-tone-funny');
@@ -227,7 +240,7 @@ void main() {
       await h.settle(tester);
       expect(
           find.byKey(ValueKey('makerFigure-${made.id.value}')), findsOneWidget);
-      expect(find.text('Ein Fest'), findsOneWidget);
+      expect(saying('Ein Fest'), findsOneWidget);
       expect(
           tester
               .widget<ChoiceChip>(
@@ -247,7 +260,7 @@ void main() {
           'makerChooseFigure-${owl.id.value}');
       expect(find.byKey(ValueKey('makerNewFigure-${owl.id.value}')),
           findsOneWidget);
-      expect(find.text(l10n.makerNew), findsWidgets);
+      expect(saying(l10n.makerNew), findsWidgets);
       // The chooser's bar searches the figures by name (plan library-filter-sort).
       await searchFor(tester, 'tree', settle: h.settle);
       expect(
@@ -275,6 +288,8 @@ void main() {
       // The play is written at once; the stage is held, so the wait stays.
       author.hold();
       final go = find.byKey(const ValueKey('oneTapGo'));
+      await tester.scrollUntilVisible(go, 100,
+          scrollable: find.byType(Scrollable).first);
       await tester.ensureVisible(go);
       await tester.pumpAndSettle();
       await tester.tap(go);

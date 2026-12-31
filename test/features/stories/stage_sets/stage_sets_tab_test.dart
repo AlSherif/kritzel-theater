@@ -45,7 +45,7 @@ void main() {
       StageSetId? tried;
       await h.pump(tester, size, StageSetsTab(onTry: (_, id) => tried = id));
       expect(find.byKey(const ValueKey('newStageSet')), findsOneWidget);
-      expect(find.text('Garden'), findsOneWidget);
+      expect(saying('Garden'), findsOneWidget);
       await h.tapKey(tester, 'stageSet-a');
       expect(find.byKey(const ValueKey('stageSetPage')), findsOneWidget);
       // One "Play" with "Try with other figures" beside it (round 5, R5-13), then "Edit".
@@ -207,7 +207,7 @@ void main() {
     await pumpUntilRealIo(tester,
         () => find.byKey(const ValueKey('stageSetPage')).evaluate().isEmpty,
         what: 'the page to close');
-    expect(find.text('Park'), findsNothing);
+    expect(saying('Park'), findsNothing);
     expect(await tester.runAsync(() => h.stageSets.stageSets()), isEmpty);
   });
 
@@ -303,7 +303,7 @@ void main() {
       await tapSet('a');
       await tapSet('b');
       await h.tapKey(tester, 'stageSetsPickDelete');
-      expect(find.text('Delete these 2 stage sets?'), findsOneWidget);
+      expect(saying('Delete these 2 stage sets?'), findsOneWidget);
       final detail = tester
           .widget<Text>(find.byKey(const ValueKey('parentGateDetail')))
           .data!;

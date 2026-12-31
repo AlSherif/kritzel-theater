@@ -57,6 +57,7 @@ export 'presentation/writing_widgets.dart'
         openWritingAiSettings,
         everyonePlaysSwitch,
         withLibrarySwitch,
+        wishNote,
         writingButtonHeight,
         writingColumn,
         writingHeading;

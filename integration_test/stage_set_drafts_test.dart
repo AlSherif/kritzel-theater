@@ -35,6 +35,7 @@ import 'package:opencv_dart/opencv_dart.dart' as cv;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
+import 'support/busy.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/finding.dart' show actionEnabled;
 import '../test/support/synthetic_photo.dart';
@@ -73,8 +74,7 @@ void main() {
     for (var i = 0; i < 600; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      if (i >= 3 &&
-          !shows(find.byType(CircularProgressIndicator, skipOffstage: false))) {
+      if (i >= 3 && !shows(busyMarks())) {
         break;
       }
     }

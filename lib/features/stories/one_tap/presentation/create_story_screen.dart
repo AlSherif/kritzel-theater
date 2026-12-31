@@ -8,6 +8,8 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart'
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
     show figureCatalogProvider;
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnTile, IconId, KIcons, PaperScreen, componentScaleOf, themedRoute;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -35,7 +37,7 @@ final class CreateStoryWay {
 
   final StoryMaking making;
   final String key;
-  final IconData icon;
+  final IconId icon;
   final String Function(AppLocalizations l10n) title;
   final String Function(AppLocalizations l10n) line;
 
@@ -62,27 +64,27 @@ final List<CreateStoryWay> createStoryWays = [
   CreateStoryWay(
     making: StoryMaking.picture,
     key: 'createFromPicture',
-    icon: Icons.photo_camera,
+    icon: KIcons.storyFromPicture,
     title: (l10n) => l10n.createFromPicture,
     line: (l10n) => l10n.createFromPictureLine,
-    open: (context) => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => OneTapScreen(language: aiTextLanguageOf(context)))),
+    open: (context) => Navigator.of(context).push(themedRoute<void>(
+        (_) => OneTapScreen(language: aiTextLanguageOf(context)))),
   ),
   CreateStoryWay(
     making: StoryMaking.idea,
     key: 'createFromIdea',
-    icon: Icons.lightbulb,
+    icon: KIcons.storyFromIdea,
     title: (l10n) => l10n.createFromIdea,
     line: (l10n) => l10n.createFromIdeaLine,
     needsFigures: true,
-    open: (context) => Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => OneTapScreen(
+    open: (context) => Navigator.of(context).push(themedRoute<void>((_) =>
+        OneTapScreen(
             language: aiTextLanguageOf(context), making: StoryMaking.idea))),
   ),
   CreateStoryWay(
     making: StoryMaking.picks,
     key: 'createFromLibrary',
-    icon: Icons.collections_bookmark,
+    icon: KIcons.storyFromLibrary,
     title: (l10n) => l10n.createFromLibrary,
     line: (l10n) => l10n.createFromLibraryLine,
     open: (context) => openStoryMaker(context),
@@ -90,7 +92,7 @@ final List<CreateStoryWay> createStoryWays = [
   CreateStoryWay(
     making: StoryMaking.picture,
     key: 'createFromStageSet',
-    icon: Icons.landscape,
+    icon: KIcons.storyFromStageSet,
     title: (l10n) => l10n.createFromStageSet,
     line: (l10n) => l10n.createFromStageSetLine,
     needsStageSets: true,
@@ -107,7 +109,7 @@ final List<CreateStoryWay> createStoryWays = [
 
 /// "Create a story" (plan one-tap-story, Decision 13): the home's and the Stories tab's button.
 Future<void> openCreateStory(BuildContext context) => Navigator.of(context)
-    .push(MaterialPageRoute<void>(builder: (_) => const CreateStoryScreen()));
+    .push(themedRoute<void>((_) => const CreateStoryScreen()));
 
 /// The chooser of the ways to create a story: one big card per way; the way used last on this
 /// device is marked "Last time" and has the focus. Choosing one remembers it and opens it in
@@ -176,42 +178,77 @@ class _CreateStoryScreenState extends ConsumerState<CreateStoryScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final canPick = ref.watch(pickForOneTapProvider) != null;
-    return Scaffold(
-      appBar: AppBar(
-          title: Text(l10n.createStory),
-          actions: [ScreenHint(id: 'createStory', text: l10n.hintCreateStory)]),
-      body: SafeArea(
-        child: !_loaded
-            ? const SizedBox.shrink()
-            : writingColumn(ListView(
+    final ways = [
+      for (final way in createStoryWays)
+        if (!way.needsStageSets || canPick) way,
+    ];
+    return PaperScreen(
+      title: l10n.createStory,
+      screenId: 'createStory',
+      actions: [ScreenHint(id: 'createStory', text: l10n.hintCreateStory)],
+      body: !_loaded
+          ? const SizedBox.shrink()
+          : writingColumn(LayoutBuilder(builder: (context, box) {
+              // Two tiles beside each other; all in one row where the screen is wide and
+              // low (a phone held sideways), so the four ways are on the first screen.
+              final size = MediaQuery.sizeOf(context);
+              final perRow = size.width > size.height && size.height < 600
+                  ? ways.length
+                  : 2;
+              const gap = 12.0;
+              final width = (box.maxWidth - 32 - gap * (perRow - 1)) / perRow;
+              final k = componentScaleOf(context);
+              final tile = (width * 0.86).clamp(96.0, 190.0 * k);
+              return ListView(
                 key: const ValueKey('createStoryWays'),
                 padding: const EdgeInsets.all(16),
                 children: [
-                  for (final way in createStoryWays)
-                    if (!way.needsStageSets || canPick)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: _WayCard(
-                          way: way,
-                          last: way.key == _last,
-                          onTap: (way.needsFigures && !_hasFigures) ||
-                                  (way.needsStageSets && !_hasStageSets)
-                              ? null
-                              : () => _choose(way),
-                        ),
+                  for (var i = 0; i < ways.length; i += perRow)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var j = i; j < i + perRow; j++) ...[
+                            if (j > i) const SizedBox(width: gap),
+                            Expanded(
+                              child: j >= ways.length
+                                  ? const SizedBox.shrink()
+                                  : _Way(
+                                      way: ways[j],
+                                      last: ways[j].key == _last,
+                                      tileHeight: tile,
+                                      onTap: (ways[j].needsFigures &&
+                                                  !_hasFigures) ||
+                                              (ways[j].needsStageSets &&
+                                                  !_hasStageSets)
+                                          ? null
+                                          : () => _choose(ways[j]),
+                                    ),
+                            ),
+                          ],
+                        ],
                       ),
+                    ),
                 ],
-              )),
-      ),
+              );
+            })),
     );
   }
 }
 
-class _WayCard extends StatelessWidget {
-  const _WayCard({required this.way, required this.last, required this.onTap});
+/// One way: its drawn tile (the icon over the title), under it "Last time", what the way
+/// does, and why it can't be chosen while it is disabled.
+class _Way extends StatelessWidget {
+  const _Way(
+      {required this.way,
+      required this.last,
+      required this.tileHeight,
+      required this.onTap});
 
   final CreateStoryWay way;
   final bool last;
+  final double tileHeight;
 
   /// Null: the way is disabled (it says why).
   final VoidCallback? onTap;
@@ -222,58 +259,43 @@ class _WayCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final enabled = onTap != null;
-    return Card(
-      key: ValueKey(way.key),
-      clipBehavior: Clip.antiAlias,
-      color: last && enabled ? colors.primaryContainer : null,
-      child: InkWell(
-        autofocus: last && enabled,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 96),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              Icon(way.icon,
-                  size: 48,
-                  color: enabled ? colors.primary : theme.disabledColor),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (last)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Chip(
-                          key: ValueKey('${way.key}-last'),
-                          label: Text(l10n.createStoryLastTime),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      ),
-                    Text(way.title(l10n),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                            color: enabled ? null : theme.disabledColor)),
-                    const SizedBox(height: 4),
-                    Text(way.line(l10n),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                            color: enabled ? null : theme.disabledColor)),
-                    if (!enabled) ...[
-                      const SizedBox(height: 4),
-                      Text(way.disabledLine(l10n),
-                          key: ValueKey('${way.key}-disabled'),
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: colors.error)),
-                    ],
-                  ],
-                ),
-              ),
-              if (enabled) const Icon(Icons.chevron_right, size: 32),
-            ]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Opacity(
+          opacity: enabled ? 1 : 0.45,
+          child: SizedBox(
+            height: tileHeight,
+            child: DrawnTile(
+              key: ValueKey(way.key),
+              label: way.title(l10n),
+              icon: way.icon,
+              selected: last && enabled ? true : null,
+              autofocus: last && enabled,
+              onTap: onTap,
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: 6),
+        if (last)
+          Text(l10n.createStoryLastTime,
+              key: ValueKey('${way.key}-last'),
+              textAlign: TextAlign.center,
+              style:
+                  theme.textTheme.labelLarge?.copyWith(color: colors.primary)),
+        Text(way.line(l10n),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: enabled ? null : theme.disabledColor)),
+        if (!enabled) ...[
+          const SizedBox(height: 4),
+          Text(way.disabledLine(l10n),
+              key: ValueKey('${way.key}-disabled'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: colors.error)),
+        ],
+      ],
     );
   }
 }

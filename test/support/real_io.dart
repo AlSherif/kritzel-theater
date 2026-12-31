@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show Redrawing;
 import 'package:material_ui/material_ui.dart';
 
 /// Waits in widget tests for work that runs outside the test's fake clock: real I/O such as a
@@ -16,10 +17,15 @@ import 'package:material_ui/material_ui.dart';
 /// The longest (real time) a helper waits before it fails.
 const realIoTimeout = Duration(seconds: 30);
 
-/// The screens' sign of being busy: an indeterminate progress indicator on stage.
-final Finder spinners = find.byWidgetPredicate(
-    (w) => w is ProgressIndicator && w.value == null,
-    description: 'indeterminate progress indicator');
+/// The screens' sign of being busy: an indeterminate progress indicator on stage, or the
+/// look's own sign of a wait ([Redrawing]: a `WaitingMark`, a busy button).
+final Finder spinners = find.byWidgetPredicate(isBusyMark,
+    description: 'indeterminate progress indicator or waiting mark');
+
+/// Whether [w] says its screen is busy: a spinner, or what the look draws again while it
+/// waits (a `WaitingMark`, a busy button).
+bool isBusyMark(Widget w) =>
+    (w is ProgressIndicator && w.value == null) || w is Redrawing;
 
 /// Lets real I/O run for a moment, then pumps one [frame] of fake time.
 Future<void> _round(WidgetTester tester, Duration frame) async {

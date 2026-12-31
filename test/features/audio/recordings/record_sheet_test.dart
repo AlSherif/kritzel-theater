@@ -4,9 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
+import 'package:kritzel_theater/features/audio/recordings/presentation/record_sheet.dart'
+    show RecordLevel;
 import 'package:material_ui/material_ui.dart';
 
 import 'recording_fakes.dart';
+import '../../../support/finding.dart';
+import '../../../support/look_app.dart';
 
 const sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -38,9 +42,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
-      overrides:
-          recordingOverrides(library, recorder: recorder, playback: playback),
-      child: MaterialApp(
+      overrides: [
+        ...lookOverrides(),
+        ...recordingOverrides(library, recorder: recorder, playback: playback),
+      ],
+      child: withLook(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
@@ -60,7 +66,7 @@ void main() {
             ),
           ),
         ),
-      ),
+      )),
     ));
     await tester.tap(key('open'));
     await tester.pumpAndSettle();
@@ -89,7 +95,7 @@ void main() {
           (tester) async {
         await open(tester, size: size);
         expect(key('recordLineText'), findsOneWidget);
-        expect(find.text('Fox'), findsOneWidget);
+        expect(saying('Fox'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await recordFor(tester, const Duration(milliseconds: 600));
         expect(key('recordListen'), findsOneWidget);
@@ -141,6 +147,25 @@ void main() {
     await tap(tester, 'recordListen');
     expect(playback.played, hasLength(1));
     expect(focus.holder, isNull, reason: 'released when the clip ended');
+  });
+
+  testWidgets('the drawn level is as long as the microphone is loud',
+      (tester) async {
+    Future<double> barAt(double level) async {
+      await tester.pumpWidget(lookScoped(MaterialApp(
+          home: Scaffold(
+              body: Center(
+                  child: SizedBox(
+                      width: 300, child: RecordLevel(level: level)))))));
+      await tester.pump();
+      return tester.getSize(key('recordLevelBar')).width;
+    }
+
+    expect(await barAt(0), 0);
+    expect(await barAt(0.5), 150);
+    expect(await barAt(1), 300);
+    expect(await barAt(double.nan), 0);
+    expect(await barAt(7), 300);
   });
 
   testWidgets('record again replaces the take; closing discards it',

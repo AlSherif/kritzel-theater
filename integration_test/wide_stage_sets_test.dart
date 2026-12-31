@@ -28,6 +28,7 @@ import 'package:kritzel_theater/features/theater/stage/presentation/theater_game
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/busy.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/synthetic_photo.dart';
 import 'fixtures/test_photos.dart';
@@ -57,8 +58,7 @@ void main() {
     for (var i = 0; i < 600; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      if (i >= 3 &&
-          !shows(find.byType(CircularProgressIndicator, skipOffstage: false))) {
+      if (i >= 3 && !shows(busyMarks())) {
         break;
       }
     }

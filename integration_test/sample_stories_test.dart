@@ -26,6 +26,7 @@ import 'package:kritzel_theater/features/theater/stage/presentation/theater_game
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/busy.dart';
 import 'support/quiet_hints.dart';
 import 'support/stage_orientation.dart';
 import 'support/start_app.dart';
@@ -55,9 +56,7 @@ void main() {
     while (clock.elapsed < const Duration(seconds: 30)) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
-          ? 0
-          : calm + 1;
+      calm = shows(busyMarks()) ? 0 : calm + 1;
       if (calm >= 3) break;
     }
     await tester.pumpAndSettle();

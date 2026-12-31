@@ -13,6 +13,7 @@ import 'parts.dart';
 import 'shapes/tab_box.dart';
 import 'specs.dart';
 import 'visit_pace.dart';
+import 'waiting_mark.dart';
 import 'written_text.dart';
 
 /// The theme's ground behind a screen (design system section 3): the preset's ground colour
@@ -145,6 +146,7 @@ class PaperScreen extends StatelessWidget {
     this.actions = const [],
     this.roomyActions = const [],
     this.note,
+    this.resizesForKeyboard = true,
   });
 
   final String title, screenId;
@@ -154,6 +156,10 @@ class PaperScreen extends StatelessWidget {
   final String? note;
   final Widget body;
 
+  /// False for a screen without a text field of its own (its sheets handle the keyboard
+  /// themselves): a keyboard still closing must not squeeze its body.
+  final bool resizesForKeyboard;
+
   /// From this width on the roomy actions stand beside the heading.
   static const roomyFrom = 600.0;
 
@@ -161,6 +167,7 @@ class PaperScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final k = componentScaleOf(context);
     return Scaffold(
+      resizeToAvoidBottomInset: resizesForKeyboard,
       body: PaperGround(
         child: SafeArea(
           child: LayoutBuilder(builder: (context, box) {
@@ -262,6 +269,7 @@ class KritzelButton extends StatelessWidget {
     this.icon,
     required this.onPressed,
     this.rank = ActionRank.primary,
+    this.busy = false,
   });
 
   final String label;
@@ -269,14 +277,22 @@ class KritzelButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final ActionRank rank;
 
+  /// What the action started is still at work: it shows the look's waiting icon, drawn again
+  /// slowly ([Redrawing]), and can't be taken.
+  final bool busy;
+
   @override
   Widget build(BuildContext context) {
     final shapes = KritzelThemeScope.of(context).shapes;
-    final spec =
-        ActionSpec(label: label, icon: icon, onPressed: onPressed, rank: rank);
-    return rank == ActionRank.primary
+    final spec = ActionSpec(
+        label: label,
+        icon: busy ? KIcons.waiting : icon,
+        onPressed: busy ? null : onPressed,
+        rank: rank);
+    final action = rank == ActionRank.primary
         ? shapes.primaryAction(spec)
         : shapes.secondaryAction(spec);
+    return busy ? Redrawing(child: action) : action;
   }
 }
 
@@ -294,11 +310,16 @@ class IconAction extends StatelessWidget {
     this.target = 48,
     this.selected,
     this.colour,
+    this.busy = false,
   });
 
   final IconId icon;
   final String label;
   final VoidCallback? onPressed;
+
+  /// What the action started is still at work: the look's waiting icon, drawn again slowly;
+  /// it can't be taken.
+  final bool busy;
 
   /// The icon's size and the least side of its touch target, in points at scale 1.
   final double size, target;
@@ -310,16 +331,18 @@ class IconAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = math.min(componentScaleOf(context), 1.4);
+    final drawn =
+        DrawnIcon(busy ? KIcons.waiting : icon, size: size * k, colour: colour);
     return Tooltip(
       message: label,
       excludeFromSemantics: true,
       child: Pressable(
         label: label,
-        onPressed: onPressed,
+        onPressed: busy ? null : onPressed,
         selected: selected,
         minWidth: target,
         minHeight: target,
-        child: DrawnIcon(icon, size: size * k, colour: colour),
+        child: busy ? Redrawing(child: drawn) : drawn,
       ),
     );
   }
@@ -346,10 +369,14 @@ class DrawnTile extends StatelessWidget {
     this.picture,
     this.onTap,
     this.selected,
+    this.autofocus = false,
   });
 
   final String label;
   final String? caption;
+
+  /// Whether the tile takes the keyboard's focus when it appears.
+  final bool autofocus;
 
   /// For a chooser: whether this tile is the chosen one; null where nothing is chosen.
   final bool? selected;
@@ -419,7 +446,11 @@ class DrawnTile extends StatelessWidget {
             child: ExcludeSemantics(child: shown));
       }
       return Pressable(
-          label: said, selected: selected, onPressed: onTap, child: shown);
+          autofocus: autofocus,
+          label: said,
+          selected: selected,
+          onPressed: onTap,
+          child: shown);
     });
   }
 }

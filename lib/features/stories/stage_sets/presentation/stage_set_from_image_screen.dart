@@ -6,10 +6,10 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/roomy_title.dart';
 import '../domain/stage_set_drafts.dart';
 import '../domain/stage_set_from_pictures_use_case.dart';
 import '../domain/stage_set_plates.dart';
@@ -182,7 +182,6 @@ class _StageSetFromImageScreenState
     final data = _data!;
     final takenOut = _takenOut;
     setState(() => _making = true);
-    final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
     PlateChoice? choice;
@@ -200,7 +199,7 @@ class _StageSetFromImageScreenState
     }
     if (choice == null) {
       setState(() => _making = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) showNote(context, l10n.actionFailed);
       return;
     }
     navigator.pop<PlateChoice>(choice);
@@ -211,123 +210,120 @@ class _StageSetFromImageScreenState
     final l10n = AppLocalizations.of(context);
     final data = _data;
     final progress = widget.progress;
-    final bar = roomyTitle(context, Text(l10n.stageSetFromImageTitle),
-        subtitle: progress == null
-            ? null
-            : Text(progress, key: const ValueKey('fromImageProgress')),
-        trailing: ScreenHint(
-            id: 'stageSetFromImage', text: l10n.hintStageSetFromImage));
-    return Scaffold(
-      appBar: AppBar(
-        title: bar.title,
-        bottom: bar.bottom,
-        actions: [
+    final size = MediaQuery.sizeOf(context);
+    return PaperScreen(
+      title: l10n.stageSetFromImageTitle,
+      screenId: 'stageSetFromImage',
+      pictures: true,
+      actions: [
+        ScreenHint(id: 'stageSetFromImage', text: l10n.hintStageSetFromImage),
+      ],
+      roomyActions: [
+        KritzelButton(
+          key: const ValueKey('fromImageNext'),
+          onPressed: _canGoOn ? _next : null,
+          busy: _making,
+          icon: KIcons.forward,
+          label: l10n.fromImageNext,
+        ),
+      ],
+      body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (progress != null)
           Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilledButton.icon(
-              key: const ValueKey('fromImageNext'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-              onPressed: _canGoOn ? _next : null,
-              icon: _making
-                  ? const SizedBox.square(
-                      key: ValueKey('fromImageMaking'),
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.arrow_forward),
-              label: Text(l10n.fromImageNext),
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(progress,
+                key: const ValueKey('fromImageProgress'),
+                style: Theme.of(context).textTheme.titleMedium),
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: _missing || _failed
-            ? Center(
-                child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                    _missing ? l10n.fromImageMissing : l10n.actionFailed,
-                    key: const ValueKey('fromImageMissing'),
-                    textAlign: TextAlign.center),
-              ))
-            : data == null
-                ? const Center(child: CircularProgressIndicator())
-                : LayoutBuilder(builder: (context, constraints) {
-                    final chooser = Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: DrawingFigureChooser(
-                        drawing: data.drawing,
-                        figures: data.cutOuts,
-                        marked: _takenOut,
-                        onToggle: _toggle,
-                      ),
-                    );
-                    final sideBySide = constraints.maxWidth >= 840 ||
-                        constraints.maxWidth > constraints.maxHeight;
-                    if (sideBySide) {
-                      return Row(
+        Expanded(
+          child: _missing || _failed
+              ? Center(
+                  child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                      _missing ? l10n.fromImageMissing : l10n.actionFailed,
+                      key: const ValueKey('fromImageMissing'),
+                      textAlign: TextAlign.center),
+                ))
+              : data == null
+                  ? const Center(child: WaitingMark())
+                  : LayoutBuilder(builder: (context, constraints) {
+                      final chooser = Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: DrawingFigureChooser(
+                          drawing: data.drawing,
+                          figures: data.cutOuts,
+                          marked: _takenOut,
+                          onToggle: _toggle,
+                        ),
+                      );
+                      // By the screen's shape, not the room left: the keyboard or a
+                      // higher heading must not flip the layout.
+                      final sideBySide =
+                          size.width >= 840 || size.width > size.height;
+                      if (sideBySide) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(flex: 3, child: chooser),
+                            Expanded(
+                              flex: 2,
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.all(12),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    _previewBox(context),
+                                    const SizedBox(height: 12),
+                                    _controls(context, data),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+                      // With large text the preview and controls scroll in at most 55 % of
+                      // the height rather than overflow; the drawing keeps the rest.
+                      return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(flex: 3, child: chooser),
-                          Expanded(
-                            flex: 2,
+                          Expanded(child: chooser),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                                maxHeight: constraints.maxHeight * 0.55),
                             child: SingleChildScrollView(
-                              padding: const EdgeInsets.all(12),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  _previewBox(context),
-                                  const SizedBox(height: 12),
-                                  _controls(context, data),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12),
+                                    child: _previewBox(context, height: 160),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: _controls(context, data),
+                                  ),
                                 ],
                               ),
                             ),
                           ),
                         ],
                       );
-                    }
-                    // With large text the preview and controls scroll in at most 55 % of
-                    // the height rather than overflow; the drawing keeps the rest.
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: chooser),
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                              maxHeight: constraints.maxHeight * 0.55),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12),
-                                  child: _previewBox(context, height: 160),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: _controls(context, data),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }),
-      ),
+                    }),
+        ),
+      ]),
     );
   }
 
   /// The background as it will be: the drawing with the taken-out parts painted out.
   Widget _previewBox(BuildContext context, {double? height}) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
     final bytes = _preview;
-    final image = DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    // The family's picture on the neutral mat, untouched (as in the scan).
+    final image = DrawingMat(
       child: Stack(fit: StackFit.expand, children: [
         if (bytes != null)
           Padding(
@@ -340,16 +336,15 @@ class _StageSetFromImageScreenState
           ),
         if (_painting)
           const Center(
-              child: CircularProgressIndicator(
-                  key: ValueKey('fromImagePainting'))),
+              child: WaitingMark(
+                  key: ValueKey('fromImagePainting'), icon: KIcons.brush)),
       ]),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(l10n.fromImagePreview,
-            style: Theme.of(context).textTheme.titleSmall),
+        WrittenText(l10n.fromImagePreview, size: WrittenSize.small),
         const SizedBox(height: 4),
         height == null
             ? AspectRatio(aspectRatio: StageFrame.aspectRatio, child: image)
@@ -371,12 +366,12 @@ class _StageSetFromImageScreenState
         ),
         if (data.cutOuts.isEmpty) ...[
           const SizedBox(height: 8),
-          FilledButton.tonalIcon(
+          KritzelButton(
             key: const ValueKey('fromImageFindFigures'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+            rank: ActionRank.secondary,
             onPressed: _making ? null : _findFigures,
-            icon: const Icon(Icons.auto_fix_high),
-            label: Text(l10n.fromImageFindFigures),
+            icon: KIcons.refine,
+            label: l10n.fromImageFindFigures,
           ),
         ],
         if ((_aiFound ||
@@ -385,7 +380,7 @@ class _StageSetFromImageScreenState
             data.cutOuts.isNotEmpty) ...[
           const SizedBox(height: 8),
           Row(children: [
-            const Icon(Icons.auto_awesome),
+            const DrawnIcon(KIcons.ai, size: 24),
             const SizedBox(width: 8),
             Expanded(
                 child: Text(l10n.fromImageAiChose,
@@ -394,21 +389,21 @@ class _StageSetFromImageScreenState
         ],
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          OutlinedButton.icon(
+          KritzelButton(
             key: const ValueKey('fromImageTakeAll'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+            rank: ActionRank.secondary,
             onPressed: data.cutOuts.isEmpty || _takenOut.length == all.length
                 ? null
                 : () => _choose(all),
-            icon: const Icon(Icons.select_all),
-            label: Text(l10n.fromImageTakeAll),
+            icon: KIcons.selectAll,
+            label: l10n.fromImageTakeAll,
           ),
-          OutlinedButton.icon(
+          KritzelButton(
             key: const ValueKey('fromImageKeepAll'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+            rank: ActionRank.secondary,
             onPressed: _takenOut.isEmpty ? null : () => _choose(const {}),
-            icon: const Icon(Icons.deselect),
-            label: Text(l10n.fromImageKeepAll),
+            icon: KIcons.deselect,
+            label: l10n.fromImageKeepAll,
           ),
         ]),
       ],

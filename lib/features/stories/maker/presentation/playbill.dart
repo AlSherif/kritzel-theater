@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/scheduler.dart' show Ticker;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../playwright/playwright.dart' show WriteProgress;
 import 'playbill_controller.dart';
 import 'playbill_text.dart';
-import 'writing_widgets.dart' show writingButtonHeight;
+import 'writing_widgets.dart' show writingCoverOf;
 
 /// The playbill (plan playbill; owner, 2026-12-26: "write it slowly in the theme heading style,
 /// add some more text, like input or something else that fits, if it takes longer"): what the
@@ -150,7 +151,6 @@ class _PlaybillState extends State<Playbill>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final brief = widget.brief;
     final cards = [
@@ -165,15 +165,17 @@ class _PlaybillState extends State<Playbill>
     }
 
     if (widget.message case final message?) {
+      // The waiting mark, drawn again slowly, over the message as a written heading (no
+      // spinner).
       lines.add(ExcludeSemantics(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox.square(
-              dimension: 40, child: CircularProgressIndicator(strokeWidth: 4)),
+          const WaitingMark(size: 48),
           const SizedBox(height: 12),
-          Text(message,
+          WrittenText(message,
               key: const ValueKey('playbillMessage'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium),
+              size: WrittenSize.title,
+              maxLines: 3,
+              align: WritingAlign.centre),
         ]),
       ));
       complete.add(message);
@@ -276,7 +278,7 @@ class PlaybillCover extends StatelessWidget {
     return Positioned.fill(
       child: ColoredBox(
         key: const ValueKey('writingBusy'),
-        color: theme.colorScheme.surface.withValues(alpha: 0.92),
+        color: writingCoverOf(context),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Center(
@@ -295,13 +297,12 @@ class PlaybillCover extends StatelessWidget {
                   ),
                   if (onStop != null) ...[
                     const SizedBox(height: 16),
-                    OutlinedButton.icon(
+                    KritzelButton(
                       key: stopKey,
-                      style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, writingButtonHeight)),
+                      rank: ActionRank.secondary,
                       onPressed: onStop,
-                      icon: const Icon(Icons.close),
-                      label: Text(l10n.makerStopWaiting),
+                      icon: KIcons.close,
+                      label: l10n.makerStopWaiting,
                     ),
                     const SizedBox(height: 8),
                     Text(l10n.makerStopWaitingNote,

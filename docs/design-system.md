@@ -230,6 +230,7 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `OverlayMark`, `OverlayColours` | a mark or line drawn over a picture in one of the look's two overlay colours, over a light or dark under-stroke; no paper piece, no taps | the paper crop's handles, the review's split and AI marks and outlines, the figure chooser |
 | `PaperNote` | a screen's instruction as a paper note under the heading (`PaperScreen.note`) | the scan's steps |
 | `StickerPiece` | a piece of paper cut with scissors in a colour of the look | the "Cover the name" step (not built yet) |
+| `WaitingMark`, `Redrawing` | "something is being made": a drawn icon that is drawn again every 2.8 seconds (still with reduced motion); `KritzelButton` and `IconAction` show it in their icon's place while `busy`, and take no tap | every wait of the stories' screens and the editors, a running `StepRow`, the playbill |
 | `ItemPage` | one thing's page in three zones (what it is, what it belongs to, what you can do); zones under the picture when narrow, beside it when wide | the pages of a picture, figure, stage set, story and sound |
 | `RelationRow` | "Made from" or "Made into" as a row of the real things | item pages, the story review |
 | `StepRow` | one step of a chain: waiting, running, done, already there, partly, failed or open with its action | one tap, "Made together" |
@@ -284,8 +285,8 @@ Finding things in the three themes:
 |---|---|---|
 | Home and library | home with "Carry on", the library with its five tabs (Stories, Pictures, Figures, Stage sets, Sounds), their bar, marks, grids, cards and doors, the item pages, "Find parts" from a picture, "Made together"; the shared widgets in `lib/core/widgets` | 10 (built by 6, 7 and 9; **in the look since plan 10**) |
 | Scan | scan, paper crop, review, find parts, the AI's results, the consent and "Send to the AI" surfaces, their sheets and hints, "What next" | 11 (built by 7 and 8; **in the look since plan 11**) |
-| Stories | "Create a story", one tap, "Make a story", story review, translation, stage set editor, stage set from an image, the way sheet, "What the AI asked for", "Made together" | 12 (built by 8 and 9) |
-| Editor | the story editor, its record sheet and add-scene dialog | 12 |
+| Stories | "Create a story", one tap, "Make a story", story review, translation, stage set editor, stage set from an image, the way sheet, "What the AI asked for", "Made together" | 12 (built by 8 and 9; **in the look since plan 12**) |
+| Editor | the story editor, its record sheet and add-scene dialog | 12 (**in the look since plan 12**) |
 | Settings | the settings hub, the look, sound and speech, AI settings and the model picker, stage settings, the parent gate, licences | 13 |
 | Theater | the frame around the stage, its controls, captions in the preset's reading font, "Try on stage", the end of a show | 13 |
 
@@ -336,6 +337,22 @@ figure, or beside it with a lead line when the figure is smaller than the badge 
 review lift once like cut paper, for at most 600 ms each, together when there are more than six, not at all with
 reduced motion; no sound. "Not a figure" is always a labelled button, never an icon alone. Material stays for the
 review's menu, the text fields, switches and the parts' check boxes (step 6 above).
+
+**The stories' screens and the editors, as built** (plan
+[design-stories-editor](plans/m5-themes-design-12-design-stories-editor.md)): "Create a story" shows its ways as
+`DrawnTile`s with their sentence under each, in a row when held sideways. A wait is the `WaitingMark` over its
+message as a written title, never a spinner; the playbill's "Stop waiting" is a secondary button, always in view. A
+button whose work runs shows the mark in its icon's place (`busy`). "Make a story" and one tap keep Material for
+their fields, chips, switches and the language choice (step 6 above); the dictation and the record buttons are a
+`StickerPiece` with an `IconAction` on it, 72 and 88 points. The stage of the stage set editor and the preview of
+"stage set from an image" lie on the neutral `DrawingMat`, like every drawing; a figure's role is a
+`LookChoiceTile`; "Save" and the show's mark stand beside the heading where there is room. The way sheet (U12)
+starts with nothing chosen, shows the repeating piece three times side by side as soon as one is chosen, and its
+length as one frame per scene with a minus and a plus. The story editor's lines are cards that open the line's
+sheet; "Undo", "Redo" and "Save" stand beside the heading or under it; a phone held sideways puts the scenes, the
+view switch and "Play" in one row so the lines keep the height. The record sheet draws the microphone's level as a
+bar in the look's colour. Layouts are chosen by the screen's shape, never by the room the keyboard leaves. No new
+sound.
 
 **Captions and speech bubbles** (specified 2026-12-26, the owner's answers of the same day folded in; the rules, numbers and sources are in
 [plan 13](plans/m5-themes-design-13-design-settings-theater.md), "Captions and speech bubbles"):
@@ -402,7 +419,7 @@ From the [usability review](evaluations/usability-review.md) and the
 |---|---|---|
 | U7 (**built**) scan corners: the up-arrow badge overlaps the instruction and is cut off after "Turn"; the title falls back to "Scan picture" | the instruction sits in the heading area as a paper note, the corner handles are drawn marks with their own hit area inside the picture, one `ScreenHeading` per step | 11 |
 | U8 (**built**) the split badge looks like a button | indicators are drawn marks without a paper piece; only actions are strips, tabs or labels | 11 |
-| U12 the way sheet: no preview of the repeating strip, "Paper" preselected, "1 stage set long" unexplained | a drawn preview strip that repeats the tile, nothing preselected, the length shown as a picture | 12 |
+| U12 (**built**) the way sheet: no preview of the repeating strip, "Paper" preselected, "1 stage set long" unexplained | a drawn preview strip that repeats the tile, nothing preselected, the length shown as a picture | 12 |
 | U13 (**built**, the parent gate's part is plan 13's) phone landscape: sheets show two items, the library's header and tabs take 60 % of the height, "Library" below the fold on home, the parent gate's "Cancel" touches the hold circle; the "saved" note covers "Library" | `PaperSheet` in landscape is a side panel with the full height; `DrawnTabs` move to the side rail in phone landscape; home in landscape puts the title left and the three strips right; notes appear at the top edge | 10, 13 |
 | U31 (**built**) repeated main colour labels | colour swatches drawn in the medium, one per distinct colour, the name once | 10 |
 | U32 (**built**) leave dialogs stack their buttons oddly on a phone | `PaperDialog`: actions in one row when they fit, else all in one column, the safe choice last; "Save" is the primary action, "Discard" and "Cancel" secondary ones | 10 |

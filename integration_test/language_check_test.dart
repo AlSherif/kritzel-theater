@@ -26,6 +26,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/busy.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import 'support/own_ai_account.dart';
 import 'support/parent_gate.dart';
@@ -33,6 +34,7 @@ import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/pipeline_answers.dart';
 import 'support/typing.dart';
+import 'support/look_finders.dart';
 
 /// The language check on a real device (plan language-check, T3): a gateway that runs the real
 /// word check over what the real writer sends (a made-up listed word, "zonk"; nothing leaves the
@@ -53,9 +55,7 @@ void main() {
     while (clock.elapsed < const Duration(seconds: 30)) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
-          ? 0
-          : calm + 1;
+      calm = shows(busyMarks()) ? 0 : calm + 1;
       if (calm >= 3) break;
     }
     await tester.pumpAndSettle();
@@ -171,9 +171,9 @@ void main() {
     expect(gateway.sent, 0);
     expect(gateway.blocked, 1);
     await tapKey(tester, 'writingShowWhere');
-    expect(find.text('Figure “Zonk”'), findsOneWidget);
+    expect(shown('Figure “Zonk”'), findsOneWidget);
     await binding.takeScreenshot('language-check-where');
-    await tapFinder(tester, find.text('Rename the figure').first);
+    await tapFinder(tester, shown('Rename the figure').first);
 
     // The figure's own sheet: renamed there.
     await waitFor(tester, find.byKey(const ValueKey('figureSheet')));

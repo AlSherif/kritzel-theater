@@ -24,11 +24,13 @@ import 'package:kritzel_theater/features/theater/theater.dart'
     show TryOnStageScreen;
 import 'package:material_ui/material_ui.dart';
 
+import 'support/busy.dart';
 import 'fixtures/test_photos.dart';
 import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// A stage set from an image on a real device with the real OpenCV (ADR-0015): a made-up
 /// test photo `boy-in-the-kitchen.jpg` is scanned and its figures saved (the largest, the boy,
@@ -56,8 +58,7 @@ void main() {
     for (var i = 0; i < 600; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      if (i >= 3 &&
-          !shows(find.byType(CircularProgressIndicator, skipOffstage: false))) {
+      if (i >= 3 && !shows(busyMarks())) {
         break;
       }
     }
@@ -271,10 +272,10 @@ void main() {
         await takeScreenshot(tester, 'images-several-$lang');
         await tapKey(tester, 'imagesMakeStageSet');
         await waitFor(tester, find.byKey(const ValueKey('figureChooser')));
-        expect(find.text('Picture 1 of 2'), findsOneWidget);
+        expect(shown('Picture 1 of 2'), findsOneWidget);
         await tapFigure(tester, ben.id);
         await tapKey(tester, 'fromImageNext');
-        await waitFor(tester, find.text('Picture 2 of 2'),
+        await waitFor(tester, shown('Picture 2 of 2'),
             limit: const Duration(minutes: 2));
         await waitFor(tester, find.byKey(const ValueKey('figureChooser')));
         await tapKey(tester, 'fromImageNext');

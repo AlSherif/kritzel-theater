@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/library_story.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/look_finders.dart';
 
 /// The trip from the builder into the library and back (plan story-types-b-c) on a device,
 /// with a fake writer behind the real one (nothing leaves the device): home → "Create a story"
@@ -55,7 +56,7 @@ void main() {
     expect(
         find.byKey(ValueKey('makerFigure-${w.owl.id.value}')), findsOneWidget);
     expect(find.byKey(const ValueKey('makerStageSet-meadow')), findsOneWidget);
-    expect(find.text('The owl gives a party'), findsOneWidget);
+    expect(shown('The owl gives a party'), findsOneWidget);
     await w.tapKey(tester, 'makerWrite');
     await w.waitFor(tester, find.byKey(const ValueKey('storyReview')));
     await w.settle(tester);

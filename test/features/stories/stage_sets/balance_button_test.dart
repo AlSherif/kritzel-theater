@@ -18,6 +18,8 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/look_app.dart';
+import '../../../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -69,9 +71,7 @@ void main() {
     await h.tapKey(tester, 'openEditor');
   }
 
-  VoidCallback? onPressed(WidgetTester tester) => tester
-      .widget<OutlinedButton>(find.byKey(const ValueKey('stageSetBalance')))
-      .onPressed;
+  bool enabled(WidgetTester tester) => actionEnabled(tester, 'stageSetBalance');
 
   for (final (size, label) in librarySizes) {
     testWidgets('balances the open screen; Undo puts it back ($label)',
@@ -83,7 +83,7 @@ void main() {
         ('Ball', StageRole.movable, 1.0),
       ]);
       final before = screenOf(tester).figures;
-      expect(onPressed(tester), isNotNull);
+      expect(enabled(tester), isTrue);
       await h.tapKey(tester, 'stageSetBalance');
       expect(find.byKey(const ValueKey('stageSetBalanced')), findsOneWidget);
       final [mia, ball] = screenOf(tester).figures;
@@ -114,7 +114,7 @@ void main() {
       await h.fill(tester);
       await open(tester, size, [('Ball', StageRole.movable, 2.0)]);
       expect(find.byKey(const ValueKey('stageSetBalance')), findsOneWidget);
-      expect(onPressed(tester), isNull);
+      expect(enabled(tester), isFalse);
       expect(tester.takeException(), isNull);
     });
   }
@@ -142,7 +142,7 @@ void main() {
     final catalog = _SlowCatalog();
     final shown = ValueNotifier(screen(2.6, count: 2));
     final applied = <StageScreen>[];
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(lookScoped(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Scaffold(
         body: ValueListenableBuilder(
@@ -158,7 +158,7 @@ void main() {
           ),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.byKey(const ValueKey('stageSetBalance')));
     await tester.pump();
     // Another scene (one figure fewer) opens while the size classes are read.

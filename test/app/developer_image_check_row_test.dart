@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/look_app.dart';
 import '../support/parent_gate.dart';
+import '../support/finding.dart';
 
 final _png = Uint8List.fromList(const [
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, //
@@ -146,7 +147,7 @@ void main() {
       (tester) async {
     final (l10n, _) = await _start(tester);
     await _tap(tester, 'developerImageCheckExport');
-    expect(find.text(l10n.imageCheckWarningText), findsOneWidget);
+    expect(saying(l10n.imageCheckWarningText), findsOneWidget);
     await _tap(tester, 'imageCheckGrownUpLooks');
     await passParentGate(tester);
     expect(find.byKey(const ValueKey('imageCheckPicture-f0')), findsOneWidget);
@@ -161,7 +162,7 @@ void main() {
     await _tap(tester, 'developerImageCheckUpload');
     await _tap(tester, 'imageCheckGrownUpLooks');
     await passParentGate(tester);
-    expect(find.text(l10n.imageCheckUploadBlocked), findsOneWidget);
+    expect(saying(l10n.imageCheckUploadBlocked), findsOneWidget);
     expect(find.byKey(const ValueKey('imageCheckShareAnyway')), findsNothing);
     await _tap(tester, 'imageCheckClose');
   });

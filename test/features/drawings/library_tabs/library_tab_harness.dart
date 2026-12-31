@@ -343,7 +343,7 @@ class LibraryTabHarness {
   Future<void> settle(WidgetTester tester) => settleRealIo(tester,
       busy: find.byWidgetPredicate(
           (w) =>
-              (w is ProgressIndicator && w.value == null) ||
+              isBusyMark(w) ||
               w.key == const ValueKey('stageSetSaving') ||
               w.key == const ValueKey('fromImagePainting') ||
               w.key == const ValueKey('fromImageMaking'),

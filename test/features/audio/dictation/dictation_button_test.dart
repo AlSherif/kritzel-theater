@@ -6,11 +6,14 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/dictation/data/dictation_preferences.dart';
 import 'package:kritzel_theater/features/audio/dictation/dictation.dart';
 import 'package:kritzel_theater/features/audio/playback/playback.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show KIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dictation_fakes.dart';
 import '../../../support/parent_gate.dart';
+import '../../../support/finding.dart';
+import '../../../support/look_app.dart';
 
 const sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -40,10 +43,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...lookOverrides(),
         dictationProvider.overrideWithValue(dictation),
         dictationPreferencesProvider.overrideWithValue(DictationPreferences()),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -55,7 +59,7 @@ void main() {
                 afterSpeech: afterSpeech),
           ),
         ),
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
   }
@@ -99,19 +103,19 @@ void main() {
 
         await tapMic(tester);
         expect(dictation.listens, [('en-US', true)]);
-        expect(find.text('Listening…'), findsOneWidget);
-        expect(find.byIcon(Icons.stop), findsOneWidget);
+        expect(saying('Listening…'), findsOneWidget);
+        expect(drawnIcon(KIcons.stop), findsOneWidget);
 
         dictation.hear('A dragon');
         await tester.pumpAndSettle();
-        expect(find.text('A dragon'), findsOneWidget);
+        expect(saying('A dragon'), findsOneWidget);
         expect(partials, ['A dragon']);
 
         dictation.hear('A dragon who is afraid of the dark', isFinal: true);
         await dictation.end();
         await tester.pumpAndSettle();
         expect(texts, ['A dragon who is afraid of the dark']);
-        expect(find.byIcon(Icons.mic), findsOneWidget);
+        expect(drawnIcon(KIcons.mic), findsOneWidget);
         expect(key('dictationLiveText'), findsNothing);
         expect(tester.takeException(), isNull);
       });
@@ -240,10 +244,10 @@ void main() {
         .addError(const DictationFailure(DictationProblem.permissionDenied));
     await tester.pumpAndSettle();
     expect(
-        find.text(lookupAppLocalizations(const Locale('en'))
+        saying(lookupAppLocalizations(const Locale('en'))
             .dictationPermissionDenied),
         findsOneWidget);
-    expect(find.byIcon(Icons.mic), findsOneWidget);
+    expect(drawnIcon(KIcons.mic), findsOneWidget);
     expect(texts, isEmpty);
   });
 
@@ -253,10 +257,10 @@ void main() {
     await pump(tester, dictation, locale: const Locale('de'));
     await tapMic(tester);
     final l10n = lookupAppLocalizations(const Locale('de'));
-    expect(find.text(l10n.dictationExplainTitle), findsOneWidget);
+    expect(saying(l10n.dictationExplainTitle), findsOneWidget);
     await tester.tap(key('dictationAskGrownUp'));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.dictationGateAction), findsOneWidget);
+    expect(saying(l10n.dictationGateAction), findsOneWidget);
     await holdGate(tester);
     expect(dictation.listens, [('de-DE', false)]);
   });

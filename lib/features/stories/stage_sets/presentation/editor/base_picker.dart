@@ -2,6 +2,7 @@
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/l10n/app_localizations.dart';
@@ -59,12 +60,12 @@ class StageSetBasePicker extends StatelessWidget {
         if (changeable != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: OutlinedButton.icon(
+            child: KritzelButton(
               key: const ValueKey('stageSetChangeWhatStays'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+              rank: ActionRank.secondary,
               onPressed: busy ? null : () => onChangeWhatStays(changeable),
-              icon: const Icon(Icons.content_cut),
-              label: Text(l10n.stageSetChangeWhatStays),
+              icon: KIcons.figureCut,
+              label: l10n.stageSetChangeWhatStays,
             ),
           ),
         if (plates.isNotEmpty)

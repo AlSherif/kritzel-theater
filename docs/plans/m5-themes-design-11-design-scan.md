@@ -207,6 +207,14 @@ describes. Blocking questions: none.
   colours and badges inside the figures, with oval masks in place of the harness's blocks); no other picture
   changed. Looked at before the commit. Seen there: in the grown-ups' look both overlay colours are near-black
   (noted for the owner in `TASKS.md`).
+- Result (remote writes, 2026-12-30): pushed `feat/design-scan` at `915df75d`; pull request opened (number in the
+  hand-back); runs on that head: CI 52851576762, Platform 52851576681, Goldens 52851576689 (a comparison run on the
+  pull request), CLA 52851576701 (passed). Not merged by this session; the coordinator watches the runs. This notes
+  commit stays local until the next push or the close-out.
+- Phone 2/3 failed twice on infrastructure (an emulator dropout, then `lights_weather_test` could not take a screenshot
+  on a stalling emulator, "Could not copy the pixels"; not this plan's test, every other file passed); rerun green the
+  third time. Merged by the coordinator as PR #301, merge commit `40fcde4b`; branch deleted remotely and locally.
+- Done: PR #301 merged on 2026-12-31 (`40fcde4b`). Not to be resumed.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

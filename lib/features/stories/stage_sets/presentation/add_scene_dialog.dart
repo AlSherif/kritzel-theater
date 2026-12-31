@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -48,8 +49,8 @@ Future<NewScene?> showAddSceneDialog(
   required List<Figure> figures,
   required List<Drawing> drawings,
 }) =>
-    showDialog<NewScene>(
-      context: context,
+    showPaperDialog<NewScene>(
+      context,
       builder: (context) =>
           _AddSceneDialog(figures: figures, drawings: drawings),
     );
@@ -77,8 +78,8 @@ class _AddSceneDialogState extends State<_AddSceneDialog> {
     final tidier = ProviderScope.containerOf(context, listen: false)
         .read(plateTidierProvider);
     setState(() => _choosing = true);
-    final choice = await navigator.push<PlateChoice>(MaterialPageRoute(
-        builder: (_) => StageSetFromImageScreen(drawing: drawing.id)));
+    final choice = await navigator.push<PlateChoice>(
+        themedRoute((_) => StageSetFromImageScreen(drawing: drawing.id)));
     if (!mounted) {
       // Nobody takes the plate any more.
       if (choice != null && choice.plate.plate is ChosenRemoved) {
@@ -94,15 +95,14 @@ class _AddSceneDialogState extends State<_AddSceneDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
     final phone = MediaQuery.sizeOf(context).shortestSide < 600;
     final images = scannedDrawings(widget.drawings);
 
-    Widget sourceTile(String key, IconData icon, String label, VoidCallback on,
+    Widget sourceTile(String key, IconId icon, String label, VoidCallback on,
             {bool selected = false}) =>
         SizedBox(
           width: 150,
-          child: ChoiceTile(
+          child: LookChoiceTile(
             key: ValueKey(key),
             icon: icon,
             label: label,
@@ -115,7 +115,7 @@ class _AddSceneDialogState extends State<_AddSceneDialog> {
     final content = ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(l10n.stageSetAddScreenWhere, style: textTheme.titleMedium),
+        WrittenText(l10n.stageSetAddScreenWhere, size: WrittenSize.small),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final direction in StageSetLimits.wayDirections)
@@ -131,19 +131,19 @@ class _AddSceneDialogState extends State<_AddSceneDialog> {
             ),
         ]),
         const SizedBox(height: 16),
-        Text(l10n.addSceneBackground, style: textTheme.titleMedium),
+        WrittenText(l10n.addSceneBackground, size: WrittenSize.small),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           sourceTile(
               'addSceneSame',
-              Icons.content_copy,
+              KIcons.duplicate,
               l10n.addSceneSame,
               () =>
                   Navigator.of(context).pop<NewScene>(SameBackground(_toward))),
-          sourceTile('addSceneFigure', Icons.emoji_people, l10n.addSceneFigure,
+          sourceTile('addSceneFigure', KIcons.figures, l10n.addSceneFigure,
               () => setState(() => _source = _Source.figure),
               selected: _source == _Source.figure),
-          sourceTile('addSceneImage', Icons.photo_library, l10n.addSceneImage,
+          sourceTile('addSceneImage', KIcons.pictures, l10n.addSceneImage,
               () => setState(() => _source = _Source.image),
               selected: _source == _Source.image),
         ]),
@@ -167,9 +167,8 @@ class _AddSceneDialogState extends State<_AddSceneDialog> {
                   for (final drawing in images)
                     SizedBox.square(
                       dimension: 120,
-                      child: InkWell(
+                      child: PaperCard(
                         key: ValueKey('addSceneImage-${drawing.id.value}'),
-                        borderRadius: BorderRadius.circular(12),
                         onTap: _choosing ? null : () => _fromImage(drawing),
                         child: DrawingThumbnail(drawing: drawing),
                       ),
@@ -182,28 +181,34 @@ class _AddSceneDialogState extends State<_AddSceneDialog> {
       key: const ValueKey('addSceneDialog'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppBar(
-          automaticallyImplyLeading: false,
-          title: Text(l10n.stageSetAddScreen),
+        ScreenHeading(
+          l10n.stageSetAddScreen,
+          // a dialog: closed by its own mark, no back mark
+          leading: const SizedBox(width: 8),
           actions: [
-            IconButton(
+            IconAction(
               key: const ValueKey('addSceneClose'),
-              tooltip: l10n.cancel,
-              iconSize: 32,
+              icon: KIcons.close,
+              label: l10n.cancel,
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close),
             ),
           ],
         ),
         Flexible(child: content),
       ],
     );
-    if (phone) return Dialog.fullscreen(child: SafeArea(child: body));
+    if (phone) {
+      return Dialog.fullscreen(
+          backgroundColor: Colors.transparent,
+          child: PaperGround(child: SafeArea(child: body)));
+    }
     return Dialog(
-      clipBehavior: Clip.antiAlias,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
-        child: body,
+        child: KritzelThemeScope.of(context).shapes.surface(SurfaceKind.dialog,
+            Material(type: MaterialType.transparency, child: body)),
       ),
     );
   }

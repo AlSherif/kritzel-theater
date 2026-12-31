@@ -4,7 +4,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/app_localizations.dart';
 import '../../media/media.dart';
+import '../domain/icon_id.dart';
 import 'basics.dart';
 import 'kritzel_look.dart';
 import 'kritzel_theme_scope.dart';
@@ -35,8 +37,12 @@ Widget inLook(KritzelLook look, double scale, Widget child) => LookScope(
 /// dark panel with a neon line. A bottom sheet in phone portrait; in phone landscape and on
 /// tablets a side panel with the full height ([sheetIsSidePanel]). No motion with reduced
 /// motion.
+///
+/// With [closeKey] the sheet is a full one (a chooser, a form): it has a close mark with that
+/// key at its top, the keyboard pushes it up, and its content scrolls itself (a grid, a list
+/// in a `Flexible`), so it is not wrapped in a scroll view.
 Future<T?> showPaperSheet<T>(BuildContext context,
-    {required WidgetBuilder builder}) {
+    {required WidgetBuilder builder, String? closeKey}) {
   final look = KritzelThemeScope.of(context);
   final scale = componentScaleOf(context);
   final still = lookIsStill(context);
@@ -45,8 +51,33 @@ Future<T?> showPaperSheet<T>(BuildContext context,
       scale,
       Material(
           type: MaterialType.transparency,
-          child: look.shapes.surface(SurfaceKind.sheet,
-              SingleChildScrollView(child: Builder(builder: builder)))));
+          child: closeKey == null
+              ? look.shapes.surface(SurfaceKind.sheet,
+                  SingleChildScrollView(child: Builder(builder: builder)))
+              : Padding(
+                  padding: EdgeInsets.only(
+                      bottom: MediaQuery.viewInsetsOf(context).bottom),
+                  child: look.shapes.surface(
+                    SurfaceKind.sheet,
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          heightFactor: 1,
+                          child: IconAction(
+                            key: ValueKey(closeKey),
+                            icon: KIcons.close,
+                            label: AppLocalizations.of(context).sheetClose,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                        ),
+                        Flexible(child: Builder(builder: builder)),
+                      ],
+                    ),
+                  ),
+                )));
   if (sheetIsSidePanel(context)) {
     return showGeneralDialog<T>(
       context: context,
@@ -89,8 +120,12 @@ Future<T?> showPaperSheet<T>(BuildContext context,
     sheetAnimationStyle: still ? AnimationStyle.noAnimation : null,
     builder: (context) => ConstrainedBox(
       key: const ValueKey('paperBottomSheet'),
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
+      // A little of the screen stays in sight above the sheet; with the keyboard up the
+      // sheet may take all the room that is left.
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.viewInsetsOf(context).bottom > 0
+              ? double.infinity
+              : MediaQuery.sizeOf(context).height * 0.88),
       child: content(context),
     ),
   );

@@ -26,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../support/real_io.dart';
 import '../../../support/stage_sound.dart';
+import '../../../support/look_app.dart';
 
 /// A 1×1 transparent PNG.
 final _png = Uint8List.fromList(const [
@@ -138,17 +139,18 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
+        ...lookOverrides(),
         ...stageSoundOverrides(),
         drawingLibraryProvider.overrideWithValue(library),
         stageSetLibraryProvider.overrideWithValue(stageSets),
         actorRemoverProvider.overrideWithValue(remover),
         backdropRendererProvider.overrideWithValue(renderer),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: TryOnStageScreen(choice: choice),
-      ),
+      )),
     ));
     await settle(tester);
   }

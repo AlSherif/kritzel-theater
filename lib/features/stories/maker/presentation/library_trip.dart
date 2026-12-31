@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:kritzel_theater/features/drawings/drawings.dart' show FigureId;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -69,27 +70,22 @@ class LibraryTripBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    return Material(
+    return KeyedSubtree(
       key: const ValueKey('tripBar'),
-      color: colors.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-        child: Row(children: [
-          Expanded(
-            child: Text(l10n.tripLine,
-                style: TextStyle(color: colors.onSecondaryContainer)),
+      child: KritzelThemeScope.of(context).shapes.surface(
+            SurfaceKind.note,
+            Row(children: [
+              Expanded(child: Text(l10n.tripLine)),
+              const SizedBox(width: 8),
+              KritzelButton(
+                key: const ValueKey('tripBack'),
+                rank: ActionRank.secondary,
+                onPressed: () => Navigator.of(context).pop(),
+                icon: KIcons.back,
+                label: l10n.tripBack,
+              ),
+            ]),
           ),
-          const SizedBox(width: 8),
-          FilledButton.icon(
-            key: const ValueKey('tripBack'),
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.arrow_back),
-            label: Text(l10n.tripBack),
-          ),
-        ]),
-      ),
     );
   }
 }

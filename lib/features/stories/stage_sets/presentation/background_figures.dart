@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -116,33 +117,13 @@ class FigureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: chosen,
-      button: true,
-      label: figure.name,
-      child: InkWell(
+    return SizedBox.square(
+      dimension: 96,
+      child: DrawnTile(
+        label: figure.name ?? '',
+        picture: FigureSprite(figure: figure.id),
+        selected: chosen,
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 88,
-          height: 88,
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: chosen ? colors.primaryContainer : colors.surfaceContainer,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: chosen ? colors.primary : colors.outlineVariant,
-                width: chosen ? 3 : 1),
-          ),
-          child: Stack(children: [
-            Positioned.fill(child: FigureSprite(figure: figure.id)),
-            if (chosen)
-              Align(
-                  alignment: Alignment.topRight,
-                  child: Icon(Icons.check_circle, color: colors.primary)),
-          ]),
-        ),
       ),
     );
   }
