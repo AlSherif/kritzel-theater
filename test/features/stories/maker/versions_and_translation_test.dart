@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 /// Translates every text by adding " (en)"; or fails with [failure] once.
 final class _FakeTranslator implements StoryTranslator {
@@ -137,13 +138,13 @@ void main() {
       expect(
           find.descendant(
               of: versions,
-              matching: find.text(locale == 'en' ? 'Version 3' : 'Version 3')),
+              matching: saying(locale == 'en' ? 'Version 3' : 'Version 3')),
           findsOneWidget);
       expect(tester.getSize(versions).height, greaterThanOrEqualTo(48));
       expect(
           find.descendant(
               of: find.byKey(const ValueKey('storyLanguages-v3')),
-              matching: find.text('EN · DE')),
+              matching: saying('EN · DE')),
           findsOneWidget);
 
       await h.tapKey(tester, 'storyVersions-v3');
@@ -193,7 +194,7 @@ void main() {
           extra: extra());
       await h.tapKey(tester, 'storyMenu-v1');
       expect(
-          find.text(locale == 'en'
+          saying(locale == 'en'
               ? 'Translate into English'
               : 'Ins Englische übersetzen'),
           findsOneWidget);
@@ -216,14 +217,9 @@ void main() {
       expect(translation.isDraft, isTrue);
       expect(translation.title, 'Story v1 (en)');
       // The review offers the way back into German, and shows the translated cast.
-      expect(
-          find.descendant(
-              of: find.byKey(const ValueKey('reviewTranslate')),
-              matching: find.text(locale == 'en'
-                  ? 'Translate into German'
-                  : 'Ins Deutsche übersetzen')),
-          findsOneWidget);
-      expect(find.text('Igel (en)'), findsOneWidget);
+      expect(actionLabel(tester, 'reviewTranslate'),
+          locale == 'en' ? 'Translate into German' : 'Ins Deutsche übersetzen');
+      expect(saying('Igel (en)'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -237,7 +233,7 @@ void main() {
     await h.tapKey(tester, 'storyMenu-v1');
     await h.tapKey(tester, 'translateStory-v1');
     await h.tapKey(tester, 'translateStart');
-    expect(find.text('The translation didn\'t come out right. Try again?'),
+    expect(saying('The translation didn\'t come out right. Try again?'),
         findsOneWidget);
     expect((await tester.runAsync(h.stories.stories))!, hasLength(1));
     await h.tapKey(tester, 'writingRetry');

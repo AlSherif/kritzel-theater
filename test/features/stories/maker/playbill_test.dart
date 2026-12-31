@@ -13,11 +13,12 @@ import 'package:kritzel_theater/features/stories/maker/presentation/playbill_con
 import 'package:kritzel_theater/features/stories/maker/presentation/playbill_text.dart';
 import 'package:kritzel_theater/features/stories/playwright/playwright.dart';
 import 'package:kritzel_theater/features/themes/themes.dart'
-    show LookScope, PictureCacheScope, WrittenText;
+    show LookScope, PictureCacheScope, WaitingMark, WrittenText;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/look.dart';
 import '../../../support/media.dart';
+import '../../../support/finding.dart';
 
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -114,17 +115,27 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      locale: Locale(locale),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, app) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScale),
-            disableAnimations: disableAnimations),
-        child: app!,
+    // The playbill stands in the look (its wait is the look's mark, its action the look's).
+    final media = await loadTestMedia(tester);
+    final look = testLook('kids');
+    await tester.pumpWidget(PictureCacheScope(
+      resources: media,
+      child: LookScope(
+        look: look,
+        child: MaterialApp(
+          theme: look.material,
+          locale: Locale(locale),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, app) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(textScale),
+                disableAnimations: disableAnimations),
+            child: app!,
+          ),
+          home: host,
+        ),
       ),
-      home: host,
     ));
     await tester.pump();
   }
@@ -169,6 +180,12 @@ void main() {
   /// The text of the line at [finder] that can be read now (what is not yet written is there,
   /// but transparent).
   String readable(WidgetTester tester, Finder finder) {
+    // A heading is the look's written text: the theme draws it in at its own pace.
+    final written =
+        find.descendant(of: finder, matching: find.byType(WrittenText));
+    if (written.evaluate().isNotEmpty) {
+      return tester.widget<WrittenText>(written).text;
+    }
     final rich = tester.widget<RichText>(
         find.descendant(of: finder, matching: find.byType(RichText)));
     final out = StringBuffer();
@@ -206,8 +223,8 @@ void main() {
       final host = hostKey.currentState!;
 
       // 1. At once: the message, "Stop waiting" and the family's own material.
-      expect(find.text('Writing your story…'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(saying('Writing your story…'), findsOneWidget);
+      expect(find.byType(WaitingMark), findsOneWidget);
       expectStopInView(tester, size);
       expect(lineOf(tester, find.byKey(const ValueKey('playbillNames'))).text,
           'With Mia, the red knight and the dragon');
@@ -226,11 +243,14 @@ void main() {
       final title = lineOf(tester, line('title'));
       expect((title.text, title.style, title.writeOut),
           ('The lost ball', PlaybillStyle.heading, true));
-      expect(readable(tester, line('title')), isEmpty);
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(readable(tester, line('title')), 'The lo',
-          reason: '12 characters a second');
-      await tester.pump(const Duration(milliseconds: 600));
+      // The look writes it in with the pen (the theme's own pace, tested there).
+      expect(
+          tester
+              .widget<WrittenText>(find.descendant(
+                  of: line('title'), matching: find.byType(WrittenText)))
+              .showPenTip,
+          isTrue);
+      await tester.pump(const Duration(milliseconds: 1100));
       expect(readable(tester, line('title')), 'The lost ball');
 
       // 4. The first line under it, with its speaker.
@@ -304,7 +324,10 @@ void main() {
         final view = tester.getRect(find.byType(SingleChildScrollView));
         expect(tester.getRect(line('stage')).bottom,
             lessThanOrEqualTo(view.bottom + 0.5));
-        if (themed) expect(find.byType(WrittenText), findsOneWidget);
+        if (themed) {
+          // the message and the title are written
+          expect(find.byType(WrittenText), findsNWidgets(2));
+        }
       });
     }
 
@@ -312,7 +335,7 @@ void main() {
         (tester) async {
       await pump(
           tester, size, const _Host(changing: true, title: 'The lost ball'));
-      expect(find.text('Changing your story…'), findsOneWidget);
+      expect(saying('Changing your story…'), findsOneWidget);
       final title = lineOf(tester, line('title'));
       expect((title.text, title.style, title.writeOut),
           ('The lost ball', PlaybillStyle.heading, false));
@@ -326,7 +349,7 @@ void main() {
 
   testWidgets('a change of the staging only shows the message', (tester) async {
     await pump(tester, _sizes[0].$1, const _Host(changing: true));
-    expect(find.text('Changing your story…'), findsOneWidget);
+    expect(saying('Changing your story…'), findsOneWidget);
     await tester.pump(const Duration(seconds: 60));
     expect(find.byType(PlaybillLine), findsNothing);
   });
@@ -384,7 +407,7 @@ void main() {
       ..add(const ProgressPlayed('Wo ist mein Ball?'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 30));
-    expect(find.text('Deine Geschichte wird geschrieben …'), findsOneWidget);
+    expect(saying('Deine Geschichte wird geschrieben …'), findsOneWidget);
     expect(lineOf(tester, find.byKey(const ValueKey('playbillCards'))).text,
         'Lustig · Ein Märchen');
     expect(lineOf(tester, line('wish')).text,
@@ -393,7 +416,7 @@ void main() {
         'Wusstet ihr schon? Ein Fuchs hört eine Maus unter dem Schnee.');
     expect(
         lineOf(tester, line('stage')).text, 'Jetzt wird die Bühne aufgebaut …');
-    expect(find.text('Nicht mehr warten'), findsOneWidget);
+    expect(actionSaying('Nicht mehr warten'), findsOneWidget);
   });
 
   testWidgets('reduced motion: every text is whole at once and fades in',
@@ -407,7 +430,7 @@ void main() {
     // Nothing waits for writing: the line is there with the title.
     expect(readable(tester, line('title')), 'The lost ball');
     expect(readable(tester, line('firstLine')), 'Mia: Where is my ball?');
-    expect(opacityOf(tester, line('title')), lessThan(1));
+    expect(opacityOf(tester, line('firstLine')), lessThan(1));
     await tester.pump(PlaybillLine.fade);
     expect(opacityOf(tester, line('title')), 1);
     expect(opacityOf(tester, line('firstLine')), 1);
@@ -483,7 +506,7 @@ void main() {
     expect(stopped, 1);
     await pump(tester, _sizes[0].$1, const _Host(stop: false));
     expect(find.byKey(const ValueKey('writingStop')), findsNothing);
-    expect(find.text('Stop waiting'), findsNothing);
+    expect(saying('Stop waiting'), findsNothing);
   });
 
   testWidgets('a new wait on the same screen starts from the beginning',
@@ -541,7 +564,8 @@ void main() {
         (tester) async {
       await pumpThemed(tester, _sizes[0].$1,
           const _Host(changing: true, title: 'The lost ball'));
-      final written = tester.widget<WrittenText>(find.byType(WrittenText));
+      final written = tester.widget<WrittenText>(find.descendant(
+          of: line('title'), matching: find.byType(WrittenText)));
       expect((written.text, written.showPenTip), ('The lost ball', false));
     });
   });

@@ -2,6 +2,7 @@
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/l10n/app_localizations.dart';
@@ -137,12 +138,12 @@ final class StageSetDescribeRows {
         child: AiTagChips(tags: tags, onChanged: onTags),
       ),
       const SizedBox(height: 12),
-      OutlinedButton.icon(
+      KritzelButton(
         key: const ValueKey('stageSetDescribeAi'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        rank: ActionRank.secondary,
         onPressed: onDescribe,
-        icon: const Icon(Icons.auto_awesome),
-        label: Text(l10n.stageSetDescribe),
+        icon: KIcons.ai,
+        label: l10n.stageSetDescribe,
       ),
       if (saveFirst)
         Padding(

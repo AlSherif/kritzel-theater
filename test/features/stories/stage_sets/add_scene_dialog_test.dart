@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -81,7 +82,7 @@ void main() {
       await tapIn(tester, 'addSceneImage');
       await tapIn(tester, 'addSceneImage-${h.room.id.value}');
       expect(find.byType(StageSetFromImageScreen), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
       expect(find.byKey(const ValueKey('addSceneDialog')), findsOneWidget);
       await tapIn(tester, 'addSceneImage-${h.room.id.value}');
@@ -128,7 +129,7 @@ void main() {
     await h.tapKey(tester, 'chooserFigure-${h.figures['Mia']!.id.value}');
     await h.tapKey(tester, 'fromImageNext');
     expect(await platesOf(tester, h.room.id), hasLength(1));
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(backMark());
     await h.settle(tester);
     await h.tapKey(tester, 'stageSetLeaveDiscard');
     for (var i = 0; i < 10; i++) {
@@ -160,7 +161,7 @@ void main() {
       'Eine Figur',
       'Aus einem Bild',
     ]) {
-      expect(find.text(text), findsWidgets);
+      expect(saying(text), findsWidgets);
     }
     expect(tester.getSize(find.byKey(const ValueKey('addSceneDialog'))).width,
         greaterThan(380));

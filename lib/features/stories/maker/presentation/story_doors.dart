@@ -8,7 +8,6 @@ import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/full_sheet.dart';
 import '../../library/library.dart';
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
@@ -85,7 +84,7 @@ Future<StageSetId?> _stageSetOf(BuildContext context, DrawingId picture) async {
   if (!context.mounted) return null;
   if (made.isNotEmpty) {
     final l10n = AppLocalizations.of(context);
-    final choice = await showFullSheet<String>(
+    final choice = await showPaperSheet<String>(
       context,
       closeKey: 'makerPictureClose',
       builder: (context) => SingleChildScrollView(
@@ -95,9 +94,9 @@ Future<StageSetId?> _stageSetOf(BuildContext context, DrawingId picture) async {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text(l10n.makerPictureStageSets,
+              child: WrittenText(l10n.makerPictureStageSets,
                   key: const ValueKey('makerPictureStageSets'),
-                  style: Theme.of(context).textTheme.titleLarge),
+                  size: WrittenSize.title),
             ),
             for (final set in made)
               ListTile(

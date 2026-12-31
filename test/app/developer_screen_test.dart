@@ -14,6 +14,8 @@ import 'package:kritzel_theater/app/developer/test_pack_install.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/finding.dart';
+
 void main() {
   final folders = [
     Directory('/sdcard/Android/data/app/files/test_pack'),
@@ -55,9 +57,8 @@ void main() {
         ));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey(developerMarker)), findsOneWidget);
-        expect(find.text(l10n.developerTestPackHow), findsOneWidget);
-        expect(
-            find.text(folders.map((f) => f.path).join('\n')), findsOneWidget);
+        expect(saying(l10n.developerTestPackHow), findsOneWidget);
+        expect(saying(folders.map((f) => f.path).join('\n')), findsOneWidget);
         final button = find.byKey(const ValueKey('developerLoadTestStories'));
         expect(tester.getSize(button).height, greaterThanOrEqualTo(56));
 
@@ -108,7 +109,7 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.developerDemoPackHow), findsOneWidget);
+      expect(saying(l10n.developerDemoPackHow), findsOneWidget);
       final button = find.byKey(const ValueKey('developerLoadDemoPack'));
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
@@ -146,7 +147,7 @@ void main() {
         home: Scaffold(body: DeveloperEntry()),
       ),
     ));
-    expect(find.text(l10n.settingsDeveloper), findsOneWidget);
+    expect(saying(l10n.settingsDeveloper), findsOneWidget);
     expect(l10n.developerTestPackLoaded(1, 0, 0),
         startsWith('1 Test-Geschichte geladen'));
     expect(l10n.developerDemoPackLoaded(6, 18, 0),

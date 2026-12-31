@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -48,8 +49,7 @@ Future<void> translateStoryFrom(BuildContext context, StoryId id) async {
   }
   if (!context.mounted) return;
   if (story == null) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+    showNote(context, AppLocalizations.of(context).actionFailed);
     return;
   }
   await openTranslateStory(context, story);
@@ -57,8 +57,8 @@ Future<void> translateStoryFrom(BuildContext context, StoryId id) async {
 
 /// Opens the translate screen for [story].
 Future<void> openTranslateStory(BuildContext context, Story story) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => TranslateStoryScreen(story: story)));
+    Navigator.of(context)
+        .push(themedRoute<void>((_) => TranslateStoryScreen(story: story)));
 
 class _TranslateStoryScreenState extends ConsumerState<TranslateStoryScreen> {
   late final TranslateStory _translate = ref.read(translateStoryProvider);
@@ -157,73 +157,66 @@ class _TranslateStoryScreenState extends ConsumerState<TranslateStoryScreen> {
         target == 'de' ? l10n.storyLanguageGerman : l10n.storyLanguageEnglish;
     final title = story.title.isEmpty ? l10n.storyUnnamed : story.title;
     final problem = _problem;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.translateTitle),
-        actions: [ScreenHint(id: 'translate', text: l10n.hintTranslate)],
-      ),
-      body: SafeArea(
-        child: Stack(children: [
-          ListView(
-            key: const ValueKey('translateStory'),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            children: [
-              writingColumn(Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(title,
-                      key: const ValueKey('translateStoryTitle'),
-                      style: theme.textTheme.headlineSmall),
-                  const SizedBox(height: 12),
-                  Text(l10n.translateExplain(language, title),
-                      key: const ValueKey('translateExplain'),
-                      style: theme.textTheme.bodyLarge),
-                  const SizedBox(height: 16),
-                  if (_notStored == null) ...[
-                    storySendNotice(
-                        _estimate, (story.id.value, story.updatedAt)),
-                    const SizedBox(height: 8),
-                  ],
-                  FilledButton.icon(
-                    key: const ValueKey('translateStart'),
-                    style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 64),
-                        textStyle: theme.textTheme.titleLarge),
-                    onPressed: _busy ? null : _start,
-                    icon: const Icon(Icons.translate, size: 32),
-                    label: Text(translateLabel(l10n, story.language)),
-                  ),
-                  if (problem != null) ...[
-                    const SizedBox(height: 12),
-                    WritingProblemCard(
-                      problem: problem,
-                      onRetry: _start,
-                      retryNotSaved: true,
-                      onShowWhere: problem is MakerUnsuitableRequest
-                          ? () => _showWhere(problem)
-                          : null,
-                      onShowAnyway: switch (problem) {
-                        MakerUnsuitableAnswer(:final texts?) => () =>
-                            _showAnyway(texts),
-                        _ => null,
-                      },
-                      message: switch (problem) {
-                        MakerInvalid() => l10n.translateInvalid,
-                        MakerTooMuch() => l10n.translateTooLong,
-                        _ => null,
-                      },
-                    ),
-                  ],
+    return PaperScreen(
+      title: l10n.translateTitle,
+      screenId: 'translateStory',
+      actions: [ScreenHint(id: 'translate', text: l10n.hintTranslate)],
+      body: Stack(children: [
+        ListView(
+          key: const ValueKey('translateStory'),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          children: [
+            writingColumn(Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(title,
+                    key: const ValueKey('translateStoryTitle'),
+                    style: theme.textTheme.headlineSmall),
+                const SizedBox(height: 12),
+                Text(l10n.translateExplain(language, title),
+                    key: const ValueKey('translateExplain'),
+                    style: theme.textTheme.bodyLarge),
+                const SizedBox(height: 16),
+                if (_notStored == null) ...[
+                  storySendNotice(_estimate, (story.id.value, story.updatedAt)),
+                  const SizedBox(height: 8),
                 ],
-              )),
-            ],
-          ),
-          if (_busy)
-            WritingBusy(
-                message: l10n.translating,
-                onStop: () => Navigator.of(context).maybePop()),
-        ]),
-      ),
+                KritzelButton(
+                  key: const ValueKey('translateStart'),
+                  onPressed: _busy ? null : _start,
+                  icon: KIcons.translate,
+                  label: translateLabel(l10n, story.language),
+                ),
+                if (problem != null) ...[
+                  const SizedBox(height: 12),
+                  WritingProblemCard(
+                    problem: problem,
+                    onRetry: _start,
+                    retryNotSaved: true,
+                    onShowWhere: problem is MakerUnsuitableRequest
+                        ? () => _showWhere(problem)
+                        : null,
+                    onShowAnyway: switch (problem) {
+                      MakerUnsuitableAnswer(:final texts?) => () =>
+                          _showAnyway(texts),
+                      _ => null,
+                    },
+                    message: switch (problem) {
+                      MakerInvalid() => l10n.translateInvalid,
+                      MakerTooMuch() => l10n.translateTooLong,
+                      _ => null,
+                    },
+                  ),
+                ],
+              ],
+            )),
+          ],
+        ),
+        if (_busy)
+          WritingBusy(
+              message: l10n.translating,
+              onStop: () => Navigator.of(context).maybePop()),
+      ]),
     );
   }
 }

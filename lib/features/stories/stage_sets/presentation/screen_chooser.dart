@@ -5,10 +5,10 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceQuery, applyQuery;
 import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/full_sheet.dart';
 import '../domain/screen_refs.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_fields.dart';
@@ -23,7 +23,7 @@ import 'stage_sets_tab.dart' show stageSetFindLabels, stageSetListingsOf;
 /// story plays the screen as it is then) or paper; null if closed. [current] is marked.
 Future<Backdrop?> showScreenChooser(BuildContext context,
         {Backdrop? current}) =>
-    showFullSheet<Backdrop>(
+    showPaperSheet<Backdrop>(
       context,
       closeKey: 'screenChooserClose',
       builder: (_) => _ScreenChooser(current: current),
@@ -64,38 +64,19 @@ class _ScreenChooserState extends ConsumerState<_ScreenChooser> {
       required String label,
       required Backdrop backdrop,
       required Widget child}) {
-    final colors = Theme.of(context).colorScheme;
     final chosen = _isCurrent(backdrop);
-    return Semantics(
-      button: true,
-      selected: chosen,
-      label: label,
-      child: SizedBox(
-        width: 168,
-        child: Card(
-          key: ValueKey(key),
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-                color: chosen ? colors.primary : colors.outlineVariant,
-                width: chosen ? 4 : 1),
-          ),
-          child: InkWell(
-            onTap: () => Navigator.of(context).pop(backdrop),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              AspectRatio(
-                  aspectRatio: StageFrame.aspectRatio,
-                  child: IgnorePointer(child: child)),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center),
-              ),
-            ]),
-          ),
+    return SizedBox(
+      width: 168,
+      height: 150,
+      child: DrawnTile(
+        key: ValueKey(key),
+        label: label,
+        selected: chosen,
+        onTap: () => Navigator.of(context).pop(backdrop),
+        picture: Center(
+          child: AspectRatio(
+              aspectRatio: StageFrame.aspectRatio,
+              child: IgnorePointer(child: child)),
         ),
       ),
     );
@@ -153,7 +134,6 @@ class _ScreenChooserState extends ConsumerState<_ScreenChooser> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
     return FutureBuilder<_Data>(
       future: _data,
       builder: (context, snapshot) {
@@ -164,7 +144,7 @@ class _ScreenChooserState extends ConsumerState<_ScreenChooser> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.screenChooserTitle, style: textTheme.titleLarge),
+              WrittenText(l10n.screenChooserTitle, size: WrittenSize.title),
               const SizedBox(height: 12),
               _tile(context,
                   key: 'screenChoicePaper',
@@ -179,7 +159,7 @@ class _ScreenChooserState extends ConsumerState<_ScreenChooser> {
               else if (data == null)
                 const Padding(
                   padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
+                  child: Center(child: WaitingMark()),
                 )
               else
                 ..._sets(context, data),

@@ -9,6 +9,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 /// Wide stage sets (plan wide-stage-sets): the editor's path of screens and way sheet, the
 /// "N screens" badge and "Play through".
@@ -136,7 +137,7 @@ void main() {
       await h.tapKey(tester, 'wayTileFigure-$house');
       await h.tapKey(tester, 'wayScreensMore');
       await h.tapKey(tester, 'wayScreensMore');
-      expect(find.text('For 3 scenes'), findsOneWidget);
+      expect(saying('For 3 scenes'), findsOneWidget);
       await h.tapKey(tester, 'wayDone');
 
       await addScreen(tester, ScreenDirection.down);
@@ -209,7 +210,7 @@ void main() {
     }
     expect(screensShown(), 6);
     expect(find.byKey(const ValueKey('stageSetAddScreen')), findsNothing);
-    expect(find.text('Szene löschen'), findsOneWidget);
+    expect(actionSaying('Szene löschen'), findsOneWidget);
 
     await h.tapKey(tester, 'stageSetScreen-0');
     await h.tapKey(tester, 'stageSetDeleteScreen');
@@ -285,7 +286,7 @@ void main() {
           ])));
       await h.pump(tester, size, const StageSetsTab(),
           extra: storyStageOverrides(const TheaterStoryStage()));
-      expect(find.text('3 scenes'), findsOneWidget);
+      expect(saying('3 scenes'), findsOneWidget);
       await h.tapKey(tester, 'stageSet-wide');
       await h.tapKey(tester, 'stageSetPlayThrough');
       final script = await theaterScript(tester);

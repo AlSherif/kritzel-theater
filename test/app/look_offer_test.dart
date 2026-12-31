@@ -20,6 +20,7 @@ import '../support/look.dart';
 import '../support/look_app.dart';
 import '../support/media.dart';
 import '../support/parent_gate.dart';
+import '../support/finding.dart';
 
 class _Disconnected extends AiConnectionNotifier {
   @override
@@ -186,7 +187,7 @@ void main() {
     final gate = find.byType(ParentGateDialog);
     final kept = find.byKey(const ValueKey('lookFirstStartAudienceKept'));
     Finder inGate(String text) =>
-        find.descendant(of: gate, matching: find.text(text));
+        find.descendant(of: gate, matching: saying(text));
 
     testWidgets(
         'the kids\' look sets the kids\' stories: nothing to write on a new '
@@ -275,7 +276,7 @@ void main() {
         expect(await storedAudience(), isNull);
         expect(lookNow(tester).id, id);
         expect(kept, findsOneWidget);
-        expect(find.text(l10n.lookFirstStartAudienceKept), findsOneWidget);
+        expect(saying(l10n.lookFirstStartAudienceKept), findsOneWidget);
         expect(find.byKey(const ValueKey('homePlayStory')), findsOneWidget);
         // the question is answered all the same: the next start asks nothing
         expect(store.memory.firstStartDone, isTrue);
@@ -408,8 +409,8 @@ void main() {
       double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
       expect(top('settingsLanguage'), lessThan(top('settingsLook')));
       expect(top('settingsLook'), lessThan(top('settingsStage')));
-      expect(find.text(l10n.settingsLook), findsOneWidget);
-      expect(find.text(l10n.settingsLookHint), findsOneWidget);
+      expect(saying(l10n.settingsLook), findsOneWidget);
+      expect(saying(l10n.settingsLookHint), findsOneWidget);
       expect(tester.getSize(find.byKey(const ValueKey('settingsLook'))).height,
           greaterThanOrEqualTo(72));
     });
@@ -517,7 +518,7 @@ void main() {
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(offerLook, findsOneWidget);
       expect(find.bySemanticsLabel(l10n.lookOfferLookTitle), findsOneWidget);
-      expect(find.text(l10n.lookOfferLookBody('For big kids and teens')),
+      expect(saying(l10n.lookOfferLookBody('For big kids and teens')),
           findsOneWidget);
       expect(lookNow(tester), PresetId.kids);
       await tester.tap(yes);
@@ -537,7 +538,7 @@ void main() {
       final store = await pumpApp(tester);
       await openSettings(tester);
       await pickAudienceInSettings(tester, 'little');
-      expect(find.text(l10n.lookOfferLookBody('For the little ones')),
+      expect(saying(l10n.lookOfferLookBody('For the little ones')),
           findsOneWidget);
       await tester.tap(keep);
       await tester.pumpAndSettle();
@@ -552,8 +553,7 @@ void main() {
       expect(offerLook, findsNothing);
       // grown-ups: a new audience, offered
       await pickAudienceInSettings(tester, 'adult');
-      expect(
-          find.text(l10n.lookOfferLookBody('For grown-ups')), findsOneWidget);
+      expect(saying(l10n.lookOfferLookBody('For grown-ups')), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(offerLook, findsNothing);
@@ -572,8 +572,7 @@ void main() {
       await tapShown(tester, find.byKey(const ValueKey('aiAudience-adult')));
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(
-          find.text(l10n.lookOfferLookBody('For grown-ups')), findsOneWidget);
+      expect(saying(l10n.lookOfferLookBody('For grown-ups')), findsOneWidget);
       await tester.tap(keep);
       await tester.pumpAndSettle();
       expect(offerLook, findsNothing);
@@ -623,7 +622,7 @@ void main() {
       await openSettings(tester);
       await pickLookInSettings(tester, 'little');
       expect(find.bySemanticsLabel(de.lookOfferAudienceLittle), findsOneWidget);
-      expect(find.text(de.audienceLittleHint), findsOneWidget);
+      expect(saying(de.audienceLittleHint), findsOneWidget);
       for (final action in [yes, keep]) {
         await tester.ensureVisible(action);
         await tester.pumpAndSettle();

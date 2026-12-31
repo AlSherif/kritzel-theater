@@ -2,22 +2,22 @@
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/full_sheet.dart';
 import '../domain/stage_set.dart';
 import 'stage_set_canvas.dart';
 import 'editor/paper_preset.dart';
 
 /// The icon and label of a way's direction (all four, so M4 only widens
 /// [StageSetLimits.wayDirections]).
-(IconData, String) wayLook(ScreenDirection direction, AppLocalizations l10n) =>
+(IconId, String) wayLook(ScreenDirection direction, AppLocalizations l10n) =>
     switch (direction) {
-      ScreenDirection.left => (Icons.arrow_back, l10n.stageSetWayLeft),
-      ScreenDirection.right => (Icons.arrow_forward, l10n.stageSetWayRight),
-      ScreenDirection.up => (Icons.arrow_upward, l10n.stageSetWayUp),
-      ScreenDirection.down => (Icons.arrow_downward, l10n.stageSetWayDown),
+      ScreenDirection.left => (KIcons.back, l10n.stageSetWayLeft),
+      ScreenDirection.right => (KIcons.forward, l10n.stageSetWayRight),
+      ScreenDirection.up => (KIcons.up, l10n.stageSetWayUp),
+      ScreenDirection.down => (KIcons.down, l10n.stageSetWayDown),
     };
 
 /// The row of a stage set's screens in path order (ADR-0015): a thumbnail per screen (the
@@ -62,62 +62,57 @@ class StageSetPath extends StatelessWidget {
                 way: way,
                 onTap: () => onWay(i),
               ),
-            Semantics(
-              selected: i == current,
-              button: true,
+            Pressable(
+              key: ValueKey('stageSetScreen-$i'),
               label: l10n.stageSetScreenLabel(i + 1),
-              child: InkWell(
-                key: ValueKey('stageSetScreen-$i'),
-                onTap: () => onSelect(i),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  width: 128,
-                  height: 80,
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: i == current ? colors.primaryContainer : null,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                        color: i == current
-                            ? colors.primary
-                            : colors.outlineVariant,
-                        width: i == current ? 4 : 1),
-                  ),
-                  child: Stack(children: [
-                    Positioned.fill(
-                      child: Center(
-                        child: AspectRatio(
-                          aspectRatio: StageFrame.aspectRatio,
-                          child: IgnorePointer(
-                            child: StageSetCanvas(
-                                screen: screen, figures: figures),
-                          ),
+              selected: i == current,
+              onPressed: () => onSelect(i),
+              child: Container(
+                width: 128,
+                height: 80,
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: i == current ? colors.primaryContainer : null,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                      color:
+                          i == current ? colors.primary : colors.outlineVariant,
+                      width: i == current ? 4 : 1),
+                ),
+                child: Stack(children: [
+                  Positioned.fill(
+                    child: Center(
+                      child: AspectRatio(
+                        aspectRatio: StageFrame.aspectRatio,
+                        child: IgnorePointer(
+                          child:
+                              StageSetCanvas(screen: screen, figures: figures),
                         ),
                       ),
                     ),
-                    Positioned(
-                      left: 2,
-                      top: 2,
-                      child: CircleAvatar(
-                        radius: 12,
-                        backgroundColor: colors.surface,
-                        child: Text('${i + 1}',
-                            style: Theme.of(context).textTheme.labelLarge),
-                      ),
+                  ),
+                  Positioned(
+                    left: 2,
+                    top: 2,
+                    child: CircleAvatar(
+                      radius: 12,
+                      backgroundColor: colors.surface,
+                      child: Text('${i + 1}',
+                          style: Theme.of(context).textTheme.labelLarge),
                     ),
-                  ]),
-                ),
+                  ),
+                ]),
               ),
             ),
           ],
           const SizedBox(width: 8),
           if (onAdd case final add?)
-            OutlinedButton.icon(
+            KritzelButton(
               key: const ValueKey('stageSetAddScreen'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 72)),
+              rank: ActionRank.secondary,
               onPressed: add,
-              icon: const Icon(Icons.add_to_photos, size: 32),
-              label: Text(l10n.stageSetAddScreen),
+              icon: KIcons.addScene,
+              label: l10n.stageSetAddScreen,
             ),
         ]),
       ),
@@ -137,26 +132,25 @@ class _WayArrow extends StatelessWidget {
     final (icon, label) = wayLook(way.toward, l10n);
     return Tooltip(
       message: l10n.stageSetWay,
-      child: Semantics(
-        button: true,
+      excludeFromSemantics: true,
+      child: Pressable(
         label: '${l10n.stageSetWay}: $label',
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: 56,
-            height: 72,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 32),
-                if (way.loop.isNotEmpty)
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.repeat, size: 18),
-                    Text('${way.loopScreens}'),
-                  ]),
-              ],
-            ),
+        onPressed: onTap,
+        minWidth: 56,
+        minHeight: 72,
+        child: SizedBox(
+          width: 56,
+          height: 72,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              DrawnIcon(icon, size: 32),
+              if (way.loop.isNotEmpty)
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  const DrawnIcon(KIcons.loop, size: 18),
+                  Text('${way.loopScreens}'),
+                ]),
+            ],
           ),
         ),
       ),
@@ -182,7 +176,7 @@ class DirectionButton extends StatelessWidget {
     final (icon, label) = wayLook(direction, AppLocalizations.of(context));
     return SizedBox(
       width: 110,
-      child: ChoiceTile(
+      child: LookChoiceTile(
         icon: icon,
         label: label,
         selected: selected,
@@ -203,7 +197,7 @@ Future<void> showWaySheet(
   required List<Figure> figures,
   required void Function(ScreenWay way) onChanged,
 }) =>
-    showFullSheet<void>(
+    showPaperSheet<void>(
       context,
       closeKey: 'waySheetClose',
       builder: (context) =>
@@ -225,15 +219,21 @@ class _WaySheet extends StatefulWidget {
 class _WaySheetState extends State<_WaySheet> {
   late ScreenWay _way = widget.way;
 
+  /// The switch is on and no tile is chosen yet (usability U12: nothing is preselected; the
+  /// way gets its loop with the first tile the family takes).
+  var _choosing = false;
+
   void _change(ScreenWay way) {
-    setState(() => _way = way);
+    setState(() {
+      _way = way;
+      if (way.loop.isNotEmpty) _choosing = false;
+    });
     widget.onChanged(way);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
     final tile = _way.loop.firstOrNull;
     final candidates = [
       for (final f in widget.figures)
@@ -248,7 +248,7 @@ class _WaySheetState extends State<_WaySheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.stageSetWay, style: textTheme.titleLarge),
+            WrittenText(l10n.stageSetWay, size: WrittenSize.title),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final direction in StageSetLimits.wayDirections)
@@ -264,12 +264,19 @@ class _WaySheetState extends State<_WaySheet> {
               contentPadding: EdgeInsets.zero,
               minTileHeight: 56,
               title: Text(l10n.stageSetWayTile),
-              value: tile != null,
-              onChanged: (on) => _change(
-                  _way.withTile(on ? (tile ?? const PaperScreenBase()) : null)),
+              value: tile != null || _choosing,
+              onChanged: (on) {
+                if (on) {
+                  // Nothing is preselected: the choices show, the way stays as it is.
+                  setState(() => _choosing = tile == null);
+                } else {
+                  setState(() => _choosing = false);
+                  if (tile != null) _change(_way.withTile(null));
+                }
+              },
             ),
-            if (tile != null) ...[
-              Text(l10n.stageSetWayTileWhat, style: textTheme.titleMedium),
+            if (tile != null || _choosing) ...[
+              WrittenText(l10n.stageSetWayTileWhat, size: WrittenSize.small),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final preset in PaperPreset.values)
@@ -305,48 +312,50 @@ class _WaySheetState extends State<_WaySheet> {
                     ],
                   ),
                 ),
-              const SizedBox(height: 8),
-              Row(children: [
-                IconButton.outlined(
-                  key: const ValueKey('wayScreensLess'),
-                  iconSize: 32,
-                  constraints:
-                      const BoxConstraints(minWidth: 56, minHeight: 56),
-                  onPressed: _way.loopScreens > 1
-                      ? () => _change(
-                          _way.withTile(tile, screens: _way.loopScreens - 1))
-                      : null,
-                  icon: const Icon(Icons.remove),
-                ),
-                Expanded(
-                  child: Text(
-                    l10n.stageSetWayTileScreens(_way.loopScreens),
-                    key: const ValueKey('wayScreens'),
-                    textAlign: TextAlign.center,
-                    style: textTheme.titleMedium,
+              if (tile != null) ...[
+                const SizedBox(height: 12),
+                // What the stage shows on the way: the tile, again and again.
+                WayTilePreview(tile: tile, figures: widget.figures),
+                const SizedBox(height: 12),
+                Row(children: [
+                  IconAction(
+                    key: const ValueKey('wayScreensLess'),
+                    icon: KIcons.takeOut,
+                    label: l10n.stageSetWayShorter,
+                    size: 32,
+                    target: 56,
+                    onPressed: _way.loopScreens > 1
+                        ? () => _change(
+                            _way.withTile(tile, screens: _way.loopScreens - 1))
+                        : null,
                   ),
-                ),
-                IconButton.outlined(
-                  key: const ValueKey('wayScreensMore'),
-                  iconSize: 32,
-                  constraints:
-                      const BoxConstraints(minWidth: 56, minHeight: 56),
-                  onPressed: _way.loopScreens < StageSetLimits.maxLoopScreens
-                      ? () => _change(
-                          _way.withTile(tile, screens: _way.loopScreens + 1))
-                      : null,
-                  icon: const Icon(Icons.add),
-                ),
-              ]),
+                  Expanded(
+                    child: WayLength(
+                      screens: _way.loopScreens,
+                      label: l10n.stageSetWayTileScreens(_way.loopScreens),
+                    ),
+                  ),
+                  IconAction(
+                    key: const ValueKey('wayScreensMore'),
+                    icon: KIcons.add,
+                    label: l10n.stageSetWayLonger,
+                    size: 32,
+                    target: 56,
+                    onPressed: _way.loopScreens < StageSetLimits.maxLoopScreens
+                        ? () => _change(
+                            _way.withTile(tile, screens: _way.loopScreens + 1))
+                        : null,
+                  ),
+                ]),
+              ],
             ],
             const SizedBox(height: 12),
             Align(
               alignment: Alignment.centerRight,
-              child: FilledButton(
+              child: KritzelButton(
                 key: const ValueKey('wayDone'),
-                style: FilledButton.styleFrom(minimumSize: const Size(120, 56)),
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(MaterialLocalizations.of(context).okButtonLabel),
+                label: MaterialLocalizations.of(context).okButtonLabel,
               ),
             ),
           ],
@@ -369,28 +378,118 @@ class _TileChoice extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: chosen,
-      button: true,
-      label: figure.name,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 88,
-          height: 88,
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: chosen ? colors.primaryContainer : colors.surfaceContainer,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: chosen ? colors.primary : colors.outlineVariant,
-                width: chosen ? 3 : 1),
-          ),
-          child: FigureSprite(figure: figure.id),
+  Widget build(BuildContext context) => SizedBox.square(
+        dimension: 96,
+        child: DrawnTile(
+          label: figure.name ?? '',
+          picture: FigureSprite(figure: figure.id),
+          selected: chosen,
+          onTap: onTap,
         ),
+      );
+}
+
+/// The preview strip of a way's repeating [tile] (usability U12): the tile three times side
+/// by side, as the stage scrolls past it. A paper fill shows its colours, a figure its
+/// picture; the strip stays 16:9 per tile and unthemed inside, on the look's card.
+class WayTilePreview extends StatelessWidget {
+  const WayTilePreview({super.key, required this.tile, required this.figures});
+
+  final ScreenBase tile;
+  final List<Figure> figures;
+
+  /// How often the tile is shown.
+  static const repeats = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget one(int i) => switch (tile) {
+          PaperScreenBase(:final fill) => DecoratedBox(
+              key: ValueKey('wayPreviewTile-$i'),
+              decoration: BoxDecoration(
+                  gradient: switch (fill) {
+                    GradientFill(:final topArgb, :final bottomArgb) =>
+                      LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(topArgb), Color(bottomArgb)]),
+                    _ => null,
+                  },
+                  color: switch (fill) {
+                    SolidFill(:final argb) => Color(argb),
+                    _ => null,
+                  }),
+            ),
+          PlateScreenBase(:final plate) => KeyedSubtree(
+              key: ValueKey('wayPreviewTile-$i'),
+              child: FigureSprite(figure: FigureId(plate.id))),
+        };
+    return Semantics(
+      label: AppLocalizations.of(context).stageSetWayPreview,
+      container: true,
+      child: ExcludeSemantics(
+        child: KritzelThemeScope.of(context).shapes.surface(
+              SurfaceKind.card,
+              ConstrainedBox(
+                key: const ValueKey('wayPreview'),
+                constraints: const BoxConstraints(maxHeight: 96),
+                child: AspectRatio(
+                  aspectRatio: StageFrame.aspectRatio * repeats,
+                  child: ClipRect(
+                    child: Row(children: [
+                      for (var i = 0; i < repeats; i++)
+                        Expanded(child: SizedBox.expand(child: one(i))),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+      ),
+    );
+  }
+}
+
+/// How long a way's tile scrolls, as a picture (usability U12): one small stage frame per
+/// stage set's length, over the [label] ("For 1 scene").
+class WayLength extends StatelessWidget {
+  const WayLength({super.key, required this.screens, required this.label});
+
+  final int screens;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ink = KritzelThemeScope.of(context).preset.ink;
+    return Semantics(
+      label: label,
+      container: true,
+      child: ExcludeSemantics(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Wrap(
+            key: const ValueKey('wayLengthFrames'),
+            alignment: WrapAlignment.center,
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (var i = 0; i < screens; i++)
+                Container(
+                  key: ValueKey('wayLengthFrame-$i'),
+                  width: 32,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Color(ink), width: 2),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(label,
+              key: const ValueKey('wayScreens'),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium),
+        ]),
       ),
     );
   }

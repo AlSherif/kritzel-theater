@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -47,15 +48,16 @@ class _BalanceSizesButtonState extends State<BalanceSizesButton> {
 
   Future<void> _balance() async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final screen = widget.screen;
     setState(() => _busy = true);
     final List<PlacedFigure> balanced;
     try {
       balanced = await widget.balance(screen, widget.figures);
     } on Object {
-      if (mounted) setState(() => _busy = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) {
+        setState(() => _busy = false);
+        showNote(context, l10n.actionFailed);
+      }
       return;
     }
     if (!mounted) return;
@@ -65,34 +67,29 @@ class _BalanceSizesButtonState extends State<BalanceSizesButton> {
     final same = [
       for (final (i, f) in screen.figures.indexed) identical(f, balanced[i])
     ].every((same) => same);
-    messenger.hideCurrentSnackBar();
     if (same) {
-      messenger.showSnackBar(SnackBar(
-          key: const ValueKey('stageSetBalancedAlready'),
-          content: Text(l10n.stageSetBalancedAlready)));
+      showNote(context, l10n.stageSetBalancedAlready,
+          key: const ValueKey('stageSetBalancedAlready'));
       return;
     }
     final undo = widget.onBalanced(screen, balanced);
     if (undo == null) return;
-    messenger.showSnackBar(SnackBar(
-      key: const ValueKey('stageSetBalanced'),
-      content: Text(l10n.stageSetBalanced),
-      action: SnackBarAction(
-          key: const ValueKey('stageSetBalanceUndo'),
-          label: l10n.editorUndo,
-          onPressed: undo),
-    ));
+    showNote(context, l10n.stageSetBalanced,
+        key: const ValueKey('stageSetBalanced'),
+        action: ActionSpec(
+            key: const ValueKey('stageSetBalanceUndo'),
+            label: l10n.editorUndo,
+            rank: ActionRank.secondary,
+            onPressed: undo));
   }
 
   @override
-  Widget build(BuildContext context) => OutlinedButton.icon(
+  Widget build(BuildContext context) => KritzelButton(
         key: const ValueKey('stageSetBalance'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        rank: ActionRank.secondary,
         onPressed: _busy || !_hasActor ? null : _balance,
-        icon: _busy
-            ? const SizedBox.square(
-                dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.balance),
-        label: Text(AppLocalizations.of(context).stageSetBalance),
+        busy: _busy,
+        icon: KIcons.tune,
+        label: AppLocalizations.of(context).stageSetBalance,
       );
 }

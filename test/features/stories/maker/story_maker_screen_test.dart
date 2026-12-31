@@ -31,6 +31,7 @@ import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
 import '../playwright/fake_playwright.dart';
 import '../writing/look_vocabulary_fixture.dart';
 import '../playwright/craft_deck_fixture.dart';
+import '../../../support/finding.dart';
 
 /// Records what it was asked to play.
 final class _Stage implements StoryStage {
@@ -157,7 +158,7 @@ void main() {
       expect(find.byKey(const ValueKey('hint-maker')), findsOneWidget);
       expect(
           find.byKey(const ValueKey('makerStageSet-garden')), findsOneWidget);
-      expect(find.text('Garden'), findsOneWidget);
+      expect(saying('Garden'), findsOneWidget);
       expect(find.byKey(ValueKey('makerFigure-${h.figures['Ball']!.id.value}')),
           findsOneWidget);
       // Without a prompt the story ideas show.
@@ -206,8 +207,7 @@ void main() {
         final chip = find.byKey(const ValueKey('reviewAudience'));
         await tester.ensureVisible(chip);
         expect(
-            find.descendant(
-                of: chip, matching: find.text(l10n.audienceChipTeen)),
+            find.descendant(of: chip, matching: saying(l10n.audienceChipTeen)),
             findsOneWidget);
         // Below the title, inside the screen.
         expect(
@@ -324,8 +324,7 @@ void main() {
       expect(editing.edited, hasLength(1));
       expect(tester.widget<TextField>(s2).controller!.text,
           'The ball rolls into the pond.');
-      final send = find.byKey(const ValueKey('reviewSendChanges'));
-      expect(tester.widget<FilledButton>(send).onPressed, isNotNull);
+      expect(actionEnabled(tester, 'reviewSendChanges'), isTrue);
       expect(tester.takeException(), isNull);
     });
 
@@ -346,7 +345,7 @@ void main() {
       Finder line(String kind) => find.byKey(ValueKey('playbill-$kind'));
       await pumpUntilRealIo(tester, () => line('title').evaluate().isNotEmpty,
           what: 'the title on the playbill');
-      expect(find.text('Writing your story…'), findsOneWidget);
+      expect(saying('Writing your story…'), findsOneWidget);
       // Every figure the family gave the story, the prop too: each may be given lines.
       final names = tester
           .widget<PlaybillLine>(find.byKey(const ValueKey('playbillNames')))
@@ -392,7 +391,7 @@ void main() {
             () =>
                 find.byKey(const ValueKey('writingBusy')).evaluate().isNotEmpty,
             what: 'the change round to start');
-        expect(find.text('Changing your story…'), findsOneWidget);
+        expect(saying('Changing your story…'), findsOneWidget);
         expect(line('title'), title ? findsOneWidget : findsNothing);
         if (title) {
           expect(
@@ -567,8 +566,7 @@ void main() {
           final chip = find.byKey(ValueKey('maker-seed-${idea.id}'));
           expect(chip, findsOneWidget, reason: idea.id);
           expect(
-              find.descendant(
-                  of: chip, matching: find.text(idea.label(locale))),
+              find.descendant(of: chip, matching: saying(idea.label(locale))),
               findsOneWidget,
               reason: idea.id);
         }
@@ -601,16 +599,12 @@ void main() {
     testWidgets('own lines, story language and surprise me ($label)',
         (tester) async {
       await pumpMaker(tester, size, locale: 'de');
-      expect(find.text('Geschichte schreiben'), findsOneWidget);
+      expect(actionSaying('Geschichte schreiben'), findsOneWidget);
       await h.tapKey(tester, 'makerSurprise');
       await h.tapKey(tester, 'makerLanguage-en');
       await h.tapKey(tester, 'makerModeOwnLines');
       // Own lines without a line can't be written.
-      expect(
-          tester
-              .widget<FilledButton>(find.byKey(const ValueKey('makerWrite')))
-              .onPressed,
-          isNull);
+      expect(actionEnabled(tester, 'makerWrite'), isFalse);
       await tester.enterText(find.byKey(const ValueKey('makerOwnLines')),
           'Mia: Where is my ball?');
       await tester.pump();
@@ -666,7 +660,7 @@ void main() {
           await tester
               .runAsync(() => h.library.figure(FigureId(hero.figure.id))),
           isNull);
-      expect(find.text(l10n.reviewRoleNoPicture(hero.name)), findsOneWidget);
+      expect(saying(l10n.reviewRoleNoPicture(hero.name)), findsOneWidget);
       // The draft is the writer's answer: kept as it is.
       expect(((await stored()).content as ScriptedStory).script.cast.single.id,
           hero.id);

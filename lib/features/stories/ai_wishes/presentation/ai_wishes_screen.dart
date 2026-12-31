@@ -2,6 +2,7 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -29,126 +30,124 @@ class _AiWishesScreenState extends ConsumerState<AiWishesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.aiWishesTitle)),
-      body: SafeArea(
-        child: FutureBuilder<AiWishes>(
-          future: _wishes,
-          builder: (context, snapshot) {
-            final wishes = snapshot.data;
-            if (wishes == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(l10n.aiWishesIntro, style: textTheme.bodyLarge),
-                      const SizedBox(height: 16),
-                      if (wishes.isEmpty)
-                        Card(
-                          key: const ValueKey('aiWishesEmpty'),
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
+    final shapes = KritzelThemeScope.of(context).shapes;
+    return PaperScreen(
+      title: l10n.aiWishesTitle,
+      screenId: 'aiWishes',
+      body: FutureBuilder<AiWishes>(
+        future: _wishes,
+        builder: (context, snapshot) {
+          final wishes = snapshot.data;
+          if (wishes == null) {
+            return const Center(child: WaitingMark());
+          }
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l10n.aiWishesIntro, style: textTheme.bodyLarge),
+                    const SizedBox(height: 16),
+                    if (wishes.isEmpty)
+                      KeyedSubtree(
+                        key: const ValueKey('aiWishesEmpty'),
+                        child: shapes.surface(
+                          SurfaceKind.note,
+                          Padding(
+                            padding: const EdgeInsets.all(12),
                             child: Text(l10n.aiWishesEmpty,
                                 textAlign: TextAlign.center,
                                 style: textTheme.titleMedium),
                           ),
-                        )
-                      else ...[
-                        if (wishes.since case final since?)
-                          Text(l10n.aiWishesSince(since),
-                              key: const ValueKey('aiWishesSince'),
-                              style: textTheme.titleMedium),
-                        const SizedBox(height: 8),
-                        Card(
-                          child: Column(
-                            children: [
-                              for (final (i, row) in wishes.rows.indexed)
-                                ListTile(
-                                  key: ValueKey('aiWish-$i'),
-                                  minTileHeight: 56,
-                                  title: Text(wishKindLabel(l10n, row.kind)),
-                                  subtitle: Text(
-                                      row.word ?? l10n.aiWishesNoName,
-                                      style: row.word == null
-                                          ? const TextStyle(
-                                              fontStyle: FontStyle.italic)
-                                          : null),
-                                  trailing: Text('${row.count}',
-                                      style: textTheme.titleLarge),
-                                ),
-                            ],
-                          ),
                         ),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 16,
-                          runSpacing: 12,
+                      )
+                    else ...[
+                      if (wishes.since case final since?)
+                        Text(l10n.aiWishesSince(since),
+                            key: const ValueKey('aiWishesSince'),
+                            style: textTheme.titleMedium),
+                      const SizedBox(height: 8),
+                      shapes.surface(
+                        SurfaceKind.card,
+                        Column(
                           children: [
-                            FilledButton.icon(
-                              key: const ValueKey('aiWishesCopy'),
-                              style: FilledButton.styleFrom(
-                                  minimumSize: const Size(160, 56)),
-                              icon: const Icon(Icons.copy),
-                              label: Text(l10n.aiWishesCopy),
-                              onPressed: () => _copy(wishes),
-                            ),
-                            OutlinedButton.icon(
-                              key: const ValueKey('aiWishesClear'),
-                              style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(160, 56)),
-                              icon: const Icon(Icons.delete_outline),
-                              label: Text(l10n.aiWishesClear),
-                              onPressed: _clear,
-                            ),
+                            for (final (i, row) in wishes.rows.indexed)
+                              ListTile(
+                                key: ValueKey('aiWish-$i'),
+                                minTileHeight: 56,
+                                title: Text(wishKindLabel(l10n, row.kind)),
+                                subtitle: Text(row.word ?? l10n.aiWishesNoName,
+                                    style: row.word == null
+                                        ? const TextStyle(
+                                            fontStyle: FontStyle.italic)
+                                        : null),
+                                trailing: Text('${row.count}',
+                                    style: textTheme.titleLarge),
+                              ),
                           ],
                         ),
-                      ],
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 16,
+                        runSpacing: 12,
+                        children: [
+                          KritzelButton(
+                            key: const ValueKey('aiWishesCopy'),
+                            onPressed: () => _copy(wishes),
+                            icon: KIcons.duplicate,
+                            label: l10n.aiWishesCopy,
+                          ),
+                          KritzelButton(
+                            key: const ValueKey('aiWishesClear'),
+                            rank: ActionRank.secondary,
+                            onPressed: _clear,
+                            icon: KIcons.delete,
+                            label: l10n.aiWishesClear,
+                          ),
+                        ],
+                      ),
                     ],
-                  ),
+                  ],
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
 
   Future<void> _copy(AiWishes wishes) async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(
         ClipboardData(text: wishesText(l10n, wishes, today: DateTime.now())));
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.aiWishesCopied)));
+    if (mounted) showNote(context, l10n.aiWishesCopied);
   }
 
   Future<void> _clear() async {
     final l10n = AppLocalizations.of(context);
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.aiWishesClearQuestion),
+    final sure = await showPaperDialog<bool>(
+      context,
+      builder: (context) => PaperDialog(
+        title: l10n.aiWishesClear,
+        body: Text(l10n.aiWishesClearQuestion),
         actions: [
-          TextButton(
-            key: const ValueKey('aiWishesClearNo'),
-            style: TextButton.styleFrom(minimumSize: const Size(88, 56)),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-          ),
-          FilledButton(
+          ActionSpec(
             key: const ValueKey('aiWishesClearYes'),
-            style: FilledButton.styleFrom(minimumSize: const Size(88, 56)),
+            rank: ActionRank.secondary,
+            label: l10n.aiWishesClearYes,
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.aiWishesClearYes),
+          ),
+          // the safe choice last
+          ActionSpec(
+            key: const ValueKey('aiWishesClearNo'),
+            label: MaterialLocalizations.of(context).cancelButtonLabel,
+            onPressed: () => Navigator.of(context).pop(false),
           ),
         ],
       ),

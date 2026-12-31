@@ -20,6 +20,7 @@ import 'package:kritzel_theater/features/resources/resources.dart' show TagSet;
 
 import '../../drawings/ai_scan/fake_analyzer.dart' show aiTestConsent;
 import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 /// Answers with [answers] in turn (a [StageSetAnalysis] or a [StageSetAnalysisFailure]).
 class _FakeStageSetAnalyzer implements StageSetAnalyzer {
@@ -201,10 +202,10 @@ void main() {
         analysedAt: DateTime.utc(2026, 12, 16)));
     await h.pump(tester, const Size(390, 844), const StageSetsTab(),
         extra: [...extra(analyzer)].cast());
-    expect(find.text('Our room'), findsOneWidget);
+    expect(saying('Our room'), findsOneWidget);
     await h.tapKey(tester, 'stageSet-a');
     await h.tapKey(tester, 'stageSetDescribe');
-    expect(find.text('Describe again?'), findsOneWidget);
+    expect(saying('Describe again?'), findsOneWidget);
     expect(find.byKey(const ValueKey('stageSetDescribedOn')), findsOneWidget);
     expect(find.textContaining('Dec 16, 2026'), findsOneWidget);
     await h.tapKey(tester, 'stageSetDescribeCancel');
@@ -216,7 +217,7 @@ void main() {
     await h.tapKey(tester, 'stageSetDescribeClose');
     expect(analyzer.sent, hasLength(1));
     await h.closeSheet(tester);
-    expect(find.text('Our room'), findsOneWidget);
+    expect(saying('Our room'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -244,7 +245,7 @@ void main() {
     expect(find.byKey(const ValueKey('stageSetDescribeError')), findsNothing);
     await h.tapKey(tester, 'stageSetDescribeClose');
     await h.closeSheet(tester);
-    expect(find.text('On the meadow'), findsOneWidget);
+    expect(saying('On the meadow'), findsOneWidget);
     expect(
         find.byKey(const ValueKey('stageSetAnalysedMark-a')), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -269,7 +270,7 @@ void main() {
     await h.tapKey(tester, 'stageSetDescribe');
     await h.tapKey(tester, 'stageSetDescribeConfirm');
     expect(find.byKey(const ValueKey('stageSetDescribeError')), findsOneWidget);
-    expect(find.text(AppLocalizationsEn().actionFailed), findsOneWidget);
+    expect(saying(AppLocalizationsEn().actionFailed), findsOneWidget);
     expect(find.byKey(const ValueKey('stageSetDescribeRetry')), findsNothing);
     expect(analyzer.sent, isEmpty);
     expect(tester.takeException(), isNull);
@@ -291,10 +292,10 @@ void main() {
         extra: [...extra(analyzer)].cast());
     final describe = find.byKey(const ValueKey('stageSetDescribeAi'));
     await tester.ensureVisible(describe);
-    expect(tester.widget<OutlinedButton>(describe).onPressed, isNotNull);
+    expect(actionEnabled(tester, 'stageSetDescribeAi'), isTrue);
     await tester.enterText(find.byKey(const ValueKey('stageSetTitle')), 'X');
     await tester.pump();
-    expect(tester.widget<OutlinedButton>(describe).onPressed, isNull);
+    expect(actionEnabled(tester, 'stageSetDescribeAi'), isFalse);
     expect(find.byKey(const ValueKey('stageSetDescribeSaveFirst')),
         findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('stageSetTitle')), '');

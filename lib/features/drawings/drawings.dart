@@ -188,8 +188,8 @@ export 'library/presentation/library_find.dart'
         picturesFindProvider;
 export 'library_tabs/presentation/figure_find_labels.dart'
     show figureFindLabels, pictureLabelsOf, tagSpelling;
-export 'library/presentation/role_tiles.dart'
-    show ChoiceTile, LookChoiceTile, roleLabel;
+export 'library/presentation/drawing_mat.dart' show DrawingMat;
+export 'library/presentation/role_tiles.dart' show LookChoiceTile, roleLabel;
 export 'library/presentation/tag_editor.dart' show TagEditor, TagEditorState;
 export 'scanning/presentation/scan_screen.dart' show ScanScreen;
 export 'scanning/presentation/find_figures_step.dart' show findFiguresIn;

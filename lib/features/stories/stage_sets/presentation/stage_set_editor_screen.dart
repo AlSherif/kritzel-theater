@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/field_row.dart';
-import '../../../../core/widgets/roomy_title.dart';
 import '../domain/balance_screen_use_case.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_analysis.dart';
@@ -506,7 +505,6 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
 
   Future<void> _save() async {
     setState(() => _saving = true);
-    final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     final figures = _figures;
     final now = DateTime.now().toUtc();
@@ -559,7 +557,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         return;
       }
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) showNote(context, l10n.actionFailed);
       return;
     }
     _saved = true;
@@ -568,7 +566,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     }
     // The stage set is saved; a flat image that failed is painted again on first use.
     if (flatsFailed) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) showNote(context, l10n.actionFailed);
     }
     if (mounted) Navigator.of(context).pop(saved);
   }
@@ -630,12 +628,11 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   Future<void> _changeWhatStays(Figure plate) async {
     setState(() => _changingPlate = true);
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     try {
-      final choice = await Navigator.of(context).push<PlateChoice>(
-          MaterialPageRoute(
-              builder: (_) => StageSetFromImageScreen(
-                  drawing: plate.drawing, current: plate.plate)));
+      final choice = await Navigator.of(context).push<PlateChoice>(themedRoute(
+        (_) => StageSetFromImageScreen(
+            drawing: plate.drawing, current: plate.plate),
+      ));
       if (choice == null || !mounted) return;
       final newPlate = choice.plate;
       final swapped = newPlate.id != plate.id;
@@ -679,7 +676,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
         if (mounted) await _load();
       }
     } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) showNote(context, l10n.actionFailed);
     } finally {
       if (mounted) setState(() => _changingPlate = false);
     }
@@ -721,12 +718,11 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     // A new plate must be known to the canvas.
     if (scene is FromImage) {
       final l10n = AppLocalizations.of(context);
-      final messenger = ScaffoldMessenger.of(context);
       try {
         await _load();
       } catch (_) {
         // The plate stays in _made and is tidied like any other.
-        messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+        if (mounted) showNote(context, l10n.actionFailed);
         return;
       }
     }
@@ -800,8 +796,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
           available: (f) => figures.containsKey(FigureId(f.id)), stored: false);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+        showNote(context, AppLocalizations.of(context).actionFailed);
       }
     } finally {
       if (mounted) setState(() => _playing = false);
@@ -812,51 +807,47 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final data = _data;
-    final bar = roomyTitle(
-        context, Text(_editing ? l10n.stageSetEdit : l10n.stageSetNew),
-        trailing:
-            ScreenHint(id: 'stageSetEditor', text: l10n.hintStageSetEditor));
+    final actions = editorActions(
+      context,
+      onPlayThrough: data == null || _saving || _playing ? null : _playThrough,
+      playing: _playing,
+      onSave: data == null || _saving ? null : _save,
+      saving: _saving && !_asking,
+    );
     return PopScope<Object?>(
       canPop: !_changed,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmLeave();
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: bar.title,
-          bottom: bar.bottom,
-          actions: [
-            ...editorActions(
-              context,
-              onPlayThrough:
-                  data == null || _saving || _playing ? null : _playThrough,
-              playing: _playing,
-              onSave: data == null || _saving ? null : _save,
-              saving: _saving && !_asking,
-            ),
-          ],
-        ),
-        body: SafeArea(
-          child: data == null
-              ? const Center(child: CircularProgressIndicator())
-              : StageSetEditorLayout(
-                  canvas: _canvas(),
-                  path: StageSetPath(
-                    key: const ValueKey('stageSetPath'),
-                    screens: _screens,
-                    current: _current,
-                    figures: _figures,
-                    onSelect: _selectScreen,
-                    onWay: (index) => _editWay(index, data),
-                    onAdd: _screens.length < StageSetLimits.maxScreens
-                        ? () => _addScene(data)
-                        : null,
-                  ),
-                  panel: _panel(context, data),
-                  // Read above the Scaffold, which takes it out of its body.
-                  keyboard: MediaQuery.viewInsetsOf(this.context).bottom,
+      child: PaperScreen(
+        title: _editing ? l10n.stageSetEdit : l10n.stageSetNew,
+        screenId: 'stageSetEditor',
+        pictures: true,
+        actions: [
+          ScreenHint(id: 'stageSetEditor', text: l10n.hintStageSetEditor),
+          actions.playThrough,
+        ],
+        roomyActions: [actions.save],
+        body: data == null
+            ? const Center(child: WaitingMark())
+            : StageSetEditorLayout(
+                // The stage on the neutral mat, untouched by the look (as in the scan).
+                canvas: DrawingMat(
+                    padding: const EdgeInsets.all(6), child: _canvas()),
+                path: StageSetPath(
+                  key: const ValueKey('stageSetPath'),
+                  screens: _screens,
+                  current: _current,
+                  figures: _figures,
+                  onSelect: _selectScreen,
+                  onWay: (index) => _editWay(index, data),
+                  onAdd: _screens.length < StageSetLimits.maxScreens
+                      ? () => _addScene(data)
+                      : null,
                 ),
-        ),
+                panel: _panel(context, data),
+                keyboard: MediaQuery.viewInsetsOf(this.context).bottom,
+              ),
       ),
     );
   }
@@ -932,7 +923,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
               ),
             const SizedBox(height: 16),
           ],
-          Text(l10n.stageSetAddFigures, style: textTheme.titleMedium),
+          WrittenText(l10n.stageSetAddFigures, size: WrittenSize.small),
           const SizedBox(height: 8),
           StageSetFigurePicker(
             drawings: _figureDrawings(data.drawings, data.figures),
@@ -945,7 +936,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
             onAdd: _add,
           ),
           const SizedBox(height: 16),
-          Text(l10n.stageSetBase, style: textTheme.titleMedium),
+          WrittenText(l10n.stageSetBase, size: WrittenSize.small),
           const SizedBox(height: 8),
           StageSetBasePicker(
             base: _screen.base,
@@ -1019,7 +1010,6 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   /// Undoes [field] back to its value before the AI, or with [redo] puts the AI's value back,
   /// written at once as the family's.
   Future<void> _rewrite(StageSetField field, {required bool redo}) async {
-    final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     try {
       final (:set, :stored) = redo
@@ -1033,7 +1023,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       _summary.show(stored?.description.summary);
       setState(() {});
     } on Object {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) showNote(context, l10n.actionFailed);
     }
   }
 
@@ -1062,7 +1052,6 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     // The family's own edit: no longer a redo.
     if (summary != null) _redone.remove(StageSetField.summary);
     if (tags != null) _redone.remove(StageSetField.tags);
-    final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     final before = _stored;
     try {
@@ -1073,7 +1062,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
       if (!mounted) return;
       _summary.show(before?.description.summary);
       setState(() {});
-      messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) showNote(context, l10n.actionFailed);
     }
   }
 
@@ -1143,7 +1132,7 @@ Future<void> editStageSetDescription(
       .read(stageSetLibraryProvider);
   final set = await library.stageSet(id);
   if (set == null || !context.mounted) return;
-  await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) =>
-          StageSetEditorScreen(stageSet: set, showDescription: true)));
+  await Navigator.of(context).push(themedRoute<void>(
+    (_) => StageSetEditorScreen(stageSet: set, showDescription: true),
+  ));
 }

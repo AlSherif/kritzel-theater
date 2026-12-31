@@ -2,6 +2,7 @@
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/l10n/app_localizations.dart';
@@ -89,7 +90,7 @@ class StageSetFigurePicker extends StatelessWidget {
           for (final (:tag, count: _) in tags)
             ChoiceChip(
               key: ValueKey('stageSetFilter-tag-$tag'),
-              avatar: const Icon(Icons.sell),
+              avatar: const DrawnIcon(KIcons.tag, size: 24),
               label: Text(tag),
               selected: tagFilter == tag,
               onSelected: (_) => onFilter((drawing: null, tag: tag)),

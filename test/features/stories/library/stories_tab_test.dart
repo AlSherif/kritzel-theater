@@ -129,12 +129,12 @@ void main() {
       expect(
           dePos.dy < enPos.dy || (dePos.dy == enPos.dy && dePos.dx < enPos.dx),
           isTrue);
-      expect(find.text('Drachenreise'), findsOneWidget);
-      expect(find.text('Bedtime'), findsOneWidget);
+      expect(saying('Drachenreise'), findsOneWidget);
+      expect(saying('Bedtime'), findsOneWidget);
       expect(
           find.descendant(
               of: find.byKey(const ValueKey('storyLanguage-de')),
-              matching: find.text('DE')),
+              matching: saying('DE')),
           findsOneWidget);
       // The German story shows its source picture, the English one paper.
       expect(
@@ -193,7 +193,7 @@ void main() {
         locale: 'de');
     await h.tapKey(tester, 'deleteStory-en');
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
-    expect(find.text('Diese Geschichte löschen?'), findsOneWidget);
+    expect(saying('Diese Geschichte löschen?'), findsOneWidget);
     await h.answerGate(tester, right: false);
     expect(find.byKey(const ValueKey('story-en')), findsOneWidget);
     await h.answerGate(tester);
@@ -250,11 +250,11 @@ void main() {
     });
     await h.pump(tester, const Size(1366, 1024), const StoriesTab(),
         locale: 'en', extra: storyStageOverrides(const TheaterStoryStage()));
-    expect(find.text('Needs a newer app version'), findsOneWidget);
+    expect(saying('Needs a newer app version'), findsOneWidget);
     // A newer story that reads says so; its unknown mark shows no chip (ADR-0026).
     expect(find.byKey(const ValueKey('storyNewer-s-newer')), findsOneWidget);
     expect(
-        find.text(
+        saying(
             'Made by a newer version of the app; some things may be missing'),
         findsOneWidget);
     expect(find.byKey(const ValueKey('storyMark-s-newer-favourite')),
@@ -267,7 +267,7 @@ void main() {
     expect(find.byType(TheaterScreen), findsNothing);
     await h.tapKey(tester, 'playStoryButton-s-invalid');
     expect(find.byType(TheaterScreen), findsNothing);
-    expect(find.text('This story can\'t be played.'), findsOneWidget);
+    expect(saying('This story can\'t be played.'), findsOneWidget);
   });
 
   /// A draft based on story "en", and a sample.
@@ -381,7 +381,7 @@ void main() {
           final chip = find.byKey(ValueKey('storyAudience-$id'));
           await tester.ensureVisible(chip);
           await tester.pump();
-          expect(find.descendant(of: chip, matching: find.text(short)),
+          expect(find.descendant(of: chip, matching: saying(short)),
               findsOneWidget,
               reason: id);
           expect(
@@ -400,7 +400,7 @@ void main() {
         ]) {
           final chip = find.byKey(ValueKey('storyVersionAudience-$id'));
           await tester.ensureVisible(chip);
-          expect(find.descendant(of: chip, matching: find.text(short)),
+          expect(find.descendant(of: chip, matching: saying(short)),
               findsOneWidget,
               reason: id);
         }
@@ -592,9 +592,9 @@ void main() {
       await tapStory('en');
       await searchFor(tester, '', settle: h.settle);
       await h.tapKey(tester, 'storiesPickDelete');
-      expect(find.text(l10n.deleteStoriesQuestion(2)), findsOneWidget);
+      expect(saying(l10n.deleteStoriesQuestion(2)), findsOneWidget);
       // The draft stays and was made from one of them.
-      expect(find.text(l10n.deleteStoriesBasedOn(1)), findsOneWidget);
+      expect(saying(l10n.deleteStoriesBasedOn(1)), findsOneWidget);
       await h.answerGate(tester);
       final left = (await tester.runAsync(h.stories.stories))!;
       expect([for (final s in left) s.id.value],

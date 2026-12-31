@@ -25,8 +25,6 @@ import 'package:kritzel_theater/features/drawings/review/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
-import 'package:kritzel_theater/features/drawings/library/library.dart'
-    show DrawingMat;
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_controller.dart';

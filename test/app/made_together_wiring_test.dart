@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../features/drawings/library_tabs/library_tab_harness.dart';
+import '../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -43,7 +44,7 @@ void main() {
         extra: [itemRoutesProvider.overrideWithValue(routes)]);
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
 
-    openMadeTogetherPage(tester.element(find.text('home')), subject);
+    openMadeTogetherPage(tester.element(saying('home')), subject);
     await h.settle(tester);
     expect(find.byType(MadeTogetherScreen), findsOneWidget);
     expect(routes.isOpen(madeTogetherRouteName(subject)), isTrue);
@@ -53,17 +54,17 @@ void main() {
         settings: ItemLinks.routeOf(subject),
         builder: (_) => const Scaffold(body: Text('picture page'))));
     await h.settle(tester);
-    openMadeTogetherPage(tester.element(find.text('picture page')), subject);
+    openMadeTogetherPage(tester.element(saying('picture page')), subject);
     await h.settle(tester);
-    expect(find.text('picture page'), findsNothing);
+    expect(saying('picture page'), findsNothing);
     expect(find.byType(MadeTogetherScreen), findsOneWidget);
     navigator.pop();
     await h.settle(tester);
-    expect(find.text('home'), findsOneWidget,
+    expect(saying('home'), findsOneWidget,
         reason: 'one page was open, not two');
 
     // Another subject's page is its own page.
-    openMadeTogetherPage(tester.element(find.text('home')), subject);
+    openMadeTogetherPage(tester.element(saying('home')), subject);
     await h.settle(tester);
     openMadeTogetherPage(
         tester.element(find.byType(MadeTogetherScreen)), other);

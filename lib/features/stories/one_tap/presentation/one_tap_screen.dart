@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
@@ -9,8 +10,7 @@ import 'package:kritzel_theater/features/audio/audio.dart'
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceKind, ResourceRef;
-import 'package:kritzel_theater/features/themes/themes.dart'
-    show StepRow, StepStatus;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -38,6 +38,7 @@ import '../../maker/maker.dart'
         storyReviewRoute,
         withLibrarySwitch,
         writingButtonHeight,
+        wishNote,
         writingColumn,
         writingHeading;
 import '../../writing/writing.dart'
@@ -209,7 +210,6 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
   /// then starts.
   Future<void> _photos({required bool camera}) async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final source = ref.read(photoSourceProvider);
     final List<PickedPhoto> photos;
     try {
@@ -220,7 +220,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
         photos = await source.pickPhotos(limit: StageSetLimits.maxScreens);
       }
     } on Object {
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      if (mounted) showNote(context, l10n.actionFailed);
       return;
     }
     if (photos.isEmpty || !mounted) return;
@@ -244,7 +244,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     }
     if (!mounted) return;
     if (unreadable) {
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.scanUnreadable)));
+      showNote(context, l10n.scanUnreadable);
     }
     if (_c.pictures.isNotEmpty) await _go();
   }
@@ -364,9 +364,17 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     final subject = _chainSubject(end);
     if (subject == null) return;
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final navigator = Navigator.of(context);
     final door = ref.read(storiesMadeTogetherProvider);
+    final note = switch (end) {
+      OneTapStopped() when say => l10n.oneTapStoppedNote,
+      OneTapFailed() when say => l10n.oneTapFailedNote,
+      _ => null,
+    };
+    // Said before this screen goes: the note lies in the app's top overlay and stays.
+    if (note != null) {
+      showNote(context, note, key: const ValueKey('oneTapEndNote'));
+    }
     if (widget.returnsToChain) {
       navigator.pop();
     } else if (door != null) {
@@ -376,15 +384,6 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
       unawaited(door(navigator.context, subject));
     } else {
       unawaited(navigator.pushReplacement(madeTogetherRoute(subject)));
-    }
-    final note = switch (end) {
-      OneTapStopped() when say => l10n.oneTapStoppedNote,
-      OneTapFailed() when say => l10n.oneTapFailedNote,
-      _ => null,
-    };
-    if (note != null) {
-      messenger?.showSnackBar(
-          SnackBar(key: const ValueKey('oneTapEndNote'), content: Text(note)));
     }
   }
 
@@ -427,14 +426,20 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
           AsyncData(value: false) => _noAccount(context),
           AsyncData() when _c.gone => _goneNote(context),
           AsyncData() when !_c.loading => _choosing(context),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => const Center(child: WaitingMark()),
         },
       OneTapPhase.straightening => Center(
           key: const ValueKey('oneTapStraightening'),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const CircularProgressIndicator(),
+            const WaitingMark(icon: KIcons.scanCrop, size: 56),
             const SizedBox(height: 16),
-            Text(l10n.oneTapStraightening),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: WrittenText(l10n.oneTapStraightening,
+                  size: WrittenSize.title,
+                  maxLines: 3,
+                  align: WritingAlign.centre),
+            ),
           ]),
         ),
       OneTapPhase.running || OneTapPhase.ended => Stack(children: [
@@ -453,20 +458,20 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     };
     return PopScope(
       canPop: _c.phase != OneTapPhase.running,
-      child: Scaffold(
-        appBar: AppBar(
-          title:
-              Text(_c.fromIdea ? l10n.createFromIdea : l10n.createFromPicture),
-          automaticallyImplyLeading: _c.phase != OneTapPhase.running,
-          actions: [
-            _c.fromIdea
-                ? ScreenHint(id: 'oneTapIdea', text: l10n.hintOneTapIdea)
-                : _c.from != null
-                    ? ScreenHint(id: 'oneTapFrom', text: l10n.hintOneTapFrom)
-                    : ScreenHint(id: 'oneTap', text: l10n.hintOneTap),
-          ],
-        ),
-        body: SafeArea(child: body),
+      child: PaperScreen(
+        title: _c.fromIdea ? l10n.createFromIdea : l10n.createFromPicture,
+        screenId: _c.fromIdea ? 'oneTapIdea' : 'oneTap',
+        // No way back while the run goes on: "Stop" ends it.
+        leading:
+            _c.phase == OneTapPhase.running ? const SizedBox(width: 8) : null,
+        actions: [
+          _c.fromIdea
+              ? ScreenHint(id: 'oneTapIdea', text: l10n.hintOneTapIdea)
+              : _c.from != null
+                  ? ScreenHint(id: 'oneTapFrom', text: l10n.hintOneTapFrom)
+                  : ScreenHint(id: 'oneTap', text: l10n.hintOneTap),
+        ],
+        body: body,
       ),
     );
   }
@@ -482,13 +487,11 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
+          child: KritzelButton(
             key: const ValueKey('oneTapSettings'),
-            style: FilledButton.styleFrom(
-                minimumSize: const Size(0, writingButtonHeight)),
             onPressed: () => openWritingAiSettings(context),
-            icon: const Icon(Icons.settings),
-            label: Text(l10n.aiScanOpenSettings),
+            icon: KIcons.settings,
+            label: l10n.aiScanOpenSettings,
           ),
         ),
       ],
@@ -517,20 +520,18 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     final beyond =
         cast.isNotEmpty && !out && !cast.any((f) => f.id == figure.id);
     final name = figure.name ?? l10n.whatNextFigureUnnamed;
-    return Semantics(
-      button: true,
+    final k = math.min(componentScaleOf(context), 1.4);
+    return Pressable(
+      key: ValueKey('oneTapPlayer-${figure.id.value}'),
       label:
           out ? l10n.oneTapPlayerLeftOut(name) : l10n.oneTapPlayerPlays(name),
-      excludeSemantics: true,
-      child: InkWell(
-        key: ValueKey('oneTapPlayer-${figure.id.value}'),
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => _c.toggleLeftOut(figure.id),
-        child: SizedBox(
-          width: 96,
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+      onPressed: () => _c.toggleLeftOut(figure.id),
+      child: SizedBox(
+        width: 96 * k,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Stack(alignment: Alignment.center, children: [
               Opacity(
                 opacity: out
                     ? 0.3
@@ -538,19 +539,34 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
                         ? 0.6
                         : 1,
                 child: SizedBox.square(
-                    dimension: 64, child: FigureSprite(figure: figure.id)),
+                    dimension: 64 * k, child: FigureSprite(figure: figure.id)),
               ),
-              const SizedBox(height: 4),
-              Text(name,
-                  key: ValueKey('oneTapPlayerName-${figure.id.value}'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                      decoration: out ? TextDecoration.lineThrough : null,
-                      color: out ? theme.disabledColor : null)),
+              // Left out: struck through by a drawn line.
+              if (out)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  child: Transform.rotate(
+                    angle: -0.42,
+                    child: DrawnLine(
+                        key: ValueKey('oneTapPlayerStruck-${figure.id.value}'),
+                        colour: KritzelThemeScope.of(context).preset.ink,
+                        seed: figure.id.value.hashCode & 0xff,
+                        height: 12,
+                        weight: 1.6),
+                  ),
+                ),
             ]),
-          ),
+            const SizedBox(height: 4),
+            Text(name,
+                key: ValueKey('oneTapPlayerName-${figure.id.value}'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                    decoration: out ? TextDecoration.lineThrough : null,
+                    color: out ? theme.disabledColor : null)),
+          ]),
         ),
       ),
     );
@@ -565,54 +581,50 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
     final pictures = _c.startPictures;
     final players = _c.players;
     final cast = _c.castWhenTooMany;
-    Widget tile(String key, ResourceRef item, Widget picture) => Padding(
+    final k = math.min(componentScaleOf(context), 1.4);
+    Widget tile(String key, ResourceRef item, Widget picture, String label) =>
+        Padding(
           padding: const EdgeInsets.only(right: 8),
           child: SizedBox(
-            width: 96,
-            child: InkWell(
+            width: 112 * k,
+            child: DrawnTile(
               key: ValueKey(key),
-              borderRadius: BorderRadius.circular(12),
+              label: label,
+              picture: picture,
               onTap: links.open == null ? null : () => _open(item),
-              child: picture,
             ),
           ),
         );
     return [
       if (_c.stageSet case final set?) ...[
-        Text(l10n.oneTapStartsOnStageSet,
-            key: const ValueKey('oneTapStageSetHeading'),
-            style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Row(children: [
-          SizedBox(
-            height: 96,
+        writingHeading(context, l10n.oneTapStartsOnStageSet,
+            key: const ValueKey('oneTapStageSetHeading')),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(
+            height: 132 * k,
             child: tile(
                 'oneTapStageSet',
                 ResourceRef(ResourceKind.stageSet, set.id.value),
                 links.preview?.call(
                         ResourceRef(ResourceKind.stageSet, set.id.value),
                         size: 96) ??
-                    const Icon(Icons.landscape, size: 48)),
+                    const Center(child: DrawnIcon(KIcons.stageSets, size: 48)),
+                set.title ?? l10n.stageSetUnnamed),
           ),
-          Expanded(
-            child: Text(set.title ?? l10n.stageSetUnnamed,
-                key: const ValueKey('oneTapStageSetTitle'),
-                style: theme.textTheme.titleLarge),
-          ),
-        ]),
+        ),
       ] else ...[
-        Text(l10n.oneTapPictures(pictures.length),
-            key: const ValueKey('oneTapPictures'),
-            style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
+        writingHeading(context, l10n.oneTapPictures(pictures.length),
+            key: const ValueKey('oneTapPictures')),
         SizedBox(
-          height: 96,
+          height: 132 * k,
           child: ListView(scrollDirection: Axis.horizontal, children: [
-            for (final p in pictures)
+            for (final (i, p) in pictures.indexed)
               tile(
                   'oneTapPicture-${p.id.value}',
                   ResourceRef(ResourceKind.drawing, p.id.value),
-                  DrawingThumbnail(drawing: p)),
+                  DrawingThumbnail(drawing: p),
+                  l10n.scanStep(i + 1, pictures.length)),
           ]),
         ),
       ],
@@ -665,22 +677,21 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
         },
       ),
       const SizedBox(height: 12),
-      FilledButton.icon(
+      KritzelButton(
         key: const ValueKey('oneTapGo'),
-        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
         onPressed: _starting || !_c.canStart ? null : _go,
-        icon: const Icon(Icons.auto_stories, size: 32),
-        label: Text(l10n.oneTapGo),
+        icon: KIcons.storyCreate,
+        label: l10n.oneTapGo,
       ),
       // Reached through "From my pictures": back to the photos.
       if (widget.from == null) ...[
         const SizedBox(height: 12),
-        OutlinedButton(
+        KritzelButton(
           key: const ValueKey('oneTapStartOver'),
-          style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, writingButtonHeight)),
+          rank: ActionRank.secondary,
+          icon: KIcons.startOver,
           onPressed: _c.clearPictures,
-          child: Text(l10n.oneTapStartOver),
+          label: l10n.oneTapStartOver,
         ),
       ],
     ];
@@ -706,7 +717,7 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
       key: const ValueKey('oneTapChoosing'),
       padding: const EdgeInsets.all(16),
       children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        wishNote(context, children: [
           Expanded(
             child: TextField(
               key: const ValueKey('oneTapPrompt'),
@@ -784,48 +795,19 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
             },
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(
+          KritzelButton(
             key: const ValueKey('oneTapGo'),
-            style:
-                FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
             onPressed: _starting ? null : _go,
-            icon: const Icon(Icons.auto_stories, size: 32),
-            label: Text(l10n.oneTapGo),
+            icon: KIcons.storyCreate,
+            label: l10n.oneTapGo,
           ),
         ] else if (pictures.isEmpty) ...[
-          FilledButton.icon(
-            key: const ValueKey('oneTapTakePhoto'),
-            style:
-                FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
-            onPressed: () => _photos(camera: true),
-            icon: const Icon(Icons.photo_camera, size: 32),
-            label: Text(l10n.scanTakePhoto),
-          ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: const ValueKey('oneTapPickPhotos'),
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(64)),
-            onPressed: () => _photos(camera: false),
-            icon: const Icon(Icons.photo_library, size: 32),
-            label: Text(l10n.scanPickPhotos),
-          ),
-          if (canPick) ...[
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              key: const ValueKey('oneTapFromMyPictures'),
-              style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(64)),
-              onPressed: _fromMyPictures,
-              icon: const Icon(Icons.collections, size: 32),
-              label: Text(l10n.oneTapFromMyPictures),
-            ),
-          ],
+          // What the story starts from, as tiles: a new photo, photos from the device,
+          // pictures the library holds.
+          _startTiles(context, canPick: canPick),
         ] else ...[
-          Text(l10n.oneTapPictures(pictures.length),
-              key: const ValueKey('oneTapPictures'),
-              style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
+          writingHeading(context, l10n.oneTapPictures(pictures.length),
+              key: const ValueKey('oneTapPictures')),
           SizedBox(
             height: 96,
             child: ListView(scrollDirection: Axis.horizontal, children: [
@@ -854,21 +836,19 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
             },
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(
+          KritzelButton(
             key: const ValueKey('oneTapGo'),
-            style:
-                FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
             onPressed: _starting ? null : _go,
-            icon: const Icon(Icons.auto_stories, size: 32),
-            label: Text(l10n.oneTapGo),
+            icon: KIcons.storyCreate,
+            label: l10n.oneTapGo,
           ),
           const SizedBox(height: 12),
-          OutlinedButton(
+          KritzelButton(
             key: const ValueKey('oneTapStartOver'),
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, writingButtonHeight)),
+            rank: ActionRank.secondary,
+            icon: KIcons.startOver,
             onPressed: _c.clearPictures,
-            child: Text(l10n.oneTapStartOver),
+            label: l10n.oneTapStartOver,
           ),
         ],
       ],
@@ -889,13 +869,15 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
         for (final row in rows) _row(context, row),
         const SizedBox(height: 16),
         if (_c.canStop && !_c.writing)
-          OutlinedButton.icon(
-            key: const ValueKey('oneTapStop'),
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, writingButtonHeight)),
-            onPressed: _c.stop,
-            icon: const Icon(Icons.stop),
-            label: Text(l10n.aiScanStop),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: KritzelButton(
+              key: const ValueKey('oneTapStop'),
+              rank: ActionRank.secondary,
+              onPressed: _c.stop,
+              icon: KIcons.stop,
+              label: l10n.aiScanStop,
+            ),
           ),
         ...switch (end) {
           OneTapStopped() => [
@@ -913,13 +895,12 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
               _writeFailedCard(failed),
               const SizedBox(height: 12),
               _ways(context, end, [
-                OutlinedButton.icon(
+                KritzelButton(
                   key: const ValueKey('oneTapToMaker'),
-                  style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, writingButtonHeight)),
+                  rank: ActionRank.secondary,
                   onPressed: _starting ? null : () => _toMaker(failed),
-                  icon: const Icon(Icons.edit_note),
-                  label: Text(l10n.createFromLibrary),
+                  icon: KIcons.storyFromLibrary,
+                  label: l10n.createFromLibrary,
                 ),
               ]),
             ],
@@ -927,14 +908,12 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
           OneTapDone(:final story) => [
               Text(l10n.oneTapDoneNote, key: const ValueKey('oneTapDone')),
               const SizedBox(height: 12),
-              _ways(context, end, [
-                FilledButton.icon(
+              _ways(context, end, primaryFirst: true, [
+                KritzelButton(
                   key: const ValueKey('oneTapOpenStory'),
-                  style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, writingButtonHeight)),
                   onPressed: () => _openReview(story),
-                  icon: const Icon(Icons.auto_stories),
-                  label: Text(l10n.oneTapOpenStory),
+                  icon: KIcons.storyCreate,
+                  label: l10n.oneTapOpenStory,
                 ),
               ]),
             ],
@@ -967,31 +946,82 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
 
   /// The ways on after a run that ended while this screen stayed: [first], then "Made
   /// together" when the run has a picture or a story, then "Done".
-  Widget _ways(BuildContext context, OneTapEnd? end, List<Widget> first) =>
+  Widget _ways(BuildContext context, OneTapEnd? end, List<Widget> first,
+          {bool primaryFirst = false}) =>
       Wrap(spacing: 12, runSpacing: 12, children: [
         ...first,
         if (_chainSubject(end) != null)
-          OutlinedButton.icon(
+          KritzelButton(
             key: const ValueKey('oneTapToChain'),
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, writingButtonHeight)),
+            rank: ActionRank.secondary,
             onPressed: () => _toChain(end, say: false),
-            icon: const Icon(Icons.account_tree_outlined),
-            label: Text(AppLocalizations.of(context).madeTogether),
+            icon: KIcons.madeTogether,
+            label: AppLocalizations.of(context).madeTogether,
           ),
-        _close(context),
+        _close(context, first: !primaryFirst),
       ]);
 
-  Widget _close(BuildContext context) => Align(
-        alignment: Alignment.centerLeft,
-        child: FilledButton(
+  /// "Done": the screen's first action when the run made a story's way on is not there,
+  /// else the smaller one beside it.
+  Widget _close(BuildContext context, {bool first = true}) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: 1,
+        child: KritzelButton(
           key: const ValueKey('oneTapClose'),
-          style: FilledButton.styleFrom(
-              minimumSize: const Size(0, writingButtonHeight)),
+          rank: first ? ActionRank.primary : ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(AppLocalizations.of(context).scanDone),
+          label: AppLocalizations.of(context).scanDone,
         ),
       );
+
+  /// What a story from new pictures starts from: one drawn tile each.
+  Widget _startTiles(BuildContext context, {required bool canPick}) {
+    final l10n = AppLocalizations.of(context);
+    final k = componentScaleOf(context);
+    final tiles = [
+      DrawnTile(
+          key: const ValueKey('oneTapTakePhoto'),
+          icon: KIcons.scanCamera,
+          label: l10n.scanTakePhoto,
+          onTap: () => _photos(camera: true)),
+      DrawnTile(
+          key: const ValueKey('oneTapPickPhotos'),
+          icon: KIcons.pictures,
+          label: l10n.scanPickPhotos,
+          onTap: () => _photos(camera: false)),
+      if (canPick)
+        DrawnTile(
+            key: const ValueKey('oneTapFromMyPictures'),
+            icon: KIcons.library,
+            label: l10n.oneTapFromMyPictures,
+            onTap: _fromMyPictures),
+    ];
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    return LayoutBuilder(builder: (context, box) {
+      const gap = 12.0;
+      // All beside each other where each keeps a tile's width, else one under the other.
+      final beside = (box.maxWidth - gap * (tiles.length - 1)) / tiles.length;
+      final inRow = beside >= 104 * math.min(textScale, 1.3);
+      final height = (124 * k + 30 * (textScale - 1)).clamp(124.0, 260.0);
+      if (inRow) {
+        return SizedBox(
+          height: height,
+          child: Row(children: [
+            for (final (i, tile) in tiles.indexed) ...[
+              if (i > 0) const SizedBox(width: gap),
+              Expanded(child: tile),
+            ],
+          ]),
+        );
+      }
+      return Column(children: [
+        for (final (i, tile) in tiles.indexed) ...[
+          if (i > 0) const SizedBox(height: gap),
+          SizedBox(height: height, child: tile),
+        ],
+      ]);
+    });
+  }
 
   /// The row of the step that runs, and which one it was when it was last brought into view.
   final _runningRow = GlobalKey();

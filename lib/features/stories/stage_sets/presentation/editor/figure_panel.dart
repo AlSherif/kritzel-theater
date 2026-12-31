@@ -2,6 +2,7 @@
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/l10n/app_localizations.dart';
@@ -52,14 +53,14 @@ class _StageSetFigurePanelState extends State<StageSetFigurePanel> {
         children: [
           Row(children: [
             for (final (role, icon, label) in [
-              (StageRole.fixed, Icons.park, l10n.stageRoleFixed),
-              (StageRole.movable, Icons.toys, l10n.stageRoleMovable),
-              (StageRole.actor, Icons.emoji_people, l10n.stageRoleActor),
+              (StageRole.fixed, KIcons.roleFixed, l10n.stageRoleFixed),
+              (StageRole.movable, KIcons.roleMovable, l10n.stageRoleMovable),
+              (StageRole.actor, KIcons.roleActor, l10n.stageRoleActor),
             ])
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ChoiceTile(
+                  child: LookChoiceTile(
                     key: ValueKey('stageRole-${role.name}'),
                     icon: icon,
                     label: label,
@@ -102,12 +103,12 @@ class _StageSetFigurePanelState extends State<StageSetFigurePanel> {
           if (widget.onNotAFigure case final notAFigure?)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: OutlinedButton.icon(
+              child: KritzelButton(
                 key: const ValueKey('stageSetNotAFigure'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+                rank: ActionRank.secondary,
                 onPressed: notAFigure,
-                icon: const Icon(Icons.wallpaper),
-                label: Text(l10n.notAFigure),
+                icon: KIcons.figureNotAFigure,
+                label: l10n.notAFigure,
               ),
             ),
           TagEditor(

@@ -25,6 +25,7 @@ import '../playwright/fake_playwright.dart';
 import '../writing/look_vocabulary_fixture.dart';
 import '../writing/writing_fixtures.dart';
 import '../playwright/craft_deck_fixture.dart';
+import '../../../support/finding.dart';
 
 final class _Stage implements StoryStage {
   @override
@@ -113,8 +114,7 @@ void main() {
         // Nothing was written; the card says why and offers "Show where", no "Try again".
         expect(find.byKey(const ValueKey('storyReview')), findsNothing);
         expect(
-            find.text(
-                l10n.unsuitableInputSummary(l10n.unsuitableAudienceChild)),
+            saying(l10n.unsuitableInputSummary(l10n.unsuitableAudienceChild)),
             findsOneWidget);
         expect(find.byKey(const ValueKey('writingRetry')), findsNothing);
         final where = find.byKey(const ValueKey('writingShowWhere'));

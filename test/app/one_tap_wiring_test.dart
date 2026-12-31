@@ -15,6 +15,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/drawings/library_tabs/library_tab_harness.dart';
+import '../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -82,7 +83,7 @@ void main() {
 
       await h.tapKey(tester, 'pickPictures');
       expect(find.byKey(const ValueKey('oneTapPickPictures')), findsOneWidget);
-      expect(find.text(l10n.oneTapPickPicturesTitle(StageSetLimits.maxScreens)),
+      expect(saying(l10n.oneTapPickPicturesTitle(StageSetLimits.maxScreens)),
           findsOneWidget);
       await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
       await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
@@ -93,14 +94,14 @@ void main() {
       ]);
       // Back picks nothing.
       await h.tapKey(tester, 'pickPictures');
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
       expect(find.byKey(const ValueKey('oneTapPickPictures')), findsNothing);
       expect(pictures.last, isNull);
 
       await h.tapKey(tester, 'pickStageSet');
       expect(find.byKey(const ValueKey('oneTapPickStageSet')), findsOneWidget);
-      expect(find.text(l10n.oneTapPickStageSetTitle), findsOneWidget);
+      expect(saying(l10n.oneTapPickStageSetTitle), findsOneWidget);
       await h.tapKey(tester, 'stageSet-garden');
       await h.tapKey(tester, 'stageSetsStoryInOneTap');
       expect(find.byKey(const ValueKey('oneTapPickStageSet')), findsNothing);

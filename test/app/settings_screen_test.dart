@@ -18,6 +18,9 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../support/finding.dart';
+import '../support/look_app.dart';
+
 class _Disconnected extends AiConnectionNotifier {
   @override
   Future<AiConnectionState> build() async => const AiDisconnected();
@@ -47,16 +50,19 @@ void main() {
         final l10n = lookupAppLocalizations(locale);
 
         await tester.pumpWidget(ProviderScope(
-          overrides: [aiConnectionProvider.overrideWith(_Disconnected.new)],
-          child: MaterialApp(
+          overrides: [
+            ...lookOverrides(),
+            aiConnectionProvider.overrideWith(_Disconnected.new)
+          ],
+          child: withLook(MaterialApp(
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const SettingsScreen(),
-          ),
+          )),
         ));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.settings), findsOneWidget);
+        expect(saying(l10n.settings), findsOneWidget);
         for (final key in [
           'settingsStage',
           'settingsSoundAndSpeech',
@@ -66,8 +72,8 @@ void main() {
               greaterThanOrEqualTo(72));
         }
 
-        expect(find.text(l10n.settingsStage), findsOneWidget);
-        expect(find.text(l10n.settingsSoundAndSpeech), findsOneWidget);
+        expect(saying(l10n.settingsStage), findsOneWidget);
+        expect(saying(l10n.settingsSoundAndSpeech), findsOneWidget);
         // The language row comes first, then Stage and Sound and speech, the licences last.
         double top(String key) =>
             tester.getTopLeft(find.byKey(ValueKey(key))).dy;
@@ -82,15 +88,15 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('settingsAiWishes')));
         await tester.pumpAndSettle();
         expect(find.byType(AiWishesScreen), findsOneWidget);
-        expect(find.text(l10n.aiWishesEmpty), findsOneWidget);
-        await tester.tap(find.byType(BackButton));
+        expect(saying(l10n.aiWishesEmpty), findsOneWidget);
+        await tester.tap(backMark());
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
         await tester.tap(find.byKey(const ValueKey('settingsAi')));
         await tester.pumpAndSettle();
         expect(find.byType(AiSettingsScreen), findsOneWidget);
-        expect(find.text(l10n.aiNotConnected), findsOneWidget);
-        await tester.tap(find.byType(BackButton));
+        expect(saying(l10n.aiNotConnected), findsOneWidget);
+        await tester.tap(backMark());
         await tester.pumpAndSettle();
         expect(find.byType(AiSettingsScreen), findsNothing);
 
@@ -102,7 +108,7 @@ void main() {
         }
         expect(find.byType(StageSettingsScreen), findsOneWidget);
         expect(find.byType(SoundAndSpeechScreen), findsNothing);
-        await tester.tap(find.byType(BackButton));
+        await tester.tap(backMark());
         for (var i = 0; i < 10; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
@@ -122,16 +128,17 @@ void main() {
   group('app language', () {
     Widget app(List<Override> overrides) => ProviderScope(
           overrides: [
+            ...lookOverrides(),
             aiConnectionProvider.overrideWith(_Disconnected.new),
             ...overrides,
           ],
           child: Consumer(
-            builder: (context, ref, _) => MaterialApp(
+            builder: (context, ref, _) => withLook(MaterialApp(
               locale: ref.watch(appLanguageProvider).locale,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: const SettingsScreen(),
-            ),
+            )),
           ),
         );
 
@@ -154,15 +161,15 @@ void main() {
         await tester.pumpAndSettle();
         final en = lookupAppLocalizations(const Locale('en'));
         final de = lookupAppLocalizations(const Locale('de'));
-        expect(find.text(en.settings), findsOneWidget);
+        expect(saying(en.settings), findsOneWidget);
         final german = find.byKey(const ValueKey('appLanguage-de'));
         expect(tester.getSize(find.byKey(const ValueKey('appLanguage'))).height,
             greaterThanOrEqualTo(48));
 
         await tester.tap(german);
         await tester.pumpAndSettle();
-        expect(find.text(de.settings), findsOneWidget);
-        expect(find.text(de.settingsLanguage), findsOneWidget);
+        expect(saying(de.settings), findsOneWidget);
+        expect(saying(de.settingsLanguage), findsOneWidget);
 
         // A restart reads the saved choice before the first frame.
         final saved = await AppLanguageStore().read();
@@ -171,12 +178,12 @@ void main() {
         await tester.pumpWidget(
             app([initialAppLanguageProvider.overrideWithValue(saved)]));
         await tester.pumpAndSettle();
-        expect(find.text(de.settings), findsOneWidget);
+        expect(saying(de.settings), findsOneWidget);
 
         // "Device" follows the device again.
         await tester.tap(find.byKey(const ValueKey('appLanguage-device')));
         await tester.pumpAndSettle();
-        expect(find.text(en.settings), findsOneWidget);
+        expect(saying(en.settings), findsOneWidget);
         expect(await AppLanguageStore().read(), AppLanguage.device);
         expect(tester.takeException(), isNull);
       });

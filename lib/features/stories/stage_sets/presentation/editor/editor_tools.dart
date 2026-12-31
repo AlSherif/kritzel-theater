@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../core/l10n/app_localizations.dart';
@@ -17,7 +18,7 @@ class EditorNote extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Row(children: [
-          const Icon(Icons.info_outline),
+          const DrawnIcon(KIcons.info, size: 24),
           const SizedBox(width: 8),
           Expanded(child: Text(text, key: ValueKey(textKey))),
         ]),
@@ -41,26 +42,26 @@ class FigureTools extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Wrap(spacing: 8, runSpacing: 8, children: [
-      OutlinedButton.icon(
+      KritzelButton(
         key: const ValueKey('stageSetFront'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        rank: ActionRank.secondary,
         onPressed: onFront,
-        icon: const Icon(Icons.flip_to_front),
-        label: Text(l10n.composerFront),
+        icon: KIcons.toFront,
+        label: l10n.composerFront,
       ),
-      OutlinedButton.icon(
+      KritzelButton(
         key: const ValueKey('stageSetBack'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        rank: ActionRank.secondary,
         onPressed: onBack,
-        icon: const Icon(Icons.flip_to_back),
-        label: Text(l10n.composerBack),
+        icon: KIcons.toBack,
+        label: l10n.composerBack,
       ),
-      OutlinedButton.icon(
+      KritzelButton(
         key: const ValueKey('stageSetRemove'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        rank: ActionRank.secondary,
         onPressed: onRemove,
-        icon: const Icon(Icons.remove_circle_outline),
-        label: Text(l10n.composerRemove),
+        icon: KIcons.takeOut,
+        label: l10n.composerRemove,
       ),
     ]);
   }
@@ -82,26 +83,26 @@ class ScreenTools extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Wrap(spacing: 8, runSpacing: 8, children: [
-      OutlinedButton.icon(
+      KritzelButton(
         key: const ValueKey('stageSetMoveEarlier'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        rank: ActionRank.secondary,
         onPressed: onEarlier,
-        icon: const Icon(Icons.arrow_back),
-        label: Text(l10n.stageSetMoveEarlier),
+        icon: KIcons.back,
+        label: l10n.stageSetMoveEarlier,
       ),
-      OutlinedButton.icon(
+      KritzelButton(
         key: const ValueKey('stageSetMoveLater'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        rank: ActionRank.secondary,
         onPressed: onLater,
-        icon: const Icon(Icons.arrow_forward),
-        label: Text(l10n.stageSetMoveLater),
+        icon: KIcons.forward,
+        label: l10n.stageSetMoveLater,
       ),
-      OutlinedButton.icon(
+      KritzelButton(
         key: const ValueKey('stageSetDeleteScreen'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        rank: ActionRank.secondary,
         onPressed: onDelete,
-        icon: const Icon(Icons.delete_outline),
-        label: Text(l10n.stageSetDeleteScreen),
+        icon: KIcons.delete,
+        label: l10n.stageSetDeleteScreen,
       ),
     ]);
   }

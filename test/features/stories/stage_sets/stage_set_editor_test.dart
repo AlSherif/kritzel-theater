@@ -15,6 +15,7 @@ import '../../../support/fake_usage.dart';
 import '../../../support/whole_title.dart';
 import '../../../support/real_io.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -97,13 +98,13 @@ void main() {
       await h.fill(tester);
       await open(tester, size, const StageSetEditorScreen());
       // Unchanged: back leaves at once.
-      await tester.pageBack();
+      await tester.tap(backMark());
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('openEditor')), findsOneWidget);
 
       await h.tapKey(tester, 'openEditor');
       await h.tapKey(tester, 'stageSetAdd-${h.figures['Ball']!.id.value}');
-      await tester.pageBack();
+      await tester.tap(backMark());
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('stageSetLeaveDialog')), findsOneWidget);
       // Stay: the figure is still placed.
@@ -111,7 +112,7 @@ void main() {
       expect(find.byKey(const ValueKey('stageSetLive-0')), findsOneWidget);
       expect(find.byKey(const ValueKey('stageSetLeaveDialog')), findsNothing);
       // Save from the question: stored, and the editor is gone.
-      await tester.pageBack();
+      await tester.tap(backMark());
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('stageSetLeaveSave')));
       // Real I/O (saving, painting the flat image) until the editor is gone.
@@ -130,7 +131,7 @@ void main() {
       await h.fill(tester);
       await open(tester, size, const StageSetEditorScreen(), locale: 'de');
       await h.settle(tester);
-      expectWholeTitle(tester, 'Neue Kulisse');
+      expectWholeHeading(tester, 'Neue Kulisse');
     });
   }
 
@@ -158,8 +159,7 @@ void main() {
       // drawing without figures has none (exploration U27).
       Finder chip(Drawing d) =>
           find.byKey(ValueKey('stageSetFilter-${d.id.value}'));
-      expect(
-          find.descendant(of: chip(h.room), matching: find.text("Mia's room")),
+      expect(find.descendant(of: chip(h.room), matching: saying("Mia's room")),
           findsOneWidget);
       expect(
           find.descendant(
@@ -225,9 +225,7 @@ void main() {
         locale: 'de');
     await h.settle(tester);
     expect(tester.takeException(), isNull);
-    expectWholeTitle(tester, 'Neue Kulisse',
-        // Twice the text size: about 0.7 on a device (see expectWholeTitle).
-        minScale: 0.35);
+    expectWholeHeading(tester, 'Neue Kulisse');
   });
 
   // On a phone in portrait the open keyboard leaves less height than width: turning to the wide
@@ -294,7 +292,7 @@ void main() {
         find.byKey(const ValueKey('stageSetTitle')), 'Castle');
     // A frame between typing and back, as on a device.
     await tester.pump();
-    await tester.pageBack();
+    await tester.tap(backMark());
     await tester.pumpAndSettle();
     await h.tapKey(tester, 'stageSetLeaveDiscard');
     await tester.pumpAndSettle();
@@ -477,7 +475,7 @@ void main() {
         locale: 'de');
     expect(find.byKey(const ValueKey('stageSetMissing')), findsOneWidget);
     expect(find.byKey(const ValueKey('stageSetMissingPlate')), findsOneWidget);
-    expect(find.text('Kulisse bearbeiten'), findsOneWidget);
+    expect(saying('Kulisse bearbeiten'), findsOneWidget);
     await h.save(tester);
     expect((await onlySet(tester)).screens.single.figures.single.figure,
         FigureRef(h.figures['Tree']!.id.value));

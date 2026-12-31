@@ -69,7 +69,7 @@ void main() {
   testWidgets('start screen shows the app name on a phone', (tester) async {
     await pumpApp(tester, size: const Size(390, 844));
     expect(find.bySemanticsLabel('Kritzel-Theater'), findsOneWidget);
-    expect(find.text('Turn pictures into stories.'), findsOneWidget);
+    expect(saying('Turn pictures into stories.'), findsOneWidget);
   });
 
   testWidgets('start screen works on a tablet in landscape', (tester) async {
@@ -80,7 +80,7 @@ void main() {
   testWidgets('start screen is German for a German device', (tester) async {
     await pumpApp(tester,
         size: const Size(390, 844), locale: const Locale('de'));
-    expect(find.text('Aus Bildern werden Geschichten.'), findsOneWidget);
+    expect(saying('Aus Bildern werden Geschichten.'), findsOneWidget);
     expect(find.byTooltip('Hinweis noch mal hören'), findsOneWidget);
   });
 
@@ -346,7 +346,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SoundAndSpeechScreen), findsOneWidget);
       // No voices: only "Automatic" per language.
-      expect(find.text('Automatic: best voice'), findsNWidgets(2));
+      expect(saying('Automatic: best voice'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
 
       await tester.pageBack();

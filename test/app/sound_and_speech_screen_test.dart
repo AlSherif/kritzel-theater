@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/audio/dictation/dictation_fakes.dart';
 import '../features/audio/voices/voice_fakes.dart';
+import '../support/finding.dart';
 
 class _NoVoices implements VoiceCatalog {
   @override
@@ -72,8 +73,8 @@ void main() {
           '${locale.languageCode}', (tester) async {
         await pump(tester, size: size, locale: locale);
         final l10n = lookupAppLocalizations(locale);
-        expect(find.text(l10n.settingsSoundAndSpeech), findsOneWidget);
-        expect(find.text(l10n.settingsVoices), findsOneWidget);
+        expect(saying(l10n.settingsSoundAndSpeech), findsOneWidget);
+        expect(saying(l10n.settingsVoices), findsOneWidget);
 
         // In this order: the voices, the dictation, the hints.
         await tester.ensureVisible(key('hintSetting'));
@@ -86,7 +87,7 @@ void main() {
         final hints = key('hintsOn');
         expect(tester.widget<SwitchListTile>(hints).value, isTrue);
         expect(tester.getSize(hints).height, greaterThanOrEqualTo(72));
-        expect(find.text(l10n.hintsSettingHint), findsOneWidget);
+        expect(saying(l10n.hintsSettingHint), findsOneWidget);
         await tester.tap(hints);
         await tester.pumpAndSettle();
         expect(await memory.hintsOn(), isFalse);
@@ -101,7 +102,7 @@ void main() {
         await tester.tap(again);
         await tester.pumpAndSettle();
         expect(memory.heardIds, isEmpty);
-        expect(find.text(l10n.hintsPlayAgainDone), findsOneWidget);
+        expect(saying(l10n.hintsPlayAgainDone), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

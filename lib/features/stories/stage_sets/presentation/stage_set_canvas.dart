@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -140,12 +141,10 @@ class StageSetCanvas extends StatelessWidget {
               decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.primary,
                   shape: BoxShape.circle),
-              child: Icon(
-                  placed.makesSounds
-                      ? Icons.record_voice_over
-                      : Icons.animation,
+              child: DrawnIcon(
+                  placed.makesSounds ? KIcons.speaks : KIcons.silent,
                   size: 16,
-                  color: Theme.of(context).colorScheme.onPrimary),
+                  colour: Theme.of(context).colorScheme.onPrimary.toARGB32()),
             ),
           ),
         ),
@@ -202,8 +201,7 @@ class ScreenCountBadge extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.view_carousel,
-                  size: 16, color: colors.onPrimaryContainer),
+              DrawnIcon(KIcons.scenes, size: 16),
               const SizedBox(width: 4),
               Text(AppLocalizations.of(context).stageSetScreenCount(screens),
                   key: const ValueKey('stageSetScreenCount'),

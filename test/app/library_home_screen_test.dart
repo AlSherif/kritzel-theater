@@ -80,14 +80,14 @@ void main() {
         expect(target.height, greaterThanOrEqualTo(48), reason: tab);
       }
       for (final text in ['Stories', 'Figures', 'Stage sets', 'Pictures']) {
-        expect(find.text(text), findsOneWidget);
+        expect(saying(text), findsOneWidget);
       }
       expect(tabBar(tester).index, 0);
       expect(find.byType(StoriesTab), findsOneWidget);
       await h.tapKey(tester, 'libraryTab-figures');
       expect(tabBar(tester).index, 2);
       expect(find.byType(FiguresTab), findsOneWidget);
-      expect(find.text('Mia'), findsOneWidget);
+      expect(saying('Mia'), findsOneWidget);
       // The shown tab's spoken hint (plan screen-hints).
       expect(
           find.byKey(const ValueKey('hint-library.figures')), findsOneWidget);
@@ -130,12 +130,12 @@ void main() {
       expect(find.bySemanticsLabel('Bibliothek'), findsOneWidget);
       expect(find.byTooltip('Hinweis noch mal hören'), findsOneWidget);
       for (final text in ['Geschichten', 'Figuren', 'Kulissen', 'Bilder']) {
-        expect(find.text(text), findsOneWidget);
+        expect(saying(text), findsOneWidget);
       }
       await h.tapKey(tester, 'libraryTab-sounds');
-      expect(find.text('Geräusche'), findsOneWidget);
+      expect(saying('Geräusche'), findsOneWidget);
       expect(
-          find.text('Noch keine Töne. Öffne eine Geschichte zum Bearbeiten '
+          saying('Noch keine Töne. Öffne eine Geschichte zum Bearbeiten '
               'und nimm einen Satz auf!'),
           findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -389,7 +389,7 @@ void main() {
       await h.tapKey(tester, 'visit');
       final l10n = lookupAppLocalizations(Locale(locale));
       expect(find.byKey(const ValueKey('tripBar')), findsOneWidget);
-      expect(find.text(l10n.tripBack), findsOneWidget);
+      expect(actionSaying(l10n.tripBack), findsOneWidget);
 
       // Figures: "Add to my story" picks; the bar adds them and the library stays open.
       expect(actionLabel(tester, 'figuresPickForStory'), l10n.tripAddToStory);
