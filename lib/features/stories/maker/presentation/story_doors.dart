@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show aiTextLanguageOf;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -46,8 +47,8 @@ Future<void> openStoryMaker(BuildContext context,
   }
   final library = withLibrary ?? await choices.withLibrary(StoryMaking.picks);
   final everyone = await choices.everyonePlays(StoryMaking.picks);
-  await navigator.push(MaterialPageRoute<void>(
-    builder: (_) => StoryMakerScreen(
+  await navigator.push(themedRoute<void>(
+    (_) => StoryMakerScreen(
       inputs: MakerInputs(
         stageSets: sets,
         figures: [for (final f in figures) FigureRef(f.value)],
@@ -77,8 +78,7 @@ Future<StageSetId?> _stageSetOf(BuildContext context, DrawingId picture) async {
         await container.read(stageSetLibraryProvider).stageSets(), figures);
   } on Object {
     if (context.mounted) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+      showNote(context, AppLocalizations.of(context).actionFailed);
     }
     return null;
   }
@@ -117,7 +117,7 @@ Future<StageSetId?> _stageSetOf(BuildContext context, DrawingId picture) async {
             ListTile(
               key: const ValueKey('makerNewStageSet'),
               minTileHeight: 64,
-              leading: const Icon(Icons.add, size: 32),
+              leading: const DrawnIcon(KIcons.add, size: 32),
               title: Text(l10n.makerPictureNewStageSet),
               onTap: () => Navigator.of(context).pop(''),
             ),
@@ -171,5 +171,4 @@ Future<void> makeNewStoryFrom(BuildContext context, StoryId id) async {
 }
 
 void _failed(BuildContext context) =>
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+    showNote(context, AppLocalizations.of(context).actionFailed);

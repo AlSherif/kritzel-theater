@@ -65,6 +65,7 @@ export 'domain/stored_analysis.dart'
         StoredAnalysis,
         StoredAssessment,
         StoredParts;
+export 'presentation/drawing_mat.dart' show DrawingMat, drawingMatColourOf;
 export 'presentation/drawing_thumbnail.dart' show DrawingThumbnail;
 export 'presentation/figure_sprite.dart' show FigureSprite;
 export 'presentation/item_links.dart'

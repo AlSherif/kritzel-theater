@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
-import 'dart:ui' as ui show Clip;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
@@ -11,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
-import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/used_in.dart';
 import '../../playback/playback.dart';
 import '../domain/recording.dart';
@@ -223,8 +221,7 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
     final clip = await _library.clipOf(recording.id);
     if (!mounted) return;
     if (clip == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(AppLocalizations.of(context).recordCannotPlay)));
+      showNote(context, AppLocalizations.of(context).recordCannotPlay);
       return;
     }
     await playback.stop();
@@ -233,8 +230,7 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
       await playback.play(clip);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(AppLocalizations.of(context).recordCannotPlay)));
+        showNote(context, AppLocalizations.of(context).recordCannotPlay);
       }
     } finally {
       if (mounted && _playing == recording.id) setState(() => _playing = null);
@@ -279,8 +275,8 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
       for (final r in recordings)
         if (_picked?.contains(r.id) ?? false) r,
     ];
-    final tags = await showDialog<List<String>>(
-      context: context,
+    final tags = await showPaperDialog<List<String>>(
+      context,
       builder: (context) => const _TagsDialog(tags: []),
     );
     if (tags == null || tags.isEmpty) return;
@@ -294,10 +290,11 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
     });
     if (!mounted) return;
     if (noRoom > 0) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          key: const ValueKey('tagsNoRoom'),
-          content: Text(AppLocalizations.of(context)
-              .findTagsNoRoom(noRoom, TagLimits.maxPerItem))));
+      showNote(
+          context,
+          AppLocalizations.of(context)
+              .findTagsNoRoom(noRoom, TagLimits.maxPerItem),
+          key: const ValueKey('tagsNoRoom'));
     }
     setState(() => _picked = null);
   }
@@ -318,7 +315,10 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
           failOnUnknown: true);
     } on UsageUnknown {
       // Several at once: not while nobody can say which stories speak with them.
-      if (mounted) showUsageUnknown(context);
+      if (mounted) {
+        showNote(context, AppLocalizations.of(context).usageUnknown,
+            key: const ValueKey('usageUnknown'));
+      }
       return;
     }
     if (!mounted) return;
@@ -342,8 +342,7 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
       await action();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+        showNote(context, AppLocalizations.of(context).actionFailed);
       }
     }
   }
@@ -364,7 +363,7 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.music_note, size: 96, color: theme.colorScheme.primary),
+            const DrawnIcon(KIcons.sounds, size: 96),
             const SizedBox(height: 16),
             Text(l10n.soundsEmpty,
                 key: const ValueKey('soundsEmpty'),
@@ -540,15 +539,11 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
-        child: Card(
-          key: ValueKey('sound-$id'),
-          clipBehavior: ui.Clip.antiAlias,
-          shape: on
-              ? RoundedRectangleBorder(
-                  side: BorderSide(color: theme.colorScheme.primary, width: 4),
-                  borderRadius: BorderRadius.circular(12))
-              : null,
-          child: InkWell(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: PaperCard(
+            key: ValueKey('sound-$id'),
+            selected: picked == null ? null : on,
             // A tap opens the sound's page (plan item-pages-and-links); in pick mode it picks.
             onTap: picked == null
                 ? () => openSound(context, r.id)
@@ -562,12 +557,14 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
               child: Row(children: [
                 SizedBox.square(
                   dimension: 64,
-                  child: IconButton.filled(
+                  child: IconAction(
                     key: ValueKey('soundPlay-$id'),
-                    iconSize: 36,
-                    tooltip: playing ? l10n.recordStop : l10n.recordListen,
+                    icon: playing ? KIcons.stop : KIcons.play,
+                    label: playing ? l10n.recordStop : l10n.recordListen,
+                    size: 40,
+                    target: 64,
+                    selected: playing,
                     onPressed: () => _play(r),
-                    icon: Icon(playing ? Icons.stop : Icons.play_arrow),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -601,35 +598,30 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
                 if (on)
                   Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Icon(Icons.check_circle,
-                        key: ValueKey('soundPicked-$id'),
-                        color: theme.colorScheme.primary,
-                        size: 32),
+                    child: DrawnIcon(KIcons.doneCircle,
+                        key: ValueKey('soundPicked-$id'), size: 34),
                   ),
                 if (picked == null) ...[
-                  IconButton(
+                  IconAction(
                     key: ValueKey('soundRename-$id'),
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    tooltip: l10n.soundRename,
+                    icon: KIcons.rename,
+                    label: l10n.soundRename,
+                    size: 26,
                     onPressed: () => _rename(r),
-                    icon: const Icon(Icons.edit),
                   ),
-                  IconButton(
+                  IconAction(
                     key: ValueKey('soundTags-$id'),
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    tooltip: l10n.soundTags,
+                    icon: KIcons.tag,
+                    label: l10n.soundTags,
+                    size: 26,
                     onPressed: () => _editTags(r),
-                    icon: const Icon(Icons.sell_outlined),
                   ),
-                  IconButton(
+                  IconAction(
                     key: ValueKey('soundDelete-$id'),
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    tooltip: l10n.delete,
+                    icon: KIcons.delete,
+                    label: l10n.delete,
+                    size: 26,
                     onPressed: () => _delete(r),
-                    icon: const Icon(Icons.delete_outline),
                   ),
                 ],
               ]),
@@ -643,13 +635,13 @@ class _SoundsTabState extends ConsumerState<SoundsTab>
 
 /// Asks for a sound's name, starting from [name]; null when the dialog is closed.
 Future<String?> askSoundName(BuildContext context, String name) =>
-    showDialog<String>(
-        context: context, builder: (context) => _RenameDialog(name: name));
+    showPaperDialog<String>(context,
+        builder: (context) => _RenameDialog(name: name));
 
 /// Asks for a sound's tags, starting from [tags]; null when the dialog is closed.
 Future<List<String>?> askSoundTags(BuildContext context, List<String> tags) =>
-    showDialog<List<String>>(
-        context: context, builder: (context) => _TagsDialog(tags: tags));
+    showPaperDialog<List<String>>(context,
+        builder: (context) => _TagsDialog(tags: tags));
 
 /// Edits a recording's tags: the current ones as removable chips and a field to add one.
 class _TagsDialog extends StatefulWidget {
@@ -683,10 +675,10 @@ class _TagsDialogState extends State<_TagsDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return PaperDialog(
       key: const ValueKey('soundTagsDialog'),
-      title: Text(l10n.soundTags),
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
+      title: l10n.soundTags,
+      body: Column(mainAxisSize: MainAxisSize.min, children: [
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final tag in _tags)
             InputChip(
@@ -704,19 +696,19 @@ class _TagsDialogState extends State<_TagsDialog> {
         ),
       ]),
       actions: [
-        TextButton(
-          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+        ActionSpec(
+          key: const ValueKey('soundTagsCancel'),
+          label: l10n.cancel,
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
         ),
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('soundTagsSave'),
-          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+          label: l10n.save,
           onPressed: () {
             _add();
             Navigator.of(context).pop(_tags);
           },
-          child: Text(l10n.save),
         ),
       ],
     );
@@ -746,10 +738,10 @@ class _RenameDialogState extends State<_RenameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return PaperDialog(
       key: const ValueKey('soundRenameDialog'),
-      title: Text(l10n.soundRename),
-      content: TextField(
+      title: l10n.soundRename,
+      body: TextField(
         key: const ValueKey('soundRenameField'),
         controller: _controller,
         autofocus: true,
@@ -757,16 +749,16 @@ class _RenameDialogState extends State<_RenameDialog> {
         onSubmitted: (text) => Navigator.of(context).pop(text),
       ),
       actions: [
-        TextButton(
-          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+        ActionSpec(
+          key: const ValueKey('soundRenameCancel'),
+          label: l10n.cancel,
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
         ),
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('soundRenameSave'),
-          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+          label: l10n.save,
           onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: Text(l10n.save),
         ),
       ],
     );

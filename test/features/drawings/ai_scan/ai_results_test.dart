@@ -29,6 +29,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
 import 'fake_analyzer.dart';
 import '../library_tabs/library_tab_harness.dart';
 import '../../../support/real_io.dart';
+import '../../../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -103,11 +104,11 @@ void main() {
                       find.byKey(const ValueKey('sizeClass-medium')))
                   .selected,
               isTrue);
-          expect(find.text(l10n.sizeMedium), findsOneWidget);
+          expect(saying(l10n.sizeMedium), findsOneWidget);
           // Fixed tag words localized, open words as stored.
-          expect(find.text(l10n.tagWordCheerful), findsOneWidget);
-          expect(find.text('girl'), findsWidgets);
-          expect(find.text(l10n.tagCategoryMood), findsOneWidget);
+          expect(saying(l10n.tagWordCheerful), findsOneWidget);
+          expect(saying('girl'), findsWidgets);
+          expect(saying(l10n.tagCategoryMood), findsOneWidget);
 
           // Undo the name: back to the name before the AI, as the family's.
           await h.tapKey(tester, 'fieldUndo-name');
@@ -246,7 +247,7 @@ void main() {
             reason: field);
         expect(undo(field), findsNothing, reason: field);
       }
-      expect(find.text('Keine Tags'), findsOneWidget);
+      expect(saying('Keine Tags'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await h.closeSheet(tester);
     });
@@ -388,8 +389,7 @@ void main() {
     String headingOf(WidgetTester tester) => tester
         .widgetList<Text>(find.byKey(const ValueKey('aiResultsHeading')))
         .map((t) => t.data!)
-        .firstWhere(
-            (text) => find.text(text).hitTestable().evaluate().isNotEmpty);
+        .firstWhere((text) => saying(text).hitTestable().evaluate().isNotEmpty);
 
     Future<void> next(WidgetTester tester) => h.tapKey(tester, 'aiResultsNext');
 
@@ -441,9 +441,9 @@ void main() {
           await h.pump(tester, size, const ImagesTab(), locale: locale);
           await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
           await h.openMore(tester);
-          expect(find.text(l10n.drawingAiResults), findsOneWidget);
+          expect(saying(l10n.drawingAiResults), findsOneWidget);
           await h.tapKey(tester, 'drawingAiResults');
-          expect(find.text(l10n.aiResultsTitle), findsOneWidget);
+          expect(saying(l10n.aiResultsTitle), findsOneWidget);
 
           // Page 1: the picture, its title from the AI with an undo.
           expect(headingOf(tester), l10n.aiResultsPicture);
@@ -481,12 +481,7 @@ void main() {
           expect(undo('name').hitTestable(), findsNothing);
           await next(tester);
           expect(headingOf(tester), l10n.aiResultsFigure(3, 3));
-          expect(
-              tester
-                  .widget<FilledButton>(
-                      find.byKey(const ValueKey('aiResultsNext')))
-                  .onPressed,
-              isNull,
+          expect(actionEnabled(tester, 'aiResultsNext'), isFalse,
               reason: 'the last page');
           // Back keeps what was typed.
           await h.tapKey(tester, 'aiResultsPrevious');
@@ -542,10 +537,10 @@ void main() {
           }
           expect(find.byKey(const ValueKey('aiResultsEnd')), findsOneWidget);
           expect(headingOf(tester), l10n.aiResultsEndTitle);
-          expect(find.text(l10n.aiResultsEndText(2)), findsOneWidget);
-          expect(find.text(l10n.aiResultsMakeStageSet), findsOneWidget);
+          expect(saying(l10n.aiResultsEndText(2)), findsOneWidget);
+          expect(actionSaying(l10n.aiResultsMakeStageSet), findsOneWidget);
           await h.tapKey(tester, 'aiResultsOnePerPhoto');
-          expect(find.text(l10n.aiResultsMakeStageSets(2)), findsOneWidget);
+          expect(actionSaying(l10n.aiResultsMakeStageSets(2)), findsOneWidget);
           expect(tester.takeException(), isNull);
           await h.tapKey(tester, 'aiResultsMakeStageSet');
           // The flow started with both pictures on top of the pager, which stays (plan
@@ -583,7 +578,7 @@ void main() {
           // Its label (the row's centre may fall between the sparkle and the text).
           final badge = find.descendant(
               of: find.byKey(const ValueKey('figureFoundByAi')),
-              matching: find.text(l10n.reviewFoundByAiBadge));
+              matching: saying(l10n.reviewFoundByAiBadge));
           await next(tester);
           expect(headingOf(tester), l10n.aiResultsFigure(1, 4));
           expect(badge.hitTestable(), findsNothing, reason: 'Mia');
@@ -715,7 +710,7 @@ void main() {
       expect(shownName(tester), 'Mira');
       expect(allInView<Widget>(tester, 'aiResultsToBackground'), hasLength(1),
           reason: 'Mia, matched by the AI');
-      expect(find.text(l10n.notAFigure), findsWidgets);
+      expect(actionSaying(l10n.notAFigure), findsWidgets);
       // The tree: the AI didn't match it.
       await next(tester);
       expect(shownName(tester), 'Tree');
@@ -732,7 +727,7 @@ void main() {
       await next(tester);
       await h.tapKey(tester, 'aiResultsToBackground');
       await h.tapKey(tester, 'notAFigureYes');
-      expect(find.text(l10n.actionFailed), findsOneWidget);
+      expect(saying(l10n.actionFailed), findsOneWidget);
       expect(shownHeading(tester), l10n.aiResultsFigure(1, 3));
     });
 
@@ -755,7 +750,7 @@ void main() {
                                 AiResultsPager(drawings: [h.room]))),
                     child: const Text('open'))));
         Future<void> back() async {
-          await tester.tap(find.byType(BackButton));
+          await tester.tap(backMark());
           await h.settle(tester);
         }
 
@@ -846,11 +841,7 @@ void main() {
         await next(tester);
       }
       expect(find.byKey(const ValueKey('aiResultsEnd')), findsNothing);
-      expect(
-          tester
-              .widget<FilledButton>(find.byKey(const ValueKey('aiResultsNext')))
-              .onPressed,
-          isNull);
+      expect(actionEnabled(tester, 'aiResultsNext'), isFalse);
     });
 
     testWidgets('at text scale 1.3 (phone portrait and tablet landscape, de)',
@@ -864,7 +855,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await h.pump(tester, size, AiResultsPager(drawings: [h.room]),
             locale: 'de');
-        expect(find.text('Das Bild'), findsOneWidget);
+        expect(saying('Das Bild'), findsOneWidget);
         await next(tester);
         expect(undo('name'), findsOneWidget);
         expect(tester.takeException(), isNull);

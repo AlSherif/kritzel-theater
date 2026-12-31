@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +14,8 @@ import '../features/audio/audio.dart'
         soundsFindProvider;
 import '../features/drawings/drawings.dart';
 import '../features/stories/stories.dart';
+import '../features/themes/themes.dart'
+    show DrawnTabs, KIcons, PaperGround, ScreenHeading, TabSpec, themedRoute;
 import 'item_links.dart';
 
 /// The library's tabs, in their order on screen (usability round 5; the owner's answer 5).
@@ -95,22 +95,21 @@ Future<LibraryTrip> visitLibrary(BuildContext context) async {
   final before = container.read(libraryDoorsProvider);
   current.use(doors);
   try {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => ProviderScope(
-              overrides: [
-                libraryTabProvider
-                    .overrideWith(() => LibraryTabNotifier(LibraryTab.figures)),
-                for (final find in [
-                  storiesFindProvider,
-                  picturesFindProvider,
-                  figuresFindProvider,
-                  stageSetsFindProvider,
-                ])
-                  find.overrideWith(FindNotifier.new),
-                soundsFindProvider.overrideWith(SoundsFindNotifier.new),
-              ],
-              child: LibraryHomeScreen(doors: doors),
-            )));
+    await Navigator.of(context).push(themedRoute<void>((_) => ProviderScope(
+          overrides: [
+            libraryTabProvider
+                .overrideWith(() => LibraryTabNotifier(LibraryTab.figures)),
+            for (final find in [
+              storiesFindProvider,
+              picturesFindProvider,
+              figuresFindProvider,
+              stageSetsFindProvider,
+            ])
+              find.overrideWith(FindNotifier.new),
+            soundsFindProvider.overrideWith(SoundsFindNotifier.new),
+          ],
+          child: LibraryHomeScreen(doors: doors),
+        )));
   } finally {
     current.use(before);
   }
@@ -119,6 +118,7 @@ Future<LibraryTrip> visitLibrary(BuildContext context) async {
 
 class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     with SingleTickerProviderStateMixin {
+  final _bodiesKey = GlobalKey();
   late final LibraryTabNotifier _remembered =
       ref.read(libraryTabProvider.notifier);
   late final TabController _controller = TabController(
@@ -149,87 +149,119 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
     final doors = widget.doors;
     final tabs = [
       for (final tab in LibraryTab.values)
-        switch (tab) {
-          LibraryTab.stories => (tab, Icons.auto_stories, l10n.tabStories),
-          LibraryTab.figures => (tab, Icons.emoji_people, l10n.tabFigures),
-          LibraryTab.stageSets => (tab, Icons.landscape, l10n.tabStageSets),
-          LibraryTab.images => (tab, Icons.photo_library, l10n.tabImages),
-          LibraryTab.sounds => (tab, Icons.music_note, l10n.tabSounds),
-        },
+        TabSpec(
+          key: ValueKey('libraryTab-${tab.name}'),
+          label: switch (tab) {
+            LibraryTab.stories => l10n.tabStories,
+            LibraryTab.figures => l10n.tabFigures,
+            LibraryTab.stageSets => l10n.tabStageSets,
+            LibraryTab.images => l10n.tabImages,
+            LibraryTab.sounds => l10n.tabSounds,
+          },
+          icon: switch (tab) {
+            LibraryTab.stories => KIcons.stories,
+            LibraryTab.figures => KIcons.figures,
+            LibraryTab.stageSets => KIcons.stageSets,
+            LibraryTab.images => KIcons.pictures,
+            LibraryTab.sounds => KIcons.sounds,
+          },
+        ),
     ];
-    final scrollable = !_labelsFit(context, [for (final t in tabs) t.$3]);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.library),
-        actions: [
-          // The tab's hint; the library's overview comes first the first time (plan
-          // screen-hints).
+    // A phone held sideways has too little height for a heading, a row of tabs and a bar
+    // above the grid (usability U13): the tabs stand in a rail at the side, and the grid
+    // keeps the height.
+    final rail = libraryTabsAtSide(MediaQuery.sizeOf(context));
+    final heading = ScreenHeading(
+      l10n.library,
+      screenId: 'library',
+      pictures: true,
+      actions: [
+        // The tab's hint; the library's overview comes first the first time (plan
+        // screen-hints).
+        ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) {
+            final (id, text) =
+                _hintOf(l10n, LibraryTab.values[_controller.index]);
+            return ScreenHint(
+                id: id,
+                text: text,
+                lead: HintLine('library', l10n.hintLibrary));
+          },
+        ),
+      ],
+    );
+    Widget drawnTabs(Axis axis) => ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => DrawnTabs(
+            key: const ValueKey('libraryTabs'),
+            tabs: tabs,
+            index: _controller.index,
+            onChanged: _controller.animateTo,
+            axis: axis,
+          ),
+        );
+    final bodies = TabBarView(
+      controller: _controller,
+      children: [
+        for (final tab in LibraryTab.values)
+          // Each body knows whether it is the tab on screen (`ShownPage`): the others
+          // are kept alive beside it and must not hold the system's back.
           ListenableBuilder(
             listenable: _controller,
-            builder: (context, _) {
-              final (id, text) =
-                  _hintOf(l10n, LibraryTab.values[_controller.index]);
-              return ScreenHint(
-                  id: id,
-                  text: text,
-                  lead: HintLine('library', l10n.hintLibrary));
+            builder: (context, child) =>
+                ShownPage(shown: _controller.index == tab.index, child: child!),
+            child: switch (tab) {
+              LibraryTab.stories => StoriesTab(
+                  onMakeStory: doors.createStory,
+                  onOpenDraft: doors.openDraft,
+                  onMakeNewFrom: doors.makeNewFrom,
+                  onTranslate: doors.translate),
+              LibraryTab.figures => FiguresTab(
+                  onMakeStory: doors.withFigures, addToStory: doors.addToStory),
+              LibraryTab.stageSets => StageSetsTab(
+                  onTry: widget.onTryStageSet,
+                  onMakeStory: doors.onStageSet,
+                  addToStory: doors.addToStory),
+              LibraryTab.images => ImagesTab(
+                  onMakeStory: doors.withPictures,
+                  onTryOnStage: widget.onTryOnStage,
+                  onMakeStageSet: widget.onMakeStageSet,
+                  onMakeStageSetDrafts: widget.onMakeStageSetDrafts,
+                  maxImagesPerStageSet: StageSetLimits.maxScreens),
+              LibraryTab.sounds => const SoundsTab(),
             },
           ),
-        ],
-        bottom: TabBar(
-          key: const ValueKey('libraryTabs'),
-          controller: _controller,
-          isScrollable: scrollable,
-          tabAlignment: scrollable ? TabAlignment.start : TabAlignment.fill,
-          tabs: [
-            for (final (tab, icon, label) in tabs)
-              Tab(
-                key: ValueKey('libraryTab-${tab.name}'),
-                icon: Icon(icon),
-                text: label,
-              ),
-          ],
+      ],
+    );
+    final content = Column(children: [
+      heading,
+      if (!rail)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: drawnTabs(Axis.horizontal),
         ),
-      ),
-      body: SafeArea(
-        child: Column(children: [
-          if (doors.onTrip) const LibraryTripBar(),
-          Expanded(
-              child: TabBarView(
-            controller: _controller,
-            children: [
-              for (final tab in LibraryTab.values)
-                // Each body knows whether it is the tab on screen (`ShownPage`): the others
-                // are kept alive beside it and must not hold the system's back.
-                ListenableBuilder(
-                  listenable: _controller,
-                  builder: (context, child) => ShownPage(
-                      shown: _controller.index == tab.index, child: child!),
-                  child: switch (tab) {
-                    LibraryTab.stories => StoriesTab(
-                        onMakeStory: doors.createStory,
-                        onOpenDraft: doors.openDraft,
-                        onMakeNewFrom: doors.makeNewFrom,
-                        onTranslate: doors.translate),
-                    LibraryTab.figures => FiguresTab(
-                        onMakeStory: doors.withFigures,
-                        addToStory: doors.addToStory),
-                    LibraryTab.stageSets => StageSetsTab(
-                        onTry: widget.onTryStageSet,
-                        onMakeStory: doors.onStageSet,
-                        addToStory: doors.addToStory),
-                    LibraryTab.images => ImagesTab(
-                        onMakeStory: doors.withPictures,
-                        onTryOnStage: widget.onTryOnStage,
-                        onMakeStageSet: widget.onMakeStageSet,
-                        onMakeStageSetDrafts: widget.onMakeStageSetDrafts,
-                        maxImagesPerStageSet: StageSetLimits.maxScreens),
-                    LibraryTab.sounds => const SoundsTab(),
-                  },
-                ),
-            ],
-          )),
-        ]),
+      if (doors.onTrip) const LibraryTripBar(),
+      // One state both ways round: turning the phone keeps each tab's picks and place.
+      Expanded(child: KeyedSubtree(key: _bodiesKey, child: bodies)),
+    ]);
+    return Scaffold(
+      body: PaperGround(
+        child: SafeArea(
+          child: rail
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                          start: 4, top: 4, bottom: 4),
+                      child: drawnTabs(Axis.vertical),
+                    ),
+                    Expanded(child: content),
+                  ],
+                )
+              : content,
+        ),
       ),
     );
   }
@@ -245,29 +277,9 @@ class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>
         LibraryTab.images => ('library.images', l10n.hintLibraryImages),
         LibraryTab.sounds => ('library.sounds', l10n.hintLibrarySounds),
       };
-
-  /// Whether every tab label fits into an equal share of the tab bar's width (the screen
-  /// without its side insets, as the app bar's safe area leaves it; else the tab bar scrolls
-  /// instead of cutting labels off).
-  bool _labelsFit(BuildContext context, List<String> labels) {
-    final theme = TabBarTheme.of(context);
-    final style = theme.labelStyle ?? Theme.of(context).textTheme.titleSmall;
-    final padding = theme.labelPadding?.horizontal ?? 32;
-    final width = MediaQuery.sizeOf(context).width -
-        MediaQuery.paddingOf(context).horizontal;
-    final share = width / labels.length;
-    for (final label in labels) {
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      // At least the icon's width; the tab's label padding is 16 on each side by default.
-      final needed = math.max(painter.width, 24.0) + padding;
-      painter.dispose();
-      if (needed > share) return false;
-    }
-    return true;
-  }
 }
+
+/// Whether the library's tabs stand in a rail at the side in a screen of [size] (usability
+/// U13): a phone held sideways. On a tablet and upright they are a row on top.
+bool libraryTabsAtSide(Size size) =>
+    size.width > size.height && size.height < 600;

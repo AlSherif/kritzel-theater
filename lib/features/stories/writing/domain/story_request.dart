@@ -3,9 +3,9 @@
 import 'package:kritzel_theater/features/resources/resources.dart'
     show LightTags;
 
-import '../../library/library.dart' show StoryBrief;
+import '../../library/library_model.dart' show StoryBrief;
 import '../../script/script.dart';
-import '../../stage_sets/stage_sets.dart'
+import '../../stage_sets/stage_sets_model.dart'
     show
         PlacedFigure,
         PlacedFigureId,

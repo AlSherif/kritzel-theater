@@ -2,6 +2,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'glyph.dart';
+
 /// The smallest touch target of a chip's remove button (and of the chip's height).
 const removableChipTarget = 48.0;
 
@@ -90,7 +92,8 @@ class RemovableChip extends StatelessWidget {
                 constraints: const BoxConstraints.tightFor(
                     width: removableChipTarget, height: removableChipTarget),
                 padding: EdgeInsets.zero,
-                icon: Icon(Icons.close, color: scheme.onSurfaceVariant),
+                icon: Glyph(GlyphId.close,
+                    size: 20, colour: scheme.onSurfaceVariant),
               ),
             ],
           ),

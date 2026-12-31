@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceQuery;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show DrawnTabs;
 import 'package:material_ui/material_ui.dart';
 
 import '../features/drawings/library_tabs/library_tab_harness.dart';
@@ -24,7 +25,9 @@ void main() {
 
   /// Pumps the library screen at [size] in [container] (a fresh one if null).
   Future<ProviderContainer> pump(WidgetTester tester, Size size,
-      {String locale = 'en', ProviderContainer? container}) async {
+      {String locale = 'en',
+      ProviderContainer? container,
+      double textScale = 1}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -38,6 +41,10 @@ void main() {
         locale: Locale(locale),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!),
         home: LibraryHomeScreen(
             onTryOnStage: (_, __) {}, onTryStageSet: (_, __) {}),
       )),
@@ -46,8 +53,8 @@ void main() {
     return scope;
   }
 
-  TabBar tabBar(WidgetTester tester) =>
-      tester.widget<TabBar>(find.byKey(const ValueKey('libraryTabs')));
+  DrawnTabs tabBar(WidgetTester tester) =>
+      tester.widget<DrawnTabs>(find.byKey(const ValueKey('libraryTabs')));
 
   for (final (size, label) in librarySizes) {
     testWidgets(
@@ -55,37 +62,44 @@ void main() {
         '($label)', (tester) async {
       await h.fill(tester);
       await pump(tester, size);
-      expect(find.text('Library'), findsOneWidget);
+      expect(find.bySemanticsLabel('Library'), findsOneWidget);
+      // A row on top; on a phone held sideways a rail at the side (usability U13).
+      final rail = libraryTabsAtSide(size);
+      expect(tabBar(tester).axis, rail ? Axis.vertical : Axis.horizontal);
       final xs = [
         for (final tab in _order)
-          tester.getCenter(find.byKey(ValueKey('libraryTab-$tab'))).dx
+          if (rail)
+            tester.getCenter(find.byKey(ValueKey('libraryTab-$tab'))).dy
+          else
+            tester.getCenter(find.byKey(ValueKey('libraryTab-$tab'))).dx
       ];
-      expect([...xs]..sort(), xs, reason: 'left to right in this order');
+      expect([...xs]..sort(), xs, reason: 'in this order');
+      for (final tab in _order) {
+        final target = tester.getSize(find.byKey(ValueKey('libraryTab-$tab')));
+        expect(target.width, greaterThanOrEqualTo(48), reason: tab);
+        expect(target.height, greaterThanOrEqualTo(48), reason: tab);
+      }
       for (final text in ['Stories', 'Figures', 'Stage sets', 'Pictures']) {
         expect(find.text(text), findsOneWidget);
       }
-      expect(tabBar(tester).controller!.index, 0);
+      expect(tabBar(tester).index, 0);
       expect(find.byType(StoriesTab), findsOneWidget);
       await h.tapKey(tester, 'libraryTab-figures');
-      expect(tabBar(tester).controller!.index, 2);
+      expect(tabBar(tester).index, 2);
       expect(find.byType(FiguresTab), findsOneWidget);
       expect(find.text('Mia'), findsOneWidget);
       // The shown tab's spoken hint (plan screen-hints).
       expect(
           find.byKey(const ValueKey('hint-library.figures')), findsOneWidget);
-      // The bar scrolls where the labels don't fit (a phone in portrait), not on a tablet.
-      if (size.width < 600) expect(tabBar(tester).isScrollable, isTrue);
-      if (size.width >= 1024) expect(tabBar(tester).isScrollable, isFalse);
-      // No label is cut off.
+      // No label is cut off
       for (final tab in _order) {
         final labelText = find.descendant(
             of: find.byKey(ValueKey('libraryTab-$tab')),
             matching: find.byType(Text));
         final text = tester.renderObject<RenderParagraph>(
             find.descendant(of: labelText, matching: find.byType(RichText)));
-        expect(text.getMaxIntrinsicWidth(double.infinity),
-            lessThanOrEqualTo(text.size.width + 0.5),
-            reason: tab);
+        // (a label may take two lines; it is never cut)
+        expect(text.didExceedMaxLines, isFalse, reason: tab);
       }
 
       await h.tapKey(tester, 'libraryTab-stageSets');
@@ -113,7 +127,7 @@ void main() {
     testWidgets('the tabs and placeholders are German ($label)',
         (tester) async {
       await pump(tester, size, locale: 'de');
-      expect(find.text('Bibliothek'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bibliothek'), findsOneWidget);
       expect(find.byTooltip('Hinweis noch mal hören'), findsOneWidget);
       for (final text in ['Geschichten', 'Figuren', 'Kulissen', 'Bilder']) {
         expect(find.text(text), findsOneWidget);
@@ -148,7 +162,7 @@ void main() {
     // Closed and opened again: on Pictures, and Figures still by picture.
     await tester.pumpWidget(const SizedBox());
     await pump(tester, const Size(390, 844), container: container);
-    expect(tabBar(tester).controller!.index, 1);
+    expect(tabBar(tester).index, 1);
     expect(find.byType(ImagesTab), findsOneWidget);
     await h.tapKey(tester, 'libraryTab-figures');
     expect(find.byKey(ValueKey('figureSection-${h.sheet.id.value}')),
@@ -255,12 +269,79 @@ void main() {
     });
   }
 
-  testWidgets('the tab bar scrolls when side insets leave too little room',
+  testWidgets('side insets leave the tabs less room: every tab is still there',
       (tester) async {
     tester.view.padding = const FakeViewPadding(left: 300, right: 300);
     addTearDown(tester.view.resetPadding);
     await pump(tester, const Size(1366, 1024));
-    expect(tabBar(tester).isScrollable, isTrue);
+    for (final tab in _order) {
+      expect(find.byKey(ValueKey('libraryTab-$tab')).hitTestable(),
+          findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  /// The size a tab's label is written at.
+  double labelSize(WidgetTester tester, String tab) => tester
+      .widget<Text>(find.descendant(
+          of: find.byKey(ValueKey('libraryTab-$tab')),
+          matching: find.byType(Text)))
+      .style!
+      .fontSize!;
+
+  testWidgets(
+      'a narrow phone in German at text scale 2.0: the tabs scroll, their '
+      'labels keep their size, and the chosen tab comes into view',
+      (tester) async {
+    await pump(tester, const Size(320, 640), locale: 'de', textScale: 2);
+    expect(find.byKey(const ValueKey('drawnTabsScroll')), findsOneWidget);
+    for (final tab in _order) {
+      expect(labelSize(tester, tab), greaterThanOrEqualTo(14 * 0.97),
+          reason: tab);
+    }
+    expect(find.byKey(const ValueKey('libraryTab-sounds')).hitTestable(),
+        findsNothing);
+    tester.widget<TabBarView>(find.byType(TabBarView)).controller!.index =
+        _order.length - 1;
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('libraryTab-sounds')).hitTestable(),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('turning the phone keeps a tab\'s state (its picks, its place)',
+      (tester) async {
+    await h.fill(tester);
+    final container = await pump(tester, const Size(390, 844));
+    await h.tapKey(tester, 'libraryTab-figures');
+    final before = tester.state(find.byType(FiguresTab));
+    await pump(tester, const Size(844, 390), container: container);
+    expect(tabBar(tester).axis, Axis.vertical);
+    expect(tester.state(find.byType(FiguresTab)), same(before));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'a phone held sideways: the tabs are a rail at the side, the tab\'s body '
+      'keeps at least 60 % of the height, and a sheet is a side panel (U13)',
+      (tester) async {
+    await h.fill(tester);
+    const size = Size(844, 390);
+    await pump(tester, size);
+    expect(tabBar(tester).axis, Axis.vertical);
+    final rail = tester.getRect(find.byKey(const ValueKey('libraryTabs')));
+    await h.tapKey(tester, 'libraryTab-figures');
+    final body = tester.getRect(find.byType(FiguresTab));
+    expect(rail.right, lessThanOrEqualTo(body.left));
+    // what is left under the tab's find bar: the grid
+    final bar = tester.getRect(find.byKey(const ValueKey('filterBarSearch')));
+    expect(size.height - bar.bottom, greaterThanOrEqualTo(size.height * 0.6));
+    await h.tapKey(tester, 'filterBarFilter');
+    final panel = tester.getRect(find.byKey(const ValueKey('paperSidePanel')));
+    expect(panel.height, size.height);
+    expect(panel.right, size.width);
+    expect(find.byKey(const ValueKey('paperBottomSheet')), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('swiping changes the tab and is remembered', (tester) async {

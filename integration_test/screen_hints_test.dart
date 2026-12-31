@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/audio/hints/hints.dart';
 import 'package:material_ui/material_ui.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
+import 'support/look_finders.dart';
 
 /// Spoken screen hints on a real device (plan screen-hints), with a fresh hint memory and a fake
 /// voice that records the lines (the real voices are checked by the owner by ear):
@@ -62,9 +63,9 @@ void main() {
         await settle();
       }
 
-      // The app bar's back button (`pageBack` looks for the English tooltip).
+      // The screen's back mark (the look's, or the app bar's on a screen not in the look yet).
       Future<void> back() async {
-        await tester.tap(find.byType(BackButton).last);
+        await goBack(tester);
         await settle();
       }
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show AiModelSlot, ReportContext, reportAiOutput;
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -22,7 +23,7 @@ import 'figure_parts_widgets.dart' show findPartsWithAi;
 /// shared fields ([DrawingFields], [FigureFields]): every value the AI set can be edited in
 /// place and has a small undo back to the value before the AI, then a redo to the AI's value.
 /// Writes happen at once, there is no save button; big "Back" and "Next" buttons, a page dot
-/// row, swiping, and "Done" on every page. The app bar's back and the system back go to the
+/// row, swiping, and "Done" on every page. The heading's back and the system back go to the
 /// previous page, and leave on the first (plan ai-review-fixes).
 ///
 /// The page of a figure the AI found (matched to one of its findings, or cut by the cut assist)
@@ -37,9 +38,8 @@ import 'figure_parts_widgets.dart' show findPartsWithAi;
 /// stage-set-drafts): one stage set with a scene per picture, or with the switch one per
 /// picture; it starts the stories module's flow on top of the pager, which the family comes
 /// back to (plan exploration-fixes, U28).
-/// Room under a page's last button, so a note (a snack bar, e.g. "3 figures saved") that is
-/// still up never lies over it: scrolled to its end, the page shows the button above the note.
-const _roomForNote = 80.0;
+/// Room under a page's last button, so it is never hard against the bar of "Back" and "Next".
+const _roomAtEnd = 24.0;
 
 class AiResultsPager extends ConsumerStatefulWidget {
   const AiResultsPager(
@@ -230,42 +230,43 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
       };
 
   Widget _scaffold(AppLocalizations l10n) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.aiResultsTitle),
-        actions: [
-          ScreenHint(id: 'aiResults', text: l10n.hintAiResults),
-          if (_reportOf(_pages?.elementAtOrNull(_index)) case final report?)
-            IconButton(
-              key: const ValueKey('aiResultsReport'),
-              tooltip: l10n.reportThis,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: const Icon(Icons.flag_outlined),
-              onPressed: () => reportAiOutput(context, report),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilledButton.icon(
-              key: const ValueKey('aiResultsDone'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-              onPressed: () => switch (widget.then) {
-                final then? => Navigator.of(context)
-                    .pushReplacement(MaterialPageRoute<void>(builder: then)),
-                null => Navigator.of(context).pop(),
-              },
-              icon: const Icon(Icons.check),
-              label: Text(l10n.scanDone),
-            ),
+    final pages = _pages;
+    return PaperScreen(
+      title: l10n.aiResultsTitle,
+      screenId: 'aiResults',
+      pictures: true,
+      actions: [
+        ScreenHint(id: 'aiResults', text: l10n.hintAiResults),
+        if (_reportOf(pages?.elementAtOrNull(_index)) case final report?)
+          IconAction(
+            key: const ValueKey('aiResultsReport'),
+            icon: KIcons.report,
+            label: l10n.reportThis,
+            onPressed: () => reportAiOutput(context, report),
           ),
-        ],
-      ),
-      body: SafeArea(child: _body(l10n)),
-      // In the Scaffold's bottom bar, so a note (e.g. "3 figures saved") shows above it.
-      bottomNavigationBar: switch (_pages) {
-        final pages? when pages.isNotEmpty =>
-          SafeArea(child: _bar(l10n, pages.length)),
-        _ => null,
-      },
+      ],
+      roomyActions: [
+        KritzelButton(
+          key: const ValueKey('aiResultsDone'),
+          rank: ActionRank.secondary,
+          onPressed: () => switch (widget.then) {
+            final then? =>
+              Navigator.of(context).pushReplacement(themedRoute<void>(then)),
+            null => Navigator.of(context).pop(),
+          },
+          icon: KIcons.done,
+          label: l10n.scanDone,
+        ),
+      ],
+      body: Column(children: [
+        Expanded(child: _body(l10n)),
+        // While the keyboard shows, the bar makes room for the field being typed into
+        // (a phone held sideways has none to spare).
+        if (pages != null &&
+            pages.isNotEmpty &&
+            MediaQuery.viewInsetsOf(context).bottom == 0)
+          _bar(l10n, pages.length),
+      ]),
     );
   }
 
@@ -304,65 +305,79 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
         ),
       );
 
-  /// Back, the page dots, Next.
+  /// Back, the page dots, Next. The dots are an indicator: marks drawn in the look's ink, no
+  /// paper piece, no taps (usability U8).
   Widget _bar(AppLocalizations l10n, int count) {
-    final colors = Theme.of(context).colorScheme;
+    final ink = Theme.of(context).colorScheme.onSurface;
+    final k = componentScaleOf(context);
     final index = _index.clamp(0, count - 1);
-    const style = ButtonStyle(
-        minimumSize: WidgetStatePropertyAll(Size(56, 56)),
-        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)));
-    return Material(
-      elevation: 3,
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Row(children: [
-          OutlinedButton.icon(
+    // A phone held upright has no room for two written actions and the dots: "Back" is its
+    // drawn icon there (it still says "Back").
+    final narrow = MediaQuery.sizeOf(context).width < 520 * k;
+    final back = index > 0 ? () => _go(index - 1) : null;
+    return Padding(
+      key: const ValueKey('aiResultsBar'),
+      padding: EdgeInsets.fromLTRB(8 * k, 4, 8 * k, 8),
+      child: Row(children: [
+        if (narrow)
+          IconAction(
             key: const ValueKey('aiResultsPrevious'),
-            style: style,
-            onPressed: index > 0 ? () => _go(index - 1) : null,
-            icon: const Icon(Icons.arrow_back),
-            label: Text(l10n.aiResultsPrevious),
-          ),
-          Expanded(
-            child: Semantics(
-              label: l10n.aiResultsPage(index + 1, count),
-              child: ExcludeSemantics(
-                child: count <= 12
-                    ? Wrap(
-                        key: const ValueKey('aiResultsDots'),
-                        alignment: WrapAlignment.center,
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (var i = 0; i < count; i++)
-                            Container(
-                              width: i == index ? 14 : 10,
-                              height: i == index ? 14 : 10,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: i == index
-                                    ? colors.primary
-                                    : colors.outlineVariant,
-                              ),
-                            ),
-                        ],
-                      )
-                    : Text('${index + 1} / $count',
-                        key: const ValueKey('aiResultsDots'),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleMedium),
-              ),
+            icon: KIcons.back,
+            label: l10n.aiResultsPrevious,
+            onPressed: back,
+          )
+        else
+          Flexible(
+            child: KritzelButton(
+              key: const ValueKey('aiResultsPrevious'),
+              rank: ActionRank.secondary,
+              onPressed: back,
+              icon: KIcons.back,
+              label: l10n.aiResultsPrevious,
             ),
           ),
-          FilledButton.icon(
-            key: const ValueKey('aiResultsNext'),
-            style: style,
-            onPressed: index + 1 < count ? () => _go(index + 1) : null,
-            icon: const Icon(Icons.arrow_forward),
-            label: Text(l10n.aiResultsNext),
+        Expanded(
+          child: Semantics(
+            label: l10n.aiResultsPage(index + 1, count),
+            child: ExcludeSemantics(
+              child: count <= 12
+                  ? Wrap(
+                      key: const ValueKey('aiResultsDots'),
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (var i = 0; i < count; i++)
+                          Container(
+                            width: i == index ? 14 : 9,
+                            height: i == index ? 14 : 9,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: i == index ? ink : null,
+                              border: Border.all(color: ink, width: 1.5),
+                            ),
+                          ),
+                      ],
+                    )
+                  : Text('${index + 1} / $count',
+                      key: const ValueKey('aiResultsDots'),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium),
+            ),
           ),
-        ]),
-      ),
+        ),
+        // An action takes the width it is given: it shares the bar with the dots.
+        Flexible(
+          flex: 2,
+          child: KritzelButton(
+            key: const ValueKey('aiResultsNext'),
+            onPressed: index + 1 < count ? () => _go(index + 1) : null,
+            icon: KIcons.forward,
+            label: l10n.aiResultsNext,
+          ),
+        ),
+      ]),
     );
   }
 
@@ -419,7 +434,9 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Icon(Icons.landscape, size: 72, color: theme.colorScheme.primary),
+              Center(
+                  child: DrawnIcon(KIcons.stageSets,
+                      size: 72 * componentScaleOf(context))),
               const SizedBox(height: 12),
               Text(l10n.aiResultsEndTitle,
                   key: const ValueKey('aiResultsHeading'),
@@ -438,16 +455,16 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
                   onChanged: (on) => setState(() => _onePerPhoto = on),
                 ),
               const SizedBox(height: 8),
-              FilledButton.icon(
-                key: const ValueKey('aiResultsMakeStageSet'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
-                onPressed: () => _makeStageSet(drawings),
-                icon: const Icon(Icons.landscape),
-                label: Text(
-                    drawings.length > 1 && _onePerPhoto
-                        ? l10n.aiResultsMakeStageSets(drawings.length)
-                        : l10n.aiResultsMakeStageSet,
-                    textAlign: TextAlign.center),
+              Center(
+                child: KritzelButton(
+                  key: const ValueKey('aiResultsMakeStageSet'),
+                  rank: ActionRank.secondary,
+                  onPressed: () => _makeStageSet(drawings),
+                  icon: KIcons.stageSets,
+                  label: drawings.length > 1 && _onePerPhoto
+                      ? l10n.aiResultsMakeStageSets(drawings.length)
+                      : l10n.aiResultsMakeStageSet,
+                ),
               ),
             ],
           ),
@@ -467,7 +484,9 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
       ) =>
         (
           number == 0 ? l10n.aiResultsPicture : l10n.aiScanPicture(number),
-          DrawingThumbnail(drawing: drawing),
+          DrawingMat(
+              padding: const EdgeInsets.all(6),
+              child: DrawingThumbnail(drawing: drawing)),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -544,19 +563,25 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
             children: [
               fields,
               const SizedBox(height: 24),
-              OutlinedButton.icon(
-                key: const ValueKey('aiResultsToBackground'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: () => _toBackground(page),
-                icon: const Icon(Icons.wallpaper),
-                label: Text(l10n.notAFigure, textAlign: TextAlign.center),
+              // The one wording wherever a cut-out is taken back, never an icon alone.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: KritzelButton(
+                  key: const ValueKey('aiResultsToBackground'),
+                  rank: ActionRank.secondary,
+                  onPressed: () => _toBackground(page),
+                  icon: KIcons.figureNotAFigure,
+                  label: l10n.notAFigure,
+                ),
               ),
             ],
           )
         : fields;
     return LayoutBuilder(builder: (context, constraints) {
-      final wide = constraints.maxWidth > constraints.maxHeight ||
-          constraints.maxWidth >= 720;
+      // By the screen's own shape, not the room left over: the keyboard takes height away,
+      // and a layout that changed with it would replace the field being typed into.
+      final screen = MediaQuery.sizeOf(context);
+      final wide = screen.width > screen.height || constraints.maxWidth >= 720;
       if (wide) {
         return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
@@ -566,7 +591,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
           Expanded(
             flex: 3,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(8, 16, 16, _roomForNote),
+              padding: const EdgeInsets.fromLTRB(8, 16, 16, _roomAtEnd),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [title, content],
@@ -576,7 +601,7 @@ class _AiResultsPagerState extends ConsumerState<AiResultsPager> {
         ]);
       }
       return SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, _roomForNote),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, _roomAtEnd),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -648,14 +673,13 @@ class ScanUnknownsNote extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
+        alignment: AlignmentDirectional.centerStart,
+        child: KritzelButton(
           key: const ValueKey('aiResultsUnknowns'),
-          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          rank: ActionRank.secondary,
           onPressed: () => _show(context),
-          icon: const Icon(Icons.more_horiz),
-          label: Text(l10n.aiResultsUnknowns(unknowns.length),
-              textAlign: TextAlign.start),
+          icon: KIcons.more,
+          label: l10n.aiResultsUnknowns(unknowns.length),
         ),
       ),
     );
@@ -669,32 +693,41 @@ class ScanUnknownsNote extends StatelessWidget {
             '${l10n.aiResultsUnknownsFigure(figure)} ($figureName)',
           ScanUnknown(:final figure?) => l10n.aiResultsUnknownsFigure(figure),
         };
-    return showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.aiResultsUnknownsTitle),
-        content: SizedBox(
-          width: 480,
-          child: SingleChildScrollView(
+    return showPaperDialog<void>(
+      context,
+      builder: (context) {
+        final theme = Theme.of(context);
+        return PaperDialog(
+          title: l10n.aiResultsUnknownsTitle,
+          body: Column(
             key: const ValueKey('aiResultsUnknownsList'),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               for (final u in unknowns)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${where(u)} · ${u.field}'),
-                  subtitle: Text(u.valueText),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${where(u)} · ${u.field}',
+                          style: theme.textTheme.titleSmall),
+                      Text(u.valueText, style: theme.textTheme.bodyMedium),
+                    ],
+                  ),
                 ),
-            ]),
+            ],
           ),
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('aiResultsUnknownsClose'),
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.sheetClose),
-          ),
-        ],
-      ),
+          actions: [
+            ActionSpec(
+              key: const ValueKey('aiResultsUnknownsClose'),
+              label: l10n.sheetClose,
+              rank: ActionRank.secondary,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ],
+        );
+      },
     );
   }
 }

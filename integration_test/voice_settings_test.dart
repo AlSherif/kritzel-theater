@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
+import 'support/item_pages.dart';
 
 /// The voice settings ("Voices") on a real device (iOS simulator, Android emulator), in
 /// English: open them from the start screen through the settings hub, switch the app language to
@@ -176,7 +177,11 @@ void main() {
     final frames = <FrameTiming>[];
     void onTimings(List<FrameTiming> timings) => frames.addAll(timings);
     SchedulerBinding.instance.addTimingsCallback(onTimings);
-    await tester.tap(find.text(l10n.playSampleShow));
+    final play = find.byKey(const ValueKey('playSampleShow'));
+    await bringIntoReach(tester, play);
+    expect(play.hitTestable(), findsOneWidget,
+        reason: 'the tap must reach "Play the sample show"');
+    await tester.tap(play);
     await waitFor('theater', () => shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     final toEnd = await waitFor(
@@ -203,6 +208,6 @@ void main() {
     await waitFor('start screen', () => !shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.playSampleShow), findsOneWidget);
+    expect(find.byKey(const ValueKey('playSampleShow')), findsOneWidget);
   });
 }

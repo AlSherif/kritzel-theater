@@ -9,7 +9,6 @@ import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/usage_unknown.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
 import '../domain/stage_set.dart';
@@ -341,7 +340,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                 switch (byId[key]) {
                   final drawing? => libraryDrawingHeader(context, drawing),
                   null => libraryLabelHeader(
-                      context, Icons.crop_landscape, l10n.libraryEmptyPaper),
+                      context, KIcons.paper, l10n.libraryEmptyPaper),
                 },
                 [for (final s in items) tile(s)],
                 _grid(context)),
@@ -351,7 +350,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                     : 'stageSetSection-tag-${tagSpelling(contents.tags, key)}',
                 libraryLabelHeader(
                     context,
-                    key == null ? Icons.label_off : Icons.sell,
+                    key == null ? KIcons.noTag : KIcons.tag,
                     key == null
                         ? l10n.libraryNoTag
                         : tagSpelling(contents.tags, key)),
@@ -363,7 +362,7 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                     : 'stageSetSection-story-$key',
                 libraryLabelHeader(
                     context,
-                    key == null ? Icons.do_not_disturb_on : Icons.auto_stories,
+                    key == null ? KIcons.none : KIcons.stories,
                     key == null
                         ? l10n.libraryNotInStory
                         : stories[key]?.title ?? l10n.storyUnnamed),
@@ -391,8 +390,8 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
                       label: l10n.stageSetNew,
                       icon: KIcons.add,
                       onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                              builder: (_) => const StageSetEditorScreen()))),
+                          themedRoute<void>(
+                              (_) => const StageSetEditorScreen()))),
               extras: [
                 if (picked == null && contents.stageSets.isNotEmpty)
                   pickButton(context,
@@ -496,7 +495,10 @@ class _StageSetsTabState extends ConsumerState<StageSetsTab>
           [for (final id in ids) ResourceRef(ResourceKind.stageSet, id.value)],
           failOnUnknown: true);
     } on UsageUnknown {
-      if (mounted) showUsageUnknown(context);
+      if (mounted) {
+        showNote(context, AppLocalizations.of(context).usageUnknown,
+            key: const ValueKey('usageUnknown'));
+      }
       return;
     }
     if (!mounted) return;
@@ -547,49 +549,40 @@ class _StageSetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: picked ?? false
-          ? RoundedRectangleBorder(
-              side: BorderSide(color: colors.primary, width: 4),
-              borderRadius: BorderRadius.circular(12))
-          : null,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Column(
-          children: [
-            Expanded(
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: StageFrame.aspectRatio,
-                  child: ScreenCountBadge(
-                    screens: stageSet.screens.length,
-                    child: StageSetCanvas(
-                        screen: stageSet.screens.first, figures: figures),
-                  ),
+    return PaperCard(
+      selected: picked,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: StageFrame.aspectRatio,
+                child: ScreenCountBadge(
+                  screens: stageSet.screens.length,
+                  child: StageSetCanvas(
+                      screen: stageSet.screens.first, figures: figures),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Row(
-                children: [
-                  const Icon(Icons.landscape),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
-                  if (analysed) _AnalysedMark(stageSet.id),
-                  if (picked ?? false)
-                    Icon(Icons.check_circle,
-                        key: ValueKey('stageSetPicked-${stageSet.id.value}'),
-                        color: colors.primary,
-                        size: 28),
-                ],
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              children: [
+                const DrawnIcon(KIcons.stageSets, size: 26),
+                const SizedBox(width: 6),
+                Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
+                if (analysed) _AnalysedMark(stageSet.id),
+                if (picked ?? false)
+                  DrawnIcon(KIcons.doneCircle,
+                      key: ValueKey('stageSetPicked-${stageSet.id.value}'),
+                      size: 30),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -603,22 +596,15 @@ class _AnalysedMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final label = AppLocalizations.of(context).stageSetDescribed;
     return Tooltip(
       message: label,
       child: Semantics(
         label: label,
-        child: Container(
+        child: Padding(
           key: ValueKey('stageSetAnalysedMark-${id.value}'),
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: colors.secondaryContainer,
-            shape: BoxShape.circle,
-            border: Border.all(color: colors.onSecondaryContainer),
-          ),
-          child: Icon(Icons.auto_awesome,
-              size: 18, color: colors.onSecondaryContainer),
+          padding: const EdgeInsets.all(2),
+          child: const DrawnIcon(KIcons.ai, size: 24),
         ),
       ),
     );

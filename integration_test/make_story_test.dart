@@ -36,6 +36,7 @@ import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
 import 'support/pipeline_answers.dart';
+import 'support/look_finders.dart';
 
 /// "Make a story" on a real device (plan prompt-screen): a fake gateway behind the real writer
 /// answers in the LLM format (nothing leaves the device; the parent's consent is seeded). The
@@ -119,7 +120,7 @@ void main() {
   }
 
   Future<void> back(WidgetTester tester) async {
-    await tester.pageBack();
+    await goBack(tester);
     await settle(tester);
   }
 

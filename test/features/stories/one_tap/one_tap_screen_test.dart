@@ -40,6 +40,7 @@ import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
 import '../playwright/fake_playwright.dart';
 import '../writing/look_vocabulary_fixture.dart';
 import '../playwright/craft_deck_fixture.dart';
+import '../../../support/finding.dart';
 
 class _Painter implements FlatPainter {
   @override
@@ -203,7 +204,7 @@ void main() {
       expect(find.byKey(const ValueKey('hint-maker')), findsOneWidget);
       expect(
           await tester.runAsync(CreateStoryChoices().last), StoryMaking.picks);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
       await h.tapKey(tester, 'openCreate');
       expect(
@@ -308,7 +309,7 @@ void main() {
       expect(find.byKey(const ValueKey('createFromStageSet-disabled')),
           findsOneWidget);
       expect(find.text(l10n.createFromStageSetNeedsOne), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
       await openOneTap(tester);
       await scrollTo(tester, 'oneTapFromMyPictures');
@@ -322,9 +323,9 @@ void main() {
       await openStoryFromChain(tester, h.settle);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       // Back from the review to "Made together", and from there to where the run started.
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
 
       // The fourth way, last in the list, now open.
@@ -355,7 +356,7 @@ void main() {
       expect(find.byType(OneTapScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('oneTapStageSet')), findsOneWidget);
       expect(find.byKey(const ValueKey('oneTapPickPhotos')), findsNothing);
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await h.settle(tester);
       // "Last time" marks the card that was used, not the picture way beside it.
       await h.tapKey(tester, 'openCreate');
@@ -610,7 +611,7 @@ void main() {
           findsOneWidget,
           reason: step);
     }
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(backMark());
     await h.settle(tester);
     expect(find.byKey(const ValueKey('openCreate')), findsOneWidget);
   });

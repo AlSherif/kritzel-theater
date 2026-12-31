@@ -22,6 +22,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../support/parent_gate.dart';
 import '../support.dart';
 import 'fakes.dart';
+import '../../../support/finding.dart';
+import '../../../support/look_app.dart';
 
 /// The gateway's key store on the fake vault: the key Kritzel AI registered.
 final class _VaultKeys implements KeyStore {
@@ -72,6 +74,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [
+        ...lookOverrides(),
         ...aiAccessStoreOverrides(),
         providerSettingsProvider.overrideWithValue(ProviderSettings(
             source: () async => providers,
@@ -90,12 +93,12 @@ void main() {
                 '"writer": "google/gemini-3.1-flash-lite"}')),
         aiAllowsFreeModelsProvider.overrideWith((ref) async => false),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: home,
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
   }
@@ -130,10 +133,10 @@ void main() {
           (tester) async {
         await pump(tester, const AiSettingsScreen(),
             size: size, locale: locale);
-        expect(find.text(l10n.aiWayTitle), findsOneWidget);
-        expect(find.text(l10n.aiWayKritzelHint), findsOneWidget);
-        expect(find.text(l10n.aiWayOwn), findsOneWidget);
-        expect(find.text(l10n.kritzelAiNotSetUp), findsOneWidget);
+        expect(saying(l10n.aiWayTitle), findsOneWidget);
+        expect(saying(l10n.aiWayKritzelHint), findsOneWidget);
+        expect(saying(l10n.aiWayOwn), findsOneWidget);
+        expect(saying(l10n.kritzelAiNotSetUp), findsOneWidget);
         final setUp = find.byKey(const ValueKey('kritzelAiSetUp'));
         await tester.ensureVisible(setUp);
         expect(tester.getSize(setUp).height, greaterThanOrEqualTo(64));
@@ -153,9 +156,9 @@ void main() {
                 key: 'sk-or-v1-install',
                 installSecret: 's',
                 monthly: true));
-        expect(find.text(l10n.kritzelAiReady), findsOneWidget);
-        expect(find.text(l10n.kritzelAiStoriesLeftMonth(150)), findsOneWidget);
-        expect(find.text(l10n.kritzelAiCleanUpNote(12)), findsOneWidget);
+        expect(saying(l10n.kritzelAiReady), findsOneWidget);
+        expect(saying(l10n.kritzelAiStoriesLeftMonth(150)), findsOneWidget);
+        expect(saying(l10n.kritzelAiCleanUpNote(12)), findsOneWidget);
         for (final key in ['kritzelAiInvite', 'kritzelAiDisconnect']) {
           final button = find.byKey(ValueKey(key));
           await tester.ensureVisible(button);
@@ -174,7 +177,7 @@ void main() {
         // Its own consent text names the project and OpenRouter.
         expect(find.byKey(const ValueKey('aiConsentDialog-managed')),
             findsOneWidget);
-        expect(find.text(l10n.kritzelAiConsentWho), findsOneWidget);
+        expect(saying(l10n.kritzelAiConsentWho), findsOneWidget);
         await tapKey(tester, 'aiConsentAgree');
         expect(find.byKey(const ValueKey('kritzelAiInviteDialog')),
             findsOneWidget);
@@ -202,7 +205,7 @@ void main() {
     final l10n = lookupAppLocalizations(const Locale('en'));
     expect(find.byKey(const ValueKey('kritzelAiError-deviceNotChecked')),
         findsOneWidget);
-    expect(find.text(l10n.kritzelAiErrorDevice), findsOneWidget);
+    expect(saying(l10n.kritzelAiErrorDevice), findsOneWidget);
     expect(service.registrations.single.inviteCode, isNull);
     await tapKey(tester, 'kritzelAiErrorOk');
     expect(sendAllowed, isFalse);
@@ -234,11 +237,11 @@ void main() {
     await tapKey(tester, 'aiConsentAgree');
     await tapKey(tester, 'kritzelAiInviteSkip');
     final l10n = lookupAppLocalizations(const Locale('en'));
-    expect(find.text(l10n.kritzelAiUsedUpMonth), findsOneWidget);
+    expect(saying(l10n.kritzelAiUsedUpMonth), findsOneWidget);
     await tapKey(tester, 'kritzelAiUseOwn');
     // The own account's card (the fake key store answers a key for either way).
-    expect(find.text(l10n.aiConnected), findsOneWidget);
-    expect(find.text(l10n.kritzelAiReady), findsNothing);
+    expect(saying(l10n.aiConnected), findsOneWidget);
+    expect(saying(l10n.kritzelAiReady), findsNothing);
     expect(
         await SharedPreferences.getInstance()
             .then((p) => p.getString('ai_access.provider')),
@@ -257,14 +260,14 @@ void main() {
             monthly: false));
     final l10n = lookupAppLocalizations(const Locale('en'));
     // 0.05 USD of a one-off allowance: under ten stories, not "this month".
-    expect(find.text(l10n.kritzelAiFewStoriesLeft), findsOneWidget);
+    expect(saying(l10n.kritzelAiFewStoriesLeft), findsOneWidget);
     await tapKey(tester, 'kritzelAiInvite');
     await tester.enterText(
         find.byKey(const ValueKey('kritzelAiInviteField')), 'CODE');
     await tester.pumpAndSettle();
     await tapKey(tester, 'kritzelAiInviteConfirm');
     expect(service.calls, ['invite CODE']);
-    expect(find.text(l10n.kritzelAiInviteRedeemed), findsOneWidget);
+    expect(saying(l10n.kritzelAiInviteRedeemed), findsOneWidget);
     await tapKey(tester, 'kritzelAiDisconnect');
     // Purchases are off: no subscription note in the dialog.
     expect(find.byKey(const ValueKey('kritzelAiDisconnectSubscriptionNote')),
@@ -273,7 +276,7 @@ void main() {
     expect(service.calls.last, 'delete');
     expect(vault.credentials.key, isNull);
     expect(vault.credentials.installSecret, 's');
-    expect(find.text(l10n.kritzelAiNotSetUp), findsOneWidget);
+    expect(saying(l10n.kritzelAiNotSetUp), findsOneWidget);
   });
 
   test('a used-up credit with Kritzel AI reads as this month\'s allowance', () {

@@ -25,10 +25,16 @@ import 'package:kritzel_theater/features/drawings/review/domain/mask_ops.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review.dart';
 import 'package:kritzel_theater/features/drawings/review/domain/review_ports.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
+import 'package:kritzel_theater/features/drawings/library/library.dart'
+    show DrawingMat;
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_providers.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_controller.dart';
+import 'package:kritzel_theater/features/drawings/review/presentation/figure_panel.dart';
+import 'package:kritzel_theater/features/drawings/review/presentation/review_canvas.dart';
 import 'package:kritzel_theater/features/drawings/review/presentation/review_screen.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnTile, hideNote;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../support/whole_title.dart';
@@ -36,6 +42,7 @@ import '../../../support/masks.dart';
 import '../../../support/real_io.dart';
 import '../ai_scan/fake_analyzer.dart' show FakeAnalyzer;
 import '../../../support/look_app.dart';
+import '../../../support/finding.dart';
 
 /// A 1×1 transparent PNG (thumbnails).
 final _png = Uint8List.fromList(const [
@@ -371,7 +378,7 @@ void main() {
       expect((segmenter as _FakeSegmenter).calls, 1);
       final split = controller.session!.figures.firstWhere((f) => f.fromSplit);
       expect(find.byKey(ValueKey('splitBadge-${split.key}')), findsOneWidget);
-      expect(find.text('Figures'), findsOneWidget);
+      expect(saying('Figures'), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-review')), findsOneWidget);
       expect(find.text('Tap figures to select them. Pinch to zoom.'),
           findsOneWidget);
@@ -425,7 +432,9 @@ void main() {
         'choosing "Tap figures" brings "Separate" into view; the row shows '
         'it scrolls ($label)', (tester) async {
       await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
-      // A plain tap where the row shows the tool (tapTool would scroll the row itself).
+      // The tool in view, then a plain tap: what follows is the row's own scrolling.
+      await tester.ensureVisible(find.byKey(const ValueKey('tool-tapFigures')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('tool-tapFigures')));
       await tester.pumpAndSettle();
       final shown =
@@ -592,7 +601,7 @@ void main() {
         'leaving with unsaved changes asks: cancel, discard, save ($label)',
         (tester) async {
       await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
-      final back = find.byType(BackButton);
+      final back = backMark();
       final dialog = find.byKey(const ValueKey('reviewLeaveDialog'));
 
       // No changes: back closes at once.
@@ -615,14 +624,16 @@ void main() {
       await tester.tap(back);
       await tester.pumpAndSettle();
       expect(dialog, findsOneWidget);
-      expect(find.text('Save your changes?'), findsOneWidget);
-      for (final key in [
-        'reviewLeaveCancel',
-        'reviewLeaveDiscard',
-        'reviewLeaveSave'
+      expect(find.bySemanticsLabel('Save your changes?'), findsWidgets);
+      // The look's sizes (design system section 9): the safe choice "Save" is the primary
+      // action, at least 64 points high; the two others at least 48.
+      for (final (key, least) in const [
+        ('reviewLeaveCancel', 48),
+        ('reviewLeaveDiscard', 48),
+        ('reviewLeaveSave', 64),
       ]) {
         expect(tester.getSize(find.byKey(ValueKey(key))).height,
-            greaterThanOrEqualTo(56),
+            greaterThanOrEqualTo(least),
             reason: key);
       }
       await tester.tap(find.byKey(const ValueKey('reviewLeaveCancel')));
@@ -657,6 +668,9 @@ void main() {
       await settle(tester);
       await tapImage(tester, 50, 75);
       await tapTool(tester, 'reviewDelete');
+      // (The "saved" note of the save before lies at the top edge for a moment.)
+      hideNote(tester.element(find.byType(FigureReviewScreen)));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('reviewUndo')));
       await tester.pumpAndSettle();
       expect(controllerOf(tester).isDirty, isFalse);
@@ -909,8 +923,7 @@ void main() {
 
     // Delete one and save: the library keeps the ids of the others.
     await tapImage(tester, 172, 22);
-    await tester.tap(find.byKey(const ValueKey('reviewDelete')));
-    await tester.pumpAndSettle();
+    await tapTool(tester, 'reviewDelete');
     await saveReview(tester);
     final after = (await tester.runAsync(() => library.figures()))!;
     expect(after, hasLength(2));
@@ -960,11 +973,11 @@ void main() {
     final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
     await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
         locale: const Locale('de'));
-    expect(find.text('Figuren: Bild 1 von 2'), findsOneWidget);
-    expect(find.text('Weiter'), findsOneWidget);
+    expect(saying('Figuren: Bild 1 von 2'), findsOneWidget);
+    expect(actionSaying('Weiter'), findsOneWidget);
     await saveReview(tester);
-    expect(find.text('Figuren: Bild 2 von 2'), findsOneWidget);
-    expect(find.text('Speichern'), findsOneWidget);
+    expect(saying('Figuren: Bild 2 von 2'), findsOneWidget);
+    expect(actionSaying('Speichern'), findsOneWidget);
     await saveReview(tester);
     expect(find.byType(FigureReviewScreen), findsNothing);
     expect(await tester.runAsync(() => library.figures(drawing: second.id)),
@@ -986,13 +999,13 @@ void main() {
       await tapImage(tester, 50, 75);
       await tapTool(tester, 'reviewDelete');
       await saveReview(tester);
-      expect(find.text('Figures: picture 2 of 2'), findsOneWidget);
+      expect(saying('Figures: picture 2 of 2'), findsOneWidget);
       expect(await saved(drawing), hasLength(2));
 
       // Back without changes: drawing 1 again, with its saved figures.
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await settle(tester);
-      expect(find.text('Figures: picture 1 of 2'), findsOneWidget);
+      expect(saying('Figures: picture 1 of 2'), findsOneWidget);
       expect(controllerOf(tester).drawing.id, drawing.id);
       final figures = controllerOf(tester).session!.figures;
       expect(figures, hasLength(2));
@@ -1000,14 +1013,12 @@ void main() {
           {for (final f in await saved(drawing)) f.id});
       // Saving again replaces them: no duplicates.
       await saveReview(tester);
-      expect(find.text('Figures: picture 2 of 2'), findsOneWidget);
+      expect(saying('Figures: picture 2 of 2'), findsOneWidget);
       expect(await saved(drawing), hasLength(2));
 
       // Back with changes: the question; "Discard" drops them and goes back.
       // (The "saved" note would cover the tools on a phone.)
-      tester
-          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-          .removeCurrentSnackBar();
+      hideNote(tester.element(find.byType(FigureReviewScreen)));
       await tester.pumpAndSettle();
       await tapImage(tester, 50, 75);
       await tapTool(tester, 'reviewDelete');
@@ -1016,12 +1027,12 @@ void main() {
       expect(find.byKey(const ValueKey('reviewLeaveDialog')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('reviewLeaveDiscard')));
       await settle(tester);
-      expect(find.text('Figures: picture 1 of 2'), findsOneWidget);
+      expect(saying('Figures: picture 1 of 2'), findsOneWidget);
       expect(await saved(second), isEmpty);
 
       // Drawing 1, drawing 2 not reviewed: back asks; "Continue" stays, "Stop" leaves.
       final question = find.byKey(const ValueKey('leaveUnreviewedDialog'));
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await tester.pumpAndSettle();
       expect(question, findsOneWidget);
       expect(
@@ -1031,7 +1042,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('leaveUnreviewedContinue')));
       await settle(tester);
       expect(question, findsNothing);
-      expect(find.text('Figures: picture 1 of 2'), findsOneWidget);
+      expect(saying('Figures: picture 1 of 2'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('leaveUnreviewedStop')));
@@ -1049,10 +1060,8 @@ void main() {
       await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
           size: size);
       await saveReview(tester);
-      expect(find.text('Figures: picture 2 of 2'), findsOneWidget);
-      tester
-          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-          .removeCurrentSnackBar();
+      expect(saying('Figures: picture 2 of 2'), findsOneWidget);
+      hideNote(tester.element(find.byType(FigureReviewScreen)));
       await tester.pumpAndSettle();
       await tapImage(tester, 50, 75);
       await tapTool(tester, 'reviewDelete');
@@ -1060,11 +1069,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('reviewLeaveSave')));
       await settle(tester);
-      expect(find.text('Figures: picture 1 of 2'), findsOneWidget);
+      expect(saying('Figures: picture 1 of 2'), findsOneWidget);
       expect(await tester.runAsync(() => library.figures(drawing: second.id)),
           hasLength(2));
       // Every drawing was reviewed: back leaves without the question.
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(backMark());
       await settle(tester);
       expect(find.byKey(const ValueKey('leaveUnreviewedDialog')), findsNothing);
       expect(find.byType(FigureReviewScreen), findsNothing);
@@ -1076,7 +1085,106 @@ void main() {
       final second = (await tester.runAsync(() => library.addDrawing(_jpeg)))!;
       await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
           size: size, locale: const Locale('de'));
-      expectWholeTitle(tester, 'Figuren: Bild 1 von 2');
+      expectWholeHeading(tester, 'Figuren: Bild 1 von 2',
+          beside: ['reviewUndo', 'reviewRedo', 'reviewSave']);
+    });
+  }
+
+  // Usability U34: on a tablet held upright the canvas takes the whole width, the figure's
+  // name and view lie under it and the tools are a strip at the bottom; held sideways the
+  // tools are a column and the figure's panel stands at the side.
+  testWidgets(
+      'tablet portrait: the canvas takes the width, the tools are a bottom strip',
+      (tester) async {
+    const size = Size(1024, 1366);
+    await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+    final mat = tester.getRect(find.descendant(
+        of: find.byType(ReviewCanvas), matching: find.byType(DrawingMat)));
+    expect(mat.left, 0);
+    expect(mat.width, size.width, reason: 'no side panel beside the canvas');
+    expect(mat.height, greaterThan(size.height * 0.5));
+    final tools = tester.getRect(find.byKey(const ValueKey('reviewTools')));
+    expect(tools.width, size.width);
+    expect(tools.top, greaterThan(mat.bottom));
+    expect(size.height - tools.bottom, lessThan(24));
+    // The figure's fields: under the canvas, over the tools, name and view side by side.
+    await tapImage(tester, 50, 75);
+    expect(
+        tester.getRect(find.descendant(
+            of: find.byType(ReviewCanvas), matching: find.byType(DrawingMat))),
+        mat,
+        reason: 'choosing a figure leaves the picture where it is');
+    final panel =
+        tester.getRect(find.byKey(const ValueKey('figurePanelBelow')));
+    expect(panel.top, greaterThanOrEqualTo(mat.bottom));
+    expect(panel.bottom, lessThanOrEqualTo(tools.top));
+    expect(panel.width, size.width);
+    final name = tester.getRect(find.byKey(const ValueKey('figureName')));
+    final view = tester.getRect(find.byKey(const ValueKey('view-side')));
+    expect(view.left, greaterThan(name.right));
+    expect(find.byKey(const ValueKey('figureRow')), findsNothing);
+    // Every tool is one of the look's tiles with its label, big enough to tap.
+    for (final key in ['tool-select', 'tool-cut', 'reviewMerge']) {
+      final tile = find.descendant(
+          of: find.byKey(ValueKey(key)), matching: find.byType(DrawnTile));
+      expect(tile, findsOneWidget);
+      expect(tester.getSize(tile).shortestSide, greaterThanOrEqualTo(72));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tablet landscape: the tools at the left, the panel at the right',
+      (tester) async {
+    const size = Size(1366, 1024);
+    await pump(tester, FigureReviewScreen(drawings: [drawing]), size: size);
+    final mat = tester.getRect(find.descendant(
+        of: find.byType(ReviewCanvas), matching: find.byType(DrawingMat)));
+    final tools = tester.getRect(find.byKey(const ValueKey('reviewTools')));
+    final panel = tester.getRect(find.byType(FigurePanel));
+    expect(tools.right, lessThanOrEqualTo(mat.left));
+    expect(panel.left, greaterThanOrEqualTo(mat.right));
+    expect(find.byKey(const ValueKey('figurePanelBelow')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  // The scissors moment (plan design-scan, Decision 3): a newly cut figure gets its dashed
+  // line and lifts, once, within 600 ms; with reduced motion it is simply there.
+  for (final still in [false, true]) {
+    testWidgets(
+        'a newly drawn figure ${still ? 'is simply shown with reduced motion' : 'gets the scissors moment, at most 600 ms'}',
+        (tester) async {
+      if (still) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      }
+      await pump(tester, FigureReviewScreen(drawings: [drawing]),
+          size: const Size(1024, 1366));
+      await tester.pumpAndSettle();
+      final controller = controllerOf(tester);
+      final before = controller.session!.figures.length;
+      await tapTool(tester, 'tool-lassoNew');
+      expect(tester.hasRunningAnimations, isFalse);
+      // A new figure in the free corner at the bottom right.
+      final gesture = await tester.startGesture(at(tester, 160, 100));
+      for (final (x, y) in [(195.0, 100.0), (195.0, 140.0), (160.0, 140.0)]) {
+        await gesture.moveTo(at(tester, x, y));
+      }
+      await gesture.up();
+      await tester.pump();
+      expect(controller.session!.figures, hasLength(before + 1));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.hasRunningAnimations, !still);
+      if (!still) {
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.hasRunningAnimations, isTrue, reason: 'still lifting');
+        await tester.pump(const Duration(milliseconds: 110));
+        await tester.pump();
+        expect(tester.hasRunningAnimations, isFalse,
+            reason: 'over within 600 ms');
+      }
+      expect(tester.takeException(), isNull);
     });
   }
 
@@ -1087,9 +1195,8 @@ void main() {
     await pump(tester, FigureReviewScreen(drawings: [drawing, second]),
         locale: const Locale('de'));
     expect(tester.takeException(), isNull);
-    expectWholeTitle(tester, 'Figuren: Bild 1 von 2',
-        // Twice the text size: about 0.7 on a device (see expectWholeTitle).
-        minScale: 0.35);
+    expectWholeHeading(tester, 'Figuren: Bild 1 von 2',
+        beside: ['reviewUndo', 'reviewRedo', 'reviewSave']);
   });
 
   testWidgets('a drawing without a file shows a message', (tester) async {
@@ -1159,11 +1266,7 @@ void main() {
     await settle(tester);
     expect(find.byKey(const ValueKey('reviewLoadFailed')), findsOneWidget);
     expect(find.byKey(const ValueKey('reviewSave')), findsOneWidget);
-    expect(
-        tester
-            .widget<ButtonStyleButton>(find.byKey(const ValueKey('reviewSave')))
-            .onPressed,
-        isNull);
+    expect(actionEnabled(tester, 'reviewSave'), isFalse);
     expect(await tester.runAsync(() => library.figures()), hasLength(3));
   });
 
@@ -1180,7 +1283,7 @@ void main() {
     expect(find.byKey(const ValueKey('reviewLoadFailed')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('reviewSkip')));
     await settle(tester);
-    expect(find.text('Figures: picture 2 of 2'), findsOneWidget);
+    expect(saying('Figures: picture 2 of 2'), findsOneWidget);
     expect(controllerOf(tester).drawing.id, second.id);
     await tester.tap(find.byKey(const ValueKey('reviewSkip')));
     await settle(tester);
@@ -1232,6 +1335,8 @@ void main() {
     final controller = controllerOf(tester);
     await tapImage(tester, 50, 75);
     final key = controller.session!.selectedFigure!.key;
+    await tester.ensureVisible(find.byKey(const ValueKey('reviewRefine')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('reviewRefine')));
     await tester.pump();
     expect(controller.phase, ReviewPhase.busy);
@@ -1317,8 +1422,8 @@ void main() {
             FigureReviewScreen(drawings: [drawing], mode: ReviewMode.more),
             size: size);
         final controller = controllerOf(tester);
-        expect(find.text('Cut more'), findsOneWidget);
-        expect(find.text('Add figures'), findsOneWidget);
+        expect(saying('Cut more'), findsOneWidget);
+        expect(actionSaying('Add figures'), findsOneWidget);
         expect(controller.references, hasLength(2));
         expect(find.byKey(const ValueKey('reference-0')), findsOneWidget);
         expect(find.byKey(const ValueKey('reference-1')), findsOneWidget);
@@ -1374,7 +1479,7 @@ void main() {
                   .singleWhere((f) => f.name == 'Mouse')
                   .foundByAi,
               isTrue);
-          expect(find.text(l10nOf(locale).reviewMoreSave), findsOneWidget);
+          expect(actionSaying(l10nOf(locale).reviewMoreSave), findsOneWidget);
           expect(tester.takeException(), isNull);
 
           await saveReview(tester);
@@ -1727,7 +1832,7 @@ void main() {
             expect(find.byKey(ValueKey('aiBadge-${f.key}')), findsOneWidget);
           }
           final badge = l10nOf(locale).reviewFoundByAiBadge;
-          expect(find.byTooltip(badge), findsNWidgets(3));
+          expect(find.bySemanticsLabel(badge), findsNWidgets(3));
 
           // Select the mouse: the hint says the AI found it; delete it.
           final mouse = figures.firstWhere((f) => f.name == 'Mouse');
@@ -1773,7 +1878,9 @@ void main() {
         expect(model.asked.single, [for (final f in analysis.figures) f.box]);
         expect(cutter.separated, isEmpty, reason: 'no split with the model');
         expect(cutter.cutBoxes, isEmpty);
-        expect(find.byTooltip(l10nOf(const Locale('en')).reviewFoundByAiBadge),
+        expect(
+            find.bySemanticsLabel(
+                l10nOf(const Locale('en')).reviewFoundByAiBadge),
             findsNWidgets(3));
         expect(tester.takeException(), isNull);
       });

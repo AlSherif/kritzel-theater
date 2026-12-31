@@ -2,6 +2,8 @@
 
 import 'package:material_ui/material_ui.dart';
 
+import 'glyph.dart';
+
 import '../l10n/app_localizations.dart';
 
 /// The smallest touch target of the clear button.
@@ -105,7 +107,7 @@ class _SearchFieldState extends State<SearchField> {
             constraints: const BoxConstraints(
                 minWidth: searchClearTarget, minHeight: searchClearTarget),
             tooltip: l10n.searchClear,
-            icon: widget.clearIcon ?? const Icon(Icons.close),
+            icon: widget.clearIcon ?? const Glyph(GlyphId.close),
             onPressed: _clear,
           );
     final trailing = widget.trailing;
@@ -115,7 +117,7 @@ class _SearchFieldState extends State<SearchField> {
       autofocus: widget.autofocus,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        prefixIcon: widget.prefixIcon ?? const Icon(Icons.search),
+        prefixIcon: widget.prefixIcon ?? const Glyph(GlyphId.search),
         hintText: widget.hintText,
         isDense: widget.dense ? true : null,
         border: widget.outlined ? const OutlineInputBorder() : InputBorder.none,

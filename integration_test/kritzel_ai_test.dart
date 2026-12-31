@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/parent_gate.dart';
 import 'support/quiet_hints.dart';
+import 'support/look_finders.dart';
 import 'support/start_app.dart';
 import 'support/typing.dart';
 
@@ -96,10 +97,8 @@ void main() {
           aiProviderProvider
               .overrideWithValue(OpenAiCompatibleProvider(http: openRouter)),
         ],
-        child: MaterialApp(
+        child: lookHarnessApp(
           locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Center(
               child: Builder(

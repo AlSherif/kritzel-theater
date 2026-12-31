@@ -185,18 +185,16 @@ Widget pickButton(BuildContext context,
 /// Says that [count] picked items had no room for every tag (nothing if 0).
 void showTagsNoRoom(BuildContext context, int count) {
   if (count == 0) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      key: const ValueKey('tagsNoRoom'),
-      content: Text(AppLocalizations.of(context)
-          .findTagsNoRoom(count, TagLimits.maxPerItem))));
+  showNote(context,
+      AppLocalizations.of(context).findTagsNoRoom(count, TagLimits.maxPerItem),
+      key: const ValueKey('tagsNoRoom'));
 }
 
 /// Asks for the tags to add to [count] picked items (the family's tags, [suggestions] from the
 /// library); null if cancelled, else the tags typed (normalized by the caller's store).
 Future<List<String>?> askTagsToAdd(BuildContext context,
         {required int count, required List<TagCount> suggestions}) =>
-    showDialog<List<String>>(
-        context: context,
+    showPaperDialog<List<String>>(context,
         builder: (_) =>
             _TagsToAddDialog(count: count, suggestions: suggestions));
 
@@ -236,13 +234,13 @@ class _TagsToAddDialogState extends State<_TagsToAddDialog> {
       for (final s in widget.suggestions)
         if (!own.contains(tagKey(s.tag))) s.tag,
     ].take(12);
-    return AlertDialog(
+    return PaperDialog(
       key: const ValueKey('tagsToAddDialog'),
-      title: Text(l10n.findTagsToAdd(widget.count)),
-      content: SizedBox(
+      title: l10n.findTagsToAdd(widget.count),
+      body: SizedBox(
         width: 420,
-        child: SingleChildScrollView(
-          child: Column(
+        child: Builder(
+          builder: (context) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -264,7 +262,9 @@ class _TagsToAddDialogState extends State<_TagsToAddDialog> {
                 maxLength: TagLimits.maxLength,
                 decoration: InputDecoration(
                     labelText: l10n.tagAddHint,
-                    prefixIcon: const Icon(Icons.sell_outlined)),
+                    prefixIcon: const SizedBox.square(
+                        dimension: 48,
+                        child: Center(child: DrawnIcon(KIcons.tag, size: 24)))),
                 onSubmitted: _add,
               ),
               if (suggested.isNotEmpty)
@@ -272,7 +272,7 @@ class _TagsToAddDialogState extends State<_TagsToAddDialog> {
                   for (final tag in suggested)
                     ActionChip(
                       key: ValueKey('tagsToAddSuggestion-$tag'),
-                      avatar: const Icon(Icons.add, size: 20),
+                      avatar: const DrawnIcon(KIcons.add, size: 20),
                       label: Text(tag),
                       materialTapTargetSize: MaterialTapTargetSize.padded,
                       onPressed: () => _add(tag),
@@ -283,18 +283,18 @@ class _TagsToAddDialogState extends State<_TagsToAddDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+        ActionSpec(
+          key: const ValueKey('tagsToAddCancel'),
+          label: l10n.cancel,
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
         ),
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('tagsToAddOk'),
-          style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+          label: l10n.findTagsAdd,
           // a tag still in the field counts too
           onPressed: () =>
               Navigator.of(context).pop(normalizeTags([..._tags, _field.text])),
-          child: Text(l10n.findTagsAdd),
         ),
       ],
     );

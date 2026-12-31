@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/story_audience.dart';
@@ -25,12 +26,14 @@ class StoryAudienceChip extends StatelessWidget {
 
   final StoryAudience audience;
 
-  static IconData _icon(StoryAudience audience) => switch (audience) {
-        StoryAudience.little => Icons.child_care,
-        StoryAudience.child => Icons.face_outlined,
-        StoryAudience.teen => Icons.school_outlined,
-        StoryAudience.adult => Icons.person_outline,
-        _ => Icons.help_outline,
+  // The four audiences get marks of their own in plan audience-icons-logos; until then the
+  // look's three (little, kids, grown) and the general audience mark for a teenager's story.
+  static IconId _icon(StoryAudience audience) => switch (audience) {
+        StoryAudience.little => KIcons.forLittle,
+        StoryAudience.child => KIcons.forKids,
+        StoryAudience.teen => KIcons.audience,
+        StoryAudience.adult => KIcons.forGrown,
+        _ => KIcons.help,
       };
 
   @override
@@ -43,7 +46,7 @@ class StoryAudienceChip extends StatelessWidget {
         label: full,
         excludeSemantics: true,
         child: Chip(
-          avatar: Icon(_icon(audience)),
+          avatar: DrawnIcon(_icon(audience), size: 22),
           label: Text(short),
           visualDensity: VisualDensity.compact,
         ),

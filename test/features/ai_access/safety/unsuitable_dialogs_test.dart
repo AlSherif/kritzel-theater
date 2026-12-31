@@ -20,6 +20,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/parent_gate.dart';
+import '../../../support/finding.dart';
+import '../../../support/look_app.dart';
 
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -71,15 +73,16 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       key: UniqueKey(),
       overrides: [
+        ...lookOverrides(),
         fineWordsProvider.overrideWithValue(fine),
         mailDraftsProvider.overrideWithValue(mail),
       ],
-      child: MaterialApp(
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: Builder(builder: body)),
-      ),
+      )),
     ));
   }
 
@@ -129,8 +132,7 @@ void main() {
         });
         await tap(tester, 'go');
         final l10n = lookupAppLocalizations(locale);
-        expect(
-            find.text(l10n.unsuitableInputTitle(l10n.unsuitableAudienceLittle)),
+        expect(saying(l10n.unsuitableInputTitle(l10n.unsuitableAudienceLittle)),
             findsOneWidget);
         expect(
             l10n.unsuitableInputTitle(l10n.unsuitableAudienceLittle),
@@ -172,13 +174,12 @@ void main() {
           await tap(tester, 'go');
           final l10n = AppLocalizations.of(
               tester.element(find.byKey(const ValueKey('unsuitableInput'))));
-          expect(
-              find.text(l10n.unsuitableInputTitle(l10n.unsuitableAudienceTeen)),
+          expect(saying(l10n.unsuitableInputTitle(l10n.unsuitableAudienceTeen)),
               findsOneWidget);
-          expect(find.text('Figure “Rumpel”'), findsOneWidget);
-          expect(find.text(l10n.unsuitableWords('zonk')), findsOneWidget);
-          expect(find.text(l10n.unsuitablePlaceExtraRules), findsOneWidget);
-          expect(find.text(l10n.unsuitableFixExtraRules), findsOneWidget);
+          expect(saying('Figure “Rumpel”'), findsOneWidget);
+          expect(saying(l10n.unsuitableWords('zonk')), findsOneWidget);
+          expect(saying(l10n.unsuitablePlaceExtraRules), findsOneWidget);
+          expect(saying(l10n.unsuitableFixExtraRules), findsOneWidget);
           // No "send anyway"; "Try again" only once every word is fine.
           expect(
               find.byKey(const ValueKey('unsuitableTryAgain')), findsNothing);

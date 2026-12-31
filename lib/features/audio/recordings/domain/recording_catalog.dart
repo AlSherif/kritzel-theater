@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import '../../playback/playback.dart' show Clip;
+import '../../playback/playback_model.dart' show Clip;
 import 'recording.dart';
 
 /// The family's recordings, to read (port; plan record-in-place): what the theater plays a

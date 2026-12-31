@@ -66,7 +66,7 @@ final class MemoryLookStore implements LookChoiceStore, LookMemoryStore {
 /// family's choice; [sounds] hears the look's sounds; [visits] counts the visits (a seeded
 /// log); [media] gives the painter its resources, so things really draw in. [memory] is what
 /// the app remembers about choosing the look (none: nothing is asked or offered); [store]
-/// keeps what is saved.
+/// keeps what is saved; [overrides] are the screen's own (its libraries).
 Widget scopedLookApp({
   required Widget home,
   String preset = 'kids',
@@ -79,6 +79,7 @@ Widget scopedLookApp({
   MemoryLookStore? store,
   Locale? locale,
   double textScale = 1,
+  List<Override> overrides = const [],
   Key? key,
 }) =>
     ProviderScope(
@@ -93,6 +94,7 @@ Widget scopedLookApp({
         iconLibraryProvider.overrideWith((ref) => testIcons),
         soundMapProvider.overrideWith((ref) => testSounds),
         if (sounds != null) interfaceSoundsProvider.overrideWithValue(sounds),
+        ...overrides,
       ],
       child: KritzelThemeScope(
         visits: visits,
@@ -141,3 +143,9 @@ List<Override> lookOverrides({String preset = 'kids'}) {
 /// [app] (a test's own `MaterialApp`) below the look's scope, for a screen that uses the
 /// look's components; its `ProviderScope` carries [lookOverrides].
 Widget withLook(Widget app) => KritzelThemeScope(child: app);
+
+/// [app] (a test's own `MaterialApp`) with the look's scope and what the scope reads, for a
+/// test that has no `ProviderScope` of its own; [overrides] are the test's own.
+Widget lookScoped(Widget app, {List<Override> overrides = const []}) =>
+    ProviderScope(
+        overrides: [...lookOverrides(), ...overrides], child: withLook(app));

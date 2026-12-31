@@ -14,7 +14,8 @@ that layer). Files of the module outside a part, other than its public entry, ar
 part cycles. "partDiagrams": {"<module>": "<file or folder>"} compares a Mermaid block marked
 "%% arch:level-2 <module>" with the part graph, as the level-1 diagram is compared with the modules.
 A part may also have a model entry "<part>/<part>_model.dart" ("partModelEntry"): it exports only the
-part's domain/ files, so other parts' domain code can use the part's model without its widgets.
+part's domain/ files and is pure by its compile closure (see "Domain purity"), so other parts' domain code can use
+the part's model without its widgets.
 
 Outside the modules (Dart): a file under lib/ that lies in no module and no "shared" path (the
 composition root, lib/app/…) may import a module only through its public entry "<module>/<module>.dart".
@@ -22,12 +23,15 @@ composition root, lib/app/…) may import a module only through its public entry
 their files may import module internals, are exempt from every module rule, and the checker prints how
 many such imports they hold ("harness tool: N imports of module internals in M files"), never a violation.
 
-Domain purity of the import closure: a domain/ file must not reach a "domainForbidden" library through
-any chain of imports inside the project either (a barrel that also exports widgets, a part entry, …).
-The chain follows `show` lists: importing `x.dart show A` follows only those of x.dart's exports that
-can carry A (an export with a `show` list naming A, or one without a list), and every import of a file
-it reaches. So a domain file may use a barrel's pure names by naming them; an import without `show`
-follows everything the barrel exports.
+Domain purity is a compile closure (ADR-0041, plan module-model-entries): for every domain/ file, every part model
+entry and every module model entry, the checker follows every import, export and part inside lib/ of every file it
+reaches, whatever `show` or `hide` says (what the compiler loads), and every URI of a conditional import. The closure
+may hold no "domainForbidden" library, no presentation/ file and no file in a private layer (data/) of any module,
+except a reader named in "modelEntryReaders" together with the data/ files beside it that it reaches. The violation
+names the shortest chain (for a domain file the nearest problem; a technical library it imports itself is left to
+the direct rule). A named reader counts only where a file of its own module imports it (its model entry), so other
+code reaches it only through that module's model entry. So domain code reaches another part or module through a model entry, or
+through an entry that is pure as a whole.
 
 Store-only code (optional): "storeEntry": "{module}_store.dart" is a module's second entry, for the store
 builds only, and "storeWiring": "lib/app/store_wiring.dart" the one file that may import it (the F-Droid build never
@@ -53,11 +57,9 @@ other rule applies to it as to any module. An arrow into it that is drawn is sti
 Module model entries (optional; ADR-0040): "moduleModelEntry": "{module}_model.dart" is a module's second entry
 beside its public entry: the model and ports, for other modules (and second composition roots) that need the model
 but not the module's widgets. Other modules and the code outside the modules may import it instead of the public
-entry. It must be **pure by its compile closure**: every import, export and part of every file it reaches is followed
-whatever `show` or `hide` says (that is what the compiler loads), and the closure may hold no "domainForbidden"
-library, no presentation/ file and no data/ file, except a reader the config names in "modelEntryReaders":
-{"<module>": ["<path from the module folder>", ...]} together with the data/ files beside it that it reaches. Neither
-the module's own parts nor its public entry import it.
+entry. It must be **pure by its compile closure** (see "Domain purity" above); "modelEntryReaders":
+{"<module>": ["<path from the module folder>", ...]} names the pure readers in data/ it may export. Neither the
+module's own parts nor its public entry import it.
 
 Root entries (optional; ADR-0040): "rootEntries": {"<module>": ["<file>", ...]} names further files at the top of a
 module that only code outside the modules (composition roots, lib/app, harness code) may import, never a module, the
@@ -258,14 +260,39 @@ class Checker:
     def is_root_entry(self, name, module):
         return name in self.root_entries.get(module, ())
 
-    def model_entry_problems(self, f, module):
-        """For a module model entry: [(file or library, chain)] of what its compile closure must not hold
-        (see the module docstring), each with the shortest chain of project files from [f] to it."""
-        readers = {Path(*self.mroot, module, *r) for r in self.model_readers.get(module, [])}
+    def purity_kind(self, src, src_layer):
+        """'domain', 'model entry' (a module's) or 'part model entry' if the file at [src] must be pure
+        by its compile closure (see the module docstring, "Domain purity"), else None."""
+        if not (src and src["module"]):
+            return None
+        rest = src["rest"]
+        if len(rest) == 1 and self.is_model_entry(rest[0], src["module"]):
+            return "model entry"
+        part = self.part_of(src)
+        if part and self.part_entry_kind(src, part) == "model":
+            return "part model entry"
+        if src_layer and src_layer == self.inner and (self.forbidden or self.private):
+            return "domain"
+        return None
+
+    def readers(self):
+        """Every named pure reader ("modelEntryReaders") of every module, as paths from the root."""
+        return {Path(*self.mroot, m, *r) for m, rs in self.model_readers.items() for r in rs}
+
+    def closure_problems(self, f, readers):
+        """[(file or library, chain)] of what [f]'s compile closure inside lib/ must not hold: a
+        "domainForbidden" library, a presentation/ file, or a file in a private layer (data/) other
+        than one of [readers] imported by a file of the reader's own module (its model entry), and
+        the private files in a reader's folder reached from that reader
+        through such files only (a file of another layer reached after a reader carries no
+        permission on). Every
+        import, export and part is followed, whatever `show` or `hide` says (what the compiler
+        loads), and every URI of a conditional import. Breadth first, so each chain is the shortest
+        from [f] and the first problem is the nearest."""
         problems, seen = [], {f.relative_to(self.root)}
-        queue = [(f, [], False)]
+        queue = [(f, [], None)]  # (file, chain, the folder of the reader whose files it may reach)
         while queue:
-            path, chain, via_reader = queue.pop(0)
+            path, chain, reader_dir = queue.pop(0)
             for d in self.dart_directives(path):
                 target, raw = self.resolve_dart(path, d)
                 if target is None:
@@ -279,12 +306,16 @@ class Checker:
                 nxt_chain = chain + [path.relative_to(self.root).as_posix()]
                 loc = self.locate(target.parts)
                 layer = self.layer_of(loc)
-                reader = target in readers
-                beside = via_reader and any(target.parent == r.parent for r in readers)
+                src_loc = self.locate(path.relative_to(self.root).parts)
+                # a named reader counts only where its own module imports it (its model entry)
+                reader = (target in readers and src_loc is not None and loc is not None
+                          and src_loc["key"] == loc["key"])
+                beside = reader_dir is not None and layer in self.private and target.parent == reader_dir
                 if layer == "presentation" or (layer in self.private and not reader and not beside):
                     problems.append((target.as_posix(), nxt_chain))
                     continue
-                queue.append((self.root / target, nxt_chain, via_reader or reader))
+                queue.append((self.root / target, nxt_chain,
+                              target.parent if reader else (reader_dir if beside else None)))
         return problems
 
     def is_wiring(self, name):
@@ -359,36 +390,6 @@ class Checker:
             out += [DartDirective(m.group(1), u, line, show) for u in DART_URI.findall(m.group(2))]
         self._directives[f] = out
         return out
-
-    def forbidden_chain(self, f):
-        """For a domain file: the shortest chain of project files (with `show` lists followed) from
-        [f] to a forbidden library it reaches only indirectly, as [file, ..., library]; or None."""
-        start = (f, None)
-        seen, queue = {start}, [(f, None, [])]
-        while queue:
-            path, names, chain = queue.pop(0)
-            for d in self.dart_directives(path):
-                if d.kind == "export":
-                    want = d.show if names is None else (names if d.show is None else names & d.show)
-                    if names is not None and not want:
-                        continue
-                elif d.kind == "part":
-                    want = None
-                else:
-                    want = d.show
-                target, raw = self.resolve_dart(path, d)
-                if target is None:
-                    if chain and any(p.search(raw) for p in self.forbidden):
-                        return chain + [raw]
-                    continue
-                nxt = self.root / target
-                if nxt.suffix != ".dart" or "lib" != target.parts[0]:
-                    continue
-                key = (nxt, want)
-                if key not in seen:
-                    seen.add(key)
-                    queue.append((nxt, want, chain + [target.as_posix()]))
-        return None
 
     def resolve_dart(self, src_file, d):
         """(target path relative to root or None, raw uri) for a Dart directive."""
@@ -469,16 +470,18 @@ class Checker:
                 if not src or not tgt:
                     continue
                 self.check_edge(where, node, src, tgt, src_layer, src_module_entry, src_group_facade, exports, comp)
-        if (self.lang == "dart" and src and src["module"] and len(src["rest"]) == 1
-                and self.is_model_entry(src["rest"][0], src["module"])):
-            for what, chain in self.model_entry_problems(f, src["module"]):
-                self.report(rel, f"model entry's compile closure holds '{what}' (through {' -> '.join(chain)}); "
+        kind = self.purity_kind(src, src_layer) if self.lang == "dart" else None
+        if kind:
+            problems = self.closure_problems(f, self.readers())
+            if kind == "domain":
+                # A technical library it imports itself is reported once, by the direct rule above.
+                problems = [p for p in problems if len(p[1]) > 1 or p[0].startswith("lib/")]
+                for what, chain in problems[:1]:
+                    self.report(rel, f"{self.inner}/ file's compile closure holds '{what}' (through "
+                                     f"{' -> '.join(chain)}); import a model entry")
+            for what, chain in (problems if kind != "domain" else []):
+                self.report(rel, f"{kind}'s compile closure holds '{what}' (through {' -> '.join(chain)}); "
                                  f"it exports only files whose whole closure is pure")
-        if self.lang == "dart" and src_layer and src_layer == self.inner and self.forbidden:
-            chain = self.forbidden_chain(f)
-            if chain:
-                self.report(rel, f"{self.inner}/ reaches technical library '{chain[-1]}' through "
-                                 f"{' -> '.join(chain[:-1])}; import pure files or name what it uses (show)")
 
     def count_harness(self, f, rel):
         """Counts [f]'s imports of module internals for its harness path; no rule applies to it."""
@@ -823,14 +826,16 @@ def _self_test():
                 "lib/features/m/b/b.dart": "export 'presentation/w.dart' show W;\nexport 'domain/u.dart' show U;\n",
                 "lib/features/n/domain/x.dart": "import '../../m/m.dart';\nclass X {}\n",
                 "lib/features/m/m.dart": "export 'b/b.dart';\n"}),
-           "lib/features/n/domain/x.dart: domain/ reaches technical library 'package:flutter/widgets.dart' "
-           "through lib/features/m/m.dart -> lib/features/m/b/b.dart -> lib/features/m/b/presentation/w.dart")
-    expect("a show list keeps the closure pure",
+           "lib/features/n/domain/x.dart: domain/ file's compile closure holds "
+           "'lib/features/m/b/presentation/w.dart' (through lib/features/n/domain/x.dart -> lib/features/m/m.dart -> "
+           "lib/features/m/b/b.dart); import a model entry")
+    expect("a show list does not keep the closure pure (the compiler loads the whole barrel)",
            run({"lib/features/m/b/presentation/w.dart": "import 'package:flutter/widgets.dart';\nclass W {}\n",
                 "lib/features/m/b/b.dart": "export 'presentation/w.dart' show W;\nexport 'domain/u.dart' show U;\n",
                 "lib/features/n/domain/x.dart": "import '../../m/m.dart' show U;\nclass X {}\n",
                 "lib/features/m/m.dart": "export 'b/b.dart';\n",
-                "lib/features/n/n.dart": "import 'package:demo/features/m/m.dart' show U;\nU? u;\n"}))
+                "lib/features/n/n.dart": "import 'package:demo/features/m/m.dart' show U;\nU? u;\n"}),
+           "lib/features/n/domain/x.dart: domain/ file's compile closure holds 'lib/features/m/b/presentation/w.dart'")
     expect("model entry for other parts' domain code",
            run({"lib/features/m/a/presentation/v.dart": "import 'package:flutter/widgets.dart';\nclass V {}\n",
                 "lib/features/m/a/a.dart": "export 'domain/t.dart' show T;\nexport 'presentation/v.dart' show V;\n",
@@ -990,6 +995,50 @@ def _self_test():
     expect("modules without parts are unchanged",
            run({"lib/features/n/n.dart": "import 'package:demo/features/m/a/domain/t.dart';\nT? t;\n"}),
            "imports internals of 'm' (a/domain/t.dart)")
+    # Purity as a compile closure for domain files and part model entries too (plan module-model-entries).
+    barrel_widget = dict(widget, **{"lib/features/m/b/b.dart": "export 'presentation/w.dart' show W;\n"
+                                                                "export 'domain/u.dart' show U;\n",
+                                    "lib/features/m/m.dart": "export 'b/b.dart';\n"})
+    expect("a domain file through a model entry is pure",
+           run(dict(barrel_widget, **{"lib/features/m/m_model.dart": "export 'a/a.dart' show T;\n",
+                                      "lib/features/n/domain/x.dart": "import '../../m/m_model.dart';\nclass X {}\n"}),
+               cfg_changes=model_cfg))
+    expect("a part model entry pure by its show list but impure as compiled",
+           run(dict(barrel_widget, **{"lib/features/m/b/b_model.dart": "export '../b/b.dart' show U;\n"})),
+           "lib/features/m/b/b_model.dart: part model entry's compile closure holds "
+           "'lib/features/m/b/presentation/w.dart'")
+    expect("a domain file reaches a data file through another part's data entry",
+           run({"lib/features/m/b/domain/u.dart": "import '../../a/a_data.dart';\nclass U {}\n"}),
+           "lib/features/m/b/domain/u.dart: domain/ file's compile closure holds 'lib/features/m/a/data/d.dart' "
+           "(through lib/features/m/b/domain/u.dart -> lib/features/m/a/a_data.dart)")
+    expect("a domain file reaches a named reader through a model entry",
+           run(dict(reader_files, **{"lib/features/n/domain/x.dart": "import '../../m/m_model.dart';\nclass X {}\n"}),
+               cfg_changes=dict(model_cfg, modelEntryReaders={"m": ["a/data/r.dart"]})))
+    expect("a domain file whose part file sits in presentation/",
+           run({"lib/features/m/a/domain/t.dart": "part 'p.dart';\nclass T {}\n",
+                "lib/features/m/a/domain/p.dart": "part of 't.dart';\n",
+                "lib/features/m/b/domain/v.dart": "import 'u.dart';\nclass V {}\n",
+                "lib/features/m/b/domain/u.dart": "part '../presentation/v.dart';\nclass U {}\n",
+                "lib/features/m/b/presentation/v.dart": "part of '../domain/u.dart';\n"}),
+           "lib/features/m/b/domain/v.dart: domain/ file's compile closure holds 'lib/features/m/b/presentation/v.dart'")
+    leak_cfg = dict(model_cfg, modelEntryReaders={"m": ["a/data/r.dart"]})
+    expect("a reader passes no permission on through a domain file it imports",
+           run({"lib/features/m/m_model.dart": "export 'a/data/r.dart' show r;\n",
+                "lib/features/m/a/data/r.dart": "import '../domain/common.dart';\nint r() => 1;\n",
+                "lib/features/m/a/domain/common.dart": "import '../data/store.dart';\nclass C {}\n",
+                "lib/features/m/a/data/store.dart": "class Store {}\n",
+                "lib/features/n/domain/x.dart": "import '../../m/m_model.dart';\nclass X {}\n"}, cfg_changes=leak_cfg),
+           "lib/features/n/domain/x.dart: domain/ file's compile closure holds 'lib/features/m/a/data/store.dart'")
+    expect("a named reader counts only where its own module imports it",
+           run({"lib/features/m/a/data/r.dart": "int r() => 1;\n",
+                "lib/features/n/domain/y.dart": "import '../../m/a/data/r.dart';\nclass Y {}\n"}, cfg_changes=leak_cfg),
+           "lib/features/n/domain/y.dart: domain/ file's compile closure holds 'lib/features/m/a/data/r.dart'")
+    expect("a domain file that exports a data file itself",
+           run({"lib/features/m/a/domain/t.dart": "export '../data/d.dart';\nclass T {}\n"}),
+           "lib/features/m/a/domain/t.dart: domain/ file's compile closure holds 'lib/features/m/a/data/d.dart'")
+    clean = run({"lib/features/m/a/domain/t.dart": "part 'p.dart';\nclass T {}\n",
+                 "lib/features/m/a/domain/p.dart": "part of 't.dart';\n"})
+    expect("a part file in domain/ counts with its library", clean)
     print("check_boundaries self-test passed")
 
 

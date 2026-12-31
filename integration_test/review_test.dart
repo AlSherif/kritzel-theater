@@ -25,6 +25,7 @@ import 'fixtures/test_photos.dart';
 import 'fixtures/photo_truth.dart';
 import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
+import 'support/look_finders.dart';
 import 'support/start_app.dart';
 
 /// The figure review on a real device with the real OpenCV (segmentation, GrabCut, sprites):
@@ -362,7 +363,7 @@ void main() {
 
     // Leaving with unsaved changes asks; "Discard" closes and saves nothing.
     expect(controllerOf(tester).isDirty, isTrue);
-    await tester.tap(find.byType(BackButton));
+    await goBack(tester);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('reviewLeaveDialog')), findsOneWidget);
     await tapKey(tester, 'reviewLeaveDiscard');

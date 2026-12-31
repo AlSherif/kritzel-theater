@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:math' as math;
+
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show TagCategory, TagSet;
@@ -216,8 +219,7 @@ class _FigureFieldsState extends State<FigureFields> {
   }
 
   void _failed() {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+    showNote(context, AppLocalizations.of(context).actionFailed);
   }
 
   /// Shows [next] at once and writes it; a failure shows the figure before again.
@@ -409,13 +411,13 @@ class _FigureFieldsState extends State<FigureFields> {
     }
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: OutlinedButton.icon(
+      child: KritzelButton(
         key: const ValueKey('figureAskAgain'),
-        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+        label: l10n.askAgainButton,
+        icon: KIcons.ai,
+        rank: ActionRank.secondary,
         // While the question, consent and progress are open, the button waits.
         onPressed: _askingAgain ? null : _askAgain,
-        icon: const Icon(Icons.auto_awesome),
-        label: Text(l10n.askAgainButton, textAlign: TextAlign.center),
       ),
     );
   }
@@ -437,14 +439,12 @@ class _FigureFieldsState extends State<FigureFields> {
             mouth: mouth,
             source: DescriptionSource.family));
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.maybeOf(context)
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
+    showNote(context, l10n.partRemoved,
         key: const ValueKey('figurePartRemoved'),
-        content: Text(l10n.partRemoved),
-        action: SnackBarAction(
+        action: ActionSpec(
           key: const ValueKey('figurePartRemovedUndo'),
           label: l10n.partRemovedUndo,
+          rank: ActionRank.secondary,
           onPressed: () {
             if (!mounted) return;
             _highlightedPart = null;
@@ -458,8 +458,7 @@ class _FigureFieldsState extends State<FigureFields> {
                         source: DescriptionSource.family)),
                 redo: aiUndoBefore);
           },
-        ),
-      ));
+        ));
   }
 
   /// Removes the mouth (a family edit of the parts field, plan mouths) and offers to put it
@@ -475,14 +474,12 @@ class _FigureFieldsState extends State<FigureFields> {
             parts: _description?.parts ?? const [],
             source: DescriptionSource.family));
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.maybeOf(context)
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
+    showNote(context, l10n.mouthRemoved,
         key: const ValueKey('figureMouthRemoved'),
-        content: Text(l10n.mouthRemoved),
-        action: SnackBarAction(
+        action: ActionSpec(
           key: const ValueKey('figureMouthRemovedUndo'),
           label: l10n.partRemovedUndo,
+          rank: ActionRank.secondary,
           onPressed: () {
             if (!mounted) return;
             _highlightedPart = null;
@@ -496,8 +493,7 @@ class _FigureFieldsState extends State<FigureFields> {
                         source: DescriptionSource.family)),
                 redo: aiUndoBefore);
           },
-        ),
-      ));
+        ));
   }
 
   VoidCallback? _undoParts() {
@@ -551,12 +547,12 @@ class _FigureFieldsState extends State<FigureFields> {
               style: theme.textTheme.bodyMedium),
           if (find != null && allowed) ...[
             const SizedBox(height: 8),
-            FilledButton.tonalIcon(
+            KritzelButton(
               key: const ValueKey('figureFindParts'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+              label: l10n.figureFindParts,
+              icon: KIcons.ai,
+              rank: ActionRank.secondary,
               onPressed: onFind,
-              icon: const Icon(Icons.auto_awesome),
-              label: Text(l10n.figureFindParts),
             ),
           ],
         ],
@@ -628,7 +624,7 @@ class _FigureFieldsState extends State<FigureFields> {
               key: const ValueKey('figurePartsMenu'),
               tooltip: l10n.figurePartsMenu,
               enabled: onFind != null,
-              icon: const Icon(Icons.more_vert),
+              icon: const DrawnIcon(KIcons.more, size: 28),
               onSelected: (_) => onFind?.call(),
               itemBuilder: (context) => [
                 PopupMenuItem(
@@ -723,12 +719,7 @@ class _FigureFieldsState extends State<FigureFields> {
             child: Row(
               key: const ValueKey('figureFoundByAi'),
               children: [
-                CircleAvatar(
-                  radius: 14,
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  child: Icon(Icons.auto_awesome,
-                      size: 16, color: Theme.of(context).colorScheme.onPrimary),
-                ),
+                const DrawnIcon(KIcons.ai, size: 28),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(l10n.reviewFoundByAiBadge,
@@ -765,9 +756,9 @@ class _FigureFieldsState extends State<FigureFields> {
                   message: figure.isPlate
                       ? l10n.figureBackgroundBadge
                       : roleLabel(l10n, figure.defaultRole),
-                  child: Icon(
+                  child: DrawnIcon(
                       figure.isPlate
-                          ? Icons.wallpaper
+                          ? KIcons.background
                           : roleIcon(figure.defaultRole),
                       key: const ValueKey('figureSheetRole'),
                       size: 32),
@@ -834,7 +825,7 @@ class _FigureFieldsState extends State<FigureFields> {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                   minTileHeight: 56,
                   title: Text(l10n.stageSetMakesSounds),
-                  secondary: const Icon(Icons.record_voice_over),
+                  secondary: const DrawnIcon(KIcons.speaks, size: 28),
                   value: figure.makesSounds,
                   onChanged: (on) =>
                       _setRole(figure.defaultRole, makesSounds: on),
@@ -963,16 +954,27 @@ class _FigureFieldsState extends State<FigureFields> {
   }
 }
 
-/// Up to three colour swatches, each with its localized colour word.
+/// A figure's main colours: one drawn swatch per colour word, each word once (exploration
+/// U31: two shades the same word names showed as "Black Black"), at most [maxMainColours].
+/// A word's swatch is its largest share, the first in [colours]' order.
 class ColourSwatches extends StatelessWidget {
   const ColourSwatches({super.key, required this.colours});
 
   final List<ColourShare> colours;
 
+  /// [colours] with each colour word once, the first of each kept, at most [maxMainColours].
+  static List<ColourShare> distinct(List<ColourShare> colours) {
+    final seen = <ColourWord>{};
+    return [
+      for (final colour in colours)
+        if (seen.add(colour.word)) colour,
+    ].take(maxMainColours).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
     return Padding(
       key: const ValueKey('figureColours'),
       padding: const EdgeInsets.only(top: 8),
@@ -983,25 +985,20 @@ class ColourSwatches extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(l10n.figureColours, style: textTheme.titleSmall),
-            for (final (i, colour) in colours.take(maxMainColours).indexed)
+            Text(l10n.figureColours, style: theme.textTheme.titleSmall),
+            for (final (i, colour) in distinct(colours).indexed)
               Row(
                 key: ValueKey('figureColour-$i'),
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: Color(colour.argb),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: Theme.of(context).colorScheme.outline),
-                    ),
+                  CustomPaint(
+                    size: const Size.square(34),
+                    painter: _SwatchPainter(
+                        Color(colour.argb), theme.colorScheme.onSurface, i),
                   ),
                   const SizedBox(width: 6),
                   Text(colourWordLabel(l10n, colour.word),
-                      style: textTheme.bodyLarge),
+                      style: theme.textTheme.bodyLarge),
                 ],
               ),
           ],
@@ -1009,6 +1006,52 @@ class ColourSwatches extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A dab of colour as a hand would leave it: an uneven blob with a thin outline in the
+/// look's ink, so a white or a very pale colour still shows on the paper.
+class _SwatchPainter extends CustomPainter {
+  const _SwatchPainter(this.colour, this.ink, this.turn);
+
+  final Color colour, ink;
+
+  /// Which way the blob is turned, so three in a row don't look stamped.
+  final int turn;
+
+  static const _radii = [1.0, 0.86, 0.96, 0.82, 0.98, 0.9, 0.84, 0.94];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    final r = size.shortestSide / 2 - 1.5;
+    Offset at(int i) {
+      final k = (i + turn * 3) % _radii.length;
+      final angle = 2 * math.pi * i / _radii.length;
+      return centre +
+          Offset(math.cos(angle), math.sin(angle)) * (r * _radii[k]);
+    }
+
+    Offset between(int i) => (at(i) + at(i + 1)) / 2;
+    final blob = Path()..moveTo(between(0).dx, between(0).dy);
+    for (var i = 1; i <= _radii.length; i++) {
+      final corner = at(i), next = between(i);
+      blob.quadraticBezierTo(corner.dx, corner.dy, next.dx, next.dy);
+    }
+    blob.close();
+    canvas
+      ..drawPath(blob, Paint()..color = colour)
+      ..drawPath(
+          blob,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5
+            ..strokeJoin = StrokeJoin.round
+            ..color = ink.withValues(alpha: 0.7));
+  }
+
+  @override
+  bool shouldRepaint(_SwatchPainter old) =>
+      old.colour != colour || old.ink != ink || old.turn != turn;
 }
 
 /// The localized colour word.

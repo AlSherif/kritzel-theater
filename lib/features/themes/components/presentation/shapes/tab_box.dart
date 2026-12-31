@@ -43,17 +43,22 @@ class TabBox extends StatelessWidget {
   /// How much of a tab that is not chosen shows.
   final double restOpacity;
 
+  /// The room at each side of a tab's label.
+  static const labelInset = 8.0;
+
+  /// A tab's label style at this screen's component scale, without its colour.
+  static TextStyle labelStyleOf(BuildContext context) =>
+      Theme.of(context).textTheme.labelLarge!.copyWith(
+          fontSize: 14 * math.min(componentScaleOf(context), 1.4), height: 1.1);
+
   @override
   Widget build(BuildContext context) {
     final k = componentScaleOf(context);
-    final theme = Theme.of(context);
-    final style = theme.textTheme.labelLarge!.copyWith(
-        color: Color(labelColour),
-        fontSize: 14 * math.min(k, 1.4),
-        height: 1.1);
+    final style = labelStyleOf(context).copyWith(color: Color(labelColour));
     final rail = axis == Axis.vertical;
     final content = Padding(
-      padding: EdgeInsets.fromLTRB(8, rail ? 10 : 9, 8, rail ? 10 : 9),
+      padding: EdgeInsets.fromLTRB(
+          labelInset, rail ? 10 : 9, labelInset, rail ? 10 : 9),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,

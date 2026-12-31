@@ -221,6 +221,15 @@ All live in `themes`; a screen takes them from the module's entry and passes its
 | `FindBar` | the `FilterBar` with its sheet, sort dialog, marks and a quick mark, from one set of plain values (`FindValues`) | every library tab, the trip, the choosers |
 | `NothingFound` | "Nothing fits", the one thing to drop that brings results back, and "Show all" | every library tab, the choosers |
 | `PickBar` | the one bar of pick mode: count, all, none, done and the actions handed in; its buttons shrink to icons where one line has no room | every library tab, the trip |
+| `PaperScreen` | a whole screen: the ground, the heading with its actions, the body in the safe area | every converted screen with a title |
+| `PaperCard` | the look's card, tappable, with a chosen state | grids and rows of the library |
+| `IconAction` | an action shown as its drawn icon alone, with its label for the screen reader | headings, cards, rows |
+| `LinkTile` | one thing in a row of links: its picture or mark and its name | `RelationRow`, "Made together", "What next" |
+| `showNote` | a short note at the top edge, with at most one action; one at a time | every "saved", "nothing found", "undo" |
+| `askToLeave` | "Save", "Discard" or "Cancel" before unsaved work is left | the review, the scan, the editors |
+| `OverlayMark`, `OverlayColours` | a mark or line drawn over a picture in one of the look's two overlay colours, over a light or dark under-stroke; no paper piece, no taps | the paper crop's handles, the review's split and AI marks and outlines, the figure chooser |
+| `PaperNote` | a screen's instruction as a paper note under the heading (`PaperScreen.note`) | the scan's steps |
+| `StickerPiece` | a piece of paper cut with scissors in a colour of the look | the "Cover the name" step (not built yet) |
 | `ItemPage` | one thing's page in three zones (what it is, what it belongs to, what you can do); zones under the picture when narrow, beside it when wide | the pages of a picture, figure, stage set, story and sound |
 | `RelationRow` | "Made from" or "Made into" as a row of the real things | item pages, the story review |
 | `StepRow` | one step of a chain: waiting, running, done, already there, partly, failed or open with its action | one tap, "Made together" |
@@ -245,7 +254,7 @@ settled while building:
   3 : 1 (on a dark ground: lightened); reading text keeps 4.5 : 1. A test checks every bundled preset.
 - **Count.** In finger paint a filled dot with the number; in the other media a disc of the ground with a drawn ring
   and the number in ink, so it reads on a strip, a tab or the wall.
-- **Icons.** 139 ids (`KIcons`), one per meaning. The common form draws all of them; the four forms each draw the
+- **Icons.** 140 ids (`KIcons`), one per meaning. The common form draws all of them; the four forms each draw the
   twenty ids of the look check (home, the library's tabs, "Create a story", the scan, the theater's first controls);
   the rest of the forms is plan 14's. An id without any drawing shows a Material glyph in the ink.
 - **The filter bar's search** is the app's one search field with the look's marks: its X clears it.
@@ -273,8 +282,8 @@ Finding things in the three themes:
 ## 10. Screens
 | Group | Screens and surfaces | Plan |
 |---|---|---|
-| Home and library | home with "Carry on", the library with its five tabs (Stories, Pictures, Figures, Stage sets, Sounds), their bar, marks, grids, cards and doors, the item pages; the shared widgets in `lib/core/widgets` | 10 (built by 6, 7 and 9) |
-| Scan | scan, paper crop, review, find parts, their sheets and hints, "What next" | 11 (built by 7 and 8) |
+| Home and library | home with "Carry on", the library with its five tabs (Stories, Pictures, Figures, Stage sets, Sounds), their bar, marks, grids, cards and doors, the item pages, "Find parts" from a picture, "Made together"; the shared widgets in `lib/core/widgets` | 10 (built by 6, 7 and 9; **in the look since plan 10**) |
+| Scan | scan, paper crop, review, find parts, the AI's results, the consent and "Send to the AI" surfaces, their sheets and hints, "What next" | 11 (built by 7 and 8; **in the look since plan 11**) |
 | Stories | "Create a story", one tap, "Make a story", story review, translation, stage set editor, stage set from an image, the way sheet, "What the AI asked for", "Made together" | 12 (built by 8 and 9) |
 | Editor | the story editor, its record sheet and add-scene dialog | 12 |
 | Settings | the settings hub, the look, sound and speech, AI settings and the model picker, stage settings, the parent gate, licences | 13 |
@@ -284,6 +293,49 @@ Three kinds of screen (usability round 5): a **tab** is for finding, an **item p
 belongs to, a **flow** makes something and ends on the page of what it made.
 
 The stage itself (figures, sets, effects) is not themed: a story looks the same in every preset.
+
+**Converting a screen** (plan [design-home-library](plans/m5-themes-design-10-design-home-library.md), which did
+home and the library; plans 11 to 13 follow the same steps and checks):
+
+1. The `Scaffold` with its `AppBar` becomes a `PaperScreen` with the screen's id (its visits are counted) and its
+   title as the written heading; a heading's `IconButton`s become `IconAction`s.
+2. Every `Icons.x` becomes a `DrawnIcon(KIcons.x)`; a meaning without an id gets one, with a common drawing and a
+   fallback glyph. A shared widget of `lib/core/widgets` uses a `Glyph`.
+3. Filled, outlined and text buttons become `KritzelButton`s: one primary action per screen, the rest secondary.
+4. Cards and tiles become `PaperCard`, `DrawnTile` or `LinkTile`; a figure is shown in a `CutOutFrame`.
+5. Sheets open with `showPaperSheet`, dialogs are `PaperDialog`s, snack bars become `showNote`, routes are
+   `themedRoute`s.
+6. Material stays where the theme already gives it the look and the control has no drawn counterpart: text fields,
+   chips, switches, check boxes, segmented buttons, popup menus, progress marks.
+7. Keys stay; a test finds a written label by its semantics label, a drawn icon by its id, an icon action by its
+   label.
+
+Checks: widget tests at 390 × 844 and 1024 × 1366, both ways round, in German and English, at text scale 1.0 and
+2.0, without overflow and with targets of at least 48 points; goldens of the screen at phone and tablet size in the
+kids' preset and of the main screen in every other preset; the screen in the bench's list
+(`tool/themes_gallery/bench_screens.dart`) for plan 15's speed check; no `Icons.` and no `AppBar` left in the
+converted file.
+
+**Home, as built:** three primary strips ("Play a story", "Create a story", "Library"), two secondary ones under
+them ("Scan a picture", "Play the sample show"); the logo beside the name; the family's three newest acting figures
+as decoration, which wave at a tap; held sideways the title stands left and the actions right, so "Library" is on
+the first screen (U13); a tablet held sideways draws the five actions a little smaller until all stand on the
+first screen (with enlarged text they keep their sizes and scroll). **The library, as built:** the tabs stand as a rail at the side on a phone held sideways, so
+the grid keeps at least 60 % of the height (U13).
+
+**The scan and the review, as built** (plan [design-scan](plans/m5-themes-design-11-design-scan.md)): a child's
+drawing is never tinted, textured or framed; it lies on a neutral mat (`DrawingMat`), and everything drawn over it
+is an `OverlayMark` or a line in one of the two overlay colours with its under-stroke. Each scan step has its own
+written title and its instruction as a paper note under the heading; the corner handles are drawn rings with a
+56-point hit area inside the picture area (U7). In the review, marks that only say something (the split mark, the
+AI mark, the numbers) have no paper piece and take no taps; the tools are `DrawnTile`s and the actions
+`KritzelButton`s (U8); "Undo", "Redo" and "Save" stand beside the heading where there is room and under it on a
+phone. Held upright on a tablet the canvas takes the full width, the tools are a strip at the bottom and the chosen
+figure's panel a fifth of the screen's height above it (U34). A number badge in the figure chooser sits inside its own
+figure, or beside it with a lead line when the figure is smaller than the badge (U33). Figures that are new in the
+review lift once like cut paper, for at most 600 ms each, together when there are more than six, not at all with
+reduced motion; no sound. "Not a figure" is always a labelled button, never an icon alone. Material stays for the
+review's menu, the text fields, switches and the parts' check boxes (step 6 above).
 
 **Captions and speech bubbles** (specified 2026-12-26, the owner's answers of the same day folded in; the rules, numbers and sources are in
 [plan 13](plans/m5-themes-design-13-design-settings-theater.md), "Captions and speech bubbles"):
@@ -348,14 +400,14 @@ From the [usability review](evaluations/usability-review.md) and the
 
 | Finding | Solved by | Plan |
 |---|---|---|
-| U7 scan corners: the up-arrow badge overlaps the instruction and is cut off after "Turn"; the title falls back to "Scan picture" | the instruction sits in the heading area as a paper note, the corner handles are drawn marks with their own hit area inside the picture, one `ScreenHeading` per step | 11 |
-| U8 the split badge looks like a button | indicators are drawn marks without a paper piece; only actions are strips, tabs or labels | 11 |
+| U7 (**built**) scan corners: the up-arrow badge overlaps the instruction and is cut off after "Turn"; the title falls back to "Scan picture" | the instruction sits in the heading area as a paper note, the corner handles are drawn marks with their own hit area inside the picture, one `ScreenHeading` per step | 11 |
+| U8 (**built**) the split badge looks like a button | indicators are drawn marks without a paper piece; only actions are strips, tabs or labels | 11 |
 | U12 the way sheet: no preview of the repeating strip, "Paper" preselected, "1 stage set long" unexplained | a drawn preview strip that repeats the tile, nothing preselected, the length shown as a picture | 12 |
-| U13 phone landscape: sheets show two items, the library's header and tabs take 60 % of the height, "Library" below the fold on home, the parent gate's "Cancel" touches the hold circle; the "saved" note covers "Library" | `PaperSheet` in landscape is a side panel with the full height; `DrawnTabs` move to the side rail in phone landscape; home in landscape puts the title left and the three strips right; notes appear at the top edge | 10, 13 |
-| U31 repeated main colour labels | colour swatches drawn in the medium, one per distinct colour, the name once | 10 |
-| U32 leave dialogs stack their buttons oddly on a phone | `PaperDialog`: actions in one row when they fit, else all in one column, the safe choice last | 10 |
-| U33 Find parts: a number badge sits on the neighbouring figure | badges anchor inside their figure's outline, with a lead line when it is too small | 11 |
-| U34 iPad portrait review: small canvas, large empty side panel | the review's tools become a bottom strip in portrait; the canvas takes the width | 11 |
+| U13 (**built**, the parent gate's part is plan 13's) phone landscape: sheets show two items, the library's header and tabs take 60 % of the height, "Library" below the fold on home, the parent gate's "Cancel" touches the hold circle; the "saved" note covers "Library" | `PaperSheet` in landscape is a side panel with the full height; `DrawnTabs` move to the side rail in phone landscape; home in landscape puts the title left and the three strips right; notes appear at the top edge | 10, 13 |
+| U31 (**built**) repeated main colour labels | colour swatches drawn in the medium, one per distinct colour, the name once | 10 |
+| U32 (**built**) leave dialogs stack their buttons oddly on a phone | `PaperDialog`: actions in one row when they fit, else all in one column, the safe choice last; "Save" is the primary action, "Discard" and "Cancel" secondary ones | 10 |
+| U33 (**built**) Find parts: a number badge sits on the neighbouring figure | badges anchor inside their figure's outline, with a lead line when it is too small | 11 |
+| U34 (**built**) iPad portrait review: small canvas, large empty side panel | the review's tools become a bottom strip in portrait; the canvas takes the width; the chosen figure's panel is a strip of a fifth of the screen's height | 11 |
 | U35 Android: the first system back only dismisses the full-screen hint | not a look question: checked again with the theater frame; fixed there if the frame's own back mark does not cover it | 13 |
 
 From usability round 5 (2026-12-25; the owner's decisions in [FIRST_DRAFT.md](../FIRST_DRAFT.md), "Usability round 5"):

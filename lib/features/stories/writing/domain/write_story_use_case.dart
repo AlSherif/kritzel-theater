@@ -6,7 +6,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
     show SystemMark;
 
 import '../../ai_wishes/ai_wishes_model.dart' show AiWishLog;
-import '../../library/library.dart'
+import '../../library/library_model.dart'
     show
         ScriptedStory,
         Story,

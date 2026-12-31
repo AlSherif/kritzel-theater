@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/// One screen in the look that the speed check measures (plan design-speed-check): what its
+/// visits are counted by ([id], the `screenId` of its `ScreenHeading`), the widget that builds
+/// it and the plan that gave it the look.
+class BenchScreen {
+  const BenchScreen(this.id, this.widget, this.source, this.plan,
+      {this.pictures = false});
+
+  /// The screen's id in the visit log.
+  final String id;
+
+  /// The widget (or the opener) that shows the screen.
+  final String widget;
+
+  /// The file it is in.
+  final String source;
+
+  /// The plan that converted it.
+  final String plan;
+
+  /// Whether a picture is the point of the screen (the grown-ups' graphite "by content").
+  final bool pictures;
+}
+
+/// The bench's screen list: every screen converted to the look so far, in the order the design
+/// plans converted them. Each design plan adds its screens here (the "Checks for a converted
+/// screen" of plan design-home-library); the bench of plan design-speed-check walks the list.
+const benchScreens = <BenchScreen>[
+  BenchScreen('home', 'StartScreen', 'lib/app/app.dart', 'design-home-library',
+      pictures: true),
+  BenchScreen('library', 'LibraryHomeScreen',
+      'lib/app/library_home_screen.dart', 'design-home-library',
+      pictures: true),
+  BenchScreen(
+      'figurePage',
+      'openFigureSheet',
+      'lib/features/drawings/library_tabs/presentation/figures_tab.dart',
+      'design-home-library'),
+  BenchScreen(
+      'picturePage',
+      'PicturePage',
+      'lib/features/drawings/library_tabs/presentation/picture_page.dart',
+      'design-home-library',
+      pictures: true),
+  BenchScreen(
+      'findParts',
+      'FindPartsScreen',
+      'lib/features/drawings/library_tabs/presentation/find_parts_screen.dart',
+      'design-home-library',
+      pictures: true),
+  BenchScreen(
+      'stageSetPage',
+      'StageSetPage',
+      'lib/features/stories/stage_sets/presentation/stage_set_page.dart',
+      'design-home-library',
+      pictures: true),
+  BenchScreen(
+      'storyPage',
+      'StoryPage',
+      'lib/features/stories/library/presentation/story_page.dart',
+      'design-home-library',
+      pictures: true),
+  BenchScreen(
+      'soundPage',
+      'SoundPage',
+      'lib/features/audio/recordings/presentation/sound_page.dart',
+      'design-home-library'),
+  BenchScreen(
+      'madeTogether',
+      'MadeTogetherScreen',
+      'lib/features/stories/one_tap/presentation/made_together_screen.dart',
+      'design-home-library'),
+  BenchScreen(
+      'scan',
+      'ScanScreen',
+      'lib/features/drawings/scanning/presentation/scan_screen.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'paperCrop',
+      'askPaperCorners',
+      'lib/features/drawings/scanning/presentation/paper_crop_screen.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'findFigures',
+      'findFiguresIn',
+      'lib/features/drawings/scanning/presentation/find_figures_step.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'scanWhatNext',
+      'WhatNextScreen',
+      'lib/features/drawings/scanning/presentation/what_next_screen.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'aiResults',
+      'AiResultsPager',
+      'lib/features/drawings/ai_scan/presentation/ai_results_pager.dart',
+      'design-scan',
+      pictures: true),
+  BenchScreen(
+      'review',
+      'FigureReviewScreen',
+      'lib/features/drawings/review/presentation/review_screen.dart',
+      'design-scan',
+      pictures: true),
+];

@@ -4,8 +4,7 @@
 /// `library.dart`, without the Stories tab, its providers and the story store, for the domain and
 /// data code of the other parts and for the module's model entry `stories_model.dart`
 /// (ADR-0040). Its whole compile closure is pure Dart; `scripts/check_boundaries.py` checks that
-/// it exports only `domain/` files. Left out until it no longer reaches `stage_sets.dart`:
-/// `story_fields.dart` (plan `module-model-entries`).
+/// it exports only `domain/` files.
 library;
 
 export 'domain/playable_story.dart' show PlayableStories, PlayableStory;
@@ -24,5 +23,6 @@ export 'domain/story_audience.dart' show StoryAudience;
 export 'domain/story_marks.dart' show StoryMarks;
 export 'domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StorySummary, StoryUnreadable;
+export 'domain/story_fields.dart' show StoryListing;
 export 'domain/story_versions.dart'
     show StoryChain, StoryVersion, rebaseAfterDelete, storyChains, versionOf;

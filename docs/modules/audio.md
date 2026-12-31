@@ -64,8 +64,12 @@ unpacked once into `<app support>/theater/voice-packs/<pack>-v<version>/`) and t
 without a widget, provider or adapter: `VoiceSource`, `VoiceUnavailable`, `SpokenLine` with its speakers and
 `VoiceShape`, `VoiceLimits`, `VoicePacks` (through the part model entry `voices/voices_model.dart`), `AudioPlayback`,
 `Clip`, `ClipFormat`, `PlaybackUnavailable`, `QuietPlayback`, `SoundFocus`, `SoundClaim`, `SoundUse` (through
-`playback/playback_model.dart`). Pure by its compile closure (9 files), checked by `scripts/check_boundaries.py`; the
-theater's stage parts and the web stage import it; `audio.dart` keeps every name it exports.
+`playback/playback_model.dart`), and a recorded line's `RecordingId` with the catalog port `RecordingCatalog` (through
+`recordings/recordings_model.dart`, plan [module-model-entries](../plans/m5-single-module-model-entries.md), for the
+theater's `RecordedClips`). Pure by its compile closure (22 files), checked by `scripts/check_boundaries.py`; the
+theater's stage parts and the web stage import it; `audio.dart` keeps every name it exports. The parts' `domain/`
+files use each other through these part model entries (`hints` and `recordings` import `playback_model.dart` and
+`voices_model.dart`), so their whole compile closure is pure Dart.
 
 **Depends on:** `resources` (refs, tags, `ResourceUsage` and `usesOfAll` for the recordings). Packages in `data/`:
 `flutter_tts`, `flutter_onnxruntime`, `audioplayers`, `record`, `drift`, `shared_preferences`, `path_provider`, `crypto`; the iOS
@@ -402,6 +406,8 @@ or null. "Delete" after "Record again" throws the new take away and shows the li
 **The Sounds tab** (`SoundsTab`, the library's fifth tab): the recordings newest first with play/stop, name, tags and
 "Used in …" (from `ResourceUsage`); rename, tags (the family's tag rules from `resources`), and delete behind the
 parent gate naming the stories that use it ("The voice speaks that line again."). An empty tab says how to make one.
+The tab and the sound's page are built from the look's components (plan design-home-library): rows on `PaperCard`,
+their actions as `IconAction`s, the dialogs as `PaperDialog`s.
 The tab starts with the find bar (plan [library-filter-sort](../plans/m5-themes-design-6-library-filter-sort.md),
 [ADR-0032](../architecture/adr/0032-one-query-shape-for-the-library.md); `soundsFindProvider`, `soundFields` in
 `recordings/domain/sound_fields.dart` over `SoundListing`: targets name, the words spoken, tags; filters used, length,

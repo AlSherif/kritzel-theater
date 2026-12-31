@@ -24,10 +24,10 @@ Future<void> openSound(BuildContext context, RecordingId id) {
   ProviderScope.containerOf(context, listen: false)
       .read(openedSoundsProvider.notifier)
       .opened(id);
-  return Navigator.of(context).push(MaterialPageRoute<void>(
+  return Navigator.of(context).push(themedRoute<void>(
       settings:
           ItemLinks.routeOf(ResourceRef(ResourceKind.recording, id.value)),
-      builder: (_) => SoundPage(sound: id)));
+      (_) => SoundPage(sound: id)));
 }
 
 /// A sound's page (plan item-pages-and-links), built on [ItemPage]. What it is: its name, its
@@ -101,8 +101,7 @@ class _SoundPageState extends ConsumerState<SoundPage> {
     }
   }
 
-  void _say(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _say(String text) => showNote(context, text);
 
   Future<void> _play(Recording recording) async {
     final l10n = AppLocalizations.of(context);
@@ -151,13 +150,12 @@ class _SoundPageState extends ConsumerState<SoundPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final loaded = _loaded;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.soundPageTitle)),
-      body: SafeArea(
-        child: loaded == null
-            ? const Center(child: CircularProgressIndicator())
-            : _page(context, loaded.recording, loaded.uses),
-      ),
+    return PaperScreen(
+      title: l10n.soundPageTitle,
+      screenId: 'soundPage',
+      body: loaded == null
+          ? const Center(child: CircularProgressIndicator())
+          : _page(context, loaded.recording, loaded.uses),
     );
   }
 
@@ -168,8 +166,7 @@ class _SoundPageState extends ConsumerState<SoundPage> {
     return ItemPage(
       key: const ValueKey('soundPage'),
       picture: Center(
-        child: Icon(_playing ? Icons.graphic_eq : Icons.mic,
-            size: 96, color: theme.colorScheme.primary),
+        child: DrawnIcon(_playing ? KIcons.volume : KIcons.mic, size: 96),
       ),
       about: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,7 +202,7 @@ class _SoundPageState extends ConsumerState<SoundPage> {
                       ValueKey('soundUse-${use.user.kind.name}-${use.user.id}'),
                   title: use.title ?? l10n.storyUnnamed,
                   picture: links.preview?.call(use.user),
-                  icon: Icons.auto_stories,
+                  placeholder: const DrawnIcon(KIcons.stories, size: 36),
                   onOpen: switch (links.open) {
                     final open? => () => open(context, use.user),
                     null => null,

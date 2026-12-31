@@ -34,6 +34,7 @@ import 'support/one_tap_gateway.dart';
 import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// "Made together" and "Carry on" on a device (plan made-together), with the real OpenCV, the
 /// cut-out model the build carries and a fake AI (no key, no request leaves the device), on a
@@ -281,8 +282,7 @@ void main() {
         .popUntil((route) => route.isFirst);
     await settle(tester);
     await waitFor(tester, carryOn);
-    expect(find.descendant(of: carryOn, matching: find.text(l10n.carryOn)),
-        findsOneWidget);
+    expect(saying(l10n.carryOn), findsOneWidget);
     await binding.takeScreenshot('home-carry-on-en');
     await tapOn(tester, carryOn);
     await waitFor(tester, find.byKey(const ValueKey('storyReview')));

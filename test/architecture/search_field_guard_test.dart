@@ -6,11 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Plan library-polish, Decision 5: every search and text filter in the app is the shared
 /// `SearchField` (`lib/core/widgets/search_field.dart`), whose "X" clears it. Fails when a file
-/// in `lib/` builds a search field of its own: an `InputDecoration` with `Icons.search`, or
+/// in `lib/` builds a search field of its own: an `InputDecoration` with the search mark
+/// (`Icons.search`, `GlyphId.search` or `KIcons.search`), or
 /// Material's `SearchBar` or `SearchAnchor`.
 void main() {
   const shared = 'lib/core/widgets/search_field.dart';
   final ownSearch = RegExp(r'\b(SearchBar|SearchAnchor)\s*(\.\w+)?\s*\(');
+
+  /// The search mark in any of its forms: Material's glyph, the shared widgets' mark
+  /// (`lib/core/widgets/glyph.dart`) or the look's drawn icon.
+  final searchMark = RegExp(r'\b(Icons|GlyphId|KIcons)\.search\b');
 
   /// [source] without `// …` comments (good enough for this code: no `//` in strings).
   String code(String source) => [
@@ -34,7 +39,7 @@ void main() {
   }
 
   bool searchesOwn(String source) =>
-      decorations(source).any((d) => d.contains('Icons.search')) ||
+      decorations(source).any((d) => searchMark.hasMatch(d)) ||
       ownSearch.hasMatch(source);
 
   final sources = <String, String>{

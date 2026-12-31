@@ -8,7 +8,9 @@ import '../../definitions/definitions.dart';
 import '../../media/media.dart';
 import '../domain/icon_id.dart';
 import 'kritzel_theme_scope.dart';
+import 'look_sounds.dart';
 import 'parts.dart';
+import 'shapes/tab_box.dart';
 import 'specs.dart';
 import 'visit_pace.dart';
 import 'written_text.dart';
@@ -124,6 +126,131 @@ class ScreenHeading extends StatelessWidget {
   }
 }
 
+/// A whole screen in the look (the conversion steps of the design plans): the paper ground,
+/// the written [title] with the back mark, and the [body] below it. [screenId] is what the
+/// screen's visits are counted by; it stays the same whatever the title says.
+///
+/// [roomyActions] are actions that need room (a labelled button, undo and redo): they stand
+/// beside the heading's [actions] where the screen is at least [roomyFrom] wide, and in a row
+/// of their own under the heading, at its end, on a narrower one, so a phone's title keeps
+/// its room. [note] is the screen's instruction: a paper note under the heading.
+class PaperScreen extends StatelessWidget {
+  const PaperScreen({
+    super.key,
+    required this.title,
+    required this.screenId,
+    required this.body,
+    this.pictures = false,
+    this.leading,
+    this.actions = const [],
+    this.roomyActions = const [],
+    this.note,
+  });
+
+  final String title, screenId;
+  final bool pictures;
+  final Widget? leading;
+  final List<Widget> actions, roomyActions;
+  final String? note;
+  final Widget body;
+
+  /// From this width on the roomy actions stand beside the heading.
+  static const roomyFrom = 600.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = componentScaleOf(context);
+    return Scaffold(
+      body: PaperGround(
+        child: SafeArea(
+          child: LayoutBuilder(builder: (context, box) {
+            final beside =
+                roomyActions.isEmpty || box.maxWidth >= roomyFrom * k;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ScreenHeading(title,
+                    screenId: screenId,
+                    pictures: pictures,
+                    leading: leading,
+                    actions: [
+                      ...actions,
+                      if (beside)
+                        for (final action in roomyActions)
+                          Padding(
+                              padding: EdgeInsetsDirectional.only(start: 4 * k),
+                              child: action),
+                    ]),
+                if (!beside)
+                  Padding(
+                    key: const ValueKey('screenRoomyActions'),
+                    padding: EdgeInsets.fromLTRB(8 * k, 0, 8 * k, 4),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 4 * k,
+                        runSpacing: 4,
+                        children: roomyActions,
+                      ),
+                    ),
+                  ),
+                if (note case final text?)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(12 * k, 0, 12 * k, 4),
+                    child: PaperNote(text, key: const ValueKey('screenNote')),
+                  ),
+                Expanded(child: body),
+              ],
+            );
+          }),
+        ),
+      ),
+    );
+  }
+}
+
+/// An instruction on a screen (design system section 12, usability U7): a short text on the
+/// look's paper note, in the screen's flow (it never lies over anything). It is as wide as
+/// its text needs, at most its place's width, and stands in the middle.
+class PaperNote extends StatelessWidget {
+  const PaperNote(this.text, {super.key, this.icon});
+
+  final String text;
+
+  /// A mark before the text.
+  final IconId? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = KritzelThemeScope.of(context);
+    final k = componentScaleOf(context);
+    final words = Text(text,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium);
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 560 * math.min(k, 1.4)),
+        child: Semantics(
+          container: true,
+          child: look.shapes.surface(
+            SurfaceKind.note,
+            icon == null
+                ? words
+                : Row(mainAxisSize: MainAxisSize.min, children: [
+                    DrawnIcon(icon!, size: 26 * math.min(k, 1.4)),
+                    SizedBox(width: 8 * k),
+                    Flexible(child: words),
+                  ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The theme's action (design system section 3): a torn strip, a tab or a written neon label
 /// as the primary action, the smaller shape as the secondary one. Its label takes two lines
 /// before it shrinks; it is one button for the screen reader; it can be tapped while it is
@@ -150,6 +277,51 @@ class KritzelButton extends StatelessWidget {
     return rank == ActionRank.primary
         ? shapes.primaryAction(spec)
         : shapes.secondaryAction(spec);
+  }
+}
+
+/// An action shown as its drawn icon alone (design system section 9): a small action in a
+/// heading, a row or a bar. The screen reader and a long press say its [label]; its target is
+/// at least 48 points. Without [onPressed] it is shown but can't be taken. [selected] says it
+/// is the chosen one of several, or switched on.
+class IconAction extends StatelessWidget {
+  const IconAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+    this.size = 30,
+    this.target = 48,
+    this.selected,
+    this.colour,
+  });
+
+  final IconId icon;
+  final String label;
+  final VoidCallback? onPressed;
+
+  /// The icon's size and the least side of its touch target, in points at scale 1.
+  final double size, target;
+  final bool? selected;
+
+  /// One colour for the icon (ARGB); null: the form's own.
+  final int? colour;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = math.min(componentScaleOf(context), 1.4);
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Pressable(
+        label: label,
+        onPressed: onPressed,
+        selected: selected,
+        minWidth: target,
+        minHeight: target,
+        child: DrawnIcon(icon, size: size * k, colour: colour),
+      ),
+    );
   }
 }
 
@@ -252,10 +424,104 @@ class DrawnTile extends StatelessWidget {
   }
 }
 
+/// The look's card (design system section 9): a paper piece, a page or a neon panel around
+/// [child], for a grid's tile that carries more than a picture and a label (a figure with its
+/// delete mark, a story's card with its marks and actions). A tap and a long press are the
+/// card's; an action inside it stays its own, for a finger and for the screen reader. The
+/// card says what its texts say; [selected] says it is picked. It fills the place its grid
+/// gives it.
+class PaperCard extends StatefulWidget {
+  const PaperCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.onLongPress,
+    this.selected,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap, onLongPress;
+  final bool? selected;
+
+  @override
+  State<PaperCard> createState() => _PaperCardState();
+}
+
+class _PaperCardState extends State<PaperCard> {
+  var _down = false, _focused = false;
+
+  void _set(bool down) {
+    if (_down != down && mounted) setState(() => _down = down);
+  }
+
+  void _tap() {
+    final onTap = widget.onTap;
+    if (onTap == null) return;
+    playLookSound(context, LookEvent.tap);
+    onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final look = KritzelThemeScope.of(context);
+    final card = LayoutBuilder(
+        builder: (context, box) => SizedBox(
+            width: box.maxWidth.isFinite ? box.maxWidth : null,
+            height: box.maxHeight.isFinite ? box.maxHeight : null,
+            child: look.shapes.surface(SurfaceKind.card, widget.child)));
+    final taps = widget.onTap != null;
+    if (!taps && widget.onLongPress == null) {
+      return Semantics(container: true, selected: widget.selected, child: card);
+    }
+    final ink = Theme.of(context).colorScheme.onSurface;
+    return Semantics(
+      container: true,
+      button: taps,
+      selected: widget.selected,
+      onTap: taps ? _tap : null,
+      onLongPress: widget.onLongPress,
+      child: FocusableActionDetector(
+        enabled: taps,
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {
+          ActivateIntent:
+              CallbackAction<ActivateIntent>(onInvoke: (_) => _tap()),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // The card's own node above says its actions once.
+          excludeFromSemantics: true,
+          onTap: taps ? _tap : null,
+          onLongPress: widget.onLongPress,
+          onTapDown: (_) => _set(true),
+          onTapUp: (_) => _set(false),
+          onTapCancel: () => _set(false),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                  color: _focused ? ink : const Color(0x00000000), width: 2),
+            ),
+            child: AnimatedOpacity(
+              opacity: _down ? 0.72 : 1,
+              duration: reducedMotionOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 90),
+              child: card,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The library's tabs as paper tabs, book tabs or neon words (design system section 9). With
 /// a vertical [axis] they are a side rail (phone landscape, Decision 11), which leaves the
 /// top row to the filter bar.
-class DrawnTabs extends StatelessWidget {
+class DrawnTabs extends StatefulWidget {
   const DrawnTabs({
     super.key,
     required this.tabs,
@@ -272,34 +538,142 @@ class DrawnTabs extends StatelessWidget {
   /// The side rail's width at scale 1.
   static const railWidth = 96.0;
 
+  /// The smallest a tab's label is drawn before the row gives it more room or scrolls.
+  static const smallestLabel = 0.8;
+
+  @override
+  State<DrawnTabs> createState() => _DrawnTabsState();
+}
+
+class _DrawnTabsState extends State<DrawnTabs> {
+  final _scroll = ScrollController();
+  late List<GlobalKey> _keys = _keysFor(widget.tabs.length);
+
+  static List<GlobalKey> _keysFor(int n) =>
+      [for (var i = 0; i < n; i++) GlobalKey()];
+
+  @override
+  void didUpdateWidget(DrawnTabs old) {
+    super.didUpdateWidget(old);
+    if (old.tabs.length != widget.tabs.length) {
+      _keys = _keysFor(widget.tabs.length);
+    }
+    if (old.index != widget.index) _showChosen();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Brings the chosen tab into view where the row scrolls.
+  void _showChosen() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.index < 0 || widget.index >= _keys.length) return;
+      final tab = _keys[widget.index].currentContext;
+      if (tab == null || !_scroll.hasClients) return;
+      Scrollable.ensureVisible(tab,
+          alignment: 0.5,
+          duration: reducedMotionOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 200));
+    });
+  }
+
+  /// What each tab's label needs at [factor] of its size: its widest word (a word is never
+  /// broken) and the tab's own insets.
+  List<double> _needs(BuildContext context, double factor) {
+    final style = TabBox.labelStyleOf(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    return [
+      for (final tab in widget.tabs)
+        () {
+          var widest = 0.0;
+          for (final word in tab.label.split(RegExp(r'\s+'))) {
+            final painter = TextPainter(
+                text: TextSpan(text: word, style: style),
+                textDirection: direction,
+                textScaler: scaler,
+                maxLines: 1)
+              ..layout();
+            widest = math.max(widest, painter.width);
+            painter.dispose();
+          }
+          return (widest * factor).ceilToDouble() + 2 * TabBox.labelInset + 6;
+        }(),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final shapes = KritzelThemeScope.of(context).shapes;
     final k = componentScaleOf(context);
+    final axis = widget.axis;
     final children = [
-      for (var i = 0; i < tabs.length; i++)
-        shapes.tab(tabs[i],
-            index: i,
-            selected: i == index,
-            onTap: () => onChanged(i),
-            axis: axis),
+      for (var i = 0; i < widget.tabs.length; i++)
+        KeyedSubtree(
+          key: _keys[i],
+          child: shapes.tab(widget.tabs[i],
+              index: i,
+              selected: i == widget.index,
+              onTap: () => widget.onChanged(i),
+              axis: axis),
+        ),
     ];
+    Widget padded(Widget tab) =>
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: tab);
     return Semantics(
       container: true,
       explicitChildNodes: true,
       child: axis == Axis.horizontal
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (final tab in children)
-                  Expanded(
-                      child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                          child: tab)),
-              ],
-            )
+          // Equal shares where every label has room; else each tab as wide as its label
+          // needs, with what is left shared out; and where even the smallest readable
+          // labels have no room (a narrow phone, large text, a long word), the row scrolls.
+          ? LayoutBuilder(builder: (context, box) {
+              final n = children.length;
+              if (n == 0 || !box.maxWidth.isFinite) {
+                return Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final tab in children) Expanded(child: padded(tab))
+                    ]);
+              }
+              final width = box.maxWidth;
+              final small = _needs(context, DrawnTabs.smallestLabel);
+              if (small.every((need) => need <= width / n)) {
+                return Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final tab in children) Expanded(child: padded(tab))
+                    ]);
+              }
+              final full = _needs(context, 1);
+              double sum(List<double> l) => l.fold(0.0, (a, b) => a + b);
+              final needs = sum(full) <= width ? full : small;
+              final slack = (width - sum(needs)) / n;
+              if (slack >= 0) {
+                return Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final (i, tab) in children.indexed)
+                        SizedBox(width: needs[i] + slack, child: padded(tab))
+                    ]);
+              }
+              return SingleChildScrollView(
+                key: const ValueKey('drawnTabsScroll'),
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                child:
+                    Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  for (final (i, tab) in children.indexed)
+                    SizedBox(width: full[i], child: padded(tab))
+                ]),
+              );
+            })
           : SizedBox(
-              width: railWidth * math.min(k, 1.4),
+              width: DrawnTabs.railWidth * math.min(k, 1.4),
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -33,10 +33,21 @@ part) and `presentation/` as it needs, and an entry `<part>/<part>.dart` (export
 other parts use. `library` also has a data entry, `library/library_data.dart`: the OpenCV helpers the other parts'
 adapters share (`opencv_memory`, `outline_relief`, the ink map, the measured look); only `data/` files may import it.
 It also has a model entry, `library/library_model.dart`: the same domain exports as `library.dart` without its
-widgets and providers, for the other parts' `domain/` files, whose whole import closure stays free of Flutter
-([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)).
-`drawings.dart` exports from the parts' files directly. Parts without a user (`rendering`, `library_tabs`: only
-`drawings.dart` uses them) get an entry when another part needs them.
+widgets and providers, for the other parts' `domain/` files, whose whole compile closure stays free of Flutter,
+plugins and other `presentation/` and `data/` files, whatever `show` names
+([ADR-0041](../architecture/adr/0041-three-kinds-of-module-entry.md)).
+`drawings.dart` exports from the parts' files directly. Parts without a user (`library_tabs`: only `drawings.dart`
+uses it) get an entry when another part needs them; `rendering` has only a model entry (below).
+
+**Model entry** (plan [module-model-entries](../plans/m5-single-module-model-entries.md), the kind of
+[ADR-0040](../architecture/adr/0040-the-stage-is-wired-through-ports.md)): `lib/features/drawings/drawings_model.dart`,
+for other modules' `domain/` files (the stage sets and the one-tap story of `stories`): the drawing and figure model
+(`Drawing`, `Scanned`, `DrawingId`, `Figure`, `FigureId`, `DefaultRole`, `FigureCatalog`, `PictureProgress`,
+`isPartsActor`, `StageFacing`, `BackgroundPlates`, `ChosenRemoved`, `StageFrame`, `SetupFigure`, `originalPlaces`;
+through `library/library_model.dart`), the flat image rule `containedInFlat` (through `rendering/rendering_model.dart`)
+and the use case that finds a picture's figures, `FindFigures` with `FindFiguresRun` and its results (through
+`scanning/scanning_model.dart`). Pure by its compile closure (53 files), checked by `scripts/check_boundaries.py`
+(`moduleModelEntry`); `drawings.dart` keeps every name it exports.
 
 `python3 scripts/check_boundaries.py` enforces the parts (config `parts.drawings` in `architecture-rules.json`): a part
 imports another only through its entry and only along the arrows below, no cycles, no file outside a part; it also
@@ -420,7 +431,14 @@ The start screen and the library's Images tab open `ScanScreen`: "Take a photo" 
 at once, no full photo-library access because no metadata is requested). Each photo gets its own crop step: OpenCV
 looks for the sheet, the family drags the four corners (56 dp handles, a magnifier above the finger, a shake when a
 move would make the quadrilateral non-convex), can reset them, turn the drawing a quarter (the arrow on the top side
-moves one side clockwise) or skip the photo, and saves. The session ends with the drawings saved in it ("Scan more" or
+moves one side clockwise) or skip the photo, and saves. **In the look** (plan
+[design-scan](../plans/m5-themes-design-11-design-scan.md), usability finding U7): every step is a `PaperScreen` with
+its own written title ("Scan a picture", "Picture 1 of 2", "Scanned"), the step's instruction is a paper note under
+the heading (`PaperScreen.note`), and the photo lies on the neutral mat (`DrawingMat`) with half a handle of room on
+every side, so each corner handle (a drawn ring, an `OverlayMark`) keeps its whole 56-point hit area inside the
+picture area and never lies under the instruction; the up mark stays whole after "Turn" (it sits inside the paper).
+The step's buttons stand under the photo, beside it when the screen is wide; with enlarged text they take at most
+42 % of the height and scroll. The session ends with the drawings saved in it ("Scan more" or
 "Done"). Each saved drawing is a `Drawing` with origin `Scanned`; the library's Images tab shows them newest first.
 
 The session's rules live in `ScanSession` (`scanning/presentation/scan_session.dart`, a `ChangeNotifier` like `ReviewController`,
@@ -652,7 +670,7 @@ sprite with each part's box, attach point and a line to its parent (`PartsOverla
 chip highlights its part, its ✕ (a 48 × 48 target, `RemovableChip` in `lib/core/widgets`, also used by the AI's tag
 chips and the `TagEditor`) removes it (children move to its parent; a family edit) and shows "Part removed" with
 "Undo", which writes the parts back as they were (one level; plan [exploration-fixes](../plans/m4-single-exploration-fixes.md),
-U18 and U26). The figure sheet has its own snack bar host, so the note shows above the sheet. Undo (`StoredParts.canUndo`)
+U18 and U26). The note is the look's (`showNote`, at the top edge, above sheets too). Undo (`StoredParts.canUndo`)
 shows while the parts are still the AI's answer and differ from before, and writes the parts before as the family's;
 then a redo puts the answer back (`StoredParts.canRedo`/`redone`, as for the other fields).
 Parts are suggestions for M6 (animating a part, cutting it out and attaching it again); nothing uses them yet.
@@ -825,7 +843,7 @@ with other parts into a combined figure. The title says "Cut more" and the save 
 their tags, metadata and the backdrops untouched. When nothing new was found, the hint says "No new figures found"
 (naming "New figure" and "Copy in") and the tool row scrolls "New figure" into view.
 **Feedback (usability review U10):** after "Separate" the hint says how many figures it made ("Separated into n
-figures. Check each one; join what belongs together."); every save shows a snack bar with the number of figures saved,
+figures. Check each one; join what belongs together."); every save shows a note at the top edge (`showNote`) with the number of figures saved,
 which stays when the review closes.
 Plan [background-plates](../plans/m2.6-library-stage-sets-1-background-plates.md).
 Plans [figure-review](../plans/m2-capture-extract-7-figure-review.md), [review-removed-parts](../plans/m2.5-figure-model-library-2-review-removed-parts.md).
@@ -853,9 +871,16 @@ stateDiagram-v2
   Saving --> [*]: next drawing or library
 ```
 
-**Canvas:** the drawing with each figure's outline in its own colour (a ten-colour kid-friendly palette), selected
-figures filled half-transparent, a scissors badge on figures from an automatic split ("check the cut" in the hint line
-while one is selected). Zoom to 8× and pan with two fingers (`InteractiveViewer`); every tool works in image
+**Canvas:** the drawing on the neutral mat (`DrawingMat`: never tinted, textured or framed), with each figure's
+outline in one of the look's two overlay colours (`OverlayColours`, by the figure's number, over a light or dark
+under-stroke so it reads on any drawing), selected figures filled half-transparent with a heavier line, and a
+scissors mark on figures from an automatic split ("check the cut" in the hint line while one is selected). The split
+mark and the AI mark are drawn marks without a paper piece that take no taps (`OverlayMark`, usability finding U8):
+only actions look like buttons. **The scissors moment:** figures that are new in the review (found, separated, cut,
+tapped) lift once, one after another, each for at most 600 ms (`scissorsMoment`); more than six at once lift together
+in 320 ms, and with reduced motion they are simply shown. The figures' paint has its own repaint boundary, so a brush
+stroke repaints the canvas alone (`test/features/drawings/review/review_canvas_speed_test.dart`, run with
+`KRITZEL_REVIEW_BENCH=1`). Zoom to 8× and pan with two fingers (`InteractiveViewer`); every tool works in image
 coordinates, so zooming gives detail. Masks are edited over the whole drawing at a working size (long side ≤ 1024 px)
 and scaled up to the drawing's pixels on save.
 
@@ -890,8 +915,9 @@ selection is not part of the history).
 
 **Name and look.** The review asks no role questions (plan
 [default-roles](../plans/m2.6-library-stage-sets-4-default-roles.md)): the selected figure's panel (`FigurePanel`; the
-side panel in landscape and on tablets, a bottom sheet from the compact figure row on phones in portrait, whose button
-"Name and look" shows the figure's colour dot and name) holds an optional name (40 characters typed, normalized on save; a longer AI name is kept) and
+side panel in landscape; on a tablet held upright a strip of a fifth of the screen's height under the canvas, which keeps
+the full width with the tools as a bottom strip (usability finding U34); a bottom sheet from the compact figure row
+on phones in portrait, whose button "Name and look" stands beside the figure's small picture and name) holds an optional name (40 characters typed, normalized on save; a longer AI name is kept) and
 **"How is it drawn?"**: four big view tiles (from the side, from above, from the front, no direction;
 [ADR-0012](../architecture/adr/0012-figure-orientation.md)); a side view shows the left/right toggle, a view from above
 eight arrow buttons (45° steps) around the figure's thumbnail; switching to a side view keeps the nearer look, to a
@@ -952,9 +978,11 @@ picks, the bar has that one action, nothing can be deleted or scanned, and "Done
 `MakeStory` too: "Make a story" is the bar's door and starts pick mode (a tick on each picked figure, background plates not
 pickable; see "Finding things"); nothing is stored. **`DrawingFigureChooser`** (exported, generic) shows a drawing contained in its box with its cut-outs'
 outlines (from their masks, read with `FigureCutter.readMask` and scaled to a long side of 256; the box until a mask is
-read or if it can't be), numbered 1.. in list order in the review's colours, each tappable (`onToggle`); larger targets
+read or if it can't be), numbered 1.. in list order in the look's overlay colours, each tappable (`onToggle`); larger targets
 lie below smaller ones (at least 32 px) so a small figure on a big one stays tappable; the `marked` ones are hatched in
-dark grey (a colour of their own, not the review's red), and the number badges stay small whatever the part's size. The outline geometry (`MaskShape`, `mask_shape.dart`) is shared with the review canvas. `stories` uses it to choose
+the second overlay colour. A number badge (`CountBadge`, takes no taps) sits inside its own figure's outline, at the
+point farthest from the outline (`MaskShape.innermost`); a figure smaller than the badge has it beside it, on free
+room, with a lead line to the figure (usability finding U33). The outline geometry (`MaskShape`, `mask_shape.dart`) is shared with the review canvas. `stories` uses it to choose
 the parts taken out of a background plate; a `ChosenRemoved` plate made there is deleted again by `stories` when the
 stage set it was made for is left unsaved or when "Change what stays" replaces it and no stage set uses it. **Finding things** (plan [library-filter-sort](../plans/m5-themes-design-6-library-filter-sort.md),
 [ADR-0032](../architecture/adr/0032-one-query-shape-for-the-library.md)): the Figures and the Pictures tab start with the look's `FindBar`: one search
@@ -1029,6 +1057,13 @@ Plan [item-pages-and-links](../plans/m5-themes-design-7-item-pages-and-links.md)
 [ADR-0033](../architecture/adr/0033-item-pages-link-through-the-shell.md),
 [ADR-0034](../architecture/adr/0034-a-figure-put-back-plates-follow.md).
 
+- **The look** (plan [design-home-library](../plans/m5-themes-design-10-design-home-library.md)): the Figures and
+  Pictures tabs, both pages, "Find parts" and their sheets and dialogs are built from `themes`' components
+  (`PaperScreen`, `PaperCard`, `IconAction`, `KritzelButton`, `PaperDialog`, `showPaperSheet`, `showNote`); a figure
+  shows in a `CutOutFrame`; the role and view choosers use `LookChoiceTile` (the Material `ChoiceTile` stays for the
+  stage set editor, the add-scene dialog and the way sheet until plan design-stories-editor). A figure's colours are
+  swatches, one per distinct colour with its name once (`ColourSwatches`, usability U31). Chips, switches, check
+  boxes, text fields and popup menus stay Material, themed.
 - **Pages.** A picture and a figure each have one page, a route built on `themes`' `ItemPage` with three zones: what
   it is, what it belongs to, what you can do. `PicturePage` (`library_tabs/presentation/picture_page.dart`, opened
   only by `openPicture`): the picture with its cut-outs outlined (a tap on one offers "Open" and "Not a figure"), its

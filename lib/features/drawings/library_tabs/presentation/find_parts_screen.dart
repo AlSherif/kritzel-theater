@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -69,11 +70,11 @@ class _FindPartsScreenState extends ConsumerState<FindPartsScreen> {
     final figure = _figures?.where((f) => f.id == id).firstOrNull;
     if (figure == null || _running) return;
     if (!canFindParts(figure)) {
-      ScaffoldMessenger.maybeOf(context)
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-            content: Text(AppLocalizations.of(context)
-                .figurePartsTooSmall(AnalysisLimits.minPartsLongSide))));
+      showNote(
+          context,
+          AppLocalizations.of(context)
+              .figurePartsTooSmall(AnalysisLimits.minPartsLongSide),
+          key: const ValueKey('findPartsTooSmallNote'));
       return;
     }
     setState(() => _chosen.contains(id) ? _chosen.remove(id) : _chosen.add(id));
@@ -105,74 +106,73 @@ class _FindPartsScreenState extends ConsumerState<FindPartsScreen> {
     final l10n = AppLocalizations.of(context);
     final figures = _figures;
     final anyAllowed = figures?.any(canFindParts) ?? false;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.findPartsTitle), actions: [
-        ScreenHint(id: 'findParts', text: l10n.hintFindParts),
-      ]),
-      body: SafeArea(
-        child: _failed || (figures != null && !anyAllowed)
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                      _failed ? l10n.actionFailed : l10n.findPartsNothing,
-                      key: const ValueKey('findPartsNothing'),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium),
-                ),
-              )
-            : figures == null
-                ? const Center(child: CircularProgressIndicator())
-                : LayoutBuilder(builder: (context, constraints) {
-                    final chooser = Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: DrawingFigureChooser(
-                        drawing: widget.drawing,
-                        figures: figures,
-                        marked: _chosen,
-                        onToggle: _toggle,
-                      ),
-                    );
-                    final list = _list(context, l10n, figures);
-                    final sideBySide = constraints.maxWidth >= 840 ||
-                        constraints.maxWidth > constraints.maxHeight;
-                    if (sideBySide) {
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(flex: 3, child: chooser),
-                          Expanded(flex: 2, child: list),
-                        ],
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(child: chooser),
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                              maxHeight: constraints.maxHeight * 0.45),
-                          child: list,
-                        ),
-                      ],
-                    );
-                  }),
-      ),
-      bottomNavigationBar: figures == null || !anyAllowed
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: FilledButton.icon(
-                  key: const ValueKey('findPartsStart'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                  onPressed: _chosen.isEmpty || _running ? null : _find,
-                  icon: const Icon(Icons.auto_awesome),
-                  label: Text(l10n.findPartsButton(_chosen.length),
-                      textAlign: TextAlign.center),
-                ),
+    final body = _failed || (figures != null && !anyAllowed)
+        ? Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(_failed ? l10n.actionFailed : l10n.findPartsNothing,
+                  key: const ValueKey('findPartsNothing'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium),
+            ),
+          )
+        : figures == null
+            ? const Center(child: CircularProgressIndicator())
+            : LayoutBuilder(builder: (context, constraints) {
+                final chooser = Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: DrawingFigureChooser(
+                    drawing: widget.drawing,
+                    figures: figures,
+                    marked: _chosen,
+                    onToggle: _toggle,
+                  ),
+                );
+                final list = _list(context, l10n, figures);
+                final sideBySide = constraints.maxWidth >= 840 ||
+                    constraints.maxWidth > constraints.maxHeight;
+                if (sideBySide) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(flex: 3, child: chooser),
+                      Expanded(flex: 2, child: list),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: chooser),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                          maxHeight: constraints.maxHeight * 0.45),
+                      child: list,
+                    ),
+                  ],
+                );
+              });
+    return PaperScreen(
+      title: l10n.findPartsTitle,
+      screenId: 'findParts',
+      pictures: true,
+      actions: [ScreenHint(id: 'findParts', text: l10n.hintFindParts)],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: body),
+          if (figures != null && anyAllowed)
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: KritzelButton(
+                key: const ValueKey('findPartsStart'),
+                label: l10n.findPartsButton(_chosen.length),
+                icon: KIcons.ai,
+                onPressed: _chosen.isEmpty || _running ? null : _find,
               ),
             ),
+        ],
+      ),
     );
   }
 
@@ -213,8 +213,7 @@ class _FindPartsScreenState extends ConsumerState<FindPartsScreen> {
               key: ValueKey('findPartsTooSmall-${figure.id.value}'))
           : _withParts.contains(figure.id)
               ? Row(children: [
-                  Icon(Icons.extension,
-                      size: 18, color: theme.colorScheme.primary),
+                  const DrawnIcon(KIcons.parts, size: 20),
                   const SizedBox(width: 4),
                   Text(l10n.findPartsHasParts,
                       key: ValueKey('findPartsHas-${figure.id.value}')),

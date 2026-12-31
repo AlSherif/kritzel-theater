@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/made_together_link.dart';
-import '../../../../core/widgets/used_in.dart';
 import '../../library/library.dart';
 import '../../ai_scan/ai_scan.dart';
 import 'picture_page.dart';
@@ -280,9 +279,11 @@ Widget useTile(BuildContext context, ItemLinks links, ResourceUse use,
       key: ValueKey('$prefix-${use.user.kind.name}-${use.user.id}'),
       title: useName(AppLocalizations.of(context), use),
       picture: links.preview?.call(use.user, size: 72),
-      icon: use.user.kind == ResourceKind.story
-          ? Icons.auto_stories
-          : Icons.landscape,
+      placeholder: DrawnIcon(
+          use.user.kind == ResourceKind.story
+              ? KIcons.stories
+              : KIcons.stageSets,
+          size: 36),
       onOpen: switch (links.open) {
         final open? => () => open(context, use.user),
         null => null,

@@ -9,6 +9,7 @@ import '../features/drawings/drawings.dart' as drawings;
 import '../features/resources/resources.dart';
 import '../features/stories/stories.dart' as stories;
 import '../features/theater/theater.dart' as theater;
+import '../features/themes/themes.dart';
 
 /// The pages that are open, bottom first (ADR-0033, Decision 2): the app's navigator reports
 /// to it (`lib/app/app.dart`), so [openItem] returns to a thing's page that is already open
@@ -76,15 +77,13 @@ final libraryDoorsProvider =
 
 /// Plays a show on a picture (the theater's try-on-stage screen).
 void tryOnStage(BuildContext context, drawings.DrawingId drawing) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) =>
-            theater.TryOnStageScreen(choice: theater.ImageShow(drawing))));
+    Navigator.of(context).push(themedRoute<void>(
+        (_) => theater.TryOnStageScreen(choice: theater.ImageShow(drawing))));
 
 /// Plays a show with a stage set (the theater's try-on-stage screen).
 void tryStageSet(BuildContext context, stories.StageSetId stageSet) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) =>
-            theater.TryOnStageScreen(choice: theater.StageSetShow(stageSet))));
+    Navigator.of(context).push(themedRoute<void>((_) =>
+        theater.TryOnStageScreen(choice: theater.StageSetShow(stageSet))));
 
 /// Makes a stage set from pictures (`stories`' "stage set from an image").
 void makeStageSet(BuildContext context, List<drawings.DrawingId> pictures) =>
@@ -169,7 +168,7 @@ Widget previewItem(ResourceRef item, {double size = 72}) {
         stories.StageSetPreview(stageSet: stories.StageSetId(page.id)),
       ResourceKind.story =>
         stories.StoryPreview(story: stories.StoryId(page.id)),
-      ResourceKind.recording => const Icon(Icons.mic),
+      ResourceKind.recording => const DrawnIcon(KIcons.mic, size: 32),
       _ => const SizedBox.shrink(),
     },
   );

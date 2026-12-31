@@ -3,7 +3,7 @@
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
-import '../../stage_sets/stage_sets.dart' show screenOfRef;
+import '../../stage_sets/stage_sets_model.dart' show screenOfRef;
 import 'story.dart';
 
 /// What [story] uses (plan story-store, Decision 3), each resource once: its figures (cast,

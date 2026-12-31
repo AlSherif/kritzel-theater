@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/core/widgets/tile_label.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show SystemMark;
@@ -478,7 +479,7 @@ void main() {
     await h.pump(
         tester, const Size(390, 844), StoriesTab(onMakeStory: (_) => made++),
         locale: 'de');
-    expect(find.text('Geschichte erstellen'), findsOneWidget);
+    expect(find.bySemanticsLabel('Geschichte erstellen'), findsOneWidget);
     await h.tapKey(tester, 'storiesMakeStory');
     expect(made, 1);
     await seed(tester);
@@ -564,7 +565,9 @@ void main() {
         await tester.scrollUntilVisible(title, 100,
             scrollable: h.scrollableOf('libraryStories'));
         await showInMiddle(tester, title);
-        final at = tester.getCenter(title);
+        // On the story's name: the card's middle is the round "Play" button's.
+        final at = tester.getCenter(
+            find.descendant(of: title, matching: find.byType(TileLabel)));
         long ? await tester.longPressAt(at) : await tester.tapAt(at);
         await h.settle(tester);
       }

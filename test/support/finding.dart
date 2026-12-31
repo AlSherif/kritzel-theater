@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show BackButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/themes/components/presentation/parts.dart'
     show Pressable;
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnIcon, IconId, WrittenText;
 
 // What the tests of the library's tabs share for the find bar (plan library-filter-sort):
 // opening the filter sheet and choosing in it, the sort dialog, and whether one of the look's
@@ -65,18 +68,51 @@ Future<void> searchFor(WidgetTester tester, String text,
   await settle(tester);
 }
 
+/// The look's action that says [label] (a written label is strokes, not a `Text`).
+Finder actionSaying(String label) =>
+    find.byWidgetPredicate((w) => w is Pressable && w.label == label);
+
+/// What says [text] on the screen: written by the look (a heading, a dialog's title: strokes,
+/// not a `Text`), set as a `Text` or typed into a field.
+Finder saying(String text) => find.byWidgetPredicate((w) =>
+    (w is WrittenText && w.text == text) ||
+    (w is Text && w.data == text) ||
+    (w is EditableText && w.controller.text == text));
+
+/// The look's action with [key]: the key is on the action itself or on the component around
+/// it (a `KritzelButton`, a `DrawnTile`).
+Pressable _action(WidgetTester tester, String key) {
+  final keyed = find.byKey(ValueKey(key));
+  final widget = tester.widget(keyed);
+  return widget is Pressable
+      ? widget
+      : tester.widget<Pressable>(
+          find.descendant(of: keyed, matching: find.byType(Pressable)).first);
+}
+
 /// Whether the look's action with [key] can be pressed.
 bool actionEnabled(WidgetTester tester, String key) =>
-    tester.widget<Pressable>(find.byKey(ValueKey(key))).onPressed != null;
+    _action(tester, key).onPressed != null;
 
 /// What the look's action with [key] is called (its label; an action shown as its icon alone
 /// still says it).
 String actionLabel(WidgetTester tester, String key) =>
-    tester.widget<Pressable>(find.byKey(ValueKey(key))).label;
+    _action(tester, key).label;
 
 /// Scrolls [finder] (already built) into the middle of its list: clear of a pick bar pinned at
 /// the list's top.
 Future<void> showInMiddle(WidgetTester tester, Finder finder) async {
   await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pump();
+}
+
+/// The look's drawn icon [id] (the icons are drawings, not glyphs of an icon font).
+Finder drawnIcon(IconId id) =>
+    find.byWidgetPredicate((w) => w is DrawnIcon && w.id == id);
+
+/// The back mark of the screen on top: the look's heading's, else Material's back button (a
+/// screen that isn't converted yet).
+Finder backMark() {
+  final look = find.byKey(const ValueKey('screenHeadingBack'));
+  return look.evaluate().isNotEmpty ? look.last : find.byType(BackButton).last;
 }

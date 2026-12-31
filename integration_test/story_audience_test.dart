@@ -152,7 +152,6 @@ void main() {
     const locale = Locale('en');
     tester.platformDispatcher.localesTestValue = [locale];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    final l10n = lookupAppLocalizations(locale);
     final prefs = AudiencePrefs();
     await prefs.saveAudience(AiAudience.little);
     addTearDown(() => prefs.saveAudience(AiAudience.child));
@@ -165,7 +164,7 @@ void main() {
     await binding.convertFlutterSurfaceToImage();
     await pumpKritzelApp(tester);
     await tester.pumpAndSettle();
-    final start = find.text(l10n.playSampleShow);
+    final start = find.byKey(const ValueKey('playSampleShow'));
     await tester.ensureVisible(start);
     await tester.pumpAndSettle();
     await tester.tap(start);

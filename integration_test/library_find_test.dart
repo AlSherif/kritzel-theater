@@ -26,6 +26,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/typing.dart';
+import 'support/look_finders.dart';
 
 /// Finding things in the library on a real device (plan library-filter-sort): four figures
 /// from two pictures are in the library. On Figures a word narrows the list, the search
@@ -181,7 +182,7 @@ void main() {
     expect(listed(tester), ['Hedgehog', 'Tree']);
 
     // Closed and opened again: the tab, the filter and the order are as they were left.
-    await tester.pageBack();
+    await goBack(tester);
     await settle(tester);
     expect(find.byType(FiguresTab), findsNothing);
     await tapKey(tester, 'library');

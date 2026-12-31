@@ -2,6 +2,7 @@
 
 import 'package:intl/intl.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -26,8 +27,7 @@ Future<void> analyzeDrawingWithAi(BuildContext context,
       library: library,
       language: aiTextLanguageOf(context));
   try {
-    final confirmed = await showDialog<bool>(
-        context: context,
+    final confirmed = await showPaperDialog<bool>(context,
         builder: (context) => _AnalyzeQuestion(drawing: drawing, run: run));
     if (confirmed != true || !context.mounted) return;
     if (!await ensureAiSend(context,
@@ -36,8 +36,7 @@ Future<void> analyzeDrawingWithAi(BuildContext context,
         !context.mounted) {
       return;
     }
-    final next = await showDialog<_AfterAnalysis>(
-        context: context,
+    final next = await showPaperDialog<_AfterAnalysis>(context,
         barrierDismissible: false,
         builder: (context) =>
             _AnalyzeProgress(run: run, drawing: drawing, library: library));
@@ -70,13 +69,13 @@ class _AnalyzeQuestion extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).toLanguageTag();
     final analysedAt = drawing.analysedAt;
-    return AlertDialog(
+    return PaperDialog(
       key: const ValueKey('aiAnalyzeQuestion'),
-      title: Text(analysedAt == null
+      title: analysedAt == null
           ? l10n.drawingAnalyze
-          : l10n.drawingAnalyzeAgainTitle),
-      content: SingleChildScrollView(
-        child: Column(
+          : l10n.drawingAnalyzeAgainTitle,
+      body: Builder(
+        builder: (context) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -99,20 +98,19 @@ class _AnalyzeQuestion extends StatelessWidget {
         ),
       ),
       actions: [
-        TextButton(
+        ActionSpec(
           key: const ValueKey('aiAnalyzeCancel'),
-          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          label: l10n.cancel,
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
         ),
-        FilledButton.icon(
+        ActionSpec(
           key: const ValueKey('aiAnalyzeConfirm'),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-          onPressed: () => Navigator.of(context).pop(true),
-          icon: const Icon(Icons.auto_awesome),
-          label: Text(analysedAt == null
+          label: analysedAt == null
               ? l10n.drawingAnalyze
-              : l10n.drawingAnalyzeAgain),
+              : l10n.drawingAnalyzeAgain,
+          icon: KIcons.ai,
+          onPressed: () => Navigator.of(context).pop(true),
         ),
       ],
     );
@@ -158,44 +156,39 @@ class _AnalyzeProgressState extends State<_AnalyzeProgress> {
         }
         return PopScope(
           canPop: !running,
-          child: AlertDialog(
-            key: const ValueKey('aiAnalyzeProgress'),
-            title: Text(l10n.drawingAnalyze),
-            content:
-                SingleChildScrollView(child: AiScanProgress(run: widget.run)),
-            actions: [
-              if (result != null)
-                FutureBuilder<int>(
-                  future: _toCut,
-                  builder: (context, toCut) => switch (toCut.data) {
-                    final count? when count > 0 => TextButton.icon(
-                        key: const ValueKey('aiAnalyzeCutFound'),
-                        style: TextButton.styleFrom(
-                            minimumSize: const Size(0, 48)),
-                        onPressed: () =>
-                            Navigator.of(context).pop(_AfterAnalysis.cut),
-                        icon: const Icon(Icons.auto_fix_high),
-                        label: Text(l10n.drawingCutAiFound(count)),
-                      ),
-                    _ => const SizedBox.shrink(),
-                  },
+          // How many findings are still to cut decides whether "Cut out" is offered.
+          child: FutureBuilder<int>(
+            future: result == null ? null : _toCut,
+            builder: (context, toCut) => PaperDialog(
+              key: const ValueKey('aiAnalyzeProgress'),
+              title: l10n.drawingAnalyze,
+              body: AiScanProgress(run: widget.run),
+              actions: [
+                if (result != null && (toCut.data ?? 0) > 0)
+                  ActionSpec(
+                    key: const ValueKey('aiAnalyzeCutFound'),
+                    label: l10n.drawingCutAiFound(toCut.data!),
+                    icon: KIcons.refine,
+                    rank: ActionRank.secondary,
+                    onPressed: () =>
+                        Navigator.of(context).pop(_AfterAnalysis.cut),
+                  ),
+                ActionSpec(
+                  key: const ValueKey('aiAnalyzeClose'),
+                  label: l10n.scanDone,
+                  rank: ActionRank.secondary,
+                  onPressed: running ? null : () => Navigator.of(context).pop(),
                 ),
-              if (result != null)
-                FilledButton.icon(
-                  key: const ValueKey('aiAnalyzeCheck'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () =>
-                      Navigator.of(context).pop(_AfterAnalysis.check),
-                  icon: const Icon(Icons.fact_check),
-                  label: Text(l10n.aiAnalyzeCheckResults),
-                ),
-              TextButton(
-                key: const ValueKey('aiAnalyzeClose'),
-                style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: running ? null : () => Navigator.of(context).pop(),
-                child: Text(l10n.scanDone),
-              ),
-            ],
+                if (result != null)
+                  ActionSpec(
+                    key: const ValueKey('aiAnalyzeCheck'),
+                    label: l10n.aiAnalyzeCheckResults,
+                    icon: KIcons.checked,
+                    onPressed: () =>
+                        Navigator.of(context).pop(_AfterAnalysis.check),
+                  ),
+              ],
+            ),
           ),
         );
       },
@@ -206,6 +199,5 @@ class _AnalyzeProgressState extends State<_AnalyzeProgress> {
 /// "Cut out the figures the AI found" (plan ai-cut-assist): a "Cut more" round on [drawing]
 /// that proposes only the figures for the AI's open findings.
 Future<void> cutAiFound(BuildContext context, Drawing drawing) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => FigureReviewScreen(
-            drawings: [drawing], mode: ReviewMode.more, aiFoundOnly: true)));
+    Navigator.of(context).push(themedRoute<void>((_) => FigureReviewScreen(
+        drawings: [drawing], mode: ReviewMode.more, aiFoundOnly: true)));

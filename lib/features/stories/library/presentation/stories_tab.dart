@@ -397,12 +397,11 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     }
     final l10n = AppLocalizations.of(context);
     final make = widget.onMakeStory;
-    Widget makeButton() => FilledButton.icon(
+    Widget makeButton() => KritzelButton(
           key: const ValueKey('storiesMakeStory'),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
+          label: l10n.createStory,
+          icon: KIcons.storyCreate,
           onPressed: () => make!(context),
-          icon: const Icon(Icons.auto_stories, size: 32),
-          label: Text(l10n.createStory),
         );
     if (stories.isEmpty) {
       return Center(
@@ -411,8 +410,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.auto_stories,
-                  size: 96, color: Theme.of(context).colorScheme.primary),
+              const DrawnIcon(KIcons.stories, size: 96),
               const SizedBox(height: 16),
               Text(
                 l10n.storiesEmpty,
@@ -467,7 +465,8 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     final groups = _inHeadingOrder(
         applyQuery(items, storyFields, query), grouping, _names);
     final shown = [for (final g in groups) ...g.items];
-    final grid = libraryGridOf(context, childAspectRatio: 0.9);
+    // Higher than wide: under the picture stand the name, the date and the actions' row.
+    final grid = libraryGridOf(context, childAspectRatio: 0.78);
     Widget plainCard(StoryListing facts) {
       final story = facts.summary;
       final chain = byChain ? chainOf[story.id] : null;
@@ -568,9 +567,9 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
                 libraryLabelHeader(
                     context,
                     switch (grouping) {
-                      StoryFind.byStageSet => Icons.landscape,
-                      StoryFind.byPicture => Icons.photo_library,
-                      _ => key == null ? Icons.label_off : Icons.sell,
+                      StoryFind.byStageSet => KIcons.stageSets,
+                      StoryFind.byPicture => KIcons.pictures,
+                      _ => key == null ? KIcons.noTag : KIcons.tag,
                     },
                     headerOf(key)),
                 [for (final f in items) card(f)],
@@ -694,16 +693,11 @@ class _StoryCard extends StatelessWidget {
     final date = MaterialLocalizations.of(context)
         .formatMediumDate(story.createdAt.toLocal());
     final title = story.title.isEmpty ? l10n.storyUnnamed : story.title;
-    return Card(
+    return KeyedSubtree(
       key: ValueKey('story-$id'),
-      clipBehavior: Clip.antiAlias,
-      shape: picked ?? false
-          ? RoundedRectangleBorder(
-              side: BorderSide(color: theme.colorScheme.primary, width: 4),
-              borderRadius: BorderRadius.circular(12))
-          : null,
-      child: InkWell(
+      child: PaperCard(
         key: ValueKey('playStory-$id'),
+        selected: picked,
         onTap: onPick ?? (problem == null ? onOpen : null),
         onLongPress: onLongPress,
         child: Column(
@@ -726,7 +720,7 @@ class _StoryCard extends StatelessWidget {
                         message: l10n.storyVersions,
                         child: ActionChip(
                           key: ValueKey('storyVersions-$id'),
-                          avatar: const Icon(Icons.layers),
+                          avatar: const DrawnIcon(KIcons.versions, size: 22),
                           label: Text(l10n.storyVersionNumber(n)),
                           materialTapTargetSize: MaterialTapTargetSize.padded,
                           onPressed: open,
@@ -746,7 +740,7 @@ class _StoryCard extends StatelessWidget {
                         excludeSemantics: true,
                         child: Chip(
                           key: ValueKey('storyLanguages-$id'),
-                          avatar: const Icon(Icons.translate),
+                          avatar: const DrawnIcon(KIcons.translate, size: 22),
                           label:
                               Text(all.map((l) => l.toUpperCase()).join(' · ')),
                           visualDensity: VisualDensity.compact,
@@ -759,13 +753,13 @@ class _StoryCard extends StatelessWidget {
                     for (final (mark, icon, label) in [
                       for (final mark in story.marks)
                         if (mark == SystemMark.draft)
-                          (mark, Icons.edit_note, l10n.markDraft)
+                          (mark, KIcons.draft, l10n.markDraft)
                         else if (mark == SystemMark.sample)
-                          (mark, Icons.star_outline, l10n.markSample),
+                          (mark, KIcons.sample, l10n.markSample),
                     ])
                       Chip(
                         key: ValueKey('storyMark-$id-${mark.name}'),
-                        avatar: Icon(icon),
+                        avatar: DrawnIcon(icon, size: 22),
                         label: Text(label),
                         visualDensity: VisualDensity.compact,
                         backgroundColor: theme.colorScheme.tertiaryContainer,
@@ -776,10 +770,8 @@ class _StoryCard extends StatelessWidget {
                   Positioned(
                     right: 8,
                     bottom: 8,
-                    child: Icon(Icons.check_circle,
-                        key: ValueKey('storyPicked-$id'),
-                        color: theme.colorScheme.primary,
-                        size: 40),
+                    child: DrawnIcon(KIcons.doneCircle,
+                        key: ValueKey('storyPicked-$id'), size: 42),
                   )
                 else if (problem == null && onPick == null)
                   Positioned(
@@ -789,65 +781,68 @@ class _StoryCard extends StatelessWidget {
                         // A draft opens its review: its mark is the card's.
                         ? Tooltip(
                             message: l10n.storyReviewTitle,
-                            child: CircleAvatar(
-                              radius: 24,
-                              backgroundColor: theme.colorScheme.primary,
-                              child: Icon(Icons.edit,
-                                  size: 32, color: theme.colorScheme.onPrimary),
+                            child: const SizedBox.square(
+                              dimension: 48,
+                              child: Center(
+                                  child: DrawnIcon(KIcons.edit, size: 40)),
                             ),
                           )
                         // A real round "Play" button (plan one-tap-story): at least 64 dp.
-                        : Semantics(
-                            // Its own node: the card's tap merges the rest.
-                            container: true,
-                            label: l10n.playStoryNamed(title),
-                            button: true,
-                            excludeSemantics: true,
-                            child: IconButton.filled(
+                        // Its own node for the screen reader, beside the card's.
+                        // On a disc of the card's paper, so it reads on any picture.
+                        : DecoratedBox(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: theme.colorScheme.surface
+                                  .withValues(alpha: 0.92),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Color(0x33000000),
+                                    blurRadius: 4,
+                                    offset: Offset(0, 1)),
+                              ],
+                            ),
+                            child: IconAction(
                               key: ValueKey('playStoryButton-$id'),
-                              tooltip: l10n.playStory,
-                              iconSize: 40,
-                              constraints: const BoxConstraints(
-                                  minWidth: 64, minHeight: 64),
+                              icon: KIcons.storyPlay,
+                              label: l10n.playStoryNamed(title),
+                              size: 44,
+                              target: 64,
                               onPressed: onPlay,
-                              icon: const Icon(Icons.play_arrow),
                             ),
                           ),
                   ),
               ]),
             ),
-            Row(
-              children: [
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TileLabel(title, maxLines: 1, textAlign: TextAlign.start),
-                      Text(
-                          problem ??
-                              (story.madeByNewerVersion
-                                  ? l10n.storyMadeByNewerVersion
-                                  : date),
-                          key: problem != null
-                              ? ValueKey('storyProblem-$id')
-                              : story.madeByNewerVersion
-                                  ? ValueKey('storyNewer-$id')
-                                  : null,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall),
-                    ],
-                  ),
-                ),
+            _StoryFoot(
+              words: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TileLabel(title, maxLines: 1, textAlign: TextAlign.start),
+                  Text(
+                      problem ??
+                          (story.madeByNewerVersion
+                              ? l10n.storyMadeByNewerVersion
+                              : date),
+                      key: problem != null
+                          ? ValueKey('storyProblem-$id')
+                          : story.madeByNewerVersion
+                              ? ValueKey('storyNewer-$id')
+                              : null,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall),
+                ],
+              ),
+              actions: [
                 if (onEdit != null)
-                  IconButton(
+                  IconAction(
                     key: ValueKey('editStory-$id'),
-                    constraints:
-                        const BoxConstraints(minWidth: 48, minHeight: 48),
-                    tooltip: l10n.editStory,
-                    icon: const Icon(Icons.edit_note),
+                    icon: KIcons.edit,
+                    label: l10n.editStory,
+                    size: 26,
+                    target: 48,
                     onPressed: onEdit,
                   ),
                 if (onMakeNewFrom != null ||
@@ -859,12 +854,12 @@ class _StoryCard extends StatelessWidget {
                       onMakeNewFrom: onMakeNewFrom,
                       onTranslate: onTranslate,
                       onReport: onReport),
-                IconButton(
+                IconAction(
                   key: ValueKey('deleteStory-$id'),
-                  constraints:
-                      const BoxConstraints(minWidth: 48, minHeight: 48),
-                  tooltip: l10n.delete,
-                  icon: const Icon(Icons.delete_outline),
+                  icon: KIcons.delete,
+                  label: l10n.delete,
+                  size: 26,
+                  target: 48,
                   onPressed: onDelete,
                 ),
               ],
@@ -873,6 +868,55 @@ class _StoryCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The foot of a story's tile: its [words] (the title and the date) and its [actions]. Side
+/// by side where the tile has room for the words beside the actions; else the words above
+/// and the actions under them, so a title is never squeezed away. On a tile narrower than
+/// its actions they reach into the card's rim, and shrink only when that isn't enough.
+class _StoryFoot extends StatelessWidget {
+  const _StoryFoot({required this.words, required this.actions});
+
+  final Widget words;
+  final List<Widget> actions;
+
+  /// What the words need beside the actions.
+  static const _wordsRoom = 84.0;
+
+  /// How far the actions may reach into the card's rim, per side.
+  static const _reach = 10.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, box) {
+      final width = box.maxWidth;
+      final needed = actions.length * 48.0;
+      final buttons = Row(mainAxisSize: MainAxisSize.min, children: actions);
+      if (width - needed >= _wordsRoom) {
+        return Row(children: [Expanded(child: words), buttons]);
+      }
+      final room = width + 2 * ((needed - width) / 2).clamp(0.0, _reach);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          words,
+          SizedBox(
+            height: 48,
+            child: OverflowBox(
+              minWidth: room,
+              maxWidth: room,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: buttons,
+              ),
+            ),
+          ),
+        ],
+      );
+    });
   }
 }
 
@@ -899,7 +943,7 @@ class _StoryMenu extends StatelessWidget {
       key: ValueKey('storyMenu-$id'),
       tooltip: l10n.storyMore,
       constraints: const BoxConstraints(minWidth: 200),
-      icon: const Icon(Icons.more_vert),
+      icon: const DrawnIcon(KIcons.more, size: 28),
       onSelected: (action) => action(),
       itemBuilder: (context) => [
         if (onMakeNewFrom case final make?)
@@ -909,7 +953,7 @@ class _StoryMenu extends StatelessWidget {
             height: 56,
             child: ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.call_split),
+              leading: const DrawnIcon(KIcons.storyFromLibrary, size: 28),
               title: Text(l10n.makeNewFromStory),
             ),
           ),
@@ -920,7 +964,7 @@ class _StoryMenu extends StatelessWidget {
             height: 56,
             child: ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.translate),
+              leading: const DrawnIcon(KIcons.translate, size: 28),
               title: Text(storyTranslateLabel(l10n, language)),
             ),
           ),
@@ -931,7 +975,7 @@ class _StoryMenu extends StatelessWidget {
             height: 56,
             child: ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.flag_outlined),
+              leading: const DrawnIcon(KIcons.report, size: 28),
               title: Text(l10n.reportThis),
             ),
           ),
@@ -974,9 +1018,10 @@ class _VersionsSheet extends StatelessWidget {
               style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           for (final (:story, :number) in chain.versions)
-            Card(
+            Padding(
               key: ValueKey('storyVersion-${story.id.value}'),
-              child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: _VersionCard(
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1006,77 +1051,77 @@ class _VersionsSheet extends StatelessWidget {
                           for (final mark in story.marks)
                             if (mark == SystemMark.draft)
                               Chip(
-                                avatar: const Icon(Icons.edit_note),
+                                avatar: const DrawnIcon(KIcons.draft, size: 22),
                                 label: Text(l10n.markDraft),
                                 visualDensity: VisualDensity.compact,
                               )
                             else if (mark == SystemMark.sample)
                               Chip(
-                                avatar: const Icon(Icons.star_outline),
+                                avatar:
+                                    const DrawnIcon(KIcons.sample, size: 22),
                                 label: Text(l10n.markSample),
                                 visualDensity: VisualDensity.compact,
                               ),
                         ]),
                     if (story.problem == null)
                       Wrap(spacing: 4, runSpacing: 4, children: [
-                        IconButton.filled(
+                        IconAction(
                           key: ValueKey('storyVersionOpen-${story.id.value}'),
-                          tooltip: story.isDraft
+                          icon: story.isDraft ? KIcons.edit : KIcons.play,
+                          label: story.isDraft
                               ? l10n.storyReviewTitle
                               : l10n.playStory,
-                          constraints:
-                              const BoxConstraints(minWidth: 56, minHeight: 56),
-                          icon: Icon(
-                              story.isDraft ? Icons.edit : Icons.play_arrow),
+                          size: 30,
+                          target: 56,
                           onPressed: () => pick(story, _VersionAction.open),
                         ),
-                        IconButton(
+                        IconAction(
                           key: ValueKey('storyVersionEdit-${story.id.value}'),
-                          tooltip: l10n.editStory,
-                          constraints:
-                              const BoxConstraints(minWidth: 56, minHeight: 56),
-                          icon: const Icon(Icons.edit_note),
+                          icon: KIcons.edit,
+                          label: l10n.editStory,
+                          size: 30,
+                          target: 56,
                           onPressed: () => pick(story, _VersionAction.edit),
                         ),
                         if (makeNewFrom)
-                          IconButton(
+                          IconAction(
                             key: ValueKey('storyVersionNew-${story.id.value}'),
-                            tooltip: l10n.makeNewFromStory,
-                            constraints: const BoxConstraints(
-                                minWidth: 56, minHeight: 56),
-                            icon: const Icon(Icons.call_split),
+                            icon: KIcons.storyFromLibrary,
+                            label: l10n.makeNewFromStory,
+                            size: 30,
+                            target: 56,
                             onPressed: () =>
                                 pick(story, _VersionAction.makeNewFrom),
                           ),
                         if (translate)
-                          IconButton(
+                          IconAction(
                             key: ValueKey(
                                 'storyVersionTranslate-${story.id.value}'),
-                            tooltip: storyTranslateLabel(l10n, story.language),
-                            constraints: const BoxConstraints(
-                                minWidth: 56, minHeight: 56),
-                            icon: const Icon(Icons.translate),
+                            icon: KIcons.translate,
+                            label: storyTranslateLabel(l10n, story.language),
+                            size: 30,
+                            target: 56,
                             onPressed: () =>
                                 pick(story, _VersionAction.translate),
                           ),
-                        IconButton(
+                        IconAction(
                           key: ValueKey('storyVersionDelete-${story.id.value}'),
-                          tooltip: l10n.delete,
-                          constraints:
-                              const BoxConstraints(minWidth: 56, minHeight: 56),
-                          icon: const Icon(Icons.delete_outline),
+                          icon: KIcons.delete,
+                          label: l10n.delete,
+                          size: 30,
+                          target: 56,
                           onPressed: () => pick(story, _VersionAction.delete),
                         ),
                       ])
                     else
                       Align(
                         alignment: Alignment.centerRight,
-                        child: IconButton(
+                        child: IconAction(
                           key: ValueKey('storyVersionDelete-${story.id.value}'),
-                          tooltip: l10n.delete,
-                          constraints:
-                              const BoxConstraints(minWidth: 56, minHeight: 56),
-                          icon: const Icon(Icons.delete_outline),
+                          icon: KIcons.delete,
+                          label: l10n.delete,
+                          size: 30,
+                          target: 56,
                           onPressed: () => pick(story, _VersionAction.delete),
                         ),
                       ),
@@ -1088,4 +1133,17 @@ class _VersionsSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A version's card in the look: the look's card surface, as high as its contents.
+class _VersionCard extends StatelessWidget {
+  const _VersionCard({required this.padding, required this.child});
+
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => KritzelThemeScope.of(context)
+      .shapes
+      .surface(SurfaceKind.card, Padding(padding: padding, child: child));
 }

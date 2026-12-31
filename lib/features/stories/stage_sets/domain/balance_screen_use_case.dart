@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'package:kritzel_theater/features/drawings/drawings.dart'
+import 'package:kritzel_theater/features/drawings/drawings_model.dart'
     show Figure, FigureCatalog, FigureId, containedInFlat;
 
 import 'balance_figures.dart';

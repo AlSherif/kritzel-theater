@@ -334,3 +334,146 @@ the third entry kind as named and undecided. Scope approved by the owner (follow
 - 2026-12-30: plan written (revision 1) on `517fafdf`; the review's counts reproduced with a walk over the
   checker's parser (59 of 235 domain files, 54 lines in 43 files, two impure model entries), the 36 remaining lines
   listed, the fix simulated (0 impure). The stage-ports PR is not merged yet.
+- 2026-12-30, executing (Opus) in `../kritzel-theater-entries`, branch `refactor/module-model-entries` from
+  `origin/main` `1c479121` (stage-ports PR #284, web stage PR #290, Themes plans 7–9, image check, writer size fix
+  merged since the plan was written); the branch carries one earlier docs commit (the web stage spike's Done line),
+  kept. Worktree clean at the start, no pending changes of others. Q1 keeps its default ("not here"; decided with
+  follow-up 3): nothing in the code forces otherwise, no domain file needs `ai_access`.
+- T1 done. A1 holds (#284 merged). A2 holds: `stories_model.dart`, `audio_model.dart`, `library_model.dart`,
+  `stage_sets_model.dart` exist and pass the module model entry walk. A3 holds: `playback_model.dart` and
+  `voices_model.dart` exist. A4 holds with differences: the stage parts' lines are moved, `effects_model.dart` and
+  `lighting_model.dart` are pure; the report finds **40 lines in 29 files** (not 36 in 27): the table's 36 plus
+  `stories/one_tap/domain/made_together_use_case.dart` (3 lines: `drawings.dart`, `library/library.dart`,
+  `stage_sets/stage_sets.dart`; Themes plan 9) and `stories/writing/domain/required_cast.dart` (1 line:
+  `stage_sets/stage_sets.dart` show `StageRole`). Impure only through those: `ai_access/gateway` `ai_connection`,
+  `ai_model`, `ai_ports`, `ai_problem`, `output_check`; `audio/recordings` `recording_tidier`, `sound_fields` (new);
+  `stories/library/story_fields` (new in the list, through `story_uses`); `playable_story`, `sample_stories`,
+  `story_library`, `story_versions`, `look_source` are already pure (the stage-ports PR). 37 files reported in all, no
+  model entry. Within the limit (45 files). A5 holds: `moduleModelEntry`, the closure walk for module model entries
+  and the key `modelEntryReaders` exist. A6 holds: ADR-0040 names ADR-0023's rejected alternative; ADR-0041 is still
+  free (ADR-0042 is the image check). A7 holds: `theater_stage.dart` exports `CaptionStyle`, `EffectsLook`,
+  `SpeakerCueStyle` (the docs fix in T7). A8: checked in T6. Checker: `model_entry_problems` now calls the shared
+  `closure_problems` (same behaviour), `closure_chain` (memoized, every named reader allowed) and
+  `--closure-report`; 6 self-test cases (barrel by `show`, model entry, part model entry impure as compiled, `data/`
+  file, named reader, `part` file). `--self-test` passes; the boundary check unchanged (0 violations).
+- T2 done. New `ai_access/safety/safety_model.dart` (the 8 names `gateway/domain` uses) and
+  `audio/recordings/recordings_model.dart` (`RecordingId`, `RecordingCatalog`); `audio_model.dart` shows both (its
+  doc comment names them). The 3 lines of `gateway/domain` and the 4 of `hints/domain` and `recordings/domain` point
+  at the part model entries (`playback_model.dart`, `voices_model.dart` existed). The report lists no file of
+  `ai_access` or `audio` (24 left); boundary check 0 violations; `flutter analyze` of both modules clean.
+- T3 done. `drawings`: new `rendering/rendering_model.dart` (`containedInFlat`), `scanning/scanning_model.dart` (the
+  12 find-figures names) and `drawings_model.dart` (28 names, all shown by `drawings.dart`); `library_model.dart`
+  extended by `ChosenRemoved`, `Scanned`, `FigureCatalog`, `SetupFigure`, `originalPlaces`. `stories`: 27 lines in
+  19 files point at model entries (the table's 23 plus `made_together_use_case.dart`'s 3 and `required_cast.dart`'s
+  1); new `writing/writing_model.dart` (16 names; the plan said 17, the import shows 16); `library_model.dart`
+  extended by `StoryListing` (`story_fields.dart`, made pure by `story_uses.dart`'s line), `stage_sets_model.dart`
+  by `stageSetsShowing`, `DraftHint`, `draftHintOf`, `PlateChoice`, `PlateNotMade`, `StageSetFromPictures`; the two
+  entries' doc comments lose their "Left out until … (plan module-model-entries)" sentences, now void.
+  `stories_model.dart` needed nothing here. The report lists no file of `drawings` or `stories` (4 left, all
+  `theater`/`editor`); boundary check 0 violations; `flutter analyze` of both modules clean.
+- T4 done (code and checks). New `theater/stage/stage_model.dart` (`TheaterClips`); the 5 lines of
+  `performance/domain` and the line of `editor/domain/editor_session.dart` point at `stories_model.dart`,
+  `audio_model.dart` and `stage_model.dart` (`stories_model.dart` already showed every name they need, so it is not
+  extended). `--closure-report` prints **0**. `git diff origin/main -- lib`: 40 files (33 existing, import or export
+  lines and the doc comments of the four extended part entries only; 7 new entries); no main entry changed;
+  extended model entries: `audio_model.dart`, `drawings/library/library_model.dart`, `stories/library/library_model.dart`,
+  `stories/stage_sets/stage_sets_model.dart` (4 of at most 6). Consequence, recorded on the module pages: with the
+  picture-reading stage set names in `stage_sets_model.dart`, `stories_model.dart`'s compile closure grows from 54
+  to 104 files (it now holds `drawings_model.dart`'s pure 53), `decodeStory`'s from 46 to 93, `audio_model.dart`'s
+  from 9 to 22 (`resources.dart` through `recording.dart`), the stage entry's from 181 to 234 (the guard's range
+  100–300 holds); all pure, no adapter, and the web build tree-shakes what it does not use. Gates: `dart format`
+  (0 changed), `flutter analyze` (no issues), `flutter test` (all passed, 175 skipped), `check_boundaries.py`
+  (0 violations, size marks unchanged: 2 past as before) and `--self-test`, `check_spdx.py`. `document-with-okf`
+  impact check done by hand: the module pages `ai_access.md`, `audio.md`, `drawings.md`, `stories.md`, `theater.md`,
+  `editor.md` name the new entries and the new closure counts; OKF validator conformant (5 old warnings).
+  `/code-review` at medium on the branch: no important findings.
+- Intent: push `refactor/module-model-entries`, open PR A (not merged by this session; the coordinator watches CI
+  and merges).
+- PR A pushed at `13d81be2` and opened as #297 (https://github.com/AlSherif/kritzel-theater/pull/297); runs: CI
+  52764446927, Platform 52764447026, CLA 52764447199 (passed). Handed back for CI and the merge; this notes line is
+  a local commit only (not pushed, so CI does not rerun), to be cherry-picked onto `refactor/domain-purity-by-closure`.
+  Next: PR B (T5–T8) from `main` after #297 merges.
+- PR A merged by the coordinator as `e09c8806` (CI green after one rerun of `checks`: a timing flake in
+  `test/features/drawings/library_tabs/pick_mode_test.dart:245`, phone landscape, put into `TASKS.md`); the branch
+  deleted remotely and locally. PR B: branch `refactor/domain-purity-by-closure` from `origin/main` `e09c8806`,
+  PR A's notes commit cherry-picked. `--closure-report` on the new `main` prints 0 (figure lighting #285 added no
+  impure line).
+- T5 done. `scripts/check_boundaries.py`: one purity rule (`purity_kind`, `closure_problems`) for every `domain/`
+  file, part model entry and module model entry: the compile closure may hold no `domainForbidden` library, no
+  `presentation/` file and no `data/` file but a named reader (any module's `modelEntryReaders`) and the files beside
+  it; the message names the shortest chain and ends "; import a model entry" (model entries: "it exports only files
+  whose whole closure is pure"). Removed: `forbidden_chain` (the `show` walk), `model_entry_problems`,
+  `closure_chain`, `--closure-report` and the docstring's `show` paragraph (rewritten as "Domain purity is a compile
+  closure"). Decisions: what a domain file imports itself stays with the direct rules, so its closure is reported
+  from the second file on (as the old walk did; the self-test "reported once, by the direct rule" keeps holding);
+  a module model entry now also accepts another module's named reader (one definition of pure; no module but
+  `stories` names one); one violation per file (the nearest), where the module model entry check listed every
+  problem. Self-tests: "a show list keeps the closure pure" is now a failure case; T1's report cases moved to the
+  rule (domain file through a model entry, part model entry impure as compiled, `data/` file through a data entry,
+  named reader, `part` file in `presentation/`, a `part` file in `domain/`). `architecture-rules.json` unchanged.
+  Checks: `--self-test` passes; the boundary check 0 violations, size marks unchanged (2 past); pointing
+  `editor_session.dart` back at `stories.dart` gives "domain/ file's compile closure holds
+  'lib/features/stories/library/presentation/stories_tab.dart' (through … -> lib/features/stories/stories.dart);
+  import a model entry", reverted. The check runs in 1.8 s.
+- T6 done. `test/architecture/port_providers_test.dart` (Decision 7) reads every barrel's exports and the provider
+  declarations under `lib/features` (also through a helper such as `findProvider()` and its typedef); value type =
+  the last type argument (the first for `.family`), a function type's return type, a collection's element type, `?`
+  dropped; declared in `data/` always fails; an unused exception fails too. 74 providers are shown by the barrels
+  now (52 when the plan was written); none is typed by a `data/` class. Named exceptions, 20 (the plan's 7 plus 13,
+  each a flag, a time mark or a port in `presentation/`): the flags `aiAccountConnectedProvider`,
+  `aiAllowanceInUseProvider`, `aiNeedsSetUpProvider`, `oneTapRunningProvider` (new, `bool`); the screen ports
+  `storyEditingProvider`, `storyStageProvider`, `visitLibraryProvider`, `showAudienceProvider` and the new
+  `showEndDoorsProvider` (`ShowEndDoors`), `pickForOneTapProvider` (`PickForOneTap?`), `stageSetOneTapProvider`
+  (`StoryOnStageSetInOneTap?`), `storyInOneTapProvider` (`StoryInOneTap?`), `drawingsItemLinksProvider`,
+  `soundItemLinksProvider`, `storiesItemLinksProvider` (`ItemLinks`), `drawingsMadeTogetherProvider`,
+  `storiesMadeTogetherProvider` (`OpenItem?`); deviations from "only flags and screen ports": `stageSoundProvider`
+  (`StageSound`, ADR-0040's sound port, declared in `presentation/`) and the time marks `newSinceProvider`,
+  `newSoundsSinceProvider` (`DateTime`), recorded with their reasons in the test. Decision 7's "every export of a
+  part entry carries a `show` list" would fail on `stories.dart`'s `export 'script/script.dart';` (a main entry the
+  plan may not change): the guard lets a part entry go without one when it exports no `presentation/` file (pure as
+  a whole). `test/architecture/model_entries_test.dart` (Decision 8): every model entry's export has a `show` list,
+  except a part entry pure as a whole that the barrel also exports whole (`stories_model.dart`'s `script/script.dart`);
+  a module model entry shows only its barrel's names. A8's finding: `stories_model.dart` shows `decodeStory`,
+  `StoryFormatException` and `StoryFormatProblem`, which `stories.dart` does not (named exceptions, the
+  stage-ports PR's reader). Both guards with failure cases (7 and 5). `flutter test test/architecture`: 98 passed;
+  `flutter analyze test/architecture`: no issues.
+- T7 done. `docs/architecture/adr/0041-three-kinds-of-module-entry.md` (the kinds, the entry-kinds diagram, the five
+  rules with what enforces each now: 1, 2 for `domain/` code, 4 (ADR-0040) and 5 enforced; 2 for `data/` code open
+  (Q1), 3 not built) and the ADR index; `architecture.md` §4 (three kinds of entry instead of "one barrel file"), §5
+  (who imports which entry, purity as the compile closure, the guards; the module table's interface column names the
+  model entries of `drawings`, `stories`, `audio`; the parts' paragraph), §9 (the ADR's line); ADR-0023: notes at
+  "Domain purity covers the import closure" and at its rejected alternative; ADR-0002: notes at the pub workspace
+  sentence, at the 2026-12-19 note's purity sentence and at the 2026-12-30 amendment. `theater.dart`'s doc comment
+  already named the six parts (the stage-ports PR), so it is unchanged; `docs/modules/theater.md`: the style types
+  of `TheaterScreen` come from `theater_stage.dart` (A7); `docs/modules/drawings.md`: the purity sentence.
+  `CLAUDE.md`, "Project specifics": "Model entries" (the three kinds, who imports which), "Domain code" (pure as
+  compiled, the `show` clause gone), "Boundary check" (the closure rule, the two guards). `TASKS.md`: the line
+  ticked with PR #297 and PR B, a sub-line for follow-up 3 (`wiring-entries`) and the Q1 sub-line tied to it.
+  `docs/log.md`. Left as it is (outside the plan's `lib/` limit): the doc comment of
+  `drawings/library/library_model.dart` still says "import closure (ADR-0023)". OKF validator conformant (5 old
+  warnings); the boundary check (diagrams) 0 violations.
+- T8, `/code-review` at medium on PR B's branch: three findings, all confirmed and fixed in `check_boundaries.py`:
+  (1) a reader's permission leaked on: every file reached after a named reader inherited it, so a `data/` file
+  beside the reader reached through a `domain/` file passed; now only `data/` files in the crossed reader's folder,
+  reached from it through such files, are accepted; (2) a domain file's direct `export`/`part` of a `data/` or
+  `presentation/` file was left to the direct rules only; now only a technical library it imports itself is left to
+  the direct rule, everything else its closure holds is reported; (3) T5's "any module's reader" widened the module
+  model entry rule: now a named reader counts only where a file of its own module imports it (its model entry), for
+  every kind, which keeps `audio_model.dart` from reaching `stories`' reader except through `stories_model.dart`;
+  model entries list every problem again (domain files the nearest). A first try with "own module's readers only"
+  failed on `effects_model.dart`, `lighting_model.dart` and `stage_model.dart`, which reach `stories`' reader
+  legitimately through `stories_model.dart`. Three new self-test cases (the leak, a reader imported by another
+  module, a domain file exporting a `data/` file). `--self-test` passes; the boundary check 0 violations; pointing
+  `editor_session.dart` back at `stories.dart` still fails (reverted at once; it briefly overlapped the running
+  `flutter test`, harmless: both imports compile the same code).
+- T8 gates on PR B's branch (on `origin/main` `e09c8806`, unchanged since): `dart format` (0 changed), `flutter
+  analyze` (no issues), `flutter test` (all passed, 182 skipped), `check_boundaries.py` (0 violations, size marks 2
+  past as before) and `--self-test`, `check_spdx.py`, `scripts/check_licenses.sh` (exit 0), the OKF validator
+  (conformant). Intent: push `refactor/domain-purity-by-closure` and open PR B (not merged by this session).
+- PR B pushed at `67e2786e` and opened as #300 (https://github.com/AlSherif/kritzel-theater/pull/300); runs: CI
+  52785359346, Platform 52785359370, CLA 52785359683 (passed). Handed back for CI and the merge (this line is a local
+  commit only). After the merge: delete the branch and the worktree `../kritzel-theater-entries`, pull `main`, add
+  the `Done` line.
+- PR B merged by the coordinator after CI went green: PR #300, merge commit `1fbf51a5`; branch deleted remotely and
+  locally, worktree removed.
+- Done: PRs #297 (`e09c8806`) and #300 (`1fbf51a5`) merged on 2026-12-30. Not to be resumed.

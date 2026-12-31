@@ -12,7 +12,7 @@ import '../../playwright/playwright_model.dart'
         matchFacts,
         playName;
 import '../../script/script.dart' show FigureRef;
-import '../../stage_sets/stage_sets.dart' show StageRole;
+import '../../stage_sets/stage_sets_model.dart' show StageRole;
 import 'required_cast.dart';
 import 'sent_texts.dart';
 import 'story_request.dart';

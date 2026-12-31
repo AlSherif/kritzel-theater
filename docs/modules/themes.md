@@ -42,7 +42,7 @@ with the look picked at the first start and, in the settings, offers the one aft
 - the icons, read-only, in `assets/themes/icons/<form>.json` (format `kritzel-theater.themes.icons`, version 1: a
   form's name, its palette and loose-line colour, and `icons`: id → drawing in the icon path format): `kids.json`
   (form `pencil`), `teens.json` (`streetArt`), `little.json` (`blobs`), `grown.json` (`sketch`), each with the twenty
-  ids the look check drew, and `common.json` (form `common`: all 139 ids of `KIcons`, drawn in the preset's medium);
+  ids the look check drew, and `common.json` (form `common`: all 140 ids of `KIcons`, drawn in the preset's medium);
   and the logos in `assets/themes/logos.json` (format `kritzel-theater.themes.logos`: id → form and drawing);
 - per preset in `presets.json`: the optional `readingFontSizeFactor` (what a size is multiplied by so the reading
   font's small letters are as high in every look; measured from the font files; absent: 1);
@@ -220,6 +220,42 @@ frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/p
   - A cut-out's edge (the soft shadow, or the white sticker rim of 3 % of the height) is made once per figure,
     size and edge from the picture's outline and kept in the picture cache; the picture itself is never changed.
   - The area behind the parent gate is always the grown-ups' preset with graphite as line only.
+- **Built for the screens** (plan design-home-library, the first design plan; the conversion steps and checks are in
+  the [design system](../design-system.md), section 10):
+  - `PaperScreen` is a whole screen: the ground, the `ScreenHeading` with its leading and its actions, and the body in
+    the safe area; `PaperCard` is the look's card with a tap, a long press and a chosen state; `IconAction` is an
+    action shown as its drawn icon alone, announced by its label, at least 48 points; `LinkTile` (moved here from
+    `lib/core/widgets`) is one thing in a row of links, on the look's card.
+  - `showNote` and `hideNote` (`notes.dart`): the look's paper note at the top edge, in the app's top overlay and so
+    above sheets and dialogs; one at a time, gone after 4 s (7 s with an action) or at a tap, announced to the screen
+    reader; on a phone it leaves the heading's back mark and action free, and its action goes under its words where
+    one line has no room. It replaces Material's snack bar on converted screens (U13). No sound.
+  - `askToLeave` with `LeaveChoice` (`leave_dialog.dart`, moved here from `lib/core/widgets`): "Save", "Discard" or
+    "Cancel" as a `PaperDialog`, which scrolls as a whole when its column of actions is higher than the screen.
+  - `DrawnIcon` answers intrinsic and dry layout with its size, so it is safe inside Material's dialogs, menus and
+    list tiles, and keeps its size in the middle of a place that is larger.
+  - `DrawnTabs` in a row: equal shares where every name has room at four fifths of its size (`smallestLabel`) or
+    more; else each tab as wide as its name needs, the rest shared out; and where even that has no room (a narrow
+    phone, large text, a long word) the row scrolls and brings the chosen tab into view. A name is never broken.
+  - `CutOutFrame` takes a `placeholder` for a picture that can't be read.
+- **Built for the scan and the review** (plan
+  [design-scan](../plans/m5-themes-design-11-design-scan.md); `components/presentation/overlay_marks.dart` and
+  `basics.dart`):
+  - `OverlayColours` (`OverlayColours.of(preset)`, `overlayColoursOf(context)`): the two colours of marks and
+    outlines over a picture, from the preset's own colours (its strongest colour and the strong colour whose hue is
+    farthest from it; a preset with one colour gives its ink as the second), each with its under-stroke (white;
+    near-black under a light colour), so a line reads on any drawing. No new colour in a preset.
+  - `OverlayMark` (`.icon`, `.path`, `OverlayMark.ring`): a mark drawn over a picture in the look's medium, in an
+    overlay colour over its under-stroke; no paper piece, no taps (an indicator is no button, U8); its picture is
+    made once and kept; silent for the screen reader unless it has a label.
+  - `StickerPiece`: a piece of paper cut with scissors in one of the look's colours, with a soft shadow; the piece
+    the "Cover the name" step will lay over a written name (the step itself is not built).
+  - `PaperScreen.roomyActions` (labelled buttons, undo and redo: beside the heading from 600 points of width, in a
+    row under it when narrower) and `PaperScreen.note` with `PaperNote` (a screen's instruction as a paper note
+    under the heading, in the screen's flow, never over anything; U7).
+  - The shared widgets of `lib/core/widgets` draw their marks as `Glyph`s: `themes` puts a `GlyphLook` (a
+    `ThemeExtension`) into its `ThemeData` that draws each `GlyphId` as a `DrawnIcon`; without it a Material glyph
+    shows. `lib/core` imports no module.
 
 - **Motion** (plan motion-and-sound; design system section 6):
   - A screen counts its visits once a `ScreenHeading` is on its route: the heading declares the screen (its
@@ -289,7 +325,8 @@ frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/p
   `paper_strips.dart`, `book_pages.dart`, `neon_marks.dart`, on the shared `action_box.dart` and `tab_box.dart`),
   `parts.dart` (the tappable, announced box every action is; `ReadingLabel`; the ground's painter),
   `written_text.dart` (`WrittenText`, `DrawnIcon`, `DrawnLogo`), `material_glyphs.dart`, `basics.dart`,
-  `count_badge.dart`, `surfaces.dart`, `finding.dart`, `pages.dart`, `captions.dart`, `cut_out_frame.dart`; entry
+  `count_badge.dart`, `surfaces.dart`, `finding.dart`, `pages.dart`, `captions.dart`, `cut_out_frame.dart`,
+  `notes.dart`, `leave_dialog.dart`; entry
   `components/components.dart`.
 - `settings/`: `presentation/` `look_first_start.dart` (`LookFirstStart`), `look_settings_section.dart`
   (`LookSettingsSection`), `preset_card.dart` (a look's card in its own look, the grid, the caption "theme · medium");

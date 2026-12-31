@@ -32,6 +32,7 @@ final _glyphs = <String, IconData>{
   KIcons.sort.id: Icons.sort,
   KIcons.search.id: Icons.search,
   KIcons.searchTargets.id: Icons.arrow_drop_down,
+  KIcons.date.id: Icons.event,
   KIcons.madeTogether.id: Icons.hub,
   KIcons.scanCamera.id: Icons.photo_camera,
   KIcons.scanTurn.id: Icons.rotate_right,

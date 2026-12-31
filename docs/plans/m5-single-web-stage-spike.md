@@ -615,3 +615,10 @@ check is the coordinator's; how the voices sound is the owner's ear.
 - Pushed `spike/web-stage` at f1f997bf (PR #290, mergeable). CI runs on that head: CI 52736828113, Platform
   52736828073, CLA 52736820117 (done). Handed back to the coordinator with the rebuilt publish folder
   (`build/web_stage/publish/site/`, `publish.json`); not merged. This note is committed locally only.
+- The owner's check on the private artifact (2026-12-30): the stage loads, the right story plays, the Premium voice
+  speaks; "Open in its own tab" is blocked by the host's sealed frame (works on the website; "Full screen" for an artifact,
+  a task for the website's stage 2). Recorded in `docs/evaluations/web-stage.md`, "Fit for a shared page".
+- Result: main merged into the branch (`f33cb59f`, `TASKS.md`: writers A and G dropped, the round is cancelled); CI and
+  Platform green (the `checks` job's first run hit the old 45-minute limit, rerun green); merged by the coordinator as
+  PR #290, merge commit `1c479121`; `spike/web-stage` deleted remotely and locally, worktree removed.
+- Done: PR #290 merged on 2026-12-30 (`1c479121`). Not to be resumed.

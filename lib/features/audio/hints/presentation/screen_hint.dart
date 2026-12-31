@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/core/widgets/glyph.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/screen_hints_use_case.dart';
@@ -113,7 +114,7 @@ class _ScreenHintState extends ConsumerState<ScreenHint> {
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       // Still a tap after a failure: the voice may only have been late.
       onPressed: () => unawaited(_play()),
-      icon: Icon(canSpeak ? Icons.volume_up_rounded : Icons.volume_off_rounded),
+      icon: Glyph(canSpeak ? GlyphId.speaker : GlyphId.speakerOff, size: 32),
     );
   }
 }

@@ -387,12 +387,16 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Architecture:** designed and accepted 2026-12-07 (ADR-0001 to ADR-0005): [docs/architecture/architecture.md](docs/architecture/architecture.md). Modular monolith: one Flutter app; outside it one minimal key service (`services/key_service/`, TypeScript on Cloudflare Workers with D1, AGPL, ADR-0027; built by plan key-service, not yet deployed; page `docs/services/key-service.md`).
 - **Stack:** Flutter 3.50 (Dart 3.14) with `material_ui` + Flame, Riverpod, drift, opencv_dart, flutter_tts + `audioplayers` + `record` (`audio`; `record` for the recordings), `flutter_onnxruntime` (`audio`: the own voices; `drawings`: the cut-out model), `http` + `flutter_secure_storage` + `url_launcher` (`ai_access`), `in_app_purchase` (`ai_access/purchases`, store builds only); on-device speech-to-text through own channels in `audio` (ADR-0024); planned: go_router (when deep links or many routes need it); Android + iOS, phones and tablets. The key service (`services/key_service`): TypeScript on Cloudflare Workers, routes with Hono and `@hono/zod-openapi`, D1.
 - **Modules:** `lib/features/<module>/`, public entry `lib/features/<module>/<module>.dart` (barrel, exports with `show`): `ai_access`, `audio`, `drawings`, `editor`, `resources`, `stories`, `theater`, `themes`.
-- **Model entries and the stage entry (ADR-0040):** a module may also have a model entry
+- **Model entries and the stage entry (ADR-0040, ADR-0041):** three kinds of module entry: the barrel
+  `<module>.dart` (the interface for the app), where the barrel is not pure a model entry
   `lib/features/<module>/<module>_model.dart` (so far `stories_model.dart`: the script, Story and stage set model and
-  the format reader `decodeStory`; `audio_model.dart`: the voice, playback and sound focus ports; `resources.dart` is
-  pure itself), which other modules may import instead of the barrel; it is pure by its compile closure (every import
-  and export, whatever `show` names; only the reader named in `modelEntryReaders` may be a `data/` file), checked by
-  the boundary check. The theater's stage parts (`stage`, `lighting`, `effects`, `looks`, `weather`) import other
+  the format reader `decodeStory`; `audio_model.dart`: the voice, playback and sound focus ports and the recordings'
+  catalog port; `drawings_model.dart`: the drawing and figure model, the stage layout, `containedInFlat` and
+  `FindFigures`; `resources.dart` is pure itself), and later a wiring entry `<module>_wiring.dart` (named, not built:
+  follow-up 3). Parts have `<part>.dart`, `<part>_model.dart` and `<part>_data.dart`. Other modules' `domain/` code
+  imports a model entry, their `presentation/` code the barrel; a model entry is pure by its compile closure (every
+  import and export, whatever `show` names; only the reader named in `modelEntryReaders` may be a `data/` file) and
+  shows only names its barrel shows, checked by the boundary check and `test/architecture/model_entries_test.dart`. The theater's stage parts (`stage`, `lighting`, `effects`, `looks`, `weather`) import other
   modules only through model entries; what the stage needs from the device to make sound comes through its port
   `StageSound` (`stageSoundProvider`, unwired it throws), filled by `stageSoundOverrides()` in
   `lib/app/stage_wiring.dart` (tests that build a stage themselves: `test/support/stage_sound.dart`). The stage entry
@@ -434,7 +438,7 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   `voices` → `playback`; `recordings` → `playback`, `hints`; `hints` → `voices`, `playback`) along `parts.audio`;
   the shell's "Sound and speech" page composes the voices, dictation and hint settings; see `docs/modules/audio.md`,
   "Structure (level 2)" (ADR-0019).
-- **Domain code:** `domain/` inside a module (pure Dart: no Flutter, plugins, drift, HTTP or `lib/core`, checked over the whole import closure: a domain file names what it takes from a barrel that also exports widgets (`show`), or uses a part's model entry `<part>/<part>_model.dart`; ADR-0023); `data/` is private; `presentation/` holds widgets and Riverpod providers.
+- **Domain code:** `domain/` inside a module (pure Dart as compiled: no Flutter, plugins, drift, HTTP or `lib/core`, and no `presentation/` or `data/` file anywhere in its compile closure, whatever `show` names; ADR-0041): a domain file reaches another part through its model entry `<part>/<part>_model.dart` and another module through `<module>_model.dart` (or an entry pure as a whole, `script/script.dart`, `resources.dart`); `data/` is private; `presentation/` holds widgets and Riverpod providers.
 - **Use cases (owner, 2026-12-20; ADR-0002 amendment):** a process (scan a photo, cut figures, make a stage set, write a story) is a use case in the owning module's (or part's) `domain/` (`…_use_case.dart`, ports in, results or a progress stream out, no `BuildContext`, `Navigator`, widgets or `Ref`); screens and controllers call it and keep only UI state; a cross-module task's orchestrator lives in the module that owns the task; applied from the first plan of "One-tap story" on and by every plan that touches a process, no refactor of the whole app at once.
 - **Outside the modules:** `lib/main.dart`, `lib/main_fdroid.dart` + `lib/app/` = composition root (shell, settings hub, wiring; a router later); `lib/core/` = technical helpers without business rules, imports no module.
   `webplayer/webstage/` = the web stage, a second composition root in its own Flutter package (`kritzel_web_stage`,
@@ -444,6 +448,10 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
 - **Data:** each module owns its own drift database and file folder; other modules refer to its data by id (ADR-0004).
 - **API contracts:** the key service's HTTP API (ADR-0027): `services/key_service/openapi.json`, generated from the service's routes (`npm run spec`), committed and checked in CI; the app's client is generated from it (plan kritzel-ai-provider). OpenRouter is consumed through a hand-written client in `ai_access/gateway/data` (`OpenAiCompatibleProvider`, for every provider definition of its kind; ADR-0005, deviation approved by the owner). Story formats are serializers in the `data/` of `stories`' parts: the versioned storage/`.story` format (JSON Schema per version, migrations) and the LLM format (ADR-0003).
 - **Boundary check:** `python3 scripts/check_boundaries.py` (config `architecture-rules.json`; also compares the level-1 diagram and the modules' level-2 diagrams with the code).
+  Domain purity is its compile-closure rule for every `domain/` file, part model entry and module model entry (ADR-0041;
+  the violation names the shortest chain). Two guard tests beside it: `test/architecture/port_providers_test.dart` (a
+  barrel shows only providers typed by a `domain/` type, or named exceptions with their reasons) and
+  `test/architecture/model_entries_test.dart`.
   It also reports the size marks (`sizeMarks` in `architecture-rules.json`: files and folders with the lines the owner
   set for them): a `PAST MARK` line is a warning, not a failure; a mark whose path is gone fails. A plan that leaves a
   marked path past its mark records it in its execution notes and PR with the named next cut; setting or raising a

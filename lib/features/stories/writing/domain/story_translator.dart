@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import '../../library/library.dart' show StoryAudience;
+import '../../library/library_model.dart' show StoryAudience;
 import '../../script/script.dart';
 import 'script_author.dart' show AuthorAiProblem;
 import 'sent_texts.dart';
