@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 
 import '../domain/look_catalog.dart';
@@ -24,7 +26,11 @@ final class BundledLookSource implements LookSource {
     for (final name in lookFileNames) {
       final String text;
       try {
-        text = await bundle.loadString('$lookAssetDir/$name');
+        // Not `loadString`: it decodes a file of 50 KB or more in another isolate, which
+        // never answers under a widget test's fake clock (`effects.json` is that big).
+        final data = await bundle.load('$lookAssetDir/$name');
+        text = utf8.decode(
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
       } on Object catch (e) {
         notes.add('$name: not found ($e)');
         continue;

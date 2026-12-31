@@ -647,6 +647,68 @@ The drawn lights and the lighting steps of format v5 (plan
   of time's way (`SceneLookLayer.journeying`) the key follows the time and a sun or moon layer travels along the arc
   (`placeOfArc`), standing at its drawn place again at the next scene; one painted on the plate only dims. A drawn
   rainbow lights only itself and reports itself (`StageLights.drawnRainbow`).
+- **Drawn windows** (owner, 2026-12-31: "windows can be considered a light source too, by default the should have a
+  mild glow and light shining out of them based on thr time of day. And stronger variants avsilable if the writer
+  calls for it"; no plan). The rule is `windowLook` (`effects/domain/window_light.dart`, pure): from the time, whether
+  the scene is a room (`StageGrade.indoors`), whether a moon shines and what a story asked, it gives a window's glow
+  factor, whether the glow is the cold light from outside, how much light it casts around itself (`spill`) and the
+  patch it lays in a room. `StageLights` applies it to every drawn source of kind `window` (`_windowGlowOf`,
+  `_windowPatches`):
+  - **By itself, a house** (not a room): under a dark sky (`darkSky`: blue hour, dusk 0.7; night 1) a warm glow
+    (`windowGlow`: a window's glow as at night, by the mood, the look's glow scale and the weather) and, for the
+    biggest three windows (`StageLights.maxWindowLights`), a practical around and a little below the window
+    (`window#n`, 0.2 to 0.3 of what the dark lacks), which takes part in the choice of practicals by the detail
+    level (ADR-0037). By day and at the neutral time nothing.
+  - **By itself, a room:** by day the patch of the key's light on the floor beside each window (every window, as
+    before), and no glow; under a dark sky a cold glow (`coldWindowColour`; 0.6, under a shining moon 0.8 in the moon's colour), and
+    the moon's patch as before.
+  - **A room's shafts, by themselves** (owner, 2026-12-31: "when inside and light shines in from the window, we
+    always want to see the beam"): every room window that lays a patch (by day, under a moon, or as a `light:window`
+    asks) also shows a shaft from the window down to its patch, with no story step. `StageLights` says which and how
+    strong (`windowBeams`: from `_roomWindows`, the same per-window rule as the patches; the two biggest windows,
+    `StageLights.maxWindowShafts`; each with its patch's strength, 0 to 0.7, and `windowShaftColour`, or an asked
+    window light's tint); `LightingSteps` draws them (`_windowShafts`, `windowBeams`): one `DirectedLight` per
+    window at `LightStrength.normal` times `windowShaftGain` (0.6 + 0.6 × the patch, at most
+    `maxWindowShaftGain` 0.8, so always softer than an asked `sunbeam` or `moonbeam` at full), following its window
+    as the picture pans, its patch's strength (eased over `windowShaftSeconds`, 1.2 s) and colour as the time
+    changes; a new one fades in (at once when a scene begins, `StageLights.snapped`), one no longer wanted fades out.
+    The daylight's shaft colour leans toward a pale gold (`daylightShaftOf`, seven tenths of the way to
+    `daylightShaftColour`) so it shows on white paper; under a moon it is the moon's colour. Windows a `light:window`
+    draws its own shafts from have none of these and count toward the two. No shaft where no light comes in: a
+    moonless night (its faint cold glow lays no patch), a dark room or pitch black, `lightSources: off`, the rig "as
+    drawn", a window a glow step switched off, outdoors. Unlike an asked shaft they cast no shadow of their own (the
+    room's cast shadows stay as they were); like it they keep still under reduced motion (no sway) and play at every
+    detail level (ADR-0037).
+  - **Every beam from a window is as wide as the window** (owner, 2026-12-31: "yes, full window width without the
+    dot"): `windowShaft` also gives the width it leaves the window at (the window's, at most
+    `StageLights.maxWindowShaftWidth`, 0.45 of the stage's height, about its patch's width), and the room's shafts
+    and an asked `light:window` shaft pass it as `DirectedLight.originWidth`. With it a `DirectedLight` is a band
+    across the beam, that wide at the origin and the cone's width at the far end when that is wider, blurred like
+    the cone; its alpha follows `bandAlphas` (0.06, 0.4, 0.3, 0.12 of its strength at 0, 0.2, 0.6 and 1 of its
+    length: faint at the window, so the drawing stays clear, and nowhere brighter than the cone at the same
+    distance), thinned when the band is wider than twice the cone's far width; it draws no spot at its origin. A
+    `DirectedLight` without `originWidth` (spotlights, torches, every other beam) paints exactly as before.
+  - **A time without a sky** (dark room, pitch black) keeps what it had: a window glows unless the scan marked it
+    `optional`.
+  - **`optional` no longer keeps a window dark** where the time has a sky: the scan marks nearly every window so.
+    `lightSources: off`, the rig "as drawn" and a glow step with strength off keep it dark (and without light
+    around it); a window whose glow colour is `changing` keeps the magic glow of an ordinary light; a glow step lights it by
+    day as before.
+  - **Asked for** (`light:window`; `StageEffectPlayer._windowLight`, `StageLights.askWindows` and `endWindows`; the
+    step asked last counts): on a picture with drawn windows, without a `shape` and not on a role or a point, the
+    windows give light at any time of day: faint, mild or bright by the step's strength (under 0.35, from 0.8;
+    `askedWindowLight`), warm from a house, as light coming in for a room (a patch even at night, cold under a dark
+    sky), in a tint when named. A light aimed at a role without a visible beam plays on the role, as before. With `beam: visible` a `DirectedLight` falls from each of the two biggest windows
+    (`maxWindowShafts`; from the one the step's source names) to the floor beside it, or onto the step's target
+    (`StageLights.windowShaft`, the one place rule the room's own shafts use too);
+    it follows its window and its target each frame (a pan, a walking role). A step whose source names one window
+    (`lightsource:window 2`) lights only that one; a window a glow step switched off gets neither light nor shaft.
+    The definition's details are presets: `sunbeam` (visible, golden), `moonbeam` (visible, silver), `moonlight`
+    (silver), `shaft`, and `sonnenstrahl`, `mondstrahl`, `mondlicht`, `lichtstrahl`; `faint` and `bright` are the
+    resolver's strength words. With a shape, on a role or point, or in a picture without drawn windows the light
+    plays as any other light. Reduced motion keeps all of it (the shaft loses its sway).
+  - **Limit:** the scan marks whole figures, so a house tagged `window` glows as one box; windows as parts are a
+    follow-up (`TASKS.md`, with the cut-out goal).
 - **The night's stars** (owner, 2026-12-30: "The small light glwoing stars may be added though if no stars exist.";
   no plan). Points of light, rendered, no paper sprites: `StarSky` (`effects/domain/star_sky.dart`: how many, the
   glow `StarShine`, whether they light the scene, a brightness level, a colour) drawn by `StarLights`

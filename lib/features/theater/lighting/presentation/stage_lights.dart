@@ -78,6 +78,19 @@ class _Source {
 /// its own).
 typedef _StepGlow = ({bool off, LightStrength strength, String? colour});
 
+/// A drawn window of a room that gives light now: the window ([source]) with where it is
+/// ([box], stage units), where its patch lies on the floor ([patch]), the patch's [strength]
+/// and [colour] (ARGB), and how strongly its light shows as a shaft by itself ([beam], 0: not
+/// at all).
+typedef _RoomWindow = ({
+  _Source source,
+  ui.Rect box,
+  ui.Offset patch,
+  double strength,
+  int colour,
+  double beam,
+});
+
 /// The drawn lights on the stage (plan lights-and-toolkit, Decisions 4–6 and 8, and the glow
 /// step of Decision 7); `TheaterGame` only calls it. The component itself is the glow layer
 /// over the graded stage.
@@ -104,6 +117,9 @@ typedef _StepGlow = ({bool off, LightStrength strength, String? colour});
 ///   it ([shadedGlow]); a focus spotlight of a step wins over it.
 /// - Up to three pools of light keep the night lit where it shines (the looks spike's K12: the
 ///   steps' targets first, then the time's light, then the strongest sources).
+/// - Drawn windows give light by the time of day ([windowLook]; owner, 2026-12-31): a glow and
+///   a little light around them outdoors, a patch on a room's floor, and in a room a shaft down
+///   to each patch from the two biggest windows ([windowBeams], drawn by `LightingSteps`).
 ///
 /// They always play (review "Lighting & looks", F6): until [use] gives the look definitions
 /// the empty catalog's fallbacks colour the glows.
@@ -192,6 +208,7 @@ class StageLights extends PositionComponent {
   void begin() {
     _goHome();
     _effectStars.clear();
+    _windowAsks.clear();
     _skyClaims.clear();
     _steps.clear();
     for (final glow in _pointGlows.values) {
@@ -443,6 +460,19 @@ class StageLights extends PositionComponent {
       _scene = now.scene;
       _dirty = true;
     }
+    // The windows' glow follows the rig too (a moon's key that comes or goes on a change of
+    // time's way without a new look).
+    final rigKey = grade.rig.key;
+    final windowRig = (
+      grade.indoors,
+      grade.rig.isAsDrawn,
+      _moonlit,
+      _moonlit ? rigKey.colour : 0
+    );
+    if (windowRig != _windowRig) {
+      _windowRig = windowRig;
+      _dirty = true;
+    }
     if (_dirty) {
       _dirty = false;
       _refresh();
@@ -460,6 +490,7 @@ class StageLights extends PositionComponent {
     grade.picture = _picture(offset);
     _chooseLights(offset);
     _contourGlows();
+    _snapped = _snap;
     _snap = false;
   }
 
@@ -491,6 +522,8 @@ class StageLights extends PositionComponent {
                   : skyTimeOf(_look)),
           _look.glow);
     }
+    // (A window in changing colours is none here: it keeps its magic glow, below.)
+    if (_isWindow(s)) return _windowGlowOf(s, lightsOff: lightsOff);
     if (s.stepOnly || lightsOff || s.light.optional) return null;
     if (!_shows(s.light.kind)) return null;
     return switch (s.wordKind) {
@@ -986,6 +1019,113 @@ class StageLights extends PositionComponent {
     }
   }
 
+  // --- The windows' light (owner, 2026-12-31) ----------------------------------------------------
+
+  /// What of the rig the windows' glow was last made from ([update]).
+  (bool, bool, bool, int)? _windowRig;
+
+  /// The window light the light effects ask for now (`light:window`), by their key.
+  final Map<String, ({WindowLight light, LightTarget? only})> _windowAsks = {};
+
+  /// Makes the scene's drawn windows give light as [light] asks, for the light effect [key]
+  /// (`light:window`), until [endWindows]: all of them, or only the one [only] names. The
+  /// effect asked last counts for a window.
+  void askWindows(String key, WindowLight light, {LightTarget? only}) {
+    _windowAsks
+      ..remove(key)
+      ..[key] = (light: light, only: only);
+    _dirty = true;
+  }
+
+  /// What the light effects ask of the window [s] now: the ask made last that names it or
+  /// every window.
+  WindowLight? _askedOf(_Source s) {
+    for (final ask in _windowAsks.values.toList().reversed) {
+      final only = ask.only;
+      if (only == null || identical(_sourceOf(only), s)) return ask.light;
+    }
+    return null;
+  }
+
+  /// Ends the window light of the light effect [key].
+  void endWindows(String key) {
+    if (_windowAsks.remove(key) != null) _dirty = true;
+  }
+
+  /// Where the drawn windows of the scene's picture are now (stage units), the biggest first;
+  /// without those a glow step switched off.
+  List<ui.Rect> get windowBoxes {
+    final offset = _offset;
+    return [
+      for (final s in _sources)
+        if (_isWindow(s) && !_windowOff(s)) s.box.shift(offset),
+    ]..sort((a, b) => (b.width * b.height).compareTo(a.width * a.height));
+  }
+
+  /// Where the drawn window [target] names is now (stage units); null when it names none, or
+  /// one a glow step switched off.
+  ui.Rect? windowBoxOf(LightTarget target) {
+    final s = _sourceOf(target);
+    return s != null && _isWindow(s) && !_windowOff(s)
+        ? s.box.shift(_offset)
+        : null;
+  }
+
+  /// A drawn window that follows the windows' rule: not one in changing colours, which is a
+  /// magic light like any other.
+  static bool _isWindow(_Source s) =>
+      !s.stepOnly &&
+      s.wordKind == LightWordKind.source &&
+      s.kind == LightSourceKind.window &&
+      s.light.colour != 'changing';
+
+  /// Whether a glow step switched the window [s] off.
+  bool _windowOff(_Source s) => _steps[_sourceKey(s)]?.off ?? false;
+
+  /// How the window [s] looks now ([windowLook]): by the time and the room, or as the light
+  /// effect that was asked last wants it; nothing by itself while the scene's light sources
+  /// are off or its rig is the picture as drawn.
+  WindowLook _windowLookOf(_Source s, {required bool lightsOff}) {
+    final asked = _askedOf(s);
+    if (asked == null && (lightsOff || grade.rig.isAsDrawn)) return darkWindow;
+    return windowLook(_look.timeLook,
+        indoors: grade.indoors,
+        moon: _moonlit,
+        optional: s.light.optional,
+        asked: asked);
+  }
+
+  /// Whether the time's key is a moon that shines (a room's window shows its light).
+  bool get _moonlit {
+    final key = grade.rig.key;
+    return key.moon && key.shining > 0.05;
+  }
+
+  /// The colour of a shaft of light from a window now (ARGB): the key's in a room whose time
+  /// has one (the moon's light; the daylight leaning toward a pale gold, [daylightShaftOf], so
+  /// its shaft shows on white paper: owner, 2026-12-31, "we always want to see the beam"),
+  /// else a window's own warm light.
+  int get windowShaftColour {
+    final key = grade.rig.key;
+    final warm = _catalog.lightSource('window').colour;
+    if (!grade.indoors) return warm;
+    if (key.shining > 0.05) {
+      return key.moon ? key.colour : daylightShaftOf(key.colour);
+    }
+    return darkSky(_look.timeLook) ? coldWindowColour : warm;
+  }
+
+  /// The glow of the window [s] now: its look's ([windowGlow]), in the asked colour, the
+  /// scan's glow colour or, cold from outside, the moon's.
+  GlowLook? _windowGlowOf(_Source s, {required bool lightsOff}) {
+    final look = _windowLookOf(s, lightsOff: lightsOff);
+    final colour = _askedOf(s)?.colour;
+    final glow = windowGlow(_look, look,
+        colour: colour, coldColour: _moonlit ? grade.rig.key.colour : null);
+    if (glow == null || look.cold || colour != null) return glow;
+    return _coloured(glow, s.light.colour);
+  }
+
   // --- The night's stars (plan light-sources-and-shapes, Decision 4; owner, 2026-12-30) --------
 
   /// The stars the light effects ask for now, by their key.
@@ -1275,38 +1415,194 @@ class StageLights extends PositionComponent {
     return out;
   }
 
-  /// In a room by its setting each drawn window lays a patch of the key's light on the floor
-  /// beside it (plan light-sources-and-shapes, "Rooms"; the key itself is off indoors).
+  /// The most windows that give light around themselves outdoors (the biggest ones).
+  static const int maxWindowLights = 3;
+
+  /// The light of the drawn windows on the stage ([windowLook]; owner, 2026-12-31):
+  /// - in a room by its setting a patch of light on the floor beside each (plan
+  ///   light-sources-and-shapes, "Rooms"; the key itself is off indoors): the key's by day and
+  ///   under a moon, or the one a `light:window` asks for;
+  /// - outdoors, where a window glows from inside, a little of its warm light around and
+  ///   below it, as strong as the stage is dark, for the biggest [maxWindowLights] windows.
+  /// A window a glow step switched off gives none of its own (the key's patch stays).
   List<PracticalCandidate> _windowPatches(ui.Offset offset) {
-    final key = grade.rig.key;
-    if (!grade.indoors || key.shining <= 0.05) return const [];
+    final rig = grade.shownRig;
+    final lightsOff = _scene.lightSources == LightSources.off;
     const w = StageGeometry.width, h = StageGeometry.height;
     final window = _catalog.lightSource('window');
+    final need = (1 - rig.ambientLuminance).clamp(0.0, 1.0);
+    final off = _windowOff;
     final out = <PracticalCandidate>[];
     var n = 0;
-    for (final s in _sources) {
-      if (s.stepOnly ||
-          s.wordKind != LightWordKind.source ||
-          s.kind != LightSourceKind.window) {
-        continue;
+    if (grade.indoors) {
+      for (final r in _roomWindows(offset)) {
+        out.add((
+          name: 'window#${n++}',
+          practical: Practical(
+            x: r.patch.dx / w,
+            y: r.patch.dy / h,
+            rx: window.radius,
+            ry: window.radiusY,
+            colour: r.colour,
+            strength: r.strength,
+            inner: window.inner,
+          ),
+        ));
       }
+      return out;
+    }
+    if (need < 0.08 || rig.isAsDrawn) return out;
+    final windows = [
+      for (final s in _sources)
+        if (_isWindow(s) && !off(s)) s,
+    ]..sort((a, b) =>
+        (b.box.width * b.box.height).compareTo(a.box.width * a.box.height));
+    for (final s in windows.take(maxWindowLights)) {
+      final look = _windowLookOf(s, lightsOff: lightsOff);
+      if (look.spill <= 0) continue;
       final box = s.box.shift(offset);
-      final y = math.min(h * 0.92, math.max(box.bottom + h * 0.08, h * 0.75));
+      final half = math.max(box.width, box.height) / 2 / h;
+      final radius = math.max(half * 2.6, 0.09);
       out.add((
         name: 'window#${n++}',
         practical: Practical(
           x: box.center.dx / w,
-          y: y / h,
-          rx: window.radius,
-          ry: window.radiusY,
-          colour: key.colour,
-          strength: math.min(0.7, key.shining),
-          inner: window.inner,
+          y: (box.center.dy + box.height * 0.35) / h,
+          rx: radius,
+          ry: radius,
+          colour: _askedOf(s)?.colour ?? window.colour,
+          strength: (need * look.spill).clamp(0.0, 1.0),
+          inner: (half / radius).clamp(0.2, 0.6),
         ),
       ));
     }
     return out;
   }
+
+  /// The drawn windows of a room that give light now ([_windowPatches]; none outside a room),
+  /// each a [_RoomWindow]. The patch is the key's by day and under a moon, or the one a
+  /// `light:window` asks for; a window a glow step switched off keeps only the key's patch and
+  /// no shaft; while the scene's light sources are off or its rig is the picture as drawn,
+  /// only an asked window light shows as a shaft.
+  List<_RoomWindow> _roomWindows(ui.Offset offset) {
+    if (!grade.indoors) return const [];
+    final key = grade.rig.key;
+    final lightsOff = _scene.lightSources == LightSources.off;
+    const h = StageGeometry.height;
+    final window = _catalog.lightSource('window');
+    final daylight = key.shining > 0.05 ? math.min(0.7, key.shining) : 0.0;
+    final quiet = lightsOff || grade.rig.isAsDrawn;
+    final out = <_RoomWindow>[];
+    for (final s in _sources) {
+      if (!_isWindow(s)) continue;
+      final off = _windowOff(s);
+      final look = off ? darkWindow : _windowLookOf(s, lightsOff: lightsOff);
+      final own = look.patch ?? 0.0;
+      final strength = math.max(daylight, own);
+      if (strength <= 0.05) continue;
+      final box = s.box.shift(offset);
+      out.add((
+        source: s,
+        box: box,
+        patch: ui.Offset(box.center.dx,
+            math.min(h * 0.92, math.max(box.bottom + h * 0.08, h * 0.75))),
+        strength: strength,
+        colour: (own > daylight ? _askedOf(s)?.colour : null) ??
+            (key.shining > 0.05
+                ? key.colour
+                : look.cold
+                    ? coldWindowColour
+                    : window.colour),
+        beam: off ? 0.0 : math.max(quiet ? 0.0 : daylight, own),
+      ));
+    }
+    return out;
+  }
+
+  /// The most windows whose light shows as a shaft (the biggest ones): an asked one's
+  /// (`light:window` with `beam: visible`) and the room's own ([windowBeams]) together.
+  static const int maxWindowShafts = 2;
+
+  /// The widest a shaft of light leaves a window (stage units): about its patch's width on the
+  /// floor (a window's patch reaches 0.22 of the stage's height to each side), so a very wide
+  /// window's shaft stays a shaft and lands on its patch.
+  static const double maxWindowShaftWidth = StageGeometry.height * 0.45;
+
+  /// Where a shaft of light from the window [box] comes from and where it lands (stage units):
+  /// from the window's middle into the stage, away from the nearer side, down to the floor
+  /// beside it, or onto [onto] (a role a `light:window` aims at); and how wide it leaves the
+  /// window ([width]: the window's width, at most [maxWindowShaftWidth]; owner, 2026-12-31:
+  /// "full window width without the dot"). One rule for the shafts a story asks for and the
+  /// ones a room's windows give by themselves.
+  static ({ui.Offset origin, ui.Rect target, double width}) windowShaft(
+      ui.Rect box,
+      {ui.Rect? onto}) {
+    const w = StageGeometry.width, h = StageGeometry.height;
+    final side = box.center.dx < w / 2 ? 1.0 : -1.0;
+    return (
+      origin: box.center,
+      target: onto ??
+          ui.Rect.fromCenter(
+              center: ui.Offset(
+                  (box.center.dx + side * h * 0.1).clamp(0.0, w), h * 0.82),
+              width: math.max(box.width * 1.6, h * 0.22),
+              height: h * 0.2),
+      width: math.min(box.width, maxWindowShaftWidth),
+    );
+  }
+
+  /// The shafts of light a room's windows give by themselves now (owner, 2026-12-31: "when
+  /// inside and light shines in from the window, we always want to see the beam"): one from
+  /// each window that lays a patch on the floor ([_roomWindows]: by day, under a moon, or as a
+  /// `light:window` asks), from the biggest [maxWindowShafts], with no story step. Each has its
+  /// window ([window], an identity for the stage to keep its shaft by), its place and width
+  /// ([windowShaft]), its patch's strength ([strength], 0..0.7) and its colour (an asked
+  /// window light's, else [windowShaftColour]). A window a `light:window` draws a shaft from
+  /// has none of these, and the windows it draws them from count toward [maxWindowShafts], so
+  /// no window has two shafts and no room more than two. None outdoors, on a moonless night
+  /// (its faint cold glow lays no patch), in a dark room or pitch black, while the scene's
+  /// light sources are off, in a rig as drawn, and from a window a glow step switched off.
+  List<
+      ({
+        Object window,
+        ui.Offset origin,
+        ui.Rect target,
+        double width,
+        double strength,
+        int colour,
+      })> get windowBeams {
+    final room = _roomWindows(_offset);
+    if (room.isEmpty) return const [];
+    final asked = _sources
+        .where((s) =>
+            _isWindow(s) && !_windowOff(s) && (_askedOf(s)?.shaft ?? false))
+        .length;
+    final free = math.max(0, maxWindowShafts - asked);
+    if (free == 0) return const [];
+    final lit = [
+      for (final r in room)
+        if (r.beam > 0.05 && !(_askedOf(r.source)?.shaft ?? false)) r,
+    ]..sort((a, b) =>
+        (b.box.width * b.box.height).compareTo(a.box.width * a.box.height));
+    final colour = windowShaftColour;
+    return [
+      for (final r in lit.take(free))
+        if (windowShaft(r.box) case final at)
+          (
+            window: r.source,
+            origin: at.origin,
+            target: at.target,
+            width: at.width,
+            strength: math.min(0.7, r.beam),
+            colour: _askedOf(r.source)?.colour ?? colour,
+          ),
+    ];
+  }
+
+  /// Whether the last frame began a scene's light afresh (a new scene or view): what the
+  /// lights show then is there at once, without fading in.
+  bool get snapped => _snapped;
+  bool _snapped = true;
 
   /// Each figure's contour glow in the dark (pitch black's `dark` block): the speaker's
   /// stronger, fading out where the practicals' light (and a flash) reaches it

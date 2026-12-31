@@ -102,7 +102,13 @@ export 'domain/stage_detail.dart'
         startDetail;
 export 'domain/stage_look.dart' show StageLook;
 export 'domain/star_sky.dart'
-    show StarSky, askedStarSky, defaultStarSky, starClearance, variantStarSky;
+    show
+        StarSky,
+        askedStarSky,
+        darkSky,
+        defaultStarSky,
+        starClearance,
+        variantStarSky;
 export 'domain/stage_opening.dart' show OpeningRect, restInOpening, wholeStage;
 export 'domain/toolkit.dart'
     show
@@ -113,6 +119,16 @@ export 'domain/toolkit.dart'
         WashBlend,
         WashMotion,
         WashRegion;
+export 'domain/window_light.dart'
+    show
+        WindowLight,
+        WindowLook,
+        askedWindowLight,
+        coldWindowColour,
+        darkWindow,
+        daylightShaftOf,
+        windowGlow,
+        windowLook;
 export 'presentation/colour_wash.dart' show ColourWash;
 export 'presentation/contour_glow.dart' show ContourGlow;
 export 'presentation/directed_light.dart' show DirectedLight;

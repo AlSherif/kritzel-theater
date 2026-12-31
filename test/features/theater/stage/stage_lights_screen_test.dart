@@ -162,11 +162,11 @@ void main() {
       expect(glows(noon, 'sun'), isTrue);
       expect(glows(noon, 'window'), isFalse);
 
-      // At night the lamp glows, the window after its glow step; a focus spotlight darkens the
-      // stage for the line, a directed light, the wash and the particles play.
+      // At night the lamp and the window glow by themselves (owner, 2026-12-31); a focus
+      // spotlight darkens the stage for the line, a directed light, the wash and the particles
+      // play.
       expect(glows(night.first, 'lamp'), isTrue);
-      expect(glows(night.first, 'window'), isFalse);
-      expect(night.any((l) => glows(l, 'window')), isTrue);
+      expect(glows(night.first, 'window'), isTrue);
       expect(night.any((l) => l.focus == 'spotlight' && l.shade > 0.4), isTrue);
       expect(night.any((l) => l.light), isTrue);
       expect(night.any((l) => l.wash), isTrue);

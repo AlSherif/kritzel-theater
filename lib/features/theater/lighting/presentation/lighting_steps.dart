@@ -91,6 +91,10 @@ class LightingSteps extends PositionComponent {
   /// areas), by the key of what they replace, with the pool each lights in the dark.
   final Map<String, ColourWash> _effectWashes = {};
   final Map<String, DirectedLight> _effectBeams = {};
+
+  /// The shafts of light a room's drawn windows give by themselves ([StageLights.windowBeams]),
+  /// by their window.
+  final Map<Object, DirectedLight> _windowBeams = {};
   final Map<String, LightPool Function()> _effectPools = {};
 
   /// The light each stage effect's wash casts shadows from (plan shadows: a light effect with a
@@ -715,7 +719,77 @@ class LightingSteps extends PositionComponent {
     }
     _particles.removeWhere((p) => p.isRemoved);
     _particleTargets.removeWhere((p, _) => p.isRemoved);
+    _windowShafts(dt);
   }
+
+  /// How long a room's window shaft takes to follow a change of its patch (a change of time).
+  static const double windowShaftSeconds = 1.2;
+
+  /// How strongly a room's window shaft shows for a patch of [strength] (0..0.7): a beam of
+  /// [LightStrength.normal] by this factor, from about 0.7 (a noon's patch, 0.16) to at most
+  /// [maxWindowShaftGain] (a moon's 0.34 and up), so a faint patch's shaft is still seen on
+  /// white paper and every one stays softer than a `light:window`'s `sunbeam` or `moonbeam`
+  /// ([LightStrength.normal] and up, at full).
+  static double windowShaftGain(double strength) =>
+      (0.6 + 0.6 * strength).clamp(0.0, maxWindowShaftGain);
+
+  /// The most a room's window shaft shows of an asked one.
+  static const double maxWindowShaftGain = 0.8;
+
+  /// The shafts of light the room's windows give by themselves (owner, 2026-12-31: "when
+  /// inside and light shines in from the window, we always want to see the beam";
+  /// [StageLights.windowBeams]): one softer [DirectedLight] per window, following its window as
+  /// the picture pans and its patch's strength as the time changes (eased over
+  /// [windowShaftSeconds]) and its colour; a new one fades in (at once when a scene begins),
+  /// one no longer wanted fades out. Still under reduced motion (no sway), and at every detail
+  /// level (ADR-0037), as a light effect's beam is.
+  void _windowShafts(double dt) {
+    final wanted = {for (final b in lights.windowBeams) b.window: b};
+    _windowBeams.removeWhere((window, beam) {
+      final want = wanted[window];
+      if (want != null && beam.reduceMotion == reduceMotion) {
+        return false;
+      }
+      beam.stop();
+      return true;
+    });
+    final step = dt / windowShaftSeconds;
+    for (final MapEntry(key: window, value: b) in wanted.entries) {
+      final gain = windowShaftGain(b.strength);
+      final beam = _windowBeams[window];
+      if (beam == null) {
+        final shaft = DirectedLight(
+          origin: b.origin,
+          target: b.target,
+          colour: b.colour,
+          spreadDeg: 18,
+          strength: LightStrength.normal,
+          reduceMotion: reduceMotion,
+          fadeSeconds: windowShaftSeconds,
+          originWidth: b.width,
+          seed: _windowBeams.length,
+          priority: -1,
+        )..gain = gain;
+        if (lights.snapped) shaft.level = 1;
+        _windowBeams[window] = shaft;
+        add(shaft);
+      } else {
+        beam
+          ..origin = b.origin
+          ..target = b.target
+          ..originWidth = b.width
+          ..colour = b.colour
+          ..gain += (gain - beam.gain).clamp(-step, step);
+      }
+    }
+  }
+
+  /// The shafts of light a room's windows give by themselves now (not fading out), for tests
+  /// and the probe.
+  List<DirectedLight> get windowBeams => [
+        for (final beam in _windowBeams.values)
+          if (!beam.stopping) beam,
+      ];
 
   /// The light effects' key, ambient lifts and flash on the grade (plan
   /// light-sources-and-shapes): the latest key wins; the lifts multiply; the flashes add.
