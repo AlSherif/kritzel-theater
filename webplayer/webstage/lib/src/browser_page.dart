@@ -169,10 +169,9 @@ final class _BrowserSpeech implements SpeechEngine {
     final limit = Duration(
         milliseconds:
             10000 + (text.length * 200 / rate.clamp(0.25, 4)).round());
-    Timer? timer;
     void arm() {
-      timer?.cancel();
-      timer = Timer(limit, () {
+      _limit?.cancel();
+      _limit = Timer(limit, () {
         _synthesis.cancel();
         if (!done.isCompleted) done.complete(false);
       });
@@ -181,8 +180,11 @@ final class _BrowserSpeech implements SpeechEngine {
     _armLimit = arm;
     if (!_paused) arm();
     return done.future.whenComplete(() {
-      timer?.cancel();
-      if (identical(_armLimit, arm)) _armLimit = null;
+      if (identical(_armLimit, arm)) {
+        _limit?.cancel();
+        _limit = null;
+        _armLimit = null;
+      }
       _speaking.remove(utterance);
     });
   }
@@ -190,6 +192,9 @@ final class _BrowserSpeech implements SpeechEngine {
   final _speaking = <web.SpeechSynthesisUtterance>{};
   var _paused = false;
   void Function()? _armLimit;
+
+  /// The limit of the line being spoken; a pause cancels it and [resume] starts it again.
+  Timer? _limit;
 
   @override
   void cancel() {
@@ -200,6 +205,7 @@ final class _BrowserSpeech implements SpeechEngine {
   @override
   void pause() {
     _paused = true;
+    _limit?.cancel();
     _synthesis.pause();
   }
 
