@@ -146,7 +146,11 @@ void main() {
         for (final a in vocabulary.lineage(e.id).reversed) ...a.settings,
       };
       for (final MapEntry(key: word, value: detail) in e.details.entries) {
-        expect(detail.settings.isNotEmpty || detail.variant != null, isTrue,
+        expect(
+            detail.settings.isNotEmpty ||
+                detail.variant != null ||
+                detail.strength != null,
+            isTrue,
             reason: '${e.id.id}: $word');
         if (detail.variant case final v?) {
           expect(catalog.find(DefinitionAxis.variant, v.id), isNotNull,

@@ -178,8 +178,8 @@ EffectPlan? _plan(
   final lasting = own('lasting') as bool? ?? !figure;
   final seconds = own('seconds');
   final replaces = own('replaces') as String?;
-  // Precedence (ADR-0030): the step's own non-default strength, a strength word, the part's own,
-  // the default.
+  // Precedence (ADR-0030): the step's own non-default strength, a strength word, a detail's
+  // strength (owner, 2026-12-31), the part's own, the default.
   final stepStrength = strength != ScriptLimits.defaultEffectStrength
       ? strength
       : resolved.strength;
