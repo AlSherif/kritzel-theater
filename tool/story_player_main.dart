@@ -90,7 +90,8 @@ const _looksAutoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
 
 /// Runs the lights' benchmark on the built stage at once (`1`; plan lights-and-toolkit), or the
 /// effects of plan effects-round-2 there (`round2`), the shadows of plan shadows (`shadows`), or the
-/// light sources of plan light-sources-and-shapes (`sources`: practicals, pitch black, stars).
+/// light sources of plan light-sources-and-shapes (`sources`: practicals, pitch black, stars), or
+/// the effect looks of plan effect-looks (`materials`: fire, trails, lit paper, the cap case).
 const _lightsBenchDefine = String.fromEnvironment('STORY_PLAYER_LIGHTS_BENCH');
 
 /// `bench-all` runs "Measure all" at once (plan tablet-effects).
@@ -187,7 +188,8 @@ class _StoryListState extends State<_StoryList> {
               builder: (_) => LightsBench(
                   round2: _lightsBenchDefine == 'round2',
                   shadows: _lightsBenchDefine == 'shadows',
-                  sources: _lightsBenchDefine == 'sources')))));
+                  sources: _lightsBenchDefine == 'sources',
+                  materials: _lightsBenchDefine == 'materials')))));
     } else if (_labDefine.isNotEmpty || _autoDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLab());
     } else if (_lightingDefine.isNotEmpty || _lightingAutoDefine.isNotEmpty) {

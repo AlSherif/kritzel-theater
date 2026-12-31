@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     show StageDetail;
 import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/effect_looks_lab.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'bench_summary.dart';
@@ -31,6 +32,11 @@ import 'bench_summary.dart';
 /// point light, a low sun and a moon beam, looming and passing shadows, the worst dark and sunny
 /// cases); run it after the lights' bench in the same emulator boot for the reference.
 ///
+/// With [materials] it plays the effect looks of plan effect-looks (`MATERIALS_BENCH`): fire in
+/// its forms, dust, smoke, sparks, impacts, trails behind walking figures, lit paper and the
+/// kinds that became light (the new looks, [EffectLooksLab]), and the cap case: fire, a trail,
+/// rain and confetti at once.
+///
 /// The stage plays at the pinned [detail] level (plan lit-figures-and-shadows, ADR-0037; full
 /// by default); a level other than full is named in the cases' lab, e.g. `shadows (lean)`.
 class LightsBench extends StatefulWidget {
@@ -40,6 +46,7 @@ class LightsBench extends StatefulWidget {
       this.round2 = false,
       this.shadows = false,
       this.sources = false,
+      this.materials = false,
       this.detail = StageDetail.full});
 
   /// The detail level the stage plays at.
@@ -58,6 +65,9 @@ class LightsBench extends StatefulWidget {
   /// Whether it measures the light sources of plan light-sources-and-shapes: more practicals
   /// than six, pitch black's contour glows, asked-for stars.
   final bool sources;
+
+  /// Whether it measures the effect looks of plan effect-looks, in the new looks.
+  final bool materials;
 
   @override
   State<LightsBench> createState() => _LightsBenchState();
@@ -437,6 +447,105 @@ final _sourceCases = <(String, SceneLook, List<TimelineStep>, List<Placement>)>[
   ),
 ];
 
+/// A burst every 1.3 s over the whole measurement.
+List<TimelineStep> _again(List<TimelineStep> steps) => [
+      for (var i = 0; i < 4; i++) ...[
+        ...steps,
+        const WaitStep(Duration(milliseconds: 1300)),
+      ],
+    ];
+
+/// The figures of [trails] walk to and fro over the whole measurement, their trails behind them.
+List<TimelineStep> _trails(Map<RoleId, String> trails) {
+  MoveStep to(int j, RoleId role, double x) =>
+      MoveStep(role, StagePoint(j.isEven ? x : 1 - x, 0.85),
+          duration: const Duration(seconds: 1));
+  return [
+    for (final MapEntry(key: role, value: material) in trails.entries)
+      FigureEffectStep(role, EffectId('trail:$material'),
+          duration: const Duration(milliseconds: 50)),
+    for (var i = 0; i < 3; i++)
+      for (final x in const [0.75, 0.25])
+        if (trails.length == 1)
+          to(0, trails.keys.single, x)
+        else
+          TogetherStep([
+            for (final (j, role) in trails.keys.indexed) to(j, role, x),
+          ]),
+  ];
+}
+
+/// The cases of plan effect-looks (at most six scenes).
+final _materialCases = <(String, SceneLook, List<TimelineStep>)>[
+  (
+    'night: flames on a figure and on a spot, with sparks and smoke',
+    SceneLook(time: LookIds.night, weather: LookIds.clear),
+    [
+      _effect('fire',
+          target: _owl, settings: const {'sparks': 'on', 'smoke': 'on'}),
+      _effect('fire:flames',
+          at: const StagePoint(0.4, 0.85), settings: const {'size': 'big'}),
+    ]
+  ),
+  (
+    'bursts: fire breath, fire burst, dust, sparks, impacts',
+    SceneLook(weather: LookIds.clear),
+    _again([
+      _effect('fire:breath', target: _fox, settings: const {'to': 'owl'}),
+      _effect('fire:burst', at: const StagePoint(0.5, 0.4)),
+      _effect('dust', target: _fox),
+      _effect('sparks', target: _hedgehog),
+      _effect('impact', target: _owl),
+      _effect('impact:dust', target: _hedgehog),
+    ])
+  ),
+  (
+    'trails of fire and sparks behind two walkers, a column of smoke',
+    SceneLook(weather: LookIds.clear),
+    [
+      _effect('smoke', target: _hedgehog, settings: const {'size': 'big'}),
+      ..._trails(const {_fox: 'fire', _owl: 'sparks'}),
+    ]
+  ),
+  (
+    'lit paper: leaves, wind, hearts, a figure as confetti',
+    SceneLook(weather: LookIds.clear),
+    [
+      _effect('weather:leaves'),
+      _effect('weather:wind'),
+      // The effect ids share one particle stream; the custom step plays beside it.
+      _effect('magic:hearts', target: _fox),
+      _confetti,
+    ]
+  ),
+  (
+    'night: fireflies, then rising stars, magic streams',
+    SceneLook(time: LookIds.night, weather: LookIds.clear),
+    [
+      _effect('magic:fireflies', at: const StagePoint(0.5, 0.6)),
+      for (var i = 0; i < 4; i++) ...[
+        const ParticlesStep(ParticlesKind.magic,
+            from: RoleTarget(_owl), to: RoleTarget(_fox)),
+        const WaitStep(Duration(milliseconds: 1500)),
+        // They share one particle stream: the second half of the measurement is theirs.
+        if (i == 1) _effect('magic:rising-stars', target: _hedgehog),
+      ],
+    ]
+  ),
+  (
+    'cap: fire with sparks and smoke, a fire trail, rain, confetti (300 cap)',
+    SceneLook(time: LookIds.night, weather: LookIds.clear),
+    [
+      _effect('fire',
+          target: _hedgehog,
+          settings: const {'size': 'big', 'sparks': 'on', 'smoke': 'on'}),
+      _effect('weather:rain', strength: 0.9),
+      _confetti,
+      ..._trails(const {_fox: 'fire'}),
+    ]
+  ),
+];
+
 /// The fox's cut-out as confetti from the owl: a stream over the whole measurement (the preset
 /// `particles.spriteConfetti` is one burst).
 final _confetti = ParticlesStep(ParticlesKind.custom,
@@ -456,14 +565,20 @@ final _confetti = ParticlesStep(ParticlesKind.custom,
 
 /// The bench's cases: a name, the look, the steps and who stands on stage.
 List<(String, SceneLook, List<TimelineStep>, List<Placement>)> _casesOf(
-        {required bool round2, required bool shadows, bool sources = false}) =>
+        {required bool round2,
+        required bool shadows,
+        bool sources = false,
+        bool materials = false}) =>
     sources
         ? _sourceCases
         : shadows
             ? _shadowCases
             : [
-                for (final (name, look, steps)
-                    in round2 ? _round2Cases : _lightCases)
+                for (final (name, look, steps) in materials
+                    ? _materialCases
+                    : round2
+                        ? _round2Cases
+                        : _lightCases)
                   (name, look, steps, _three),
               ];
 
@@ -474,8 +589,12 @@ const _three = [
 ];
 
 ValidScript benchShow(
-    {bool round2 = false, bool shadows = false, bool sources = false}) {
-  final cases = _casesOf(round2: round2, shadows: shadows, sources: sources);
+    {bool round2 = false,
+    bool shadows = false,
+    bool sources = false,
+    bool materials = false}) {
+  final cases = _casesOf(
+      round2: round2, shadows: shadows, sources: sources, materials: materials);
   final script = StoryScript(
     cast: [
       const CastMember(id: _fox, name: 'Fox', figure: FigureRef('demo-fox')),
@@ -515,14 +634,19 @@ ValidScript benchShow(
 
 class _LightsBenchState extends State<LightsBench> {
   late final _cases = _casesOf(
-      round2: widget.round2, shadows: widget.shadows, sources: widget.sources);
-  late final _tag = widget.sources
-      ? 'SOURCES_BENCH'
-      : widget.shadows
-          ? 'SHADOWS_BENCH'
-          : widget.round2
-              ? 'EFFECTS2_BENCH'
-              : 'LIGHTS_BENCH';
+      round2: widget.round2,
+      shadows: widget.shadows,
+      sources: widget.sources,
+      materials: widget.materials);
+  late final _tag = widget.materials
+      ? 'MATERIALS_BENCH'
+      : widget.sources
+          ? 'SOURCES_BENCH'
+          : widget.shadows
+              ? 'SHADOWS_BENCH'
+              : widget.round2
+                  ? 'EFFECTS2_BENCH'
+                  : 'LIGHTS_BENCH';
   final _timings = <({int scene, double at, ui.FrameTiming timing})>[];
   final _peaks = <int, int>{};
   final _starts = <int, DateTime>{};
@@ -535,6 +659,9 @@ class _LightsBenchState extends State<LightsBench> {
   @override
   void initState() {
     super.initState();
+    // Before the stage is built: its effects read the switch once. Set by every bench, since
+    // "Measure all" opens the next one before the last is disposed.
+    EffectLooksLab.newLooks = widget.materials;
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
     _poll = Timer.periodic(const Duration(milliseconds: 100), (_) => _tick());
   }
@@ -543,6 +670,7 @@ class _LightsBenchState extends State<LightsBench> {
   void dispose() {
     SchedulerBinding.instance.removeTimingsCallback(_onTimings);
     _poll?.cancel();
+    if (widget.materials) EffectLooksLab.newLooks = false;
     super.dispose();
   }
 
@@ -602,13 +730,15 @@ class _LightsBenchState extends State<LightsBench> {
         if (t.scene == scene && t.at >= _settle && t.at <= _settle + _measure)
           t.timing,
     ];
-    final lab = widget.sources
-        ? 'sources'
-        : widget.shadows
-            ? 'shadows'
-            : widget.round2
-                ? 'effects2'
-                : 'lights';
+    final lab = widget.materials
+        ? 'materials'
+        : widget.sources
+            ? 'sources'
+            : widget.shadows
+                ? 'shadows'
+                : widget.round2
+                    ? 'effects2'
+                    : 'lights';
     _measured.add(benchCaseOfTimings(
         widget.detail == StageDetail.full
             ? lab
@@ -640,7 +770,8 @@ class _LightsBenchState extends State<LightsBench> {
           script: benchShow(
               round2: widget.round2,
               shadows: widget.shadows,
-              sources: widget.sources),
+              sources: widget.sources,
+              materials: widget.materials),
           language: 'en-US',
           images: _LitDemoImages(more: widget.sources),
           // Pitch black plays as itself only for older audiences (a child's: a strong night).

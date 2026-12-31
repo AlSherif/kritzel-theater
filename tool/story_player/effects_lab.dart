@@ -150,8 +150,8 @@ class EffectsLab extends StatefulWidget {
 }
 
 class _EffectsLabState extends State<EffectsLab> {
-  late final StageEffects _effects = StageEffects();
-  late final EffectsLabGame _game = EffectsLabGame(_effects);
+  StageEffects _effects = StageEffects();
+  late EffectsLabGame _game = EffectsLabGame(_effects);
 
   late final List<_Backdrop> _backdrops = [
     (label: 'Demo meadow', demo: 'demo-meadow', plate: null),
@@ -175,6 +175,7 @@ class _EffectsLabState extends State<EffectsLab> {
   double _intensity = 0.6;
   bool _fromDrawing = true;
   bool _reduceMotion = false;
+  bool _newLooks = false;
   bool _onFigure = false;
   bool _repeat = false;
   List<DrawingColour> _colours = const [];
@@ -314,6 +315,20 @@ class _EffectsLabState extends State<EffectsLab> {
     _effects.reduceMotion = on;
     _game.figure?.reduceMotion = on;
     setState(() => _reduceMotion = on);
+  }
+
+  /// Plays today's looks or the new ones (plan effect-looks): a new stage, since the effects
+  /// read their looks when they are made.
+  Future<void> _setNewLooks(bool on) async {
+    final effects = StageEffects(newLooks: on)..reduceMotion = _reduceMotion;
+    setState(() {
+      _newLooks = on;
+      _effects = effects;
+      _game = EffectsLabGame(effects);
+    });
+    await _game.loaded;
+    await _applyBackdrop();
+    await _applyFigure();
   }
 
   /// The median, 90th percentile and worst of [values] (milliseconds).
@@ -511,7 +526,7 @@ class _EffectsLabState extends State<EffectsLab> {
             rect: box,
             child: ClipRect(
                 key: const ValueKey('labStage'),
-                child: GameWidget(game: _game))),
+                child: GameWidget(key: ObjectKey(_game), game: _game))),
       ]);
     });
     if (_auto) {
@@ -640,6 +655,13 @@ class _EffectsLabState extends State<EffectsLab> {
             ]),
             value: _fromDrawing,
             onChanged: (v) => setState(() => _fromDrawing = v),
+          ),
+          SwitchListTile(
+            key: const ValueKey('labNewLooks'),
+            dense: true,
+            title: const Text('New looks (lit paper)'),
+            value: _newLooks,
+            onChanged: (on) => unawaited(_setNewLooks(on)),
           ),
           SwitchListTile(
             key: const ValueKey('labReduceMotion'),
