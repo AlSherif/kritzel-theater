@@ -120,8 +120,12 @@ Future<T?> showPaperSheet<T>(BuildContext context,
     sheetAnimationStyle: still ? AnimationStyle.noAnimation : null,
     builder: (context) => ConstrainedBox(
       key: const ValueKey('paperBottomSheet'),
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
+      // A little of the screen stays in sight above the sheet; with the keyboard up the
+      // sheet may take all the room that is left.
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.viewInsetsOf(context).bottom > 0
+              ? double.infinity
+              : MediaQuery.sizeOf(context).height * 0.88),
       child: content(context),
     ),
   );

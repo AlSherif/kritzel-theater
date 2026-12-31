@@ -369,10 +369,14 @@ class DrawnTile extends StatelessWidget {
     this.picture,
     this.onTap,
     this.selected,
+    this.autofocus = false,
   });
 
   final String label;
   final String? caption;
+
+  /// Whether the tile takes the keyboard's focus when it appears.
+  final bool autofocus;
 
   /// For a chooser: whether this tile is the chosen one; null where nothing is chosen.
   final bool? selected;
@@ -442,7 +446,11 @@ class DrawnTile extends StatelessWidget {
             child: ExcludeSemantics(child: shown));
       }
       return Pressable(
-          label: said, selected: selected, onPressed: onTap, child: shown);
+          autofocus: autofocus,
+          label: said,
+          selected: selected,
+          onPressed: onTap,
+          child: shown);
     });
   }
 }

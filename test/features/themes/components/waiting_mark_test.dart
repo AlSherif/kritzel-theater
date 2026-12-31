@@ -147,5 +147,39 @@ void main() {
       expect(field.bottom, lessThanOrEqualTo(844 - 320));
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('with the keyboard up a sheet takes all the room that is left',
+        (tester) async {
+      // A small phone: fixed content of 240 points, the keyboard 300.
+      const size = Size(375, 667);
+      await pump(
+          tester,
+          Builder(
+              builder: (context) => KritzelButton(
+                  key: const ValueKey('open'),
+                  label: 'Open',
+                  onPressed: () => showPaperSheet<void>(context,
+                      closeKey: 'sheetClose',
+                      builder: (_) => const Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                  height: 240,
+                                  child: TextField(key: ValueKey('field'))),
+                              Flexible(child: SizedBox(height: 400)),
+                            ],
+                          )))),
+          still: true,
+          size: size);
+      await tester.tap(find.byKey(const ValueKey('open')));
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'the fixed part fits');
+      final field = tester.getRect(find.byKey(const ValueKey('field')));
+      expect(field.top, greaterThanOrEqualTo(0));
+      expect(field.bottom, lessThanOrEqualTo(size.height - 300));
+    });
   });
 }

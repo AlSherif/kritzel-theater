@@ -32,6 +32,7 @@ class Pressable extends StatefulWidget {
     this.minHeight = 48,
     this.selected,
     this.hint,
+    this.autofocus = false,
     this.sound = LookEvent.tap,
   });
 
@@ -46,6 +47,9 @@ class Pressable extends StatefulWidget {
   /// For a tab or a choice: whether it is the chosen one.
   final bool? selected;
   final String? hint;
+
+  /// Whether it takes the keyboard's focus when it appears (the choice a screen suggests).
+  final bool autofocus;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -82,6 +86,7 @@ class _PressableState extends State<Pressable> {
       child: ExcludeSemantics(
         child: FocusableActionDetector(
           enabled: enabled,
+          autofocus: widget.autofocus && enabled,
           mouseCursor:
               enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
           onShowFocusHighlight: (v) => setState(() => _focused = v),
