@@ -69,20 +69,13 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         run: node scripts/check_licenses.mjs
 
-  checks:
-    needs: key-service
-    # Runs even when key-service failed, and then fails itself (a skipped required check would count as passed).
-    if: ${{ !cancelled() }}
+  # Everything of the one required check but the unit and widget suite: generated code, format, analyze, the scripts'
+  # self-tests, the published texts, the boundaries, SPDX and the licences. `checks` sums it up.
+  static-checks:
+    name: static-checks
     runs-on: ubuntu-latest
-    # The full unit and widget suite takes 39 to 44 minutes (2026-12-30); 60 leaves room until it is split.
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
-      - name: The key service passed
-        env:
-          RESULT: ${{ needs.key-service.result }}
-        run: |
-          echo "key-service: $RESULT"
-          test "$RESULT" = success
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
@@ -118,34 +111,6 @@ jobs:
         run: dart format --output=none --set-exit-if-changed $(git ls-files 'lib/*.dart' 'test/*.dart' 'integration_test/*.dart' 'test_driver/*.dart')
       - name: Analyze
         run: flutter analyze
-      - name: Test
-        id: test
-        run: flutter test
-      - name: Upload segmentation outlines
-        # Candidate outlines on the test photos (opencv_segmenter_test), to judge by eye.
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: segmentation-outlines
-          path: build/segmentation/
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Upload background fill
-        # Before/after images of the hole filling (background_fill_eval_test), to judge by eye;
-        # docs/evaluations/background-fill.md.
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: background-fill
-          path: build/background-fill/
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Save the native build cache
-        if: steps.native-cache.outputs.cache-hit != 'true' && steps.test.outcome == 'success'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .dart_tool/hooks_runner
-          key: ${{ steps.native-cache.outputs.cache-primary-key }}
       # Exit status and results.txt of the platform runner for pass, fail, hangs, shards and the build-once mode (fake
       # `flutter`), and the test entry generator.
       - name: Integration test runner self-test
@@ -154,6 +119,9 @@ jobs:
         run: bash .github/scripts/test_classify_changes.sh
       - name: Platform result self-test
         run: bash .github/scripts/test_platform_result.sh
+      # The summing up of the required check `checks` and the shards of the unit and widget suite.
+      - name: Checks result and test shards self-test
+        run: bash .github/scripts/test_checks_result.sh
       - name: Cache pruning self-test
         run: python3 .github/scripts/prune_caches.py --self-test
       # The F-Droid build's tools (plan build-flavours, fdroid/README.md): preparing a tree, and the APK's class check.
@@ -207,3 +175,94 @@ jobs:
           dart pub global activate very_good_cli 1.8.0
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
       - run: scripts/check_licenses.sh
+
+  # The unit and widget suite (the network guard and the architecture tests included), split by file into shards that
+  # run side by side (.github/scripts/test_shard.sh: sorted paths, the k-th of every n; each file in exactly one shard).
+  # The whole suite took 39 to 46 minutes in one job (2026-12-30/31). The shard count is the length of `shard`.
+  # `checks` sums the shards up.
+  unit-tests:
+    name: unit-tests (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - name: Install dependencies (also generates l10n)
+        run: flutter pub get
+      # OpenCV is built from source by the dartcv4 build hook (ADR-0008); its output under .dart_tool/hooks_runner
+      # is cached per platform and dependency set, so only the first run after a dependency change builds it.
+      - name: Restore the native build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: native-linux-test-${{ runner.os }}-${{ runner.arch }}-flutter-3.50.2-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-linux-test-
+      - name: Test (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
+        id: test
+        env:
+          SHARD: ${{ matrix.shard }}
+          TOTAL: ${{ strategy.job-total }}
+        run: |
+          mapfile -t files < <(.github/scripts/test_shard.sh "$SHARD" "$TOTAL")
+          echo "shard $SHARD of $TOTAL: ${#files[@]} test files"
+          flutter test "${files[@]}"
+      - name: Upload segmentation outlines
+        # Candidate outlines on the test photos (opencv_segmenter_test), to judge by eye; from the shard that ran it.
+        if: always() && hashFiles('build/segmentation/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: segmentation-outlines
+          path: build/segmentation/
+          retention-days: 14
+      - name: Upload background fill
+        # Before/after images of the hole filling (background_fill_eval_test), to judge by eye;
+        # docs/evaluations/background-fill.md. From the shard that ran it.
+        if: always() && hashFiles('build/background-fill/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: background-fill
+          path: build/background-fill/
+          retention-days: 14
+      - name: Save the native build cache
+        # One shard saves it (the same key from every shard would race).
+        if: matrix.shard == 1 && steps.native-cache.outputs.cache-hit != 'true' && steps.test.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
+
+  # The one required check (repository settings; its name stays `checks`): passes only when key-service, static-checks
+  # and every unit-tests shard succeeded (rules in .github/scripts/checks_result.sh). Runs even when one of them failed,
+  # and then fails itself (a skipped required check would count as passed).
+  checks:
+    name: checks
+    needs: [key-service, static-checks, unit-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - name: Every part passed
+        env:
+          KEY_SERVICE: ${{ needs.key-service.result }}
+          STATIC: ${{ needs.static-checks.result }}
+          UNIT: ${{ needs.unit-tests.result }}
+        run: |
+          rc=0
+          line="$(.github/scripts/checks_result.sh "key-service=$KEY_SERVICE" "static-checks=$STATIC" "unit-tests=$UNIT")" || rc=$?
+          echo "$line"
+          echo "checks: $line" >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"

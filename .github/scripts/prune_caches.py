@@ -9,7 +9,7 @@ job still restores the older entry as its fallback (and an older pull request ke
 older entry look newer than the one just saved for the current dependencies. Retired families, which no workflow
 writes any more, go entirely: setup-java's Gradle caches (`setup-java-…`), replaced on 2026-12-20 by platform.yml's
 own `gradle-caches-…` and `gradle-wrapper-…` (they were only a fallback during the switch).
-Run with `--self-test` to check the selection (CI job `checks`).
+Run with `--self-test` to check the selection (CI job `static-checks`).
 """
 import json
 import re
