@@ -513,7 +513,7 @@ final class StageEffectPlayer {
       // Where the shaft [i] comes from and lands now: its window (the picture may pan), by
       // the windows' one rule ([StageLights.windowShaft]), or onto the step's target. Its
       // window gives no shaft of its own meanwhile (StageLights.windowBeams).
-      ({ui.Offset origin, ui.Rect target})? place(int i) {
+      ({ui.Offset origin, ui.Rect target, double width})? place(int i) {
         final ui.Rect? box;
         if (named != null) {
           box = lights.windowBoxOf(named);
@@ -538,6 +538,7 @@ final class StageEffectPlayer {
           strength: _lightStrength(part.strength),
           reduceMotion: effects.reduceMotion,
           hardEdge: hard,
+          originWidth: at.width,
           seed: i,
           priority: -1,
         );
@@ -549,7 +550,8 @@ final class StageEffectPlayer {
           if (place(i) case final now?) {
             beam
               ..origin = now.origin
-              ..target = now.target;
+              ..target = now.target
+              ..originWidth = now.width;
           }
           return null;
         }, beam: beam);

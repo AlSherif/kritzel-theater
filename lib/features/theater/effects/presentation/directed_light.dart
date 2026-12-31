@@ -27,6 +27,7 @@ class DirectedLight extends PositionComponent with Fading {
     this.fadeSeconds = 0.8,
     this.flicker = LightFlicker.none,
     this.hardEdge = false,
+    this.originWidth,
     int seed = 0,
     super.priority,
   })  : _seed = seed,
@@ -55,6 +56,20 @@ class DirectedLight extends PositionComponent with Fading {
 
   /// A hard (harsh) edge: a sharper rim and more contrast.
   final bool hardEdge;
+
+  /// How wide it starts (stage units; null: at a point, a spotlight's cone). A window's light
+  /// leaves the window across the pane (owner, 2026-12-31: "full window width without the
+  /// dot"): a band [originWidth] wide at [origin], across the beam, that widens to the cone's
+  /// width at its far end when that is wider, with no bright spot at the source, its colour
+  /// thinned by how much wider it is than the cone so it brings no more light. The host may
+  /// change it (a window in a picture that pans).
+  double? originWidth;
+
+  /// The colour's alpha along a band from a window ([originWidth]), at [bandStops] of its
+  /// length, times its strength: faint where it leaves the window, fullest a fifth of the way
+  /// down, as much light in all as the cone's 0.75, 0.35 and 0.12 at its width.
+  static const List<double> bandAlphas = [0.06, 0.4, 0.3, 0.12];
+  static const List<double> bandStops = [0, 0.2, 0.6, 1];
 
   /// A factor on how strongly it shows (0..1; 1: as its [strength] says). The host may change
   /// it (a room's window shaft follows its patch of light).
@@ -91,11 +106,33 @@ class DirectedLight extends PositionComponent with Fading {
     final l = length;
     ui.Offset at(double angle, double r) =>
         origin + ui.Offset(math.cos(angle), math.sin(angle)) * r;
-    final cone = ui.Path()
-      ..moveTo(origin.dx, origin.dy)
-      ..lineTo(at(a - half, l).dx, at(a - half, l).dy)
-      ..arcToPoint(at(a + half, l), radius: ui.Radius.circular(l))
-      ..close();
+    final wide = originWidth;
+    final ui.Path cone;
+    // A band from a window brings no more light than the cone it replaces: [bandAlphas] carry
+    // the cone's light along the length at the cone's width, and a wider band is thinned by
+    // how much wider it is.
+    var thin = 1.0;
+    if (wide == null) {
+      cone = ui.Path()
+        ..moveTo(origin.dx, origin.dy)
+        ..lineTo(at(a - half, l).dx, at(a - half, l).dy)
+        ..arcToPoint(at(a + half, l), radius: ui.Radius.circular(l))
+        ..close();
+    } else {
+      final far = 2 * l * math.tan(half);
+      final w = math.max(wide, far);
+      final across = ui.Offset(-math.sin(a), math.cos(a));
+      final tip = at(a, l);
+      cone = ui.Path()
+        ..moveTo((origin - across * (wide / 2)).dx,
+            (origin - across * (wide / 2)).dy)
+        ..lineTo((origin + across * (wide / 2)).dx,
+            (origin + across * (wide / 2)).dy)
+        ..lineTo((tip + across * (w / 2)).dx, (tip + across * (w / 2)).dy)
+        ..lineTo((tip - across * (w / 2)).dx, (tip - across * (w / 2)).dy)
+        ..close();
+      thin = math.min(1.0, 2 * far / math.max(1.0, wide + w));
+    }
     final end = at(a, l);
     canvas.save();
     // Soft edges: the cone drawn through a blur.
@@ -107,17 +144,28 @@ class DirectedLight extends PositionComponent with Fading {
     canvas.drawPath(
         cone,
         ui.Paint()
-          ..shader = ui.Gradient.linear(origin, end, [
-            c.withValues(alpha: 0.75 * s),
-            c.withValues(alpha: 0.35 * s),
-            c.withValues(alpha: 0.12 * s),
-          ], const [
-            0,
-            0.6,
-            1
-          ]));
+          ..shader = wide == null
+              ? ui.Gradient.linear(origin, end, [
+                  c.withValues(alpha: 0.75 * s),
+                  c.withValues(alpha: 0.35 * s),
+                  c.withValues(alpha: 0.12 * s),
+                ], const [
+                  0,
+                  0.6,
+                  1
+                ])
+              // A band fades in below the window (the window's drawing stays clear, no spot)
+              // and, as wide as the cone, carries the cone's light along its length.
+              : ui.Gradient.linear(
+                  origin,
+                  end,
+                  [
+                    for (final f in bandAlphas)
+                      c.withValues(alpha: f * s * thin),
+                  ],
+                  bandStops));
     canvas.restore();
-    // The pool where it lands, and a bright spot at the source.
+    // The pool where it lands, and a bright spot at a point source (none across a window).
     final pool = ui.Rect.fromCenter(
         center:
             ui.Offset(target.center.dx, target.bottom - target.height * 0.05),
@@ -131,6 +179,10 @@ class DirectedLight extends PositionComponent with Fading {
             c.withValues(alpha: 0),
           ])
           ..blendMode = ui.BlendMode.plus);
+    if (wide != null) {
+      canvas.restore();
+      return;
+    }
     canvas.drawCircle(
         origin,
         26,

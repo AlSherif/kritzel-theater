@@ -1691,8 +1691,9 @@ void main() {
           if (!b.stopping) b,
       ];
       // Each falls into the stage, away from its nearer side, down to the floor.
-      for (final b in beams) {
+      for (final (i, b) in beams.indexed) {
         expect(b.strength, LightStrength.normal);
+        expect(b.originWidth, game.lights.windowBoxes[i].width);
         expect(b.target.center.dy, greaterThan(b.origin.dy));
         expect(b.target.center.dx > b.origin.dx,
             b.origin.dx < StageGeometry.width / 2);
@@ -1773,6 +1774,9 @@ void main() {
         final shaft = StageLights.windowShaft(boxes[i]);
         expect(b.origin, shaft.origin);
         expect(b.target, shaft.target);
+        // As wide as its window, without a spot (owner: "full window width without the dot").
+        expect(b.originWidth, boxes[i].width);
+        expect(shaft.width, boxes[i].width);
         expect(b.colour, game.lights.windowShaftColour);
         expect(b.colour, daylightShaftOf(game.grade.rig.key.colour));
         // Softer than an asked sunbeam (normal at full).

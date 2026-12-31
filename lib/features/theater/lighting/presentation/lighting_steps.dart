@@ -766,6 +766,7 @@ class LightingSteps extends PositionComponent {
           strength: LightStrength.normal,
           reduceMotion: reduceMotion,
           fadeSeconds: windowShaftSeconds,
+          originWidth: b.width,
           seed: _windowBeams.length,
           priority: -1,
         )..gain = gain;
@@ -776,6 +777,7 @@ class LightingSteps extends PositionComponent {
         beam
           ..origin = b.origin
           ..target = b.target
+          ..originWidth = b.width
           ..colour = b.colour
           ..gain += (gain - beam.gain).clamp(-step, step);
       }

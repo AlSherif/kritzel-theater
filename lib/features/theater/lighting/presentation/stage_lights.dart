@@ -1523,11 +1523,19 @@ class StageLights extends PositionComponent {
   /// (`light:window` with `beam: visible`) and the room's own ([windowBeams]) together.
   static const int maxWindowShafts = 2;
 
+  /// The widest a shaft of light leaves a window (stage units): about its patch's width on the
+  /// floor (a window's patch reaches 0.22 of the stage's height to each side), so a very wide
+  /// window's shaft stays a shaft and lands on its patch.
+  static const double maxWindowShaftWidth = StageGeometry.height * 0.45;
+
   /// Where a shaft of light from the window [box] comes from and where it lands (stage units):
   /// from the window's middle into the stage, away from the nearer side, down to the floor
-  /// beside it, or onto [onto] (a role a `light:window` aims at). One rule for the shafts a
-  /// story asks for and the ones a room's windows give by themselves.
-  static ({ui.Offset origin, ui.Rect target}) windowShaft(ui.Rect box,
+  /// beside it, or onto [onto] (a role a `light:window` aims at); and how wide it leaves the
+  /// window ([width]: the window's width, at most [maxWindowShaftWidth]; owner, 2026-12-31:
+  /// "full window width without the dot"). One rule for the shafts a story asks for and the
+  /// ones a room's windows give by themselves.
+  static ({ui.Offset origin, ui.Rect target, double width}) windowShaft(
+      ui.Rect box,
       {ui.Rect? onto}) {
     const w = StageGeometry.width, h = StageGeometry.height;
     final side = box.center.dx < w / 2 ? 1.0 : -1.0;
@@ -1539,6 +1547,7 @@ class StageLights extends PositionComponent {
                   (box.center.dx + side * h * 0.1).clamp(0.0, w), h * 0.82),
               width: math.max(box.width * 1.6, h * 0.22),
               height: h * 0.2),
+      width: math.min(box.width, maxWindowShaftWidth),
     );
   }
 
@@ -1546,7 +1555,7 @@ class StageLights extends PositionComponent {
   /// inside and light shines in from the window, we always want to see the beam"): one from
   /// each window that lays a patch on the floor ([_roomWindows]: by day, under a moon, or as a
   /// `light:window` asks), from the biggest [maxWindowShafts], with no story step. Each has its
-  /// window ([window], an identity for the stage to keep its shaft by), its place
+  /// window ([window], an identity for the stage to keep its shaft by), its place and width
   /// ([windowShaft]), its patch's strength ([strength], 0..0.7) and its colour (an asked
   /// window light's, else [windowShaftColour]). A window a `light:window` draws a shaft from
   /// has none of these, and the windows it draws them from count toward [maxWindowShafts], so
@@ -1558,6 +1567,7 @@ class StageLights extends PositionComponent {
         Object window,
         ui.Offset origin,
         ui.Rect target,
+        double width,
         double strength,
         int colour,
       })> get windowBeams {
@@ -1582,6 +1592,7 @@ class StageLights extends PositionComponent {
             window: r.source,
             origin: at.origin,
             target: at.target,
+            width: at.width,
             strength: math.min(0.7, r.beam),
             colour: _askedOf(r.source)?.colour ?? colour,
           ),
