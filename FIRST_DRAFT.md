@@ -2375,6 +2375,9 @@ owner's requirements of the day and the answers to the round's ten questions:
   looked at again if the beta shows it happening.
 - **The legal texts** (privacy policy, terms, imprint, help, store texts) are read by the owner once the beta is ready.
 - **The sample pack for the beta** is decided at the final sample check ("yes").
+- **The Boost Software License 1.0 is allowed for development-only packages** ("allow boost"): `json_schema` has been
+  a dev dependency under it since M1 and was found on its update (PR #256). It is permissive and never ships; the
+  allowlist for shipped packages stays as it is.
 - **The names check's 28 optional pairs are dropped** ("yes"): its numbers decided the names fix, and the final round
   reads the writers again.
 
