@@ -15,8 +15,8 @@
 ///
 /// Public entry point of the module: other modules import only this file; a composition root
 /// that needs the stage alone imports `theater_stage.dart` (ADR-0040). Inside, the parts
-/// `performance`, `stage`, `lighting`, `looks`, `weather` and `effects`; see docs/modules/theater.md,
-/// "Structure (level 2)".
+/// `performance`, `stage`, `captions`, `lighting`, `scene_look`, `looks`, `weather` and
+/// `effects`; see docs/modules/theater.md, "Structure (level 2)".
 library;
 
 export 'looks/presentation/theater_look_vocabulary.dart'
@@ -42,9 +42,9 @@ export 'stage/presentation/figure_component.dart' show TalkMotion;
 export 'stage/presentation/theater_game.dart' show StageActivity;
 export 'stage/presentation/show_audience.dart'
     show ShowAudience, showAudienceProvider;
-export 'stage/domain/caption_rules.dart' show CaptionLight;
-export 'stage/domain/stage_style.dart' show CaptionBackground;
-export 'stage/presentation/stage_dress.dart'
+export 'captions/domain/caption_rules.dart' show CaptionLight;
+export 'captions/domain/caption_style.dart' show CaptionBackground;
+export 'captions/presentation/stage_dress.dart'
     show
         CaptionInks,
         PlainStageDress,

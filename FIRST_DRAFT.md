@@ -2368,6 +2368,27 @@ owner's requirements of the day and the answers to the round's ten questions:
   affected integration test files on local Android emulators, phone and tablet, and reports them in its pull request
   (`CLAUDE.md`, "Targets").
 
+### Windows, lighting, the order and look sounds (owner, 2026-12-31, evening): **DECIDED**
+The owner, to a numbered list of open questions: "1-6 as recommended 7. we don't have decent sounds yet but i guess we
+can implement the playing part already? 8.ok 9. sounds good".
+- **Windows:** the drawn windows' light and the default indoor beams, as wide as the window without the dot, may be
+  merged (PR #306).
+- **Lighting code:** the sky cover is made once, then the scene's look gets its own part with 2,000 lines; `lighting`
+  keeps its 6,000. Both on Opus.
+- **Order:** the speed check of "Themes & design" (plan 15) measures and fixes before the icons (plan 14) and closes the
+  batch after them; plan B's first plan starts after the pause button and the lighting clean-up.
+- **Plan 13's looks stay as built:** the parent gate in the look of the place that asks; a phone's subtitle on the
+  picture; bubbles may cover scenery; the frame's marks fade after three seconds; the end's buttons under the stage
+  where there is room; the teens' captions in capitals.
+- **Pause:** the button top right and a big "Go on"; a tap on the stage doesn't pause; leaving the app or a call pauses
+  and the show stays paused; no pause sound, no skipping.
+- **Look sounds on iPhone and iPad:** the playing part comes now (a small plan first); the sounds stay off by default until better ones
+  exist.
+- **"Carry on"** keeps counting figures, a stage set and a story only.
+- **The effects catalog** is kept current by a rule in `CLAUDE.md`.
+- **The module wiring clean-up** (follow-up 3 of the module entry points' review): asked again once "Themes & design" is
+  closed.
+
 ### Small answers on the open reviews (owner, 2026-12-31): **DECIDED**
 - **The look of story making and the editors** (plan design-stories-editor, its seven decisions as built): "plan 12
   looks fine". The note that covered a heading's buttons on wide screens is fixed in plan design-settings-theater.
@@ -3015,9 +3036,12 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     moon, stars, clouds) and other scenery are to be recognised by the scan and cut out as scenery, played as
     layers; the stage can then hide and show them cleanly, and the cover is only the fallback for pictures without
     such cut-outs.
-  - **Still open, as follow-ups in `TASKS.md`:** scenes made without the writer (the editor's "Add scene", a story
-    from the family's own lines) do not take the drawn sky's time yet; and the cover of a painted body also covers
-    what crosses its box (in the boats sample a part of a wind swirl beside the sun).
+  - **"Try on stage" and "Play through" take the drawn sky's time too** (built 2026-12-31): nobody sets a time there,
+    so a picture with a drawn moon or stars and no sun plays at night. The figures that play count too, and the time is
+    one for the whole show: a sun anywhere in it keeps the day, so no sun figure is hidden. Stories from the family's
+    own lines have the hint through the writer.
+  - **Still open, as a follow-up in `TASKS.md`:** the cover of a painted body also covers what crosses its box (in the
+    boats sample a part of a wind swirl beside the sun).
   - **Stars use the freed sky:** where a hidden sun was painted, stars may stand.
 - **Windows are light sources (owner, 2026-12-31, verbatim: "windows can be considered a light source too, by default
   the should have a mild glow and light shining out of them based on thr time of day. And stronger variants avsilable

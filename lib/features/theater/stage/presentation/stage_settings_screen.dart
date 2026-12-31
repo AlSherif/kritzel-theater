@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/themes/themes.dart'
     show PaperScreen, ParentAreaScope, WaitingMark;
 import 'package:material_ui/material_ui.dart';
 
+import '../../captions/captions.dart' show CaptionBackground, CaptionStyle;
 import '../data/stage_preferences.dart';
 import '../domain/stage_style.dart';
 import 'stage_settings_section.dart';

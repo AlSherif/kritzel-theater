@@ -69,6 +69,18 @@ String lightSourceKindOf(String word) => switch (word.trim()) {
       _ => otherLightKind,
     };
 
+/// The time of day drawn sky bodies suggest (owner, 2026-12-31: "stars and moon are a hint that
+/// the time of day is probably night"), from a picture's light words [kinds]: a drawn moon or
+/// stars without a sun say `night`; a drawn sun says day, which a scene has anyway, and a
+/// picture with both, or with neither, says nothing (null). It is the time of a new scene only
+/// when nobody set one: the writer may set any time, and a stored scene keeps its own. The one
+/// rule for the writer's scenes and the theater's automatic shows.
+LookId? skyTimeHint(Iterable<String> kinds) {
+  final words = {for (final k in kinds) lightSourceKindOf(k)};
+  final night = words.contains('moon') || words.contains('star');
+  return night && !words.contains('sun') ? LookIds.night : null;
+}
+
 /// A light source of the scene's drawing: the [index]th one (0 first, in the scan's order) of
 /// the light word [kind] (`sun`, `moon`, `star`, `lamp`, `candle`, `fire`, `window`,
 /// `otherLight`). One the drawing doesn't have is skipped when the story plays.

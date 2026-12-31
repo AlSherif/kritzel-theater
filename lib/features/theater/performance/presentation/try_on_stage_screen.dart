@@ -140,10 +140,28 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       for (final id in _chosen)
         if (byId[id] case final figure?) showFigure(figure),
     ];
+    final chosen = [..._chosen];
+    final backdrop = _backdrop ?? Backdrop.paper;
+    setState(() => _starting = true);
+    final lightKinds = [
+      if (_choice case ImageShow(:final drawing) when _backdrop != null)
+        ...await drawingLightKinds(
+            drawing,
+            [
+              for (final f in data.figures)
+                if (f.drawing == drawing && !f.isPlate) f.id,
+            ],
+            _library),
+      ...await figureLightKinds(chosen, _library),
+    ];
+    if (!mounted) return;
+    setState(() => _starting = false);
+    if (!context.mounted) return;
     final script = buildPreviewScript(
-      backdrop: _backdrop ?? Backdrop.paper,
+      backdrop: backdrop,
       figures: figures,
       texts: showTexts(l10n),
+      lightKinds: lightKinds,
     );
     openShow(context, ProviderScope.containerOf(context, listen: false), script,
         voice: widget.voice);

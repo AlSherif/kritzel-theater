@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/audio/audio_model.dart';
 import 'package:kritzel_theater/features/stories/stories_model.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../captions/captions.dart';
 import '../../effects/effects.dart';
 import '../../looks/looks.dart' show LookCatalog, lookCatalogProvider;
 import '../data/stage_preferences.dart';
@@ -17,11 +18,9 @@ import '../domain/stage_style.dart';
 import '../domain/theater_clips.dart';
 import '../domain/theater_images.dart';
 import '../domain/timeline_runner.dart';
-import 'caption_overlay.dart';
-import 'caption_stage.dart';
 import 'figure_component.dart' show TalkMotion;
 import 'show_audience.dart';
-import 'stage_dress.dart';
+import 'show_pause.dart';
 import 'stage_sound.dart';
 import 'stage_pace.dart';
 import 'stage_readouts.dart';
@@ -206,6 +205,11 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   /// Whether the frame's marks show, and the timer that fades them.
   var _marksShown = true;
   Timer? _marksTimer;
+
+  /// Whether the family holds the show (plan player-pause), for the frame, the veil and the
+  /// captions' pages; the app leaving the foreground holds it too ([_lifecycle]).
+  final _paused = ValueNotifier<bool>(false);
+  late final AppLifecycleListener _lifecycle;
   TimelineRunner? _runner;
 
   /// The show holds the sound focus while the theater is open, so no spoken screen hint talks
@@ -232,6 +236,12 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     unawaited(
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky));
     _touched();
+    // The show's pause takes over from the engine's own pause in the background.
+    _game.pauseWhenBackgrounded = false;
+    // The app no longer shown (background, a call taken, the app switcher): the show holds
+    // and stays held on return. Not on `inactive`: Android passes through it when the theater
+    // turns the screen to landscape, and with a pulled-down shade or another window focused.
+    _lifecycle = AppLifecycleListener(onHide: _pause);
     Future.wait([_game.loaded, _readStyles()]).then((_) {
       if (!mounted || _closed) return;
       _play();
@@ -245,7 +255,8 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
   void _touched() {
     _marksTimer?.cancel();
     _marksTimer = Timer(_marksStay, () {
-      if (mounted) setState(() => _marksShown = false);
+      // A held show keeps its marks: a child must find "go on".
+      if (mounted && !_paused.value) setState(() => _marksShown = false);
     });
     if (!_marksShown && mounted) setState(() => _marksShown = true);
   }
@@ -352,6 +363,7 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
       playback: _playback,
     );
     _runner = runner;
+    if (_paused.value) runner.pause();
     _pace?.begin();
     setState(() => _finished = false);
     runner.play(widget.script).then(
@@ -367,6 +379,30 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
       },
     );
   }
+
+  /// Holds the show; a hold asked for before the show started holds it from its start.
+  void _pause() {
+    if (_paused.value || _finished || _closed) return;
+    final runner = _runner;
+    if (runner != null) {
+      runner.pause();
+      // Ended, its end not shown yet: nothing left to hold.
+      if (!runner.paused) return;
+    }
+    _paused.value = true;
+    _marksTimer?.cancel();
+    if (mounted) setState(() => _marksShown = true);
+  }
+
+  /// Lets the held show go on from where it was; the marks fade again three seconds later.
+  void _goOn() {
+    if (!_paused.value) return;
+    _paused.value = false;
+    _runner?.resume();
+    if (mounted) setState(_touched);
+  }
+
+  void _togglePause() => _paused.value ? _goOn() : _pause();
 
   void _showEnd(TimelineRunner runner) {
     if (!mounted || _closed || !identical(runner, _runner)) return;
@@ -402,6 +438,8 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     _runner?.cancel();
     unawaited(_madePlayback?.release());
     _marksTimer?.cancel();
+    _lifecycle.dispose();
+    _paused.dispose();
     _game.caption.dispose();
     _game.speakerHead.dispose();
     _game.captionFacts.dispose();
@@ -419,8 +457,14 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     final dress = ref.watch(stageDressProvider);
     final safe = MediaQuery.paddingOf(context);
     // With a screen reader the marks stay: what can't be seen can't be found by touch.
-    final marks =
-        _marksShown || _finished || MediaQuery.accessibleNavigationOf(context);
+    final paused = _paused.value;
+    final marks = _marksShown ||
+        _finished ||
+        paused ||
+        MediaQuery.accessibleNavigationOf(context);
+    final fade = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 300);
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
@@ -430,131 +474,172 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
       },
       child: Scaffold(
         backgroundColor: _letterbox,
-        body: Listener(
-          behavior: HitTestBehavior.translucent,
-          onPointerDown: (_) => _touched(),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final box = StageGeometry.stageBox(constraints.biggest);
-              final unit = box.height * StageGeometry.captionFontFraction;
-              final below = constraints.maxHeight - safe.bottom - box.bottom;
-              // The ways on at the end stand in the black under the stage where it is high
-              // enough for them, else over the covered stage.
-              final endBelow = below >= _endBandHeight;
-              // A subtitle's two-line slot under the picture stays free of the note.
-              final noteTop = box.bottom + unit * _subtitleSlotUnits;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  Positioned.fromRect(
-                    rect: box,
-                    child: ClipRect(
-                      key: const ValueKey('stage'),
-                      child: GameWidget(game: _game),
+        body: PauseKeys(
+          enabled: !_finished && !_closed,
+          onToggle: _togglePause,
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => _touched(),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final box = StageGeometry.stageBox(constraints.biggest);
+                final unit = box.height * StageGeometry.captionFontFraction;
+                final below = constraints.maxHeight - safe.bottom - box.bottom;
+                // The ways on at the end stand in the black under the stage where it is high
+                // enough for them, else over the covered stage.
+                final endBelow = below >= _endBandHeight;
+                // A subtitle's two-line slot under the picture stays free of the note.
+                final noteTop = box.bottom + unit * _subtitleSlotUnits;
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Positioned.fromRect(
+                      rect: box,
+                      child: ClipRect(
+                        key: const ValueKey('stage'),
+                        // The stage takes no keys (it would swallow them all): the screen's
+                        // pause keys keep the focus.
+                        child: GameWidget(game: _game, autofocus: false),
+                      ),
                     ),
-                  ),
-                  Positioned.fill(
-                    child: CaptionOverlay(
-                      caption: _game.caption,
-                      stageBox: box,
-                      style: _captionStyle,
-                      background: _captionBackground,
-                      fontFamily: captionFontOf(
-                          _captionFont, dress.captionFonts(context)),
-                      facts: _game.captionFacts,
-                      dress: dress,
-                      safe: safe,
-                      layout: _captionLayout,
+                    Positioned.fromRect(
+                        rect: box, child: PausedVeil(shown: paused)),
+                    Positioned.fill(
+                      child: CaptionOverlay(
+                        caption: _game.caption,
+                        stageBox: box,
+                        style: _captionStyle,
+                        background: _captionBackground,
+                        fontFamily: captionFontOf(
+                            _captionFont, dress.captionFonts(context)),
+                        facts: _game.captionFacts,
+                        dress: dress,
+                        safe: safe,
+                        layout: _captionLayout,
+                        paused: _paused,
+                      ),
                     ),
-                  ),
-                  if (_finished)
-                    Positioned(
-                      left: safe.left,
-                      right: safe.right,
-                      top: endBelow ? box.bottom : box.top,
-                      bottom: endBelow
-                          ? safe.bottom
-                          : constraints.maxHeight - box.bottom,
-                      child: Center(
-                        // Scrolls when the ways on don't fit a low place at a large text
-                        // size.
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: Wrap(
-                            key: const ValueKey('showEnd'),
-                            alignment: WrapAlignment.center,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 16,
-                            runSpacing: 12,
-                            children: [
-                              KeyedSubtree(
-                                key: const ValueKey('replay'),
-                                child: dress.endAction(context,
-                                    label: l10n.theaterReplay,
-                                    icon: Icons.replay,
-                                    mark: StageMark.replay,
-                                    primary: true,
-                                    onPressed: _play),
-                              ),
-                              for (final action in widget.endActions)
+                    if (paused)
+                      Positioned.fromRect(
+                        rect: box,
+                        child: PausedGoOn(
+                            dress: dress,
+                            label: l10n.theaterGoOn,
+                            onGoOn: _goOn),
+                      ),
+                    if (_finished)
+                      Positioned(
+                        left: safe.left,
+                        right: safe.right,
+                        top: endBelow ? box.bottom : box.top,
+                        bottom: endBelow
+                            ? safe.bottom
+                            : constraints.maxHeight - box.bottom,
+                        child: Center(
+                          // Scrolls when the ways on don't fit a low place at a large text
+                          // size.
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(16),
+                            child: Wrap(
+                              key: const ValueKey('showEnd'),
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 16,
+                              runSpacing: 12,
+                              children: [
                                 KeyedSubtree(
-                                  key: ValueKey(action.id),
+                                  key: const ValueKey('replay'),
                                   child: dress.endAction(context,
-                                      label: action.label(l10n),
-                                      icon: action.icon,
-                                      mark: action.mark,
-                                      primary: false,
-                                      onPressed: () =>
-                                          action.onPressed(context)),
+                                      label: l10n.theaterReplay,
+                                      icon: Icons.replay,
+                                      mark: StageMark.replay,
+                                      primary: true,
+                                      onPressed: _play),
                                 ),
-                            ],
+                                for (final action in widget.endActions)
+                                  KeyedSubtree(
+                                    key: ValueKey(action.id),
+                                    child: dress.endAction(context,
+                                        label: action.label(l10n),
+                                        icon: action.icon,
+                                        mark: action.mark,
+                                        primary: false,
+                                        onPressed: () =>
+                                            action.onPressed(context)),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  // Portrait (an iPad keeps it with multitasking on): the stage is a strip; the
-                  // note below it suggests turning the device (usability review U15).
-                  if (!_finished &&
-                      constraints.maxHeight > constraints.maxWidth &&
-                      constraints.maxHeight - safe.bottom - noteTop >= 64)
-                    Positioned(
-                      left: 16,
-                      right: 16,
-                      top: noteTop,
-                      child: Center(
-                        child: KeyedSubtree(
-                          key: const ValueKey('turnDevice'),
-                          child: dress.frameNote(context,
-                              mark: StageMark.turnDevice,
-                              text: l10n.theaterTurnDevice),
-                        ),
-                      ),
-                    ),
-                  SafeArea(
-                    child: Align(
-                      alignment: Alignment.topLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: AnimatedOpacity(
-                          key: const ValueKey('frameMarks'),
-                          opacity: marks ? 1 : 0,
-                          duration: MediaQuery.disableAnimationsOf(context)
-                              ? Duration.zero
-                              : const Duration(milliseconds: 300),
+                    // Portrait (an iPad keeps it with multitasking on): the stage is a strip; the
+                    // note below it suggests turning the device (usability review U15).
+                    if (!_finished &&
+                        constraints.maxHeight > constraints.maxWidth &&
+                        constraints.maxHeight - safe.bottom - noteTop >= 64)
+                      Positioned(
+                        left: 16,
+                        right: 16,
+                        top: noteTop,
+                        child: Center(
                           child: KeyedSubtree(
-                            key: const ValueKey('close'),
-                            child: dress.frameMark(context,
-                                mark: StageMark.close,
-                                label: l10n.theaterClose,
-                                onPressed: _close),
+                            key: const ValueKey('turnDevice'),
+                            child: dress.frameNote(context,
+                                mark: StageMark.turnDevice,
+                                text: l10n.theaterTurnDevice),
+                          ),
+                        ),
+                      ),
+                    SafeArea(
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: AnimatedOpacity(
+                            key: const ValueKey('frameMarks'),
+                            opacity: marks ? 1 : 0,
+                            duration: fade,
+                            child: KeyedSubtree(
+                              key: const ValueKey('close'),
+                              child: dress.frameMark(context,
+                                  mark: StageMark.close,
+                                  label: l10n.theaterClose,
+                                  onPressed: _close),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
+                    // The pause mark, opposite the close mark (plan player-pause): it holds the
+                    // show and, held, lets it go on; none at the end, where "Play again" is.
+                    if (!_finished)
+                      SafeArea(
+                        child: Align(
+                          alignment: Alignment.topRight,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: AnimatedOpacity(
+                              opacity: marks ? 1 : 0,
+                              duration: fade,
+                              child: KeyedSubtree(
+                                key: const ValueKey('pause'),
+                                child: dress.frameMark(context,
+                                    mark: paused
+                                        ? StageMark.play
+                                        : StageMark.pause,
+                                    label: paused
+                                        ? l10n.theaterGoOn
+                                        : l10n.theaterPause,
+                                    onPressed: _togglePause),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

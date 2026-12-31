@@ -7,9 +7,9 @@ import 'dart:ui' as ui;
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
-import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/star_sky.dart'
     show StarShine, starClearance;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';

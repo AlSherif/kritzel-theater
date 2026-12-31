@@ -7,7 +7,7 @@
 /// components that draw them (the weather atlas, the lit particles, the rainbow `LightBow`, the
 /// thunder's flash) and the stage effects player (`StageEffects`) with the toolkit's custom
 /// particles. It reads the light model, the detail budget and the particles' base from
-/// `effects`; `lighting` and `stage` read it.
+/// `effects`; `scene_look`, `lighting` and `stage` read it.
 ///
 /// The entry the other parts of `theater` use, trimmed to what they import (guard
 /// `test/architecture/theater_entries_test.dart`); `scripts/check_boundaries.py` enforces it.

@@ -509,13 +509,15 @@ Each place lists its screen's lights (`screenLights` of `stage_sets` through `li
 (glows at night); window 2": an optional window of a place glows by itself at dusk and at night, owner, 2026-12-31; any other
 optional light, and a figure's window, says "(optional: glows only with a glow step)"; a word outside the theater's kinds as `otherLight`, numbered as the
 stage numbers it). Drawn sky bodies suggest a time (owner, 2026-12-31: "stars and moon are a hint that the time of
-day is probably night"; `skyTimeHint`, `StoryPlace.skyTime`): a place whose picture shows a moon or stars and no sun
+day is probably night"; `skyTimeHint` in the part `script`, the one rule the theater's automatic shows use too;
+`StoryPlace.skyTime`): a place whose picture shows a moon or stars and no sun
 says night; a sun says day, which a scene has anyway; both, or neither, say nothing. The request tells the writer
 beside such a place's lights (`skyNightNote`, 74 characters, in the stager's request and the playwright's
 commission: "Drawn moon or stars: a night scene, unless the play wants another time."), and the answer's mapping
 (`sceneLookOf`'s `defaultTime`) gives a new scene on that place the night only when its look names no time and no `sunny` weather, or it has
 no look; a time the writer names always holds, a change round never turns an existing scene to night, and the
-playwright's note is decided over a stage set's places together. The place's default before this was the day in every
+playwright's note is decided over a stage set's places together. A story from the family's own lines takes the same
+way (the writer stages it), so its scenes have the hint too. The place's default before this was the day in every
 case. Each figure lists its light and glow words (`FigureFacts.light`,
 `glow`, out of its tag list). The tone's start looks (`ToneLooks` on each tone card, `looks` in the card file: weather,
 time, mood look, variants; `moodLooks` for a mood without a tone; both the part `playwright`'s) go into the wish; for one own place and no prompt
@@ -1458,7 +1460,8 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   (`ScriptLimits.maxCharacters`) including figures the family adds; the roles that don't fit are painted into a
   preview flat image of each screen they stand on (`StageSetCasting.stillOn`). A fixed silent placement is painted
   into its screen's flat image even where the same figure is live elsewhere. Live figures stand at their places
-  (`ShowFigure.moves` false for fixed figures, so they say their line but never exit).
+  (`ShowFigure.moves` false for fixed figures, so they say their line but never exit). A stage set has no time of
+  day: the show plays at the one the drawn sky of its screens and figures suggests (`skyTimeHint`; owner, 2026-12-31).
   `StageTheaterImages` (the theater's `TheaterImages`) looks a `DrawingRef` up in the stage set flat images first,
   then in the preview images, then as a drawing. `playStageSet` (`stage_sets/presentation/stage_set_play.dart`) paints or looks
   up the images (`stageSetShowImages`: stored flats for a saved set, unstored previews for the editor's draft or a

@@ -301,7 +301,7 @@ Rules in `effects/domain/light_sources.dart` and `light_rules.dart`, played by `
 | Capability | What it does | Settings |
 | --- | --- | --- |
 | Default glows | Every light source of a drawing glows by its kind (sun, moon, star, lamp, candle, fire, window, rainbow, magic, other light), the time, the weather and the mood look; `optional` ones only after a glow step | the scene look's `lightsOff`; glow steps |
-| Sky bodies by time | Drawn suns fade at night, moons and stars by day; sunrise and sunset show both | `asDrawn` |
+| Sky bodies by time | Drawn suns fade at night, moons and stars by day; sunrise and sunset show both. A drawn moon or stars without a sun give a scene nobody set a time for the night (a story's new scene, "Try on stage", "Play through") | `asDrawn`; the scene's time |
 | ~~Corner sky~~ | Removed 2026-12-26 (plan lights-quick-wins): the stage adds no sun, moon or stars; only drawn ones show | – |
 | The time's light | A spot on `lightOn` while it is on stage and the key shines, following it: an ellipse 0.2 × 0.34 of the stage height on the figure and the floor, inner 0.55, strength 0.85, the key's colour; no beam, no dot, nothing without `lightOn` (plan light-sources-and-shapes) | `lightOn:<role>` |
 | Practical lights | The picture's own lights as the rig's practicals (plan light-sources-and-shapes, `StageLights._chooseLights`): the steps' pools, the light effects', `lightOn`'s spot and the drawn lights; the six strongest by strength × area light the picture (four at `lean`, three at `minimal`), the rest keep only their halo and are named by the probe (`TheaterProbe.practicals`) | – |

@@ -55,6 +55,12 @@ class _HeldVoice implements VoiceSource {
 
   @override
   Future<void> stop() async => release();
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 const _fox = RoleId('fox');
