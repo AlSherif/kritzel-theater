@@ -2359,6 +2359,15 @@ owner's requirements of the day and the answers to the round's ten questions:
   come off its figure (be taken, dropped, handed over, stuck on another figure), not only move in place. The figure
   parts spike and the M6 parts work plan for both; until then such moments are only spoken.
 
+### The Android emulator tests run only when needed, and every night (owner, 2026-12-31): **DECIDED, built**
+- **Decision (owner, 2026-12-31, verbatim):** "maybe we should run the android emulators a bit more sparingly too,
+  that might help. only when necessary or at night like iOS.", then "yes go ahead with the emulator change".
+- **So:** every pull request still runs `checks` and both Android APK builds; the emulator tests run on a pull request
+  only when it changes native code, shaders, the on-device models, the device tests, CI or the packages, or carries the label
+  `device-tests`; never on a push to `main`; every night with iOS. A session that changes screens or flows runs the
+  affected integration test files on local Android emulators, phone and tablet, and reports them in its pull request
+  (`CLAUDE.md`, "Targets").
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were

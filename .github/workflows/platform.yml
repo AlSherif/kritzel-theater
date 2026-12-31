@@ -11,12 +11,17 @@
 # shard runs on that binary (`flutter drive --use-application-binary`, the file selected by the driver through
 # KRITZEL_TEST_FILE), with a fresh install, its own result and retries as before.
 # The job `platform` (id platform-result) sums them up as the one required check. Which jobs run (job `changes`,
-# owner decisions 2026-12-08 and 2026-12-14, to spare the scarce macOS runners):
+# owner decisions 2026-12-08, 2026-12-14 and 2026-12-31, to spare the scarce macOS runners and the Android emulators):
 # - pull request, docs only: nothing; `platform` still passes;
-# - pull request, code (native changes included), push to main and workflow_dispatch: Android phone + tablet and
-#   the Android APKs, no iOS (owner, 2026-12-14: iOS runs on GitHub only at night; a change that needs an iOS check
-#   runs the integration tests locally on an iPhone and an iPad simulator and reports them in its pull request, see
-#   CLAUDE.md);
+# - pull request, code: the Android APKs; the Android emulator tests (phone + tablet) only when the pull request
+#   changes native code, shaders, the on-device models, the device tests, CI or the packages
+#   (.github/scripts/classify_changes.sh, `device`) or carries the label `device-tests` (adding it starts a run with
+#   them; a run started by any other label cancels nothing and tests nothing); no iOS (owner, 2026-12-14: iOS runs
+#   on GitHub only at night; a change that needs an iOS check runs the integration tests locally on an iPhone and an
+#   iPad simulator and reports them in its pull request, see CLAUDE.md);
+# - push to main: the Android APKs only (they keep main's Gradle and native caches, which pull requests restore,
+#   fresh and catch a broken build at once); the emulator tests run in the nightly run;
+# - workflow_dispatch: the Android APKs and emulator tests, no iOS;
 # - nightly (schedule): everything, iOS included; a failed nightly run opens or updates an issue and can be rerun
 #   with `gh run rerun` (the rerun keeps the schedule event).
 name: Platform
@@ -25,6 +30,9 @@ on:
   push:
     branches: [main]
   pull_request:
+    # The default three plus `labeled`, so adding the label `device-tests` to an open pull request starts the
+    # emulator tests.
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
   schedule:
     - cron: '0 2 * * *' # 03:00 in Berlin (winter time): full matrix on main
@@ -32,9 +40,11 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded PR runs only; every commit on main keeps its full result. A run started by adding a label other
+# than `device-tests` gets a group of its own, so it cancels nothing (e.g. Dependabot's `dependencies` label right
+# after `opened`, or a triage label in the middle of the emulator tests), and it runs nothing (job `changes`).
 concurrency:
-  group: platform-${{ github.ref }}
-  # Cancel superseded PR runs only; every commit on main keeps its full result.
+  group: platform-${{ github.ref }}${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && format('-label-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -42,14 +52,19 @@ env:
   ANDROID_API_LEVEL: 34
 
 jobs:
-  # code=false only for a pull request whose changed files are all docs-only (.github/scripts/classify_changes.sh);
-  # push, nightly and manual runs always test code. iOS runs on the nightly schedule only (see the header).
+  # code=false only for a pull request whose changed files are all docs-only; device=true when the Android emulator
+  # tests are due: a pull request with native, shader, model, device-test, CI or package changes
+  # (.github/scripts/classify_changes.sh) or the label `device-tests`, workflow_dispatch and the nightly run. A push
+  # to main tests code without the emulator tests. iOS runs on the nightly schedule only (see the header).
   changes:
     name: changes
+    # A run started by another label tests nothing: every job is skipped, and `platform` under another name (below).
+    if: github.event.action != 'labeled' || github.event.label.name == 'device-tests'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       code: ${{ steps.classify.outputs.code }}
+      device: ${{ steps.classify.outputs.device }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,14 +74,21 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
+          LABELED: ${{ contains(github.event.pull_request.labels.*.name, 'device-tests') }}
         run: |
           case "$EVENT" in
             pull_request) ;;
-            *) echo 'code=true' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
+            push) printf 'code=true\ndevice=false\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
+            *) printf 'code=true\ndevice=true\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
           esac
+          if [ "$LABELED" = true ]; then
+            echo 'The label device-tests forces the emulator tests.'
+            printf 'code=true\ndevice=true\n' | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if ! files="$(git diff --name-only --no-renames "$BASE...HEAD")"; then
             echo "::warning::could not diff $BASE...HEAD; running the platform tests"
-            echo 'code=true' | tee -a "$GITHUB_OUTPUT"
+            printf 'code=true\ndevice=true\n' | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           printf '%s\n' "$files"
@@ -227,7 +249,8 @@ jobs:
   android-test:
     name: android-test (${{ matrix.device }} ${{ matrix.shard }})
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    # Only when the emulator tests are due (job `changes`, `device`; owner, 2026-12-31).
+    if: needs.changes.outputs.device == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 140
     env:
@@ -656,11 +679,13 @@ jobs:
             echo "Artifact \`kritzel-theater-android-$FLAVOUR-debug\`: unzip, then install \`app-$FLAVOUR-debug.apk\` on a phone (allow unknown sources) or \`adb install app-$FLAVOUR-debug.apk\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The one required check of this workflow (rules in .github/scripts/platform_result.sh).
+  # The one required check of this workflow (rules in .github/scripts/platform_result.sh). In a run started by a label
+  # other than `device-tests` it is skipped under another name: a skipped job counts as passed for a required check,
+  # so under the name `platform` it would hide the result of the run that tested this commit.
   platform-result:
-    name: platform
+    name: ${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && 'platform (not run for this label)' || 'platform' }}
     needs: [changes, ios-test, android-test, ios-build, android-build]
-    if: always()
+    if: always() && (github.event.action != 'labeled' || github.event.label.name == 'device-tests')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -669,6 +694,7 @@ jobs:
         env:
           CHANGES: ${{ needs.changes.result }}
           CODE: ${{ needs.changes.outputs.code }}
+          DEVICE: ${{ needs.changes.outputs.device }}
           EVENT: ${{ github.event_name }}
           IOS_TEST: ${{ needs.ios-test.result }}
           ANDROID_TEST: ${{ needs.android-test.result }}
@@ -676,7 +702,7 @@ jobs:
           ANDROID_BUILD: ${{ needs.android-build.result }}
         run: |
           rc=0
-          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$EVENT" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD")" || rc=$?
+          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$DEVICE" "$EVENT" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD")" || rc=$?
           echo "$line"
           echo "### platform: $line" >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
