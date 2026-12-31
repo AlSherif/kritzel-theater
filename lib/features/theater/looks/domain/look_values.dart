@@ -323,7 +323,6 @@ StyleValues styleValues(LookDefinition? d) {
         reach: _num(g['reach'], 1, 0.05, 3),
         core: _num(g['core'], 0, 0, 1),
         colour: _num(g['colour'], 1, 0, 2),
-        rays: _num(g['rays'], 1, 0, 4),
         twinkle: _num(g['twinkle'], 1, 0, 3),
       ),
       particles: _num(j['particles'], 1, 0, 2),
@@ -576,7 +575,6 @@ SkyBodiesLook skyBodiesOf(List<Map<String, Object?>> layers) {
   return SkyBodiesLook(
     sunScale: _num(j['sunScale'], 1),
     moonScale: _num(j['moonScale'], 1),
-    rays: _num(j['rays'], 12).round(),
     moonFull: _bool(j['moonFull'], false),
     starCount: _num(j['starCount'], 1),
     starSize: _num(j['starSize'], 1),
@@ -584,7 +582,6 @@ SkyBodiesLook skyBodiesOf(List<Map<String, Object?>> layers) {
     glow: _num(j['glow'], 1),
     sunGlow: _num(j['sunGlow'], 1),
     moonGlow: _num(j['moonGlow'], 1),
-    droop: _num(j['droop'], 0),
   ).clamped();
 }
 

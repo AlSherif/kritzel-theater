@@ -1313,20 +1313,186 @@
    "id": "light:star",
    "axis": "effect",
    "labels": {
-    "de": "Sternenlicht",
-    "en": "Starlight"
+    "de": "Sterne",
+    "en": "Stars"
    },
-   "writerHint": "Starlight: cold and faint.",
+   "writerHint": "Stars of light in the night sky: faint, twinkling, starry (a sky full) or shining (bright, they light the scene).",
    "aliases": {
     "en": [
      "starlight",
-     "starshine"
+     "starshine",
+     "stars",
+     "starry sky",
+     "sky full of stars",
+     "twinkling stars",
+     "shining stars",
+     "stars come out",
+     "stars appear"
     ],
     "de": [
      "sternenlicht",
-     "sternenschein"
+     "sternenschein",
+     "sterne",
+     "sternenhimmel",
+     "sternenzelt",
+     "funkelnde sterne",
+     "leuchtende sterne",
+     "die sterne kommen heraus",
+     "sterne gehen auf"
     ]
-   }
+   },
+   "settings": {
+    "stars": {
+     "values": [
+      "few",
+      "some",
+      "many"
+     ],
+     "words": {
+      "few": "few",
+      "many": "many",
+      "lots": "many",
+      "wenig": "few",
+      "wenige": "few",
+      "einige": "some",
+      "viel": "many",
+      "viele": "many"
+     },
+     "hint": "how many: few, some, many (about 12, 30 and 80); without it the strength picks"
+    },
+    "shine": {
+     "values": [
+      "faint",
+      "twinkling",
+      "shining"
+     ],
+     "words": {
+      "dim": "faint",
+      "blass": "faint",
+      "twinkle": "twinkling",
+      "funkelnd": "twinkling",
+      "bright": "shining",
+      "leuchtend": "shining"
+     },
+     "hint": "how they glow: faint (small, still), twinkling, shining (big, bright)"
+    },
+    "starlight": {
+     "values": [
+      "yes",
+      "no"
+     ],
+     "words": {
+      "ja": "yes",
+      "nein": "no",
+      "on": "yes",
+      "off": "no"
+     },
+     "default": "no",
+     "hint": "whether they light the scene: yes (a cold, faint light on the figures) or no"
+    }
+   },
+   "details": {
+    "faint": {
+     "settings": {
+      "shine": "faint"
+     }
+    },
+    "twinkling": {
+     "settings": {
+      "shine": "twinkling"
+     }
+    },
+    "starry": {
+     "settings": {
+      "stars": "many",
+      "shine": "twinkling"
+     }
+    },
+    "shining": {
+     "settings": {
+      "stars": "many",
+      "shine": "shining",
+      "starlight": "yes"
+     }
+    },
+    "blass": {
+     "settings": {
+      "shine": "faint"
+     }
+    },
+    "blasse": {
+     "settings": {
+      "shine": "faint"
+     }
+    },
+    "funkelnd": {
+     "settings": {
+      "shine": "twinkling"
+     }
+    },
+    "funkelnde": {
+     "settings": {
+      "shine": "twinkling"
+     }
+    },
+    "sternenhimmel": {
+     "settings": {
+      "stars": "many",
+      "shine": "twinkling"
+     }
+    },
+    "sternenzelt": {
+     "settings": {
+      "stars": "many",
+      "shine": "twinkling"
+     }
+    },
+    "sternennacht": {
+     "settings": {
+      "stars": "many",
+      "shine": "twinkling"
+     }
+    },
+    "sternenklar": {
+     "settings": {
+      "stars": "many",
+      "shine": "twinkling"
+     }
+    },
+    "leuchtend": {
+     "settings": {
+      "stars": "many",
+      "shine": "shining",
+      "starlight": "yes"
+     }
+    },
+    "leuchtende": {
+     "settings": {
+      "stars": "many",
+      "shine": "shining",
+      "starlight": "yes"
+     }
+    },
+    "strahlend": {
+     "settings": {
+      "stars": "many",
+      "shine": "shining",
+      "starlight": "yes"
+     }
+    },
+    "strahlende": {
+     "settings": {
+      "stars": "many",
+      "shine": "shining",
+      "starlight": "yes"
+     }
+    }
+   },
+   "plays": [
+    {
+     "renderer": "stars"
+    }
+   ]
   },
   {
    "id": "light:magic",

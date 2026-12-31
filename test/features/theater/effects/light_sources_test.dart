@@ -258,6 +258,75 @@ void main() {
       expect(beam.settings.word('beam'), 'visible');
     });
 
+    test(
+        'light:star: its presets are details, its three settings stand alone, '
+        'its words name it in German and English (owner, 2026-12-30)', () {
+      final v = catalog.effects;
+      final star = v.entry(const EffectId('light:star'))!;
+      expect(star.settings.keys, ['stars', 'shine', 'starlight']);
+      expect(star.settings['stars']!.values, ['few', 'some', 'many']);
+      expect(star.settings['shine']!.values, ['faint', 'twinkling', 'shining']);
+      expect(star.settings['starlight']!.values, ['yes', 'no']);
+      expect(star.details.keys,
+          containsAll(['faint', 'twinkling', 'starry', 'shining']));
+      expect(catalog.effectPartsOf(const EffectId('light:star')).single,
+          {'renderer': 'stars'});
+      ({String? stars, String? shine, String? starlight}) read(String text) {
+        final r = resolveEffect(text, v)!;
+        expect(r.entry?.id, const EffectId('light:star'), reason: text);
+        expect(r.unknownTail, isEmpty, reason: text);
+        return (
+          stars: r.settings.word('stars'),
+          shine: r.settings.word('shine'),
+          starlight: r.settings.word('starlight'),
+        );
+      }
+
+      expect(read('light:star:faint'),
+          (stars: null, shine: 'faint', starlight: null));
+      expect(read('light:star:twinkling'),
+          (stars: null, shine: 'twinkling', starlight: null));
+      expect(read('light:star:starry'),
+          (stars: 'many', shine: 'twinkling', starlight: null));
+      expect(read('light:star:shining'),
+          (stars: 'many', shine: 'shining', starlight: 'yes'));
+      expect(read('light:star stars:few shine:shining starlight:yes'),
+          (stars: 'few', shine: 'shining', starlight: 'yes'));
+      expect(read('light:star:starry stars:some'),
+          (stars: 'some', shine: 'twinkling', starlight: null));
+      for (final text in [
+        'starry sky',
+        'Sternenhimmel',
+        'sky full of stars starry'
+      ]) {
+        expect(read(text).stars, 'many', reason: text);
+      }
+      for (final text in ['twinkling stars', 'funkelnde Sterne']) {
+        expect(read(text).shine, 'twinkling', reason: text);
+      }
+      expect(read('leuchtende Sterne'),
+          (stars: 'many', shine: 'shining', starlight: 'yes'));
+      expect(read('viele Sterne').stars, 'many');
+      expect(read('stars'), (stars: null, shine: null, starlight: null));
+      // A text that names the night keeps turning the scene to night (the night brings its
+      // own stars): no alias of the stars holds a time's word.
+      for (final text in ['starry night', 'night stars', 'Sternennacht']) {
+        expect(resolveEffect(text, v)?.entry?.id,
+            isNot(const EffectId('light:star')),
+            reason: text);
+      }
+      expect(resolveEffect('starry night', v)!.entry?.id.id, contains('night'));
+      // The other star words keep their effects.
+      expect(resolveEffect('rising stars', v)!.entry?.id,
+          const EffectId('magic:rising-stars'));
+      // The writer is offered the settings.
+      final menu = describeEffectMenu(catalog.writerEffects);
+      expect(
+          menu,
+          contains('stars few/some/many; shine faint/twinkling/shining; '
+              'starlight yes/no'));
+    });
+
     test('the writer is offered them (plan writer-lights)', () {
       final writer = catalog.writerEffects;
       for (final id in ['light:torch', 'light:cool', 'light:lightning']) {

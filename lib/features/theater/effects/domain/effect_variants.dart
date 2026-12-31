@@ -204,17 +204,16 @@ final class StreamLook {
       );
 }
 
-/// The stars, sun and moon of the sky (the drawn ones' glows): [rays] the sun's ray count (0:
-/// none); [glow] a factor on the bodies' glows; [droop] 0..1 the boring look's sagging rays and
-/// slower twinkle (the "lame scale"). [sunScale], [moonScale] (the bodies' size), [moonFull] (a
-/// full moon), [starCount], [starSize] and [twinkle] (the stars') were the corner sky's: since
-/// plan lights-quick-wins the stage adds no sky bodies, so they are read, kept and unused
-/// (Decision 5) where a drawn body doesn't use them.
+/// The stars, sun and moon of the sky (the drawn ones' glows): [glow] a factor on the bodies'
+/// glows, with [sunGlow] and [moonGlow]; [starSize] scales the night's stars of light.
+/// [sunScale], [moonScale] (the bodies' size), [moonFull] (a full moon), [starCount] and
+/// [twinkle] (the stars') were the corner sky's: since plan lights-quick-wins the stage adds
+/// no sun or moon, so they are read, kept and unused (Decision 5). A sun has no rays (owner,
+/// 2026-12-30): the keys `rays` and `droop` of earlier files are ignored.
 final class SkyBodiesLook {
   const SkyBodiesLook({
     this.sunScale = 1,
     this.moonScale = 1,
-    this.rays = 12,
     this.moonFull = false,
     this.starCount = 1,
     this.starSize = 1,
@@ -222,14 +221,12 @@ final class SkyBodiesLook {
     this.glow = 1,
     this.sunGlow = 1,
     this.moonGlow = 1,
-    this.droop = 0,
   });
 
   static const SkyBodiesLook plain = SkyBodiesLook();
 
   final double sunScale;
   final double moonScale;
-  final int rays;
   final bool moonFull;
   final double starCount;
   final double starSize;
@@ -240,7 +237,6 @@ final class SkyBodiesLook {
   final double glow;
   final double sunGlow;
   final double moonGlow;
-  final double droop;
 
   /// The glow factor of the sun ([sun]) or the moon.
   double glowOf({required bool sun}) => glow * (sun ? sunGlow : moonGlow);
@@ -248,7 +244,6 @@ final class SkyBodiesLook {
   SkyBodiesLook clamped() => SkyBodiesLook(
         sunScale: sunScale.clamp(0.4, 2.5),
         moonScale: moonScale.clamp(0.4, 2.5),
-        rays: rays.clamp(0, 24),
         moonFull: moonFull,
         starCount: starCount.clamp(0.0, 4.0),
         starSize: starSize.clamp(0.4, 2.5),
@@ -256,7 +251,6 @@ final class SkyBodiesLook {
         glow: glow.clamp(0.0, 2.0),
         sunGlow: sunGlow.clamp(0.0, 2.0),
         moonGlow: moonGlow.clamp(0.0, 2.0),
-        droop: droop.clamp(0.0, 1.0),
       );
 }
 

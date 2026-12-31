@@ -329,9 +329,6 @@
           "minimum": 0,
           "maximum": 2
         },
-        "rays": {
-          "$ref": "#/$defs/factor"
-        },
         "twinkle": {
           "type": "number",
           "minimum": 0,
@@ -351,11 +348,6 @@
           "type": "number",
           "minimum": 0.4,
           "maximum": 2.5
-        },
-        "rays": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 24
         },
         "moonFull": {
           "type": "boolean"
@@ -389,9 +381,6 @@
           "type": "number",
           "minimum": 0,
           "maximum": 2
-        },
-        "droop": {
-          "$ref": "#/$defs/share"
         }
       }
     },

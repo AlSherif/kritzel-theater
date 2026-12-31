@@ -77,7 +77,9 @@ export 'domain/light_sources.dart'
         lightStrengthOf,
         lightWordKind,
         rainbowGlow,
+        SkyClaim,
         skyBodyShown,
+        skyClaimOf,
         skyTimeOf,
         stageGlow;
 export 'domain/light_tint.dart'
@@ -99,6 +101,8 @@ export 'domain/stage_detail.dart'
         p90,
         startDetail;
 export 'domain/stage_look.dart' show StageLook;
+export 'domain/star_sky.dart'
+    show StarSky, askedStarSky, defaultStarSky, starClearance, variantStarSky;
 export 'domain/stage_opening.dart' show OpeningRect, restInOpening, wholeStage;
 export 'domain/toolkit.dart'
     show

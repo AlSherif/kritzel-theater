@@ -17,7 +17,10 @@ import '../../lighting/lighting.dart'
         LayerLight,
         LitBackdrop,
         PlateCloud,
-        StageCloud;
+        PlateSkyCover,
+        drawingPixels,
+        StageCloud,
+        skyCoverMargin;
 import '../domain/sprite_turn.dart';
 import '../domain/theater_images.dart';
 import 'placeholder_sprite.dart';
@@ -56,6 +59,7 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
     required Sprite? Function(DrawingRef drawing) drawingSprite,
     List<LayerLight> layers = const [],
     List<StageCloud> clouds = const [],
+    List<SpriteBox> skyBodies = const [],
     SkyKind? Function(FigureRef figure)? figureSky,
     CloudWeather Function() cloudWeather = _still,
     this.picture,
@@ -108,6 +112,43 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
               plates: plates,
               weather: cloudWeather);
           add(drawnClouds!);
+        }
+        // A sun, moon or star painted on the drawing gets a cover of sky for the times that
+        // hide it (owner, 2026-12-31), over the drawing (added after it, at its priority) and
+        // under everything else, the drawn clouds included.
+        if (sprite != null && drawingRect != null) {
+          final pixels = drawingPixels(sprite.image);
+          for (final box in skyBodies) {
+            final wide = SpriteBox(
+              math.max(0, box.left - box.width * skyCoverMargin),
+              math.max(0, box.top - box.height * skyCoverMargin),
+              math.min(1, box.right + box.width * skyCoverMargin),
+              math.min(1, box.bottom + box.height * skyCoverMargin),
+            );
+            final at = narrowed(area, wide);
+            final from = sprite.srcPosition, of = sprite.srcSize;
+            final cover = PlateSkyCover(
+              image: sprite.image,
+              pixels: pixels,
+              source: Rect.fromLTRB(
+                from.x + (at.left - area.left) / area.width * of.x,
+                from.y + (at.top - area.top) / area.height * of.y,
+                from.x + (at.right - area.left) / area.width * of.x,
+                from.y + (at.bottom - area.top) / area.height * of.y,
+              ),
+              atEdge: (
+                left: wide.left <= 0,
+                top: wide.top <= 0,
+                right: wide.right >= 1,
+                bottom: wide.bottom >= 1,
+              ),
+              position: Vector2(at.left, at.top),
+              size: Vector2(at.width, at.height),
+              priority: -1,
+            );
+            skyCovers.add((box: box, cover: cover));
+            add(cover);
+          }
         }
         for (final (index, layer) in layers.indexed) {
           final sprite = figureSprite(layer.figure);
@@ -189,8 +230,15 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
   @override
   final List<({LayerLight light, SpriteComponent item})> lightItems = [];
 
+  @override
+  final List<({SpriteBox box, PlateSkyCover cover})> skyCovers = [];
+
   /// The drawn clouds of this view (plan drawn-clouds); null: none.
   DrawnClouds? drawnClouds;
+
+  @override
+  List<ui.Rect> get cloudBoxes =>
+      [for (final cloud in drawnClouds?.clouds ?? const []) cloud.box];
 
   static CloudWeather _still() => CloudWeather.still;
 

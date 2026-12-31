@@ -420,8 +420,8 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   `MagicGlowLook`; the rainbow's `BowLook` in `light_bow.dart` from plan weather-renderers to review H3, here again since) and `toolkit.dart` (`ColourWashSpec`, `ParticleSpec` with their ranges); in `effects/presentation/`
   `ColourWash`, `MagicGlow` and (in `weather/presentation/` since review H3) `variant_recipes.dart` (the toolkit's particles as `PaperParticles` recipes, a
   figure or a backdrop box as sprite; its spark, flake and drop as light, `customLitParticles`), and variant
-  parameters on `StageGrade` (the shader's new uniforms), `ThunderFlash` (bolt shapes), `LightBow` and `LightGlow`
-  (ray count and droop). The developer player's looks lab (`tool/story_player/looks_lab.dart`) reads the shipped
+  parameters on `StageGrade` (the shader's new uniforms), `ThunderFlash` (bolt shapes) and `LightBow` (a sun's ray
+  count and droop went with its rays, 2026-12-30: `rays` and `droop` in a definition are ignored). The developer player's looks lab (`tool/story_player/looks_lab.dart`) reads the shipped
   definitions (`assets/theater/looks/`) through the part `looks`.
 
 ## Looks
@@ -549,18 +549,60 @@ The drawn lights and the lighting steps of format v5 (plan
   in the drawing's rectangle (`lightItems`); they pan and travel with their view, inside the grade.
 - **Glows by default** (always; with the empty catalog's fallbacks until `useLooks`): every light source glows by its kind, the time, the
   weather and the mood look (`stageGlow`: the lighting spike's `glowFor` scaled by the look's `GlowScale`, the time's
-  factor and the weather; a sun with its variant's rays and droop and the weather's `sunGlow`, so no sun glows
+  factor and the weather; a sun with its variant's glow and the weather's `sunGlow` (its glow alone: the stage draws no rays since the owner's decision of 2026-12-30), so no sun glows
   through snow and storm, looks spike K15): a box glow for a plate light, a mask glow (the cut-out's silhouette,
   mirrored with the figure) for a layer or a canvas item; `rainbow` glows along its bands, `magic` (and the colour
   hint `changing`) as a `MagicGlow` cycling its colours; an `optional` light glows only after a glow step;
   `lightSources: off` silences every default glow. A cast figure with a light word glows behind its art in its turn
   layer (`FigureLightGlow`, the `behind` layer of the figure's `SpriteLight`, under the speaker's glow and the mouth layer).
-- **Sky bodies by time** (`skyBodies: auto`): layers, canvas items and cast figures of kind `sun` fade out at night and
-  a moonlit night, `moon` and `star` by day (1.2 s, at once under reduced motion); sunrise and sunset show both;
-  `asDrawn` keeps all. A sky body painted into a whole drawing stays as scanned and only its glow follows the rule.
-- **No added sky** (plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md), 2026-12-26). The stage adds no
-  sun, moon or stars of its own (the corner sky went): only drawn ones show, hide and glow by the time. A `corner`
-  entry in a time's definition is accepted and unused (ADR-0026).
+- **Sky bodies by time** (`skyBodies: auto`; owner, 2026-12-31: "If we have figures recognized as stars in the sky,
+  moon and sun, then by default they should be hidden if the time of day changes to one where they are notmally not
+  visible."; before that: "the sun should not be visible at night even a drawn one"). One rule, `skyBodyShown`
+  (`effects/domain/light_sources.dart`), for every drawn sun, moon and star: a plate light, a layer, a canvas item
+  or a cast figure with that light word.
+  - **Which time shows what.** A sun shows while the time's sun is up (`TimeLook.sunUp`): `day`, `dawn`, `sunrise`,
+    `morning`, `noon`, `afternoon`, `goldenHour`, `sunset`. A moon and stars show except in full day
+    (`TimeLook.fullDay`): `dawn`, `sunrise`, `goldenHour`, `sunset`, `blueHour`, `dusk`, `night`, `moonlitNight`. So
+    at dawn, sunrise, golden hour and sunset both show (a moon is seen in a low sun's sky), in the blue hour and at
+    dusk the sun is gone, and a room without a sky (`darkRoom`, `pitchBlack`) shows none. A test pins the two lists
+    to the shipped times.
+  - **How it hides.** A layer, a canvas item and a cast figure fade by their opacity (1.2 s, at once under reduced
+    motion). One painted on the plate hides under a cover of sky: `PlateSkyCover`
+    (`lighting/presentation/plate_sky_cover.dart`), mounted by the backdrop view over its drawing and under
+    everything else (the drawn clouds too), inside the grade, at the light's box widened by `skyCoverMargin`
+    (the soft edge lies in the widening; at the drawing's edge the cover ends hard). A view reads its drawing's
+    pixels once for all its covers (`drawingPixels`), and a cover stands as the time has it the moment its picture
+    is there, without a fade at a scene's start. Its picture is `skyPatch`
+    (`lighting/domain/sky_patch.dart`): the drawing's colours from a ring around the box, continued across it; a
+    ring step far from the ring's median colour (a ray, a neighbouring drawing) takes the median. The lights set the
+    cover's `hidden` as they set a layer's opacity, so it fades the same way, and the body's glow goes with it. The
+    port `LitBackdrop.skyCovers` hands the covers to the lights. The plate itself is not painted again (ADR-0015's
+    paint-out needs the cut-out's mask and makes a new stored plate; the cover needs only the light's box, works for
+    a whole drawing too and changes nothing stored). The trade-off: what crosses the box is covered with it (in the
+    boats sample the upper part of a wind swirl beside the sun; a cloud in front of a sun would be), and strokes
+    that reach far past the box stay. The cover is a fallback: the owner's goal (2026-12-31: "Our goal is to have
+    everything as cutouts so that the problem never arrives. A sun should be recognized as scenery.") is that the
+    scan cuts sky bodies and other scenery out as scenery, played as layers, so only pictures without such cut-outs
+    need a cover (`TASKS.md`, "Sky bodies and scenery are cut out as scenery, so nothing has to be covered"). A box with no room around it gets no cover and
+    stays as drawn.
+  - **`asDrawn` keeps all,** under any time and any added light.
+  - **Sunshine and night exclude each other** (owner, 2026-12-31: "if we add sunshine to a scene we should hide moon
+    and stars and vice versa"). While a light effect of the sun lasts (`light:sun` and its details, or a light whose
+    source is a drawn sun) the drawn sun shows, at night too, with the glow of its day, and the drawn moon and stars,
+    the stars a step added and the night's own hide. While one of the moon lasts (`light:moon` and its details, or a
+    light on a drawn moon or star) the drawn moon and stars show, by day too, and the drawn sun hides. `light:star`
+    and its details do the same, but only while the time shows stars: by day the effect shows none, so it takes no
+    sun away (at sunset it does). The rule is `skyBodyShown`'s `claim` (`skyClaimOf`, `StageLights.claimSky`); the
+    claim made last counts, and it ends with its effect and with the scene. Everything fades as with the time. A
+    room without a sky shows none whatever is added. A change of time (a `LookStep`'s time, a `time:` state or a
+    transition such as `transition:day-to-night`; "daylight" is the time `day`) claims nothing: the new time hides
+    what it does not show, by the lists above. Every other light (lamp, candle, fire, window, torch, cool, magic,
+    lightning, the plain `light`) claims nothing.
+- **No added sky, except small stars of light** (plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md),
+  2026-12-26; amended by the owner 2026-12-30). The stage adds no sun, moon or clouds of its own (the corner sky
+  went): only drawn ones show, hide and glow by the time. A night whose picture shows no drawn stars gets a few faint
+  stars of light ("The night's stars", below). A `corner` entry in a time's definition is accepted and unused
+  (ADR-0026).
 - **The time's light.** No beam: while the scene's `lightOn` role is on stage and the rig's key shines, the grade
   draws a spot on it (plan [light-sources-and-shapes](../plans/m5-lights-stage-4-light-sources-and-shapes.md): an
   ellipse 0.2 × 0.34 of the stage height on the figure and the floor, inner 0.55, strength 0.85, the key's colour;
@@ -586,7 +628,8 @@ The drawn lights and the lighting steps of format v5 (plan
   `DirectedLight` drawn only with `beam: visible`), `patch` a window's light on the floor beside its source, `side`
   replaces the key while it lasts (`StageGrade.keyEffect`, its arc from `from`); `light:sun` and `light:moon` are the
   key itself (no body, rays or second glow); `light:lightning` flashes the ambient twice (`StageGrade.flash`);
-  `light:star` asks for stars. A practical casts shadows over twice its radius; a
+  `light:star` plays the renderer `stars` under its own key (the night's stars, below; it no longer replaces the one
+  light effect). A practical casts shadows over twice its radius; a
   `glow`'s halo follows its source. A lightning light flashes by its strength, within the audience's `maxFlash`. A
   step's pool lights as strongly as the stage is dark, so by day it takes no practical's place.
 - **The key from a drawn sun or moon.** The larger drawn sun (by day) or moon (at night), a plate area, a layer, a
@@ -594,9 +637,42 @@ The drawn lights and the lighting steps of format v5 (plan
   of time's way (`SceneLookLayer.journeying`) the key follows the time and a sun or moon layer travels along the arc
   (`placeOfArc`), standing at its drawn place again at the next scene; one painted on the plate only dims. A drawn
   rainbow lights only itself and reports itself (`StageLights.drawnRainbow`).
-- **Asked-for stars.** None by default; a `light:star` effect or a scene's `stars` variant adds 12, 24 or 48 point
-  lights (`StarLights`, `effects/presentation/star_lights.dart`) in the picture's top 40 % outside the figures,
-  breathing (also with reduced motion and at `minimal`), dimmed by the weather's star factor, above the grade.
+- **The night's stars** (owner, 2026-12-30: "The small light glwoing stars may be added though if no stars exist.";
+  no plan). Points of light, rendered, no paper sprites: `StarSky` (`effects/domain/star_sky.dart`: how many, the
+  glow `StarShine`, whether they light the scene, a brightness level, a colour) drawn by `StarLights`
+  (`effects/presentation/star_lights.dart`: a seeded scatter in the picture's upper three tenths, 0.35 for a sky full
+  of stars, since the stage knows no sky area of a picture; one `drawRawAtlas` call from a sprite painted once; above
+  the grade like the glows). `StageLights` decides each frame which sky stands (`_wantedStars`):
+  - **By itself** (`defaultStarSky`): when the time has a dark sky (`darkSky`: a night, or blue hour and dusk, whose
+    sun is down; never the neutral time or a dark room) and the picture shows no drawn stars
+    (`StageLights.drawnStars`: a plate light, layer or canvas item of the view or a cast figure on stage of kind
+    `star`, an `optional` one too), about 12 faint stars that give no light. The weather's star factor
+    (`AirLook.stars`) scales their number (a clear night 19, clouds 4, rain and storm none), the time's `stars` value
+    their brightness (dusk 0.8). None in a room, with `lightSources: off` or `skyBodies: asDrawn`.
+  - **Asked for** (`askedStarSky`; a `light:star` step or a scene's `stars` variant; the step asked last wins over the variant, being the later, named wish): three
+    settings, each by itself: `stars` few, some, many (12, 30, 80; without it the step's strength picks: under 0.45
+    few, from 0.8 many), `shine` faint, twinkling, shining, and `starlight` yes or no (a cold, faint lift of the
+    ambient through `StageLights.starlight`, which `LightingSteps` multiplies into the grade's lifts, at most 0.3).
+    The presets are the definition's details: `faint`, `twinkling`, `starry` (many, twinkling) and `shining` (many,
+    shining, starlight yes), with German words beside them; a number named beside a preset holds ("a few shining
+    stars"). No alias of the stars holds a time's word: "starry night" turns the scene to night, which brings its own stars. A tint word or the step's colour colours them. They
+    play beside drawn stars and with the light sources off, at night only (`skyBodyShown`), dimmed by the weather's
+    and the time's star factors.
+  - **Where they stand.** `starRegion(sky)` (`star_sky.dart`) is the one place that says where in the picture
+    stars may stand: today the upper part over the whole width (`StarSky.skyShare`), later a picture's own sky zone
+    (its `zone` parameter; scans find none yet). Inside it both kinds keep clear of what is drawn in the sky
+    (owner, 2026-12-30): the view's drawn lights (a sun, a moon, drawn stars, a lamp, a rainbow; on the plate, as a
+    layer or a canvas item; not one the time or an added light hides, such as a sun at night, whose sky is free for
+    stars, nor scenery only a glow step lights) and its drawn clouds (the port `LitBackdrop.cloudBoxes`), each box with a margin
+    (`starClearance`: 15 % of its longer side, 24 to 64 stage units). A star that finds no free place in 24 tries
+    is left out: fewer stars, never one on a drawing. Each star draws its places from its own seed, so another
+    view's picture, or a sky body the time shows or hides, moves only the stars that have to move (placed once the
+    view stands on the stage); what moves afterwards (a drifting cloud, a sun on its way in a change of time, which
+    counts at its drawn place) hides the stars it passes. Plain scenery painted on the plate (a tower, hills) is not known to the stage
+    and waits for the sky zone.
+  - They stand behind the figures (a star inside a figure's box is not drawn) and off a canvas picture's items; one
+    sky fades out while the next fades in (1.5 s, its starlight with it; a cut takes the old sky along at once), and none of the night's own while the view is detached (a travel's strip). Reduced motion: no twinkle, no fade. The detail level (ADR-0037)
+    scales their number by its particle factor (1, 0.6, 0.35) and drops the halos at `minimal`.
 - **Rooms.** `TheaterImages.setting(drawing)` (`lighting`'s port `StageSettingReader`; `StageLighting` reads it before the show and decides the room in `begin`) gives a drawing's setting words (`StageTheaterImages`: a whole drawing's own
   description's setting, or none; a stage set's flat image or preview the setting the caller passes: the story's one
   stage set's, the played stage set's); a scene whose

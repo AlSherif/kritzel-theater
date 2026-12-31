@@ -150,7 +150,8 @@ RequestSections _sections(
       }}.');
       if (place.lights.isNotEmpty) {
         out.writeln('  Its lights (name one as "kind" or "kind N", N counting '
-            'that kind from 1): ${describeLights(place.lights)}.');
+            'that kind from 1): ${describeLights(place.lights)}.'
+            '${place.skyTime == null ? '' : ' $skyNightNote'}');
       }
       final live = [
         for (final p in place.screen.figures)
@@ -376,6 +377,12 @@ List<BackgroundFigure> figuresTakenFromBackground(
   }
   return taken;
 }
+
+/// What the writer reads beside a place whose picture shows a moon or stars and no sun
+/// ([skyTimeHint]; owner, 2026-12-31): a hint, never a rule.
+const skyNightNote =
+    'Drawn moon or stars: a night scene, unless the play wants '
+    'another time.';
 
 /// A place's [lights] as text: `lamp; window 1 (optional); window 2`, a kind numbered only when
 /// it is there more than once.

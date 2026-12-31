@@ -939,6 +939,7 @@ class TheaterGame extends FlameGame with StageClock implements StagePort {
         drawingSprite: (drawing) => _drawings.sprite(drawingImage(drawing)),
         layers: _lighting.layerLights(backdrop),
         clouds: _lighting.cloudsOf(backdrop),
+        skyBodies: _lighting.plateSkyBodies(backdrop),
         // A cloud that gives light stays where it is drawn, with its glow (plan drawn-clouds).
         figureSky: (figure) =>
             _lighting.figureLight(figure) == null ? _skies[figure] : null,
