@@ -371,6 +371,17 @@ format change, no new dependency, no AI spend. VCS writes as the batch pipeline 
 - Intent (remote writes): push `feat/design-settings-theater` (with the coordinator's notes commit of plan 12 under
   it), let `goldens.yml` write the new goldens on the pull request, look at them and commit them, then open the pull
   request. No merge by this session.
+- 2026-12-31, delivered: `origin/main` merged twice more (`9544f6d3`: the lighting review and two Dependabot bumps;
+  `ad05c243`: PR #309, the weather detail's strength), `docs/log.md` both sides kept; analyze clean, boundaries 0
+  violations (`PAST MARK` theater/stage now 9,169 with main's fix), full `flutter test` 6,513 passed, 304 skipped
+  (before the second merge), then architecture, app, core, json_schema and theater stage, lighting and weather
+  tests green. Branch pushed. `goldens.yml` run 52997174686 failed only on reading back the parent gate's goldens:
+  the gate asked a random question, so the text differed between writing and reading; the golden test now opens the
+  dialog as `confirmByParent` does with a seeded question (`test(themes)`); run 52999414708 green, its 27 new look
+  goldens committed (the two one-tap player goldens changed at the pixel level only, look the same; the stage goldens
+  unchanged). PR #311 https://github.com/AlSherif/kritzel-theater/pull/311 opened at `3f95992e`, head now
+  `349da6a4` (after the second merge); CI 53001967555, Platform 53001967589, Goldens 53001967541. Not merged by this
+  session. My AVDs `plan13_phone` and `plan13_tablet` deleted.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

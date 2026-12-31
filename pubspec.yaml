@@ -48,7 +48,7 @@ dev_dependencies:
     sdk: flutter
   json_schema: ^5.2.3
   marionette_flutter: ^1.1.0
-  marionette_material: ^1.0.0
+  marionette_material: ^1.1.0
   vm_service: ^15.4.0
 
 flutter:

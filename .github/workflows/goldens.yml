@@ -40,7 +40,7 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      # The same native build cache as ci.yml's `checks` (only restored here, never saved).
+      # The same native build cache as ci.yml's `unit-tests` (only restored here, never saved).
       - name: Restore the native build cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
