@@ -538,7 +538,9 @@ class LitPaper extends PositionComponent implements LitField {
       final age = _age[i];
       var alpha = math.min(1.0, age / (recipe.burst ? 0.12 : _fade));
       if (!reduceMotion) {
-        alpha *= ((_life[i] - age) / (_life[i] * 0.3)).clamp(0.0, 1.0);
+        // A burst thins out; a stream's piece stays opaque paper to its last moment.
+        final out = recipe.burst ? _life[i] * 0.3 : _fade;
+        alpha *= ((_life[i] - age) / out).clamp(0.0, 1.0);
       }
       if (_stopping) alpha *= (1 - _stopClock / _fade).clamp(0.0, 1.0);
       var x = _x[i];

@@ -46,6 +46,11 @@ class Trail extends PositionComponent implements LitField {
   ui.Offset? _foot;
   ui.Offset _speed = ui.Offset.zero;
   double _missing = 0;
+
+  /// The light's strength and place: eased, so it neither snaps on and off with a step nor jumps
+  /// across the figure as it turns.
+  double _light = 0;
+  ui.Offset? _lightAt;
   bool _stopping = false, _gone = false;
 
   @override
@@ -57,13 +62,12 @@ class Trail extends PositionComponent implements LitField {
   /// Whether the figure moves now (so the trail emits).
   bool get moving => _speed.distance >= slowest;
 
-  /// Where it is left now and how strongly (a trail of fire lights the stage there); null while
-  /// the figure stands.
+  /// Where it is left now and how strongly (a trail of fire lights the stage there); null once
+  /// the figure has stood for a moment.
   FireGlow? get glow {
-    final at = _last;
-    if (at == null || !moving || _stopping) return null;
-    final from = _behind(at);
-    return (x: from.dx, y: from.dy, radius: at.height * 0.8, strength: 1);
+    final box = _last, at = _lightAt;
+    if (box == null || at == null || _light <= 0 || _stopping) return null;
+    return (x: at.dx, y: at.dy, radius: box.height * 1.5, strength: _light);
   }
 
   @override
@@ -130,6 +134,7 @@ class Trail extends PositionComponent implements LitField {
     if (now == null) {
       _missing += dt;
       _speed = ui.Offset.zero;
+      _easeLight(dt);
       if (_missing >= _away && !_gone) {
         _gone = true;
         final gone = onGone;
@@ -144,7 +149,19 @@ class Trail extends PositionComponent implements LitField {
     _foot = now.foot;
     if (before == null || dt <= 0) return;
     final step = (now.foot - before) / dt;
-    _speed =
-        step.distance > fastest ? ui.Offset.zero : _speed * 0.5 + step * 0.5;
+    final jumped = step.distance > fastest;
+    _speed = jumped ? ui.Offset.zero : _speed * 0.5 + step * 0.5;
+    if (jumped) _light = 0;
+    _easeLight(dt);
+  }
+
+  void _easeLight(double dt) {
+    _light = (_light + (moving ? dt : -dt) / 0.3).clamp(0.0, 1.0);
+    final at = _last;
+    if (at == null || !moving) return;
+    final to = _behind(at), from = _lightAt;
+    _lightAt = from == null || _light <= dt / 0.3
+        ? to
+        : from + (to - from) * (1 - math.exp(-dt * 9));
   }
 }

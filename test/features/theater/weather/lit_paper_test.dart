@@ -145,6 +145,25 @@ void main() {
     expect(budget.used, 0);
   });
 
+  testWithFlameGame('a stream\'s piece stays opaque to its last moment',
+      (game) async {
+    // One still piece of four seconds: it is see-through only while it comes and goes.
+    final p = field(
+        const PaperRecipe(
+            pieces: [PaperPiece.leaf], count: 1, life: (4, 4), size: (40, 40)),
+        detail: DetailBudget.of(StageDetail.lean));
+    await game.ensureAdd(p);
+    var pale = 0, frames = 0;
+    for (var i = 0; i < 480; i++) {
+      p.update(1 / 60);
+      if (p.debugDrawn == 0) continue;
+      frames++;
+      if ((p.debugColours.first >> 24) & 0xFF < 250) pale++;
+    }
+    expect(frames, greaterThan(300));
+    expect(pale / frames, lessThan(0.2));
+  });
+
   testWithFlameGame('glints play at full only, the night glow not at minimal',
       (game) async {
     Future<Set<(double, double)>> cells(

@@ -219,6 +219,47 @@ void main() {
       }
     });
 
+    testWithFlameGame(
+        'its light fades in and out and glides when the figure turns round',
+        (game) async {
+      final effects = StageEffects();
+      var x = 300.0;
+      final trail = Trail(effects,
+          material: EffectMaterial.fire,
+          figure: () => (
+                box: ui.Rect.fromLTWH(x - 100, 400, 200, 300),
+                foot: ui.Offset(x, 700)
+              ));
+      await game.ensureAdd(trail);
+      var strength = 0.0;
+      double? at;
+      void run(int frames, double step) {
+        for (var i = 0; i < frames; i++) {
+          x += step;
+          game.update(1 / 60);
+          final glow = trail.glow;
+          final now = glow?.strength ?? 0;
+          expect((now - strength).abs(), lessThan(0.1), reason: 'no snap');
+          strength = now;
+          if (glow != null && at != null) {
+            expect((glow.x - at!).abs(), lessThan(40), reason: 'no jump');
+          }
+          at = glow?.x;
+        }
+      }
+
+      run(60, 6);
+      expect(strength, 1);
+      expect(trail.glow!.x, lessThan(x));
+      run(60, -6);
+      expect(trail.glow!.x, greaterThan(x), reason: 'behind it again');
+      run(60, 0);
+      expect(trail.glow, isNull);
+      trail.removeFromParent();
+      await game.ready();
+      effects.dispose();
+    });
+
     testWithFlameGame('ends by itself once the role has left', (game) async {
       final effects = StageEffects();
       var x = 300.0, away = false, gone = 0;
