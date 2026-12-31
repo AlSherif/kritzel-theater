@@ -404,14 +404,20 @@ String describeLights(List<LightTags> lights) {
 }
 
 /// [light] as text: its kind as a lighting step names it ([name] when given), whether it is
-/// optional and its colour words (every glow word but `optional`).
+/// optional and its colour words (every glow word but `optional`). An optional window glows
+/// by itself when the sky is dark (owner, 2026-12-31), so its note says that.
 String _lightText(LightTags light, {String? name}) {
   final colour = [
     for (final g in light.glow)
       if (g != LightTags.optionalWord) g
   ];
+  final optional = !light.optional
+      ? ''
+      : lightKindWord(light.kind) == 'window'
+          ? ' (glows in the dark)'
+          : ' (optional: glows only with a glow step)';
   return '${name ?? lightKindWord(light.kind)}'
-      '${light.optional ? ' (optional: glows only with a glow step)' : ''}'
+      '$optional'
       '${colour.isEmpty ? '' : ' (${colour.join(', ')})'}';
 }
 

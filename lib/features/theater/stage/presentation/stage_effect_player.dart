@@ -442,6 +442,7 @@ final class StageEffectPlayer {
   /// the moon or the stars lasts the sun does ([skyClaimOf]).
   void Function() _light(
       EffectPart part, EffectPlan plan, StageEffectStep step) {
+    if (_windowLight(part, plan, step) case final stop?) return stop;
     final stop = _lightOf(part, plan, step);
     final source = step.source;
     final claim = skyClaimOf(
@@ -452,6 +453,91 @@ final class StageEffectPlayer {
     return () {
       stop();
       lighting.lights.endSkyClaim(key);
+    };
+  }
+
+  /// The most shafts of light a `light:window` draws (from the biggest windows).
+  static const int maxWindowShafts = 2;
+
+  /// A `light:window` on the scene's drawn windows (owner, 2026-12-31): they give light as the
+  /// step asks, at any time of day: by its strength faint (under 0.35), mild or bright (from
+  /// 0.8), in its tint (else warm from a house, the daylight or the moon's in a room), and with
+  /// `beam: visible` a shaft of light from each of the biggest [maxWindowShafts] windows down
+  /// to the floor beside it (onto the step's target, when it has one). The details `sunbeam`
+  /// (golden) and `moonbeam` (silver) are presets of these; `faint` and `bright` are the
+  /// writer's strength words. Null (the light plays as any
+  /// other, [_lightOf]) for a light with a shape, on a role, a point or another source, and in
+  /// a picture without drawn windows.
+  void Function()? _windowLight(
+      EffectPart part, EffectPlan plan, StageEffectStep step) {
+    if (!plan.id.startsWith(const EffectId('light:window'))) return null;
+    final settings = plan.settings;
+    if (settings.word('shape') != null) return null;
+    final source = step.source;
+    final lights = lighting.lights;
+    final onWindows = switch (source) {
+      null => _pointArea(step) == null,
+      AmbientSource() => true,
+      LightSourceTarget(:final kind) => kind.id == 'window',
+      _ => false,
+    };
+    if (!onWindows || lights.windowBoxes.isEmpty) return null;
+    final key = part.key;
+    final steps = lighting.steps;
+    final tinted = settings.word('tint') != null ||
+        settings.number('kelvin') != null ||
+        step.colour != null;
+    final look = catalog.lightSource('window');
+    final colour = tinted
+        ? _lightColourOf(
+            plan, step, source ?? const AmbientSource(LookId('scene')), look)
+        : null;
+    final shaft = settings.word('beam') == 'visible';
+    lights.askWindows(
+        key,
+        askedWindowLight(
+            strength: part.strength, shaft: shaft, colour: colour));
+    final beams = <String>[];
+    if (shaft) {
+      const w = StageGeometry.width, h = StageGeometry.height;
+      final named =
+          source is LightSourceTarget ? lights.boundsOf(source) : null;
+      final boxes = named != null
+          ? [named]
+          : lights.windowBoxes.take(maxWindowShafts).toList();
+      final aimed =
+          step.target == null ? null : onStage()[step.target!]?.stageBounds;
+      final hard = settings.word('edge') == 'hard';
+      for (final (i, box) in boxes.indexed) {
+        // It falls into the stage: away from the nearer side, down to the floor.
+        final side = box.center.dx < w / 2 ? 1.0 : -1.0;
+        final floor = ui.Rect.fromCenter(
+            center: ui.Offset(
+                (box.center.dx + side * h * 0.1).clamp(0.0, w), h * 0.82),
+            width: math.max(box.width * 1.6, h * 0.22),
+            height: h * 0.2);
+        final beamKey = '$key#shaft$i';
+        beams.add(beamKey);
+        steps.effectBeam(
+            beamKey,
+            DirectedLight(
+              origin: box.center,
+              target: aimed ?? floor,
+              colour: colour ?? lights.windowShaftColour,
+              spreadDeg: 18,
+              strength: _lightStrength(part.strength),
+              reduceMotion: effects.reduceMotion,
+              hardEdge: hard,
+              seed: i,
+              priority: -1,
+            ));
+      }
+    }
+    return () {
+      lights.endWindows(key);
+      for (final k in beams) {
+        steps.endEffectWash(k);
+      }
     };
   }
 

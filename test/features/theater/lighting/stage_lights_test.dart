@@ -201,12 +201,26 @@ void main() {
       expect(source(game, 'moon').shown, 1);
     });
 
-    test('a lamp glows at night; an optional window only after a glow step',
-        () async {
-      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+    test(
+        'a lamp and a window glow at night, a window the scan marked optional '
+        'too; a glow step lights it by day', () async {
+      final scenes = [
+        lightScene('night', SceneLook(time: LookIds.night)),
+        lightScene('noon', SceneLook(time: const LookId('noon'))),
+      ];
       final game = await stage(scenes);
       await play(game, 0, scenes[0]);
       expect(source(game, 'lamp').glows, isTrue);
+      expect(source(game, 'window').glows, isTrue);
+      // A lit window keeps a pool of light in the night grade.
+      expect(game.grade.pools, isNotEmpty);
+      // A step switches it off.
+      await game.effect(GlowStep(const LightSourceTarget(LookId('window')),
+          strength: LookStrength.off));
+      game.update(0.1);
+      expect(source(game, 'window').glows, isFalse);
+
+      await play(game, 1, scenes[1]);
       expect(source(game, 'window').glows, isFalse);
       await game.effect(GlowStep(const LightSourceTarget(LookId('window'))));
       game.update(0.1);
@@ -214,8 +228,6 @@ void main() {
       await game.effect(const LightingEnd(kind: LightingKind.glow));
       game.update(0.1);
       expect(source(game, 'window').glows, isFalse);
-      // A lit window keeps a pool of light in the night grade.
-      expect(game.grade.pools, isNotEmpty);
     });
 
     test(
@@ -1494,6 +1506,180 @@ void main() {
       for (final f in game.figures.values) {
         expect(f.light.contourGlow, isNull);
       }
+    });
+  });
+
+  group('drawn windows give light by the time of day (owner, 2026-12-31)', () {
+    // Two windows the scan marked as ones that needn't glow, a big and a small one, and a lamp.
+    final house = <StageLightSource>[
+      PlateLight(const SpriteBox(0.1, 0.3, 0.3, 0.6),
+          LightWords('window', glow: const ['optional', 'warm'])),
+      PlateLight(const SpriteBox(0.7, 0.4, 0.78, 0.5),
+          LightWords('window', glow: const ['optional'])),
+      PlateLight(const SpriteBox(0.5, 0.5, 0.55, 0.6), LightWords('lamp')),
+    ];
+    const kitchen = ['A cosy kitchen'];
+    Scene at(String time, {LightSources lights = LightSources.auto}) =>
+        lightScene(time, SceneLook(time: LookId(time), lightSources: lights));
+    List<String> windowLights(TheaterGame game) =>
+        [...game.lights.litNames.where((n) => n.startsWith('window#'))];
+    int shafts(TheaterGame game) => game
+        .descendants()
+        .whereType<DirectedLight>()
+        .where((l) => !l.stopping)
+        .length;
+
+    test(
+        'a house: its windows glow and light what is around them at dusk, in '
+        'the blue hour and at night, not by day', () async {
+      final scenes = [
+        at('noon'),
+        at('goldenHour'),
+        at('blueHour'),
+        at('dusk'),
+        at('night'),
+        at('moonlitNight'),
+      ];
+      final game = await stage(scenes, sources: house);
+      for (final (i, scene) in scenes.indexed) {
+        await play(game, i, scene);
+        final dark = i >= 2;
+        expect(source(game, 'window').glows, dark, reason: scene.id);
+        expect(source(game, 'window', 1).glows, dark, reason: scene.id);
+        expect(windowLights(game), dark ? hasLength(2) : isEmpty,
+            reason: scene.id);
+      }
+    });
+
+    test('lightSources: off keeps them dark', () async {
+      final scenes = [at('night', lights: LightSources.off)];
+      final game = await stage(scenes, sources: house);
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'window').glows, isFalse);
+      expect(windowLights(game), isEmpty);
+    });
+
+    test(
+        'a room: daylight through the window by day, a glow from outside at '
+        'night, the moon\'s patch under a moon', () async {
+      final scenes = [at('noon'), at('night'), at('moonlitNight')];
+      final game = await stage(scenes, sources: house, setting: kitchen);
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'window').glows, isFalse);
+      expect(windowLights(game), hasLength(2));
+
+      await play(game, 1, scenes[1]);
+      expect(source(game, 'window').glows, isTrue);
+      expect(windowLights(game), isEmpty);
+
+      await play(game, 2, scenes[2]);
+      expect(source(game, 'window').glows, isTrue);
+      expect(windowLights(game), hasLength(2));
+    });
+
+    test('at most three windows give light around themselves', () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: [
+        for (var i = 0; i < 6; i++)
+          PlateLight(SpriteBox(0.1 + i * 0.12, 0.4, 0.18 + i * 0.12, 0.5),
+              LightWords('window')),
+      ]);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.sources.where((s) => s.glows), hasLength(6));
+      expect(windowLights(game), hasLength(StageLights.maxWindowLights));
+    });
+
+    test(
+        'light:window lights them by day, in a room with a patch, and ends; '
+        'bright shines stronger', () async {
+      final scenes = [at('noon'), at('night')];
+      final game = await stage(scenes, sources: house);
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'window').glows, isFalse);
+      game
+          .effect(StageEffectStep(const EffectId('light:window'),
+              duration: const Duration(seconds: 3)))
+          .ignore();
+      await advance(game, const Duration(milliseconds: 500));
+      expect(source(game, 'window').glows, isTrue);
+      expect(source(game, 'window', 1).glows, isTrue);
+      expect(shafts(game), 0);
+      await advance(game, const Duration(seconds: 4));
+      expect(source(game, 'window').glows, isFalse);
+
+      // In a room at night: a patch on the floor though the night has no key.
+      final room = await stage(scenes, sources: house, setting: kitchen);
+      await play(room, 1, scenes[1]);
+      expect(windowLights(room), isEmpty);
+      room
+          .effect(StageEffectStep(const EffectId('light:window:bright')))
+          .ignore();
+      await advance(room, const Duration(milliseconds: 500));
+      expect(windowLights(room), hasLength(2));
+      double patches() => room.grade.lights
+          .where((l) => l.inner == 0.8)
+          .map((l) => l.strength)
+          .reduce(math.max);
+      final bright = patches();
+      room
+          .effect(StageEffectStep(const EffectId('light:window:faint')))
+          .ignore();
+      await advance(room, const Duration(milliseconds: 500));
+      expect(patches(), lessThan(bright));
+    });
+
+    test(
+        'a sunbeam draws a shaft from the two biggest windows, golden; one '
+        'from the window it names; none without drawn windows', () async {
+      final scenes = [at('noon')];
+      final game = await stage(scenes,
+          sources: [
+            ...house,
+            PlateLight(
+                const SpriteBox(0.4, 0.1, 0.44, 0.15), LightWords('window')),
+          ],
+          setting: kitchen);
+      await play(game, 0, scenes[0]);
+      game
+          .effect(StageEffectStep(const EffectId('light:window:sunbeam'),
+              duration: const Duration(seconds: 3)))
+          .ignore();
+      await advance(game, const Duration(milliseconds: 500));
+      expect(shafts(game), 2);
+      final beams = game.descendants().whereType<DirectedLight>().toList();
+      // Each falls into the stage, away from its nearer side, down to the floor.
+      for (final b in beams) {
+        expect(b.target.center.dy, greaterThan(b.origin.dy));
+        expect(b.target.center.dx > b.origin.dx,
+            b.origin.dx < StageGeometry.width / 2);
+      }
+      expect(source(game, 'window').glows, isTrue);
+      await advance(game, const Duration(seconds: 5));
+      expect(shafts(game), 0);
+
+      game
+          .effect(StageEffectStep(const EffectId('light:window:sunbeam'),
+              source: const LightSourceTarget(LookId('window'), index: 1),
+              duration: const Duration(seconds: 3)))
+          .ignore();
+      await advance(game, const Duration(milliseconds: 500));
+      expect(shafts(game), 1);
+
+      // A picture without windows: the light plays as before (no window to ask).
+      final bare = await stage(scenes, sources: const []);
+      await play(bare, 0, scenes[0]);
+      bare.effect(StageEffectStep(const EffectId('light:window'))).ignore();
+      await advance(bare, const Duration(milliseconds: 500));
+      expect(bare.lights.windowBoxes, isEmpty);
+    });
+
+    test('reduced motion keeps the windows\' light', () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: house);
+      game.reduceMotion = true;
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'window').glows, isTrue);
+      expect(windowLights(game), hasLength(2));
     });
   });
 

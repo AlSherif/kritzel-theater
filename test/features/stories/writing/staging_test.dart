@@ -266,8 +266,8 @@ void main() {
 
   test('an optional light glows only where the answer has a glow step', () {
     final request = stagedRequest();
-    expect(request.inputText,
-        contains('window 1 (optional: glows only with a glow step); window 2'));
+    expect(
+        request.inputText, contains('window 1 (glows in the dark); window 2'));
     final (:script, mapped: _) =
         mapWrittenStory(readStory(answerOf('write_staged')), request);
     final glows = [

@@ -392,6 +392,53 @@ void main() {
   });
 
   test(
+      'the windows\' light: its presets and plain words reach the step (owner, '
+      '2026-12-31)', () {
+    final steps = _timeline(_scene([
+      _effect('light:window'),
+      _effect('light:window:faint'),
+      _effect('light:window:bright'),
+      _effect('light:window:sunbeam'),
+      _effect('light:window:moonbeam'),
+      _effect('light:window:warm'),
+      _effect('sunbeam through the window'),
+      _effect('Sonnenstrahl durchs Fenster'),
+      _effect('moonlight through the window'),
+      _effect('Mondlicht durchs Fenster'),
+      _effect('glowing windows'),
+      _effect('helle leuchtende Fenster'),
+      _effect('light:window:sunbeam tint:white'),
+      _effect('sunbeam'),
+    ])).cast<StageEffectStep>();
+    for (final s in steps.take(13)) {
+      expect(s.effect.id, startsWith('light:window'), reason: s.effect.id);
+      expect(s.settings.word(EffectSettings.more), isNull, reason: s.effect.id);
+    }
+    String? word(int i, String name) => steps[i].settings.word(name);
+    expect(word(0, 'beam'), isNull);
+    expect(steps[1].strength, 0.3);
+    expect(steps[2].strength, 0.9);
+    // A sunbeam and a moonbeam are visible shafts.
+    expect((word(3, 'beam'), word(3, 'tint')), ('visible', 'golden'));
+    expect((word(4, 'beam'), word(4, 'tint')), ('visible', 'silver'));
+    expect(word(5, 'tint'), 'warm');
+    for (final i in [6, 7]) {
+      expect((word(i, 'beam'), word(i, 'tint')), ('visible', 'golden'),
+          reason: '$i');
+    }
+    for (final i in [8, 9]) {
+      expect((word(i, 'beam'), word(i, 'tint')), (null, 'silver'),
+          reason: '$i');
+    }
+    expect(word(10, 'beam'), isNull);
+    expect(steps[11].strength, 0.9);
+    // A named tint wins over the preset's.
+    expect((word(12, 'beam'), word(12, 'tint')), ('visible', 'white'));
+    // The word alone stays sunlight.
+    expect(steps[13].effect.id, 'light:sun');
+  });
+
+  test(
       'the night\'s stars: presets, settings and plain words reach the step '
       '(owner, 2026-12-30)', () {
     final steps = _timeline(_scene([

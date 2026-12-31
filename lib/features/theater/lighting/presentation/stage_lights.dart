@@ -192,6 +192,7 @@ class StageLights extends PositionComponent {
   void begin() {
     _goHome();
     _effectStars.clear();
+    _windowAsks.clear();
     _skyClaims.clear();
     _steps.clear();
     for (final glow in _pointGlows.values) {
@@ -491,6 +492,7 @@ class StageLights extends PositionComponent {
                   : skyTimeOf(_look)),
           _look.glow);
     }
+    if (_isWindow(s)) return _windowGlowOf(s, lightsOff: lightsOff);
     if (s.stepOnly || lightsOff || s.light.optional) return null;
     if (!_shows(s.light.kind)) return null;
     return switch (s.wordKind) {
@@ -986,6 +988,82 @@ class StageLights extends PositionComponent {
     }
   }
 
+  // --- The windows' light (owner, 2026-12-31) ----------------------------------------------------
+
+  /// The window light the light effects ask for now (`light:window`), by their key.
+  final Map<String, WindowLight> _windowAsks = {};
+
+  /// Makes the scene's drawn windows give light as [light] asks, for the light effect [key]
+  /// (`light:window`), until [endWindows]. The effect asked last counts.
+  void askWindows(String key, WindowLight light) {
+    _windowAsks
+      ..remove(key)
+      ..[key] = light;
+    _dirty = true;
+  }
+
+  /// Ends the window light of the light effect [key].
+  void endWindows(String key) {
+    if (_windowAsks.remove(key) != null) _dirty = true;
+  }
+
+  /// Where the drawn windows of the scene's picture are now (stage units), the biggest first.
+  List<ui.Rect> get windowBoxes {
+    final offset = _offset;
+    return [
+      for (final s in _sources)
+        if (_isWindow(s)) s.box.shift(offset),
+    ]..sort((a, b) => (b.width * b.height).compareTo(a.width * a.height));
+  }
+
+  static bool _isWindow(_Source s) =>
+      !s.stepOnly &&
+      s.wordKind == LightWordKind.source &&
+      s.kind == LightSourceKind.window;
+
+  /// How the window [s] looks now ([windowLook]): by the time and the room, or as the light
+  /// effect that was asked last wants it; nothing by itself while the scene's light sources
+  /// are off or its rig is the picture as drawn.
+  WindowLook _windowLookOf(_Source s, {required bool lightsOff}) {
+    final asked = _windowAsks.values.lastOrNull;
+    if (asked == null && (lightsOff || grade.rig.isAsDrawn)) return darkWindow;
+    return windowLook(_look.timeLook,
+        indoors: grade.indoors,
+        moon: _moonlit,
+        optional: s.light.optional,
+        asked: asked);
+  }
+
+  /// Whether the time's key is a moon that shines (a room's window shows its light).
+  bool get _moonlit {
+    final key = grade.rig.key;
+    return key.moon && key.shining > 0.05;
+  }
+
+  /// The colour of a shaft of light from a window now (ARGB): the key's in a room whose time
+  /// has one (the daylight, the moon's light), else a window's own warm light.
+  int get windowShaftColour {
+    final key = grade.rig.key;
+    if (!grade.indoors) return _catalog.lightSource('window').colour;
+    if (key.shining > 0.05) return key.colour;
+    return darkSky(_look.timeLook)
+        ? coldWindowColour
+        : _catalog.lightSource('window').colour;
+  }
+
+  /// The glow of the window [s] now: its look's ([windowGlow]), in the asked colour, the
+  /// scan's glow colour or, cold from outside, the moon's.
+  GlowLook? _windowGlowOf(_Source s, {required bool lightsOff}) {
+    final look = _windowLookOf(s, lightsOff: lightsOff);
+    final glow = windowGlow(_look, look,
+        colour: _windowAsks.values.lastOrNull?.colour,
+        coldColour: _moonlit ? grade.rig.key.colour : null);
+    if (glow == null || look.cold) return glow;
+    return _windowAsks.values.lastOrNull?.colour != null
+        ? glow
+        : _coloured(glow, s.light.colour);
+  }
+
   // --- The night's stars (plan light-sources-and-shapes, Decision 4; owner, 2026-12-30) --------
 
   /// The stars the light effects ask for now, by their key.
@@ -1275,35 +1353,72 @@ class StageLights extends PositionComponent {
     return out;
   }
 
-  /// In a room by its setting each drawn window lays a patch of the key's light on the floor
-  /// beside it (plan light-sources-and-shapes, "Rooms"; the key itself is off indoors).
+  /// The most windows that give light around themselves or lay a patch (the biggest ones).
+  static const int maxWindowLights = 3;
+
+  /// The light of the drawn windows on the stage ([windowLook]; owner, 2026-12-31), for the
+  /// biggest [maxWindowLights] of them:
+  /// - in a room by its setting a patch of light on the floor beside each (plan
+  ///   light-sources-and-shapes, "Rooms"; the key itself is off indoors): the key's by day and
+  ///   under a moon, or the one a `light:window` asks for;
+  /// - outdoors, where a window glows from inside, a little of its warm light around and
+  ///   below it, as strong as the stage is dark.
   List<PracticalCandidate> _windowPatches(ui.Offset offset) {
     final key = grade.rig.key;
-    if (!grade.indoors || key.shining <= 0.05) return const [];
+    final rig = grade.shownRig;
+    final lightsOff = _scene.lightSources == LightSources.off;
+    final asked = _windowAsks.values.lastOrNull;
     const w = StageGeometry.width, h = StageGeometry.height;
     final window = _catalog.lightSource('window');
+    final need = (1 - rig.ambientLuminance).clamp(0.0, 1.0);
+    final windows = [
+      for (final s in _sources)
+        if (_isWindow(s)) s,
+    ]..sort((a, b) =>
+        (b.box.width * b.box.height).compareTo(a.box.width * a.box.height));
     final out = <PracticalCandidate>[];
     var n = 0;
-    for (final s in _sources) {
-      if (s.stepOnly ||
-          s.wordKind != LightWordKind.source ||
-          s.kind != LightSourceKind.window) {
-        continue;
-      }
+    for (final s in windows.take(maxWindowLights)) {
+      final look = _windowLookOf(s, lightsOff: lightsOff);
       final box = s.box.shift(offset);
-      final y = math.min(h * 0.92, math.max(box.bottom + h * 0.08, h * 0.75));
-      out.add((
-        name: 'window#${n++}',
-        practical: Practical(
-          x: box.center.dx / w,
-          y: y / h,
-          rx: window.radius,
-          ry: window.radiusY,
-          colour: key.colour,
-          strength: math.min(0.7, key.shining),
-          inner: window.inner,
-        ),
-      ));
+      if (grade.indoors) {
+        final daylight = key.shining > 0.05 ? math.min(0.7, key.shining) : 0.0;
+        final strength = math.max(daylight, look.patch ?? 0.0);
+        if (strength <= 0.05) continue;
+        final y = math.min(h * 0.92, math.max(box.bottom + h * 0.08, h * 0.75));
+        out.add((
+          name: 'window#${n++}',
+          practical: Practical(
+            x: box.center.dx / w,
+            y: y / h,
+            rx: window.radius,
+            ry: window.radiusY,
+            colour: asked?.colour ??
+                (key.shining > 0.05
+                    ? key.colour
+                    : look.cold
+                        ? coldWindowColour
+                        : window.colour),
+            strength: strength,
+            inner: window.inner,
+          ),
+        ));
+      } else if (look.spill > 0 && need >= 0.08 && !rig.isAsDrawn) {
+        final half = math.max(box.width, box.height) / 2 / h;
+        final radius = math.max(half * 2.6, 0.09);
+        out.add((
+          name: 'window#${n++}',
+          practical: Practical(
+            x: box.center.dx / w,
+            y: (box.center.dy + box.height * 0.35) / h,
+            rx: radius,
+            ry: radius,
+            colour: asked?.colour ?? window.colour,
+            strength: (need * look.spill).clamp(0.0, 1.0),
+            inner: (half / radius).clamp(0.2, 0.6),
+          ),
+        ));
+      }
     }
     return out;
   }

@@ -266,7 +266,7 @@ void _looksTests() {
         .request;
     expect(
         request.inputText,
-        contains('window 1 (optional: glows only with a glow step); '
+        contains('window 1 (glows in the dark); '
             'otherLight; window 2.'));
     // A figure's light words as the writer names a source (plan effects-round-2, T6).
     expect(request.inputText, contains('; lightsource:lamp (golden)'));

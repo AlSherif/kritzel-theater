@@ -1521,16 +1521,84 @@
     "de": "Fensterlicht",
     "en": "Window light"
    },
-   "writerHint": "Light through a window.",
+   "writerHint": "Light from the drawn windows: faint, bright, a sunbeam or a moonbeam (a visible shaft).",
    "aliases": {
     "en": [
      "window light",
-     "light from the window"
+     "light from the window",
+     "light through the window",
+     "lit windows",
+     "glowing windows",
+     "sunbeam through the window",
+     "moonlight through the window"
     ],
     "de": [
      "fensterlicht",
-     "licht aus dem fenster"
+     "licht aus dem fenster",
+     "licht durchs fenster",
+     "erleuchtete fenster",
+     "leuchtende fenster",
+     "sonnenstrahl durchs fenster",
+     "mondlicht durchs fenster"
     ]
+   },
+   "details": {
+    "sunbeam": {
+     "settings": {
+      "beam": "visible",
+      "tint": "golden"
+     }
+    },
+    "sunbeams": {
+     "settings": {
+      "beam": "visible",
+      "tint": "golden"
+     }
+    },
+    "moonbeam": {
+     "settings": {
+      "beam": "visible",
+      "tint": "silver"
+     }
+    },
+    "moonlight": {
+     "settings": {
+      "tint": "silver"
+     }
+    },
+    "shaft": {
+     "settings": {
+      "beam": "visible"
+     }
+    },
+    "sonnenstrahl": {
+     "settings": {
+      "beam": "visible",
+      "tint": "golden"
+     }
+    },
+    "sonnenstrahlen": {
+     "settings": {
+      "beam": "visible",
+      "tint": "golden"
+     }
+    },
+    "mondstrahl": {
+     "settings": {
+      "beam": "visible",
+      "tint": "silver"
+     }
+    },
+    "mondlicht": {
+     "settings": {
+      "tint": "silver"
+     }
+    },
+    "lichtstrahl": {
+     "settings": {
+      "beam": "visible"
+     }
+    }
    }
   },
   {
