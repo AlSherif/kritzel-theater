@@ -181,8 +181,15 @@ clock instead (words at `ScriptLimits.wordsPerMinute` × voice speed, the formul
 every further line of the run. `cancel()` stops the voice; the runner then makes no further port calls and `play`
 completes at once without error. A runner plays once; errors of the stage propagate out of `play`. A line with a `recording` asks
 `TheaterClips.clip`; when a clip resolves, `AudioPlayback.play` plays it from its trim start raced against the stage
-clock (its played length, `Clip.playedLength`, plus 1 s, then it is stopped); no clips port, no clip, no playback or an error: the voice speaks the line. There is no
-pause yet.
+clock (its played length, `Clip.playedLength`, plus 1 s, then it is stopped); no clips port, no clip, no playback or an error: the voice speaks the line.
+
+**Pause** (plan [player-pause](../plans/m5-single-player-pause.md)): `pause()` holds the show and `resume()` goes on
+from where it was (`paused` reads it). The runner closes a gate before every port call (each scene's `beginScene`,
+the opening, a travel, each step, the closing), so no step starts while held, and holds the three ports themselves:
+`StagePort.pause` (the `TheaterGame` stops its engine, `StageClock.pause`, so every visual and every stage-clock wait
+stops; a test's `resumeEngine` through the probe can't undo it), `VoiceSource.pause` and `AudioPlayback.pause` (see
+[audio](audio.md)). A pause before `play` holds the show before its first scene; a pause after the end or a cancel
+does nothing; `cancel()` ends a held show at once. The runner itself has no timer.
 
 How the voices set language, voice, pitch and rate, and how they fail, is `audio`'s ([audio](audio.md), "The system
 voice's adapter"); the runner only needs `speak` to complete or throw.
