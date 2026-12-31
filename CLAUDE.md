@@ -260,13 +260,12 @@ or a per-install Kritzel AI key.
   tests; every widget with widget tests at phone and tablet sizes (portrait + landscape); every user-facing flow with an
   integration test in `integration_test/` that runs in GitHub Actions on an iOS simulator and an Android emulator, each
   as phone and tablet. To spare the scarce macOS runners and the emulators, a pull request runs the Android emulator
-  tests (phone and tablet) only when needed: when it changes native code, shaders, the device tests, CI or the
-  packages, or carries the label `device-tests` (owner, 2026-12-31); the iOS tests (phone and tablet) and the iOS
-  simulator build run on GitHub only every night on `main` (owner, 2026-12-14), with the Android emulator tests, where
-  a failure opens an issue that the next session fixes first. A session that changes screens or flows runs the
-  affected integration test files on local Android emulators, phone and tablet, and lists the results in its pull
-  request. On-demand iOS checks run locally: a change that
-  needs one (native changes: `ios/`, a new or updated plugin with native code; or an iOS-specific bug) runs the
+  tests (phone and tablet) only when needed: when it changes native code, shaders, the on-device models, the device
+  tests, CI or the packages, or carries the label `device-tests` (owner, 2026-12-31); the iOS tests (phone and tablet)
+  and the iOS simulator build run on GitHub only every night on `main` (owner, 2026-12-14), with the Android emulator
+  tests, where a failure opens an issue that the next session fixes first. A session that changes screens or flows
+  runs the affected integration test files on local Android emulators, phone and tablet, and lists the results in its
+  pull request. On-demand iOS checks run locally: a change that needs one (native changes: `ios/`, a new or updated plugin with native code; or an iOS-specific bug) runs the
   integration tests on an iPhone and an iPad simulator on the owner's machine (the full suite for `ios/` or native
   plugin changes, otherwise the affected test files) and reports the results in its pull request; updates of Dart-only
   packages (e.g. `drift`, `material_ui`) are left to the nightly run (owner, 2026-12-14). A change is done only when its pull request's checks pass in
@@ -353,10 +352,11 @@ settings or rulesets (e.g. required checks) is the owner's step; paid (larger) r
 The job `platform` sums the platform jobs up as the one required check (with `checks` from `ci.yml`); a pull request
 that changes only docs (`docs/`, root `*.md`, issue/PR templates, `cla/`, `LICENSE`) skips the device and build jobs
 and still passes it. Pull requests, pushes to `main` and `workflow_dispatch` run Android only (owner, 2026-12-14): the
-APK builds always, the emulator tests (`android-test`) on a pull request only when needed (owner, 2026-12-31; paths
-in `.github/scripts/classify_changes.sh`: `android/`, `ios/`, `shaders/`, `integration_test/`, `test_driver/`,
-`.github/workflows/`, `.github/scripts/`, `pubspec.*`; or the label `device-tests`, also added to an open pull
-request), on `workflow_dispatch`, never on a push to `main`; `platform` passes when they were skipped by design. Only
+APK builds always, the emulator tests (`android-test`) on a pull request only when needed (owner, 2026-12-31; paths in
+`.github/scripts/classify_changes.sh`: `android/`, `ios/`, `shaders/`, `assets/*/*.lock.json`,
+`scripts/fetch_assets.py`, `integration_test/`, `test_driver/`, `.github/workflows/`, `.github/scripts/`, `pubspec.*`;
+or the label `device-tests`, also added to an open pull request; a run started by any other label cancels and tests
+nothing), on `workflow_dispatch`, never on a push to `main`; `platform` passes when they were skipped by design. Only
 the nightly run (03:00 Berlin) runs the full matrix with iOS; a failed nightly run opens or
 updates the issue "Nightly platform run failed" and can be rerun with `gh run rerun` (it keeps the schedule event).
 When a change needs an iOS check, run the integration tests locally on an iPhone and an iPad simulator (see

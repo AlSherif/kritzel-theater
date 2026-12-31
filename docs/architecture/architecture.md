@@ -625,8 +625,8 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   `.github/workflows/platform.yml` ([plan](../plans/m1-script-player-1-platform-ci.md)); screenshots, an Android debug APK and an iOS
   simulator app are uploaded as run artifacts. Its job `platform` sums the platform jobs up as one check and lets
   docs-only pull requests skip them ([plan](../plans/m2-capture-extract-3-theater-hardening.md)). A pull request
-  runs Android only: the APK builds always, the emulator tests only when it changes native code, shaders, the device
-  tests, CI or the packages, or carries the label `device-tests` (owner, 2026-12-31;
+  runs Android only: the APK builds always, the emulator tests only when it changes native code, shaders, the on-device
+  models, the device tests, CI or the packages, or carries the label `device-tests` (owner, 2026-12-31;
   `.github/scripts/classify_changes.sh`); a push to `main` builds without them, the nightly run tests everything; the iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
   macOS runner capacity), and a change that needs an iOS check runs the integration tests locally on an iPhone and an
   iPad simulator and reports them in its pull request; the iOS tablet suite runs in two parallel shards
