@@ -217,6 +217,12 @@ VCS writes as the batch pipeline describes. Blocking questions: none.
   changed goldens the two kinds were looked at on one picture each (`comp_steps_kids_phone`,
   `screen_stage_set_page_kids_phone`), the new ones as local previews and three of the Linux pictures. Handed back
   to the coordinator, who watches CI; not merged by this session.
+- After the push, PR #299 merged first and the PR conflicted in `docs/log.md`: the coordinator merged `origin/main` in
+  (both sides kept; analyze, the boundary check and the stories, theater and architecture tests, 2,668, pass) and pushed
+  `74d6fa79`. Two Android device jobs failed on infrastructure ("Could not copy the pixels" in lighting tests this plan
+  does not touch); each passed on a rerun. Merged by the coordinator as PR #304, merge commit `1be861e7`; branch deleted
+  remotely and locally.
+- Done: PR #304 merged on 2026-12-31 (`1be861e7`). Not to be resumed.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
