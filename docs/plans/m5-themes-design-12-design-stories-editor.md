@@ -98,6 +98,83 @@ Repository edits in `lib/features/stories/**/presentation/**`, `lib/features/edi
 VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- 2026-12-31, start: executed on Fable (a design plan), in the worktree `../kritzel-theater-next` on
+  `feat/design-stories-editor`. Baseline `06016929` → `470d77bd` (`origin/main` `40fcde4b`, plan 11 merged as PR
+  #301, plus the coordinator's two notes commits of plan 11, which go up with this branch's first push); working tree
+  clean, nothing of the owner's to preserve. Since the plan was written main gained plans 10 and 11 as built
+  (`PaperScreen` with `roomyActions` and `note`, `PaperCard`, `IconAction`, `showNote`, `LinkTile`, `askToLeave`,
+  `LookChoiceTile`, `OverlayMark`, `StickerPiece`, `PaperNote`, `DrawingMat`, the conversion steps and checks of
+  design system section 10), ADR-0041 and the story format v7; the plan is adapted to them, each adjustment below.
+  No persisted format is touched, no domain or data code, no new dependency, no new sound, no icon id, 0 USD.
+- Adaptation to plans 10 and 11 (all tasks): the screens follow design system section 10's conversion steps.
+  Tests find written words with `saying` (a written text, a `Text` or a field's text) and a button by its label with
+  `actionSaying`, `actionLabel` and `actionEnabled` (`test/support/finding.dart`); the device tests use `shown`
+  (new in `integration_test/support/look_finders.dart`: a written text, a `Text`, a field's text or an action's
+  label) and `goBack` (which now also knows the editor's line sheet). Material stays for text fields, chips,
+  switches, sliders, segmented buttons, popup menus and list rows in menus (step 6; the plan's "modifiers as paper
+  chips" are the themed Material chips, as on every converted screen).
+- Decision (waiting, the plan's Decision 1; components added to `themes`, inside the plan's authority):
+  `WaitingMark` is a drawn icon that is drawn again every 2.8 seconds (`Redrawing`: a timer that gives its child a
+  new first visit; still where the look is still), over the wait's message as a written title. The plan's
+  acceptance line "it repeats its last stroke gently while waiting" is not built: the drawing-in knows whole
+  drawings, not single strokes, and a whole mark drawn again reads as "working" without flicker; reason and
+  alternative for the owner in `TASKS.md`. `KritzelButton.busy` and `IconAction.busy` show the waiting icon in a
+  `Redrawing` in the icon's place and take no tap (the stage set editor's "Save" and show mark, "Next" of "stage
+  set from an image", "Balance sizes"); a running `StepRow` shows the `WaitingMark` (before: a spinner). Tests tell
+  a wait by `isBusyMark` (`test/support/real_io.dart`: a spinner or a `Redrawing`), the device tests by
+  `busyMarks()` (new `integration_test/support/busy.dart`; 21 device tests waited for "no spinner" before).
+- Decision (more small component changes in `themes`): `showPaperSheet(closeKey:)` (a close mark at the sheet's
+  top, for the sheets that had `showFullSheet`'s), `PaperScreen.resizesForKeyboard` (the story editor keeps its
+  size under the keyboard, as before), the entry exports `DrawnLine` and `Pressable`.
+- Decision (outside the plan's paths, small and needed): `lib/features/drawings/drawings.dart` exports
+  `DrawingMat` (the stage set screens lay their stage and preview on it) and no longer `ChoiceTile`; the Material
+  `ChoiceTile` is removed from `drawings/library/presentation/role_tiles.dart` (plan 10 left it for this plan's three
+  screens, which now use `LookChoiceTile` and `DrawnTile`). `lib/core/widgets/full_sheet.dart` and
+  `roomy_title.dart` have no user left in these screens and stay in place (`lib/core` is outside the plan's paths;
+  `TASKS.md`).
+- T1 done ("Create a story", one tap): the chooser's four ways are `DrawnTile`s with their sentence under each, in a
+  row when the screen is wider than high; the one-tap screen's start tiles, "Who plays" (a left-out figure under a
+  drawn line, its name struck through), the two switches (Material), notes and buttons are the look's; the
+  straightening wait and the running step are `WaitingMark`s. "Made together" was already in the look (plans 9 and
+  10). Checks: `one_tap_screen_test.dart`, `one_tap_from_screen_test.dart`, `story_types_screen_test.dart`, the
+  goldens of `stories_golden_test.dart`.
+- T2 done ("Make a story", the review, the translation, "What the AI asked for", the dictation button): the wish
+  field and the dictation button lie on a paper note; the dictation button is a `StickerPiece` with an `IconAction`
+  (72 points); the choosers are paper sheets of `DrawnTile`s, their "Done" button moves under a title it has no room
+  beside (it overflowed a tablet's sheet), and "Nothing fits" scrolls (it overflowed a phone held sideways); the
+  review's "Play the story" is the primary action, "Send changes", "Edit" and the rest secondary; the playbill's
+  wait is the mark over the written message and "Stop waiting" a secondary button (the `TASKS.md` line of plan
+  playbill; `PlaybillLine` keeps its own `LookScope`). Adjustment: the playbill is always in the look now, so
+  `playbill_test.dart` pumps it under the look and reads a heading's text from its `WrittenText` (the theme's
+  drawing-in is tested in `themes`); body lines are revealed as before.
+- T3 done (stage sets): the editor and "stage set from an image" are `PaperScreen`s with "Save", the show mark and
+  "Next" as `roomyActions`; the editor's stage and the image flow's preview lie on `DrawingMat`; roles are
+  `LookChoiceTile`s; layouts are chosen by the screen's shape (lesson of plan 11). The way sheet (U12) starts with
+  nothing chosen, shows the piece three times (`WayTilePreview`) and the length as one frame per scene with a minus
+  and a plus (`WayLength`; new strings `stageSetWayShorter`, `stageSetWayLonger`, `stageSetWayPreview`; the wording
+  "1 stage set long" stays, Decision 3). The add-scene dialog is a `PaperDialog` of tiles. Fix found by the tests:
+  the notes "Stage set saved" and "… stage sets saved" were shown with the navigator's own context, which is above
+  the overlay a note lies on, so they never showed; they take the context of the route on top
+  (`stage_set_from_images.dart`). Checks: `test/features/stories/stage_sets` (392 tests), the new
+  `way_sheet_test.dart`. Test adjustments: `stage_set_from_image_test.dart` taps a figure near its lower edge (the
+  fixture's Sun lies around the Ball, whose edge ran exactly through the Sun's middle in the new layout) and waits
+  for the replaced plate instead of a fixed 200 ms.
+- T4 done (the story editor, the record sheet): a `PaperScreen` with undo, redo and "Save" as `roomyActions`; lines
+  are cards that open the line's sheet; notes are `showNote` (`editorNote`); "Swap figure" asks in a `PaperDialog`
+  ("This scene" first, "The whole story" last, both secondary); a phone held sideways (wider than high and lower
+  than 500 points) puts the scenes, the view switch and "Play" in one row, else one line showed. The record sheet
+  opens with `showPaperSheet`; record, stop and play are sticker pieces with an `IconAction` of 88 points; the level
+  is drawn (`RecordLevel`). Adjustment: `story_editor_stage_test.dart` waits for the "saved" note to go before it
+  taps "Undo" (on a wide screen the note lies over the heading's buttons for about four seconds; `TASKS.md`).
+- Goldens (plan 10's checks): `test/features/themes/screens/stories_golden_test.dart` (the chooser, one tap's
+  start and "Who plays" with one left out, the maker with its end, its wait and the review, the stage set editor
+  with its panel, the way sheet, the add-scene dialog, "stage set from an image", kids at phone and tablet size; the
+  editor and the chooser on a phone held sideways; the maker in the three other presets) and `editor_golden_test.dart`
+  (the story editor, its line sheet and the record sheet); made-up pictures and figures only. The gallery has a
+  `waiting` demo; the bench lists ten screens of this plan (`bench_screens.dart`, plan 15).
+- Size marks: `lib/features/stories/writing` stays at 9,410 lines (mark 9,000; untouched by this plan, its cut is
+  plan writer-pipeline's); `lib/features/stories/stage_sets` grew by 39 lines and stays under its mark of 11,000.
+  PR #299 (stars) touches `theater` and `stories/writing`: no file of this plan.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

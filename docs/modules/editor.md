@@ -23,6 +23,12 @@ another figure play the chosen role in the whole story or in this scene only (a 
 puts the scene on another stage set screen or paper; "Play from this scene" plays the story as edited from there;
 "Save" stores it; undo and redo; leaving with unsaved changes asks. It composes `stories`, `audio`, the theater's stage
 view and `drawings`' figure chooser.
+**The look** (plan [design-stories-editor](../plans/m5-themes-design-12-design-stories-editor.md), 2026-12-31): a `PaperScreen` (`storyEditor`) with "Undo", "Redo"
+and "Save" beside the heading or under it; the lines are the look's cards and open the line's sheet
+(`showPaperSheet`, close mark `editorLineClose`); notes are `showNote`, the questions `PaperDialog`s ("Swap
+figure": this scene first, the whole story last); the figure chooser's figures are `DrawnTile`s. The screen does
+not resize for the keyboard, and it chooses its layout by the screen's shape: wide puts the stage beside the lines,
+a phone held sideways puts the scenes, the view switch and "Play" in one row.
 **Owns data:** none. The story stays `stories`' (loaded and saved through `StoryLibrary`), the recordings `audio`'s.
 **Public interface:** `lib/features/editor/editor.dart`: `StoryEditorScreen(story:)` and `EditorStoryEditing` (the
 editor behind `stories`' `StoryEditing` port; the shell wires it in `lib/app/editor_wiring.dart`, `editorOverrides()`,

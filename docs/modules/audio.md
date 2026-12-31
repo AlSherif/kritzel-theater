@@ -306,6 +306,9 @@ sets the playback audio category (audible with the silent switch on); the Androi
 query (Android 11+).
 
 ## Dictation (part `dictation`)
+**The look** (plan [design-stories-editor](../plans/m5-themes-design-12-design-stories-editor.md)): the dictation button is a `StickerPiece` with an `IconAction`
+(72 points), its explanation a `PaperDialog`.
+
 **The rule** ([ADR-0024](../architecture/adr/0024-speech-recognized-on-the-device.md), owner 2026-12-19). Speech is
 recognized on the device. The device's recognition service, which may send the voice to Apple or Google, listens only
 when a parent switched the setting "Allow the device's speech recognition" on; even then an on-device recognizer is
@@ -372,6 +375,10 @@ switch on the "Sound and speech" page with a fake). Real speech is checked on th
 an Android phone).
 
 ## Recordings (part `recordings`)
+**The look** (plan [design-stories-editor](../plans/m5-themes-design-12-design-stories-editor.md)): the record sheet opens with `showPaperSheet`; record, stop and
+play are sticker pieces with an `IconAction` of 88 points, the microphone's level is drawn (`RecordLevel`), its
+notes are the look's.
+
 Plan [record-in-place](../plans/m4-story-writing-8-record-in-place.md); ADR-0019's amendment.
 
 **Data.** `audio.sqlite` (`AudioDatabase`, drift, schema 1, dump in `drift_schemas/audio/`): `recordings` (id, name,
