@@ -363,7 +363,7 @@ row per package, which opens its texts) instead of Material's licence page. Link
 forward arrow. Material stays for switches, radio rows, the language's segmented button, chips and text fields
 (step 6 above). The parent gate's question sits on the look's dialog paper, in the look of the place that asks;
 its number pad stays one grid of equal Material keys in the look's theme, "Cancel" is the look's secondary action;
-on a phone held sideways the pad lies beside the texts. The theater's frame stays black; its close mark and "Play
+on a phone or a 16:10 tablet held sideways the pad lies beside the texts. The theater's frame stays black; its close mark and "Play
 again" are overlay marks that fade three seconds after the last touch (never for a screen reader, never at the end);
 the ways on at a show's end are the look's buttons below the stage where the frame has room; "Turn the device" is a
 paper note. The stage settings show the caption fonts written in themselves and the stage's preview in the family's

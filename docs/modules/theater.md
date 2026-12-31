@@ -230,7 +230,8 @@ picture) and the frame's marks on top. **The frame's dress** (plan
 [ADR-0043](../architecture/adr/0043-the-stage-is-dressed-through-a-port.md)): the close mark (top-left, at least
 48 dp), the end actions and the "turn the device" note are drawn by the stage's port `StageDress`
 (`stageDressProvider`); the app fills it with the family's look (`lib/app/stage_dress.dart`: overlay marks, the
-look's buttons and paper note), unwired the stage wears `PlainStageDress` (Material glyphs and buttons). The marks
+look's buttons and paper note; where no look is around, as in a test that builds the theater in a bare app, it wears
+`PlainStageDress` too), unwired the stage wears `PlainStageDress` (Material glyphs and buttons). The marks
 fade three seconds after the last touch and come back with a tap on the stage; a faded close mark still takes its
 tap; they never fade for a screen reader or at a show's end. At the end the ways on ("Play again", "Edit", "Made
 together") stand below the stage where the frame leaves at least 104 points there (a phone in portrait, a tablet),

@@ -588,7 +588,8 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   gate takes the look through Material's theme: `themes` puts a `ParentGateLook` into every `ThemeData` it builds
   (like `GlyphLook`), and the gate then opens with `showPaperDialog` in the look of the place that asks and sits on
   the look's dialog paper (plan design-settings-theater); a theme without it shows Material's dialog. On a short
-  screen (phone landscape) the pad lies beside the texts.
+  screen (phone landscape) and on a wide one that is not tall (a 16:10 tablet held sideways) the pad lies beside the
+  texts.
 - **Shared chip and field widgets** (`lib/core/widgets`, plan exploration-fixes; every sheet opens with `themes`'
   `showPaperSheet`, and `full_sheet.dart` and `roomy_title.dart` were removed by plan design-settings-theater once
   no screen used them):
