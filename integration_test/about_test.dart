@@ -11,6 +11,7 @@ import 'support/parent_gate.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// "About and legal" on a real device (plan privacy-and-store-texts, T2), in English: from the
 /// start screen through the parent gate and the settings hub to the about page, which shows the
@@ -44,13 +45,12 @@ void main() {
     await waitFor('start screen', find.byKey(const ValueKey('settings')),
         limit: const Duration(minutes: 2));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('settings')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('settings')));
     await tester.pumpAndSettle();
     await passParentGate(tester);
     await waitFor('settings hub', find.byKey(const ValueKey('settingsAbout')));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const ValueKey('settingsAbout')));
-    await tester.tap(find.byKey(const ValueKey('settingsAbout')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('settingsAbout')));
     await waitFor('about page', find.byType(AboutScreen));
     await waitFor('imprint', find.byKey(const ValueKey('aboutImpressumText')));
     await tester.pumpAndSettle();
@@ -69,8 +69,7 @@ void main() {
     }
     await binding.takeScreenshot('about-${locale.languageCode}');
 
-    await tester.ensureVisible(find.byKey(const ValueKey('settingsLicences')));
-    await tester.tap(find.byKey(const ValueKey('settingsLicences')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('settingsLicences')));
     await waitFor('licence page', find.byType(LicencesScreen));
     await tester.pumpAndSettle();
     await goBack(tester);

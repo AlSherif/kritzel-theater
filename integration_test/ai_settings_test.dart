@@ -25,6 +25,7 @@ import 'support/typing.dart';
 import 'support/look_finders.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
+import 'support/tapping.dart';
 
 /// The AI settings on a real device (iOS simulator, Android emulator) with the real secure
 /// storage, the real preferences and a fake OpenRouter (no network): start screen → settings
@@ -101,20 +102,18 @@ void main() {
       ]);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('settings')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('settings')));
       await tester.pumpAndSettle();
       // The parent gate: answer its question.
       await passParentGate(tester);
       await tester.pumpAndSettle();
       // below the fold of a tablet held sideways: the hub scrolls
-      await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('settingsAi')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
       // The store build opens on Kritzel AI without an own key: choose the own account.
       final own = find.byKey(const ValueKey('aiWay-openrouter-own'));
       await waitFor(tester, own, 'the way choice');
-      await tester.tap(own);
+      await tapWhenFree(tester, own);
       await tester.pumpAndSettle();
       // The connection is read from the secure storage first.
       await waitFor(tester, shown(l10n.aiNotConnected),
@@ -123,25 +122,14 @@ void main() {
       await binding.takeScreenshot('ai-settings-disconnected-$language');
 
       // the longer German texts put the paste button below a phone's fold
-      await tester.ensureVisible(find.byKey(const ValueKey('aiPasteKey')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('aiPasteKey')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('aiPasteKey')));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('aiPasteKeyField')),
+      await typeInto(tester, find.byKey(const ValueKey('aiPasteKeyField')),
           '  sk-or-v1-integration  ');
       // With the keyboard up on a tablet held sideways the dialog scrolls, and it moves
       // while the keyboard's insets still arrive: tap once the confirm is in reach.
       final confirm = find.byKey(const ValueKey('aiPasteKeyConfirm'));
-      final reach = Stopwatch()..start();
-      while (true) {
-        await tester.ensureVisible(confirm);
-        await tester.pump(const Duration(milliseconds: 100));
-        if (confirm.hitTestable().evaluate().isNotEmpty) break;
-        if (reach.elapsed > const Duration(seconds: 20)) {
-          fail('the key dialog\'s confirm never came in reach');
-        }
-      }
-      await tester.tap(confirm);
+      await tapWhenFree(tester, confirm);
       await tester.pumpAndSettle();
       // Right after connecting: the consent, in short points.
       await waitFor(tester, find.byKey(const ValueKey('aiConsentDialog')),
@@ -149,9 +137,7 @@ void main() {
       expect(saying(l10n.aiConsentTitle), findsWidgets);
       await binding.takeScreenshot('ai-consent-$language');
       final agree = find.byKey(const ValueKey('aiConsentAgree'));
-      await tester.ensureVisible(agree);
-      await tester.pumpAndSettle();
-      await tester.tap(agree);
+      await tapWhenFree(tester, agree);
       await tester.pumpAndSettle();
       final given = find.byKey(const ValueKey('aiConsent-given'));
       await waitFor(tester, given, 'the consent card "given" after agreeing');
@@ -193,9 +179,7 @@ void main() {
               .getTopLeft(find.byKey(const ValueKey('aiSlot-story')))
               .dy));
       final chooseWriter = find.byKey(const ValueKey('aiChooseModel-writer'));
-      await tester.ensureVisible(chooseWriter);
-      await tester.pumpAndSettle();
-      await tester.tap(chooseWriter);
+      await tapWhenFree(tester, chooseWriter);
       await tester.pumpAndSettle();
       final writerPick =
           find.byKey(const ValueKey('aiModel-meta/muse-ember-1.1'));
@@ -203,7 +187,7 @@ void main() {
       expect(find.byKey(const ValueKey('aiModel-google/gemini-3.8-flash')),
           findsOneWidget);
       await binding.takeScreenshot('ai-settings-writer-models-$language');
-      await tester.tap(writerPick);
+      await tapWhenFree(tester, writerPick);
       await tester.pumpAndSettle();
       await waitFor(tester, inSlot('writer', shown('Meta: Muse Ember 1.1')),
           'the writer\'s new model in its row');
@@ -211,9 +195,7 @@ void main() {
       expect(await models.modelFor(AiModelSlot.story), 'meta/muse-ember-1.1');
 
       final choose = find.byKey(const ValueKey('aiChooseModel-vision'));
-      await tester.ensureVisible(choose);
-      await tester.pumpAndSettle();
-      await tester.tap(choose);
+      await tapWhenFree(tester, choose);
       await tester.pumpAndSettle();
       // Only the measured models of models.json (plan provider-port), recommended first: the
       // free variant (shown as free), the default, Claude Haiku 5.5.
@@ -237,7 +219,7 @@ void main() {
       }
       expect(find.byKey(const ValueKey('aiUnmeasuredWarning')), findsNothing);
       await binding.takeScreenshot('ai-settings-models-$language');
-      await tester.tap(haiku);
+      await tapWhenFree(tester, haiku);
       await tester.pumpAndSettle();
       expect(shown('Anthropic: Claude Haiku 5.5'), findsOneWidget);
       expect(await models.modelFor(AiModelSlot.vision),
@@ -245,14 +227,10 @@ void main() {
 
       // The parent's switch shows the unmeasured free models under a warning.
       final showFree = find.byKey(const ValueKey('aiShowUnmeasuredFree'));
-      await tester.ensureVisible(showFree);
-      await tester.pumpAndSettle();
-      await tester.tap(showFree);
+      await tapWhenFree(tester, showFree);
       await tester.pumpAndSettle();
       expect(await models.showUnmeasuredFree(), isTrue);
-      await tester.ensureVisible(choose);
-      await tester.pumpAndSettle();
-      await tester.tap(choose);
+      await tapWhenFree(tester, choose);
       await tester.pumpAndSettle();
       final list = find.descendant(
           of: find.byKey(const ValueKey('aiModelList')),
@@ -276,9 +254,7 @@ void main() {
       // consent card read the stored consent (a platform channel; slow on a busy emulator).
       final withdraw = find.byKey(const ValueKey('aiConsentWithdraw'));
       await waitFor(tester, withdraw, 'the consent card\'s "Withdraw" button');
-      await tester.ensureVisible(withdraw);
-      await tester.pumpAndSettle();
-      await tester.tap(withdraw);
+      await tapWhenFree(tester, withdraw);
       await waitFor(tester, find.byKey(const ValueKey('aiConsent-none')),
           'the consent card "not given" after withdrawing');
       expect(shown(l10n.aiConsentNotGiven), findsOneWidget);
@@ -286,11 +262,10 @@ void main() {
       expect(await keys.read(), 'sk-or-v1-integration');
 
       final disconnect = find.byKey(const ValueKey('aiDisconnect'));
-      await tester.ensureVisible(disconnect);
+      await tapWhenFree(tester, disconnect);
       await tester.pumpAndSettle();
-      await tester.tap(disconnect);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('aiDisconnectConfirm')));
+      await tapWhenFree(
+          tester, find.byKey(const ValueKey('aiDisconnectConfirm')));
       // The state changes once the device's secure storage has deleted the key, which may be
       // after the dialog has closed (nightly iOS tablet run 50596372635).
       await waitFor(tester, shown(l10n.aiNotConnected),
@@ -324,14 +299,12 @@ void main() {
       await pumpKritzelApp(tester,
           overrides: [aiProviderProvider.overrideWithValue(client)]);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('settings')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('settings')));
       await tester.pumpAndSettle();
       await passParentGate(tester);
       await tester.pumpAndSettle();
       // below the fold of a tablet held sideways: the hub scrolls
-      await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('settingsAi')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
 
       // Off by default; switched on, the daily limit shows (0.50 USD).
@@ -340,7 +313,7 @@ void main() {
       await tester.ensureVisible(toggle);
       await tester.pumpAndSettle();
       expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
-      await tester.tap(toggle);
+      await tapWhenFree(tester, toggle);
       final limit = find.byKey(const ValueKey('aiCostGateLimit'));
       await waitFor(tester, limit, 'the daily limit field');
       // Under one cent is refused (plan exploration-fixes, U19).
@@ -353,16 +326,14 @@ void main() {
       await goBack(tester);
       await tester.pumpAndSettle();
       // below the fold of a tablet held sideways: the hub scrolls
-      await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('settingsAi')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('settingsAi')));
       await tester.pumpAndSettle();
       await waitFor(tester, limit, 'the daily limit field again');
       final tiny = language == 'de' ? '0,01' : '0.01';
       await typeInto(tester, limit, tiny);
-      for (var i = 0;
-          i < 100 && (await costs.gate()).dailyLimitUsd != 0.01;
-          i++) {
+      final saving = Stopwatch()..start();
+      while ((await costs.gate()).dailyLimitUsd != 0.01 &&
+          saving.elapsed < const Duration(seconds: 30)) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(await costs.gate(),
@@ -395,12 +366,12 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('send')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('send')));
       await waitFor(tester, find.byKey(const ValueKey('parentGate')),
           'the parent gate before a paid send over the limit');
       expect(shown(l10n.aiCostGateAction(tiny)), findsOneWidget);
       await binding.takeScreenshot('ai-cost-gate-send-$language');
-      await tester.tap(find.byKey(const ValueKey('parentGateCancel')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('parentGateCancel')));
       await tester.pumpAndSettle();
       expect(result, [false]);
       // Nothing was sent.

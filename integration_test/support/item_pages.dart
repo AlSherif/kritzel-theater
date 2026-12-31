@@ -3,7 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'look_finders.dart';
+import 'tapping.dart';
 
 /// Helpers for the things' pages (plan item-pages-and-links): a thing's tile opens its page, a
 /// page keeps its rarer actions under "more", and a flow started from a page returns to it.
@@ -16,30 +16,7 @@ Future<void> openMoreFor(WidgetTester tester, String key) async {
   if (_shown(key)) return;
   final more = find.byKey(const ValueKey('itemPageMore'));
   if (more.evaluate().isEmpty) return;
-  await bringIntoReach(tester, more.last);
-  await tester.tap(more.last);
-  await tester.pumpAndSettle();
-}
-
-/// Scrolls [finder] to the middle of its page and takes a note ("… saved") away that lies
-/// over it: the look's note lies at the top edge of a screen in the look, a snack bar over
-/// the bottom edge of the others, where a plain `ensureVisible` would leave the widget.
-Future<void> bringIntoReach(WidgetTester tester, Finder finder) async {
-  final element = finder.evaluate().first;
-  await Scrollable.ensureVisible(element, alignment: 0.5);
-  await tester.pumpAndSettle();
-  if (lookNote.evaluate().isNotEmpty &&
-      find.descendant(of: lookNote, matching: finder).evaluate().isEmpty &&
-      tester.getRect(lookNote.first).overlaps(tester.getRect(finder.first))) {
-    await dismissNote(tester);
-  }
-  final note = find.byType(SnackBar);
-  if (note.evaluate().isEmpty) return;
-  if (find.descendant(of: note, matching: finder).evaluate().isNotEmpty) return;
-  final covered =
-      tester.getRect(note.first).overlaps(tester.getRect(finder.first));
-  if (!covered) return;
-  ScaffoldMessenger.of(note.evaluate().first).removeCurrentSnackBar();
+  await tapWhenFree(tester, more.last);
   await tester.pumpAndSettle();
 }
 
@@ -58,9 +35,7 @@ Future<void> backToLibrary(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     final done = find.byKey(const ValueKey('whatNextDone'));
     if (done.evaluate().isNotEmpty) {
-      await tester.ensureVisible(done);
-      await tester.pumpAndSettle();
-      await tester.tap(done);
+      await tapWhenFree(tester, done);
       await tester.pumpAndSettle();
     } else if (onItemPage()) {
       await leavePage(tester);

@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/item_pages.dart';
 import 'support/library_story.dart';
 import 'support/quiet_hints.dart';
+import 'support/tapping.dart';
 
 /// The things' pages and their links on a real device (plan item-pages-and-links; ADR-0033,
 /// ADR-0034), phone and tablet. The library holds the picture "room" with the fox, the stage
@@ -59,9 +60,7 @@ void main() {
     /// Taps the widget with [key] on the screen on top (a page scrolls as a whole).
     Future<void> tap(String name) async {
       await w.waitFor(tester, key(name));
-      await bringIntoReach(tester, key(name).first);
-      await tester.pumpAndSettle();
-      await tester.tap(key(name).first);
+      await tapWhenFree(tester, key(name), what: name);
       await w.settle(tester);
     }
 

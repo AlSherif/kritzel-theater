@@ -15,6 +15,7 @@ import 'support/library_story.dart';
 import 'support/made_together.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
+import 'support/tapping.dart';
 
 /// "One idea, one tap" on a device (plan story-types-b-c) with a fake writer behind the real
 /// one (nothing leaves the device): home → "Create a story" → "One idea, one tap" → the idea
@@ -61,7 +62,8 @@ void main() {
     await w.tapKey(tester, 'reviewPlay', settled: false);
     await w.waitFor(tester, find.byType(TheaterScreen));
     await w.waitFor(tester, find.byKey(const ValueKey('close')));
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await w.settle(tester);
     expect(find.byType(TheaterScreen), findsNothing);
     expect(tester.takeException(), isNull);
@@ -74,7 +76,7 @@ void main() {
     await w.tapKey(tester, 'homeCreateStory');
     expect(
         find.byKey(const ValueKey('createFromIdea-disabled')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('createFromIdea')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('createFromIdea')));
     await w.settle(tester);
     expect(find.byType(OneTapScreen), findsNothing);
     expect(w.gateway.texts, isEmpty);

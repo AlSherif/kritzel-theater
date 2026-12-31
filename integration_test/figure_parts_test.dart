@@ -30,6 +30,7 @@ import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// "Find parts" on a real device with a fake AI (no key, no request leaves the device; plan
 /// figure-parts): a drawing with a fox and an owl (actors, 200 px) and a tree is in the
@@ -60,10 +61,7 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key) async {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
-    final finder = find.byKey(ValueKey(key)).first;
-    await bringIntoReach(tester, finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 

@@ -16,6 +16,8 @@ import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
+import 'support/stage_orientation.dart' show takeStageScreenshot;
 
 /// Speaker cues on a real device (iOS simulator, Android emulator), in English: open the stage
 /// settings ("Stage") through the parent gate, pick glow + speech bubble, play the sample show and freeze it
@@ -74,7 +76,7 @@ void main() {
     final start = find.byKey(const ValueKey('playSampleShow'));
 
     Future<void> openSettings() async {
-      await tester.tap(find.byKey(const ValueKey('settings')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('settings')));
       await tester.pumpAndSettle();
       // The parent gate: answer its question.
       await passParentGate(tester);
@@ -83,7 +85,7 @@ void main() {
           () => shows(find.byKey(const ValueKey('settingsStage'))),
           limit: const Duration(seconds: 10));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('settingsStage')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('settingsStage')));
       await waitFor('stage settings',
           () => shows(find.byKey(const ValueKey('stageSettingsList'))),
           limit: const Duration(seconds: 30));
@@ -102,9 +104,7 @@ void main() {
         if (weatherLooks != null) 'weatherLooks-${weatherLooks.name}',
       ]) {
         final tile = find.byKey(ValueKey(key));
-        await tester.ensureVisible(tile);
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(tile);
+        await tapWhenFree(tester, tile, settles: false);
         await tester.pump(const Duration(milliseconds: 300));
       }
       // Let the save land (it is queued behind the tap).
@@ -138,9 +138,7 @@ void main() {
 
     Future<TheaterProbe> playSampleShow() async {
       // After a show an iOS phone stays in landscape, where the button is below the fold.
-      await tester.ensureVisible(start);
-      await tester.pumpAndSettle();
-      await tester.tap(start);
+      await tapWhenFree(tester, start);
       await waitFor('theater', () => shows(find.byType(TheaterScreen)),
           limit: const Duration(seconds: 10));
       TheaterProbe? probe;
@@ -198,7 +196,8 @@ void main() {
       await waitFor('line for $name', () => paused,
           step: const Duration(milliseconds: 50));
       await tester.pump();
-      await binding.takeScreenshot('$name-${locale.languageCode}');
+      await takeStageScreenshot(
+          binding, tester, '$name-${locale.languageCode}');
       report('$name: $frozen, bubble $bubble, caption ${caption?.plate} '
           'lines ${caption?.lines} page ${caption?.page}/${caption?.pages} '
           '${caption?.tone.name} fill ${caption?.fill} ${caption?.spot?.name}');
@@ -207,7 +206,8 @@ void main() {
     }
 
     Future<void> closeShow() async {
-      await tester.tap(find.byKey(const ValueKey('close')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+          settles: false);
       await waitFor('start screen', () => !shows(find.byType(TheaterScreen)),
           limit: const Duration(seconds: 10));
       await tester.pumpAndSettle();

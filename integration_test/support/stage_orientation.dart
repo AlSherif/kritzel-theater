@@ -47,15 +47,18 @@ Future<List<int>> takeFreshScreenshot(
       await _pumpFor(tester, const Duration(seconds: 3));
     }
   }
-  return _takeWithRetry(binding, tester, name);
+  return takeStageScreenshot(binding, tester, name);
 }
 
-/// A stalling emulator sometimes can't read the frame back in time ("Could not copy the
-/// pixels", seen on PRs #301, #304 and #303 in December 2026, every time in a lights test
-/// and passing on a rerun). The capture is tried twice more after a short wait; any other
-/// failure, or a third miss, still fails the test.
-Future<List<int>> _takeWithRetry(IntegrationTestWidgetsFlutterBinding binding,
-    WidgetTester tester, String name) async {
+/// Takes the screenshot [name] while a stage is on screen. A stalling emulator sometimes can't
+/// read the frame back in time ("Could not copy the pixels", seen on PRs #301, #304 and #303
+/// and in `story_audience_test` in December 2026, every time with a graded stage and passing on
+/// a rerun). The capture is tried twice more after a short wait; any other failure, or a third
+/// miss, still fails the test.
+Future<List<int>> takeStageScreenshot(
+    IntegrationTestWidgetsFlutterBinding binding,
+    WidgetTester tester,
+    String name) async {
   for (var attempt = 1;; attempt++) {
     try {
       return await binding.takeScreenshot(name);

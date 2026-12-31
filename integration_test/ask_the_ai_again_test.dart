@@ -27,6 +27,7 @@ import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// "Ask the AI again" on a real device with a fake AI (no key, no request leaves the device;
 /// plan ask-the-ai-again): the AI scan found a fox in a drawing and called it "Foxy"; the
@@ -55,10 +56,7 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
-    final finder = find.byKey(ValueKey(key)).first;
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 

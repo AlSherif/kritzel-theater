@@ -16,6 +16,7 @@ import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// Dictation on a real device (iOS simulator, Android emulator; ADR-0024).
 ///
@@ -41,21 +42,36 @@ void main() {
   testWidgets('the device\'s dictation channel answers and stays on device',
       (tester) async {
     final channel = DictationChannel();
+
+    // The answers are separate calls, and Android asks its recognizer anew for each one: while
+    // an emulator still loads its speech model, or stalls past the two seconds a question may
+    // take (the channel then answers "on the device"), two calls in a row can differ (PR #173,
+    // Platform run 52540106874). They only ask, so they are asked again until one round agrees;
+    // a route that belongs to no answer never does and fails after 30 s. The guarantee, never
+    // the device's service on the device only, must hold every time.
     for (final language in const ['de-DE', 'en-US']) {
-      final available = await channel.availability(language);
-      final onDeviceOnly = await channel.route(language, onDeviceOnly: true);
-      final allowed = await channel.route(language, onDeviceOnly: false);
-      report('dictation $language on ${defaultTargetPlatform.name}: '
-          '${available.name} (route on device only: ${onDeviceOnly.name}, '
-          'allowed: ${allowed.name})');
-      expect(onDeviceOnly, isNot(DictationAvailability.deviceService),
-          reason: 'on the device only never uses the device service');
-      expect(
-          onDeviceOnly,
-          available == DictationAvailability.onDevice
-              ? DictationAvailability.onDevice
-              : DictationAvailability.none);
-      expect(allowed, available);
+      final clock = Stopwatch()..start();
+      while (true) {
+        final available = await channel.availability(language);
+        final onDeviceOnly = await channel.route(language, onDeviceOnly: true);
+        final allowed = await channel.route(language, onDeviceOnly: false);
+        expect(onDeviceOnly, isNot(DictationAvailability.deviceService),
+            reason: 'on the device only never uses the device service');
+        final expected = available == DictationAvailability.onDevice
+            ? DictationAvailability.onDevice
+            : DictationAvailability.none;
+        final agree = onDeviceOnly == expected && allowed == available;
+        if (!agree && clock.elapsed < const Duration(seconds: 30)) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          continue;
+        }
+        report('dictation $language on ${defaultTargetPlatform.name}: '
+            '${available.name} (route on device only: ${onDeviceOnly.name}, '
+            'allowed: ${allowed.name})');
+        expect(onDeviceOnly, expected);
+        expect(allowed, available);
+        break;
+      }
     }
   });
 
@@ -105,16 +121,16 @@ void main() {
     // The microphone explains; the parent allows it.
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
-    await tester.tap(key('dictationButton'));
+    await tapWhenFree(tester, key('dictationButton'));
     await waitFor('explanation', key('dictationExplain'));
     expect(shown(l10n.dictationExplainTitle), findsOneWidget);
-    await tester.tap(key('dictationAskGrownUp'));
+    await tapWhenFree(tester, key('dictationAskGrownUp'));
     await tester.pumpAndSettle();
     expect(shown(l10n.dictationGateAction), findsOneWidget);
     await holdGate();
     expect(await preferences.allowDeviceService(), isTrue);
     expect(dictation.listens, [('en-US', false)]);
-    await tester.tap(key('dictationButton'));
+    await tapWhenFree(tester, key('dictationButton'));
     await tester.pumpAndSettle();
     expect(heard, ['Once upon a time']);
     report('mic: explained, parent gate, setting saved on, listened');
@@ -123,13 +139,11 @@ void main() {
     await pumpKritzelApp(tester,
         overrides: [dictationProvider.overrideWithValue(dictation)]);
     await tester.pumpAndSettle();
-    await tester.tap(key('settings'));
+    await tapWhenFree(tester, key('settings'));
     await tester.pumpAndSettle();
     await holdGate();
     await waitFor('settings hub', key('settingsSoundAndSpeech'));
-    await tester.ensureVisible(key('settingsSoundAndSpeech'));
-    await tester.pumpAndSettle();
-    await tester.tap(key('settingsSoundAndSpeech'));
+    await tapWhenFree(tester, key('settingsSoundAndSpeech'));
     await waitFor('voice settings', key('dictationAllowDeviceService'),
         limit: const Duration(minutes: 1));
     await tester.ensureVisible(key('dictationAllowDeviceService'));
@@ -139,7 +153,7 @@ void main() {
     expect(
         shown(l10n.dictationStatusDeviceService(l10n.dictationLanguageEnglish)),
         findsOneWidget);
-    await tester.tap(tile);
+    await tapWhenFree(tester, tile);
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(tile).value, isFalse);
     expect(await preferences.allowDeviceService(), isFalse);
@@ -148,9 +162,9 @@ void main() {
     // The next tap explains again.
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
-    await tester.tap(key('dictationButton'));
+    await tapWhenFree(tester, key('dictationButton'));
     await waitFor('explanation again', key('dictationExplain'));
-    await tester.tap(key('dictationTypeInstead'));
+    await tapWhenFree(tester, key('dictationTypeInstead'));
     await tester.pumpAndSettle();
     expect(dictation.listens, hasLength(1));
   });

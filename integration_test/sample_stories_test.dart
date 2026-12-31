@@ -31,8 +31,8 @@ import 'support/quiet_hints.dart';
 import 'support/stage_orientation.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
-import 'support/item_pages.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// The sample stories on a real device (plan sample-stories): a fresh install (empty
 /// libraries) installs the app's sample pack from its assets, offline. The Stories tab lists
@@ -76,10 +76,7 @@ void main() {
 
   Future<void> tapKey(WidgetTester tester, String key) async {
     await waitFor(tester, find.byKey(ValueKey(key)));
-    final finder = find.byKey(ValueKey(key)).first;
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 
@@ -88,10 +85,7 @@ void main() {
     await waitFor(tester, find.byKey(const ValueKey('playSampleShow')));
     // At the bottom of the home (plan one-tap-story): scrolled to on a phone in landscape.
     final play = find.byKey(const ValueKey('playSampleShow'));
-    await bringIntoReach(tester, play);
-    expect(play.hitTestable(), findsOneWidget,
-        reason: 'the tap must reach "Play the sample show"');
-    await tester.tap(play);
+    await tapWhenFree(tester, play);
     await tester.pump();
   }
 
@@ -102,7 +96,8 @@ void main() {
 
   Future<void> closeShow(WidgetTester tester) async {
     await waitFor(tester, find.byKey(const ValueKey('close')));
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await settle(tester);
     expect(find.byType(TheaterScreen), findsNothing);
   }
@@ -322,10 +317,8 @@ void main() {
 
     // The show from this scene: the same night, graded the right way up.
     // The theater never settles: a plain tap.
-    await tester
-        .ensureVisible(find.byKey(const ValueKey('editorPlayFromScene')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('editorPlayFromScene')));
+    await tapWhenFree(
+        tester, find.byKey(const ValueKey('editorPlayFromScene')));
     await tester.pump();
     await waitFor(tester, find.byType(TheaterScreen));
     final showGame = find.descendant(

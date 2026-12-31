@@ -17,6 +17,7 @@ import 'support/library_story.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// Versions and "Translate this story" (plan versions-and-translation) on a device, with a
 /// fake gateway behind the real translator (nothing leaves the device): a stored German story
@@ -128,7 +129,8 @@ void main() {
     expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
         startsWith('en'));
     await w.waitFor(tester, find.byKey(const ValueKey('close')));
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await w.settle(tester);
     await w.tapKey(tester, 'reviewDone');
 
