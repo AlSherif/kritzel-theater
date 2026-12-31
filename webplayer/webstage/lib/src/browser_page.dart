@@ -162,20 +162,52 @@ final class _BrowserSpeech implements SpeechEngine {
       if (!done.isCompleted) done.complete(cancelled);
     }).toJS;
     // Held until it is done: Chrome may otherwise collect a speaking utterance and never
-    // fire its end. A line that never ends is given up after a generous reading time.
+    // fire its end. A line that never ends is given up after a generous reading time, which
+    // starts again when a held line goes on (a pause never gives it up).
     _speaking.add(utterance);
     _synthesis.speak(utterance);
     final limit = Duration(
         milliseconds:
             10000 + (text.length * 200 / rate.clamp(0.25, 4)).round());
-    return done.future.timeout(limit, onTimeout: () {
-      _synthesis.cancel();
-      return false;
-    }).whenComplete(() => _speaking.remove(utterance));
+    Timer? timer;
+    void arm() {
+      timer?.cancel();
+      timer = Timer(limit, () {
+        _synthesis.cancel();
+        if (!done.isCompleted) done.complete(false);
+      });
+    }
+
+    _armLimit = arm;
+    if (!_paused) arm();
+    return done.future.whenComplete(() {
+      timer?.cancel();
+      if (identical(_armLimit, arm)) _armLimit = null;
+      _speaking.remove(utterance);
+    });
   }
 
   final _speaking = <web.SpeechSynthesisUtterance>{};
+  var _paused = false;
+  void Function()? _armLimit;
 
   @override
-  void cancel() => _synthesis.cancel();
+  void cancel() {
+    _paused = false;
+    _synthesis.cancel();
+  }
+
+  @override
+  void pause() {
+    _paused = true;
+    _synthesis.pause();
+  }
+
+  @override
+  void resume() {
+    if (!_paused) return;
+    _paused = false;
+    _synthesis.resume();
+    _armLimit?.call();
+  }
 }
