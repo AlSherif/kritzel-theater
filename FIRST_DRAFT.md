@@ -2959,6 +2959,10 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     1,470, the evals' longest request text from 21,246 to 21,316 of 22,000). The presets are words the stage reads,
     named in the definition's hint, which the menu shows only where its cap has room (at today's cap it shows no hint
     of any effect).
+  - **Clear of what is drawn in the sky** (owner, on the pictures: stars sat on the drawn cloud and beside the
+    drawn sun; fixed before the merge): no star stands on a drawn cloud, sun, moon, star, lamp or rainbow or leans
+    against it; where little sky is left, fewer stars stand. Still to come, as its own plan: scans find the sky, the
+    ground and the band between, so the stage knows where stars, flying, swimming and walking things go.
   - **Reduced motion:** no twinkle. **Slow devices** (the stage's detail levels): fewer stars, without halos at the
     lowest level.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes

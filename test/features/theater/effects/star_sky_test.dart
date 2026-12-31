@@ -132,4 +132,23 @@ void main() {
       expect(own(_night, asDrawn: true), isNull);
     });
   });
+
+  group('where the stars may stand', () {
+    test(
+        'the allowed sky is the picture\'s upper part, over its whole width, '
+        'until a picture\'s own sky zone is known', () {
+      expect(starRegion(askedStarSky(number: 'some')),
+          (left: 0.0, top: 0.0, right: 1.0, bottom: 0.3));
+      expect(starRegion(askedStarSky(number: 'many')),
+          (left: 0.0, top: 0.0, right: 1.0, bottom: 0.35));
+      const zone = (left: 0.1, top: 0.0, right: 0.9, bottom: 0.55);
+      expect(starRegion(askedStarSky(number: 'many'), zone: zone), zone);
+    });
+
+    test('they keep a margin off what is drawn in the sky, by its size', () {
+      expect(starClearance(40, 30), 24, reason: 'at least a bright halo');
+      expect(starClearance(300, 200), closeTo(45, 1e-9));
+      expect(starClearance(1200, 300), 64, reason: 'at most');
+    });
+  });
 }

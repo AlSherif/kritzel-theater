@@ -1021,11 +1021,11 @@ class StageLights extends PositionComponent {
       final made = StarLights(
         sky: sky,
         picture: picture,
-        avoid: [
-          if (_view case final view? when view.backdrop is CanvasBackdrop)
-            for (final item in view.items) _localBox(item).shift(offset),
+        avoid: _starAvoid(offset),
+        cover: () => [
+          for (final f in figures().values) f.stageBounds,
+          ..._drawnInSky(_offset),
         ],
-        cover: () => [for (final f in figures().values) f.stageBounds],
         starSize: bodies.starSize,
         halos: starHalos,
         reduceMotion: _reduceMotion,
@@ -1034,12 +1034,41 @@ class StageLights extends PositionComponent {
       add(made);
       return made;
     }();
+    // Another view's picture has its own scenery and sky: the stars find their places again.
+    if (!identical(_starsPlacedFor, _view)) {
+      stars
+        ..picture = picture
+        ..place(_starAvoid(offset));
+      _starsPlacedFor = _view;
+    }
     stars
       ..picture = picture
       ..dim = wanted!.dim
       ..twinkle = _look.glow.twinkle
       ..reduceMotion = _reduceMotion;
   }
+
+  /// The view the stars were placed for.
+  LitBackdrop? _starsPlacedFor;
+
+  /// What is drawn in the picture's sky now, each with its margin ([starClearance]): the
+  /// view's drawn lights (a sun, a moon, drawn stars, a lamp, a rainbow; on the plate, as a
+  /// layer or a canvas item) and its drawn clouds. No star stands on them or leans against
+  /// them (owner, 2026-12-30).
+  List<ui.Rect> _drawnInSky(ui.Offset offset) => [
+        for (final s in _sources) s.box.shift(offset),
+        ...?_view?.cloudBoxes,
+      ]
+          .map((box) => box.inflate(starClearance(box.width, box.height)))
+          .toList();
+
+  /// Where no star is placed: a canvas picture's items and what is drawn in the sky.
+  List<ui.Rect> _starAvoid(ui.Offset offset) => [
+        if (_view case final view? when view.backdrop is CanvasBackdrop)
+          for (final item in view.items)
+            _localBox(item).shift(offset).inflate(6),
+        ..._drawnInSky(offset),
+      ];
 
   // --- The practicals (plan light-sources-and-shapes) ---------------------------------------
 

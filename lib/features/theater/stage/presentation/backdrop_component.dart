@@ -192,6 +192,10 @@ class BackdropComponent extends PositionComponent implements LitBackdrop {
   /// The drawn clouds of this view (plan drawn-clouds); null: none.
   DrawnClouds? drawnClouds;
 
+  @override
+  List<ui.Rect> get cloudBoxes =>
+      [for (final cloud in drawnClouds?.clouds ?? const []) cloud.box];
+
   static CloudWeather _still() => CloudWeather.still;
 
   late final Paint _fill;

@@ -30,6 +30,10 @@ abstract interface class LitBackdrop {
   /// The light layers drawn over a drawing, back to front, with what they show.
   List<({LayerLight light, SpriteComponent item})> get lightItems;
 
+  /// The drawn clouds' boxes now (stage units, absolute; a cut-out cloud drifts with the
+  /// weather): what the night's stars keep clear of.
+  List<ui.Rect> get cloudBoxes;
+
   /// Whether it stands in the stage's tree now.
   bool get isMounted;
 

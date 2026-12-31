@@ -68,7 +68,8 @@ final class StarSky {
   static const int starlightColour = 0xFFBFD0FF;
 
   /// The share of the picture's height the stars keep to, from its top: the upper three
-  /// tenths, a little more for a sky full of stars (the stage knows no sky area of a picture).
+  /// tenths, a little more for a sky full of stars (the stage knows no sky area of a picture;
+  /// [starRegion] is where a known one comes in).
   double get skyShare => count > 40 ? 0.35 : 0.3;
 
   /// The most the stars may lift the scene's light.
@@ -174,3 +175,18 @@ StarSky? defaultStarSky({
   if (count <= 0 || level <= 0.01) return null;
   return StarSky(count: count, shine: StarShine.faint, level: level);
 }
+
+/// A part of the picture, in fractions of it (0..1 from its left and its top).
+typedef SkyRegion = ({double left, double top, double right, double bottom});
+
+/// Where in the picture the stars of [sky] may stand: the one place that decides it. A picture
+/// whose sky is known ([zone], e.g. a scan's sky area, once scans find one) gives its own;
+/// without one it is the picture's upper part over its whole width ([StarSky.skyShare]).
+SkyRegion starRegion(StarSky sky, {SkyRegion? zone}) =>
+    zone ?? (left: 0, top: 0, right: 1, bottom: sky.skyShare);
+
+/// How far the stars keep off a thing drawn in the sky (a cloud, a sun, a moon, another drawn
+/// light) of [width] × [height] stage units: about a seventh of its longer side, at least a
+/// bright star's own halo and at most 64, so no star sits on it or leans against it.
+double starClearance(double width, double height) =>
+    (math.max(width, height) * 0.15).clamp(24.0, 64.0);

@@ -35,9 +35,11 @@ typedef _ShineLook = ({
 
 /// The night's stars of light (plan light-sources-and-shapes, "Stars"; owner, 2026-12-30):
 /// tiny point lights in the picture's sky, rendered, no paper sprites. A seeded scatter places
-/// [StarSky.count] of them in the upper part of [picture] ([StarSky.skyShare]) outside every
-/// box given to [place] (the picture's scenery); each is a small core with a soft halo by the
-/// sky's [StarShine], all drawn in one batch from a sprite painted once.
+/// [StarSky.count] of them in the picture's sky ([starRegion]) outside every box given to
+/// [place] (the picture's scenery and what is drawn in its sky, with the margin the caller
+/// gives them): a sky with little room keeps fewer stars, never one on a drawing. Each is a
+/// small core with a soft halo by the sky's [StarShine], all drawn in one batch from a sprite
+/// painted once.
 ///
 /// - They stand behind the figures: a star inside a box of [cover] (the figures now) is not
 ///   drawn.
@@ -79,7 +81,8 @@ class StarLights extends PositionComponent {
   /// The stage opening on the stage now (stage units); the stars move with it (a pan).
   ui.Rect picture;
 
-  /// The boxes the stars stand behind now (the figures on stage).
+  /// The boxes no star is drawn in now: the figures on stage, which they stand behind, and
+  /// what is drawn in the sky where it stands now (a cloud drifts, a sun travels).
   List<ui.Rect> Function() cover;
 
   /// The weather's and the time's star factor (0 hides them, 1 full).
@@ -146,29 +149,32 @@ class StarLights extends PositionComponent {
           ),
       };
 
-  /// Places the stars in the picture's sky outside [avoid] (stage units, as [picture] stands
-  /// now).
+  /// Places the stars in the picture's sky ([starRegion]) outside [avoid] (stage units, as
+  /// [picture] stands now). Each star draws its own places from the seed, so placing again
+  /// (another view's scenery) moves only the stars that have to move.
   void place(List<ui.Rect> avoid) {
     stars.clear();
-    final random = math.Random(seed);
     final look = _look;
-    final share = sky.skyShare;
+    final region = starRegion(sky);
     for (var i = 0; i < sky.count; i++) {
+      final random = math.Random(seed * 7919 + i);
+      final size = random.nextDouble();
+      final hz = look.hz0 + random.nextDouble() * (look.hz1 - look.hz0);
+      final phase = random.nextDouble() * math.pi * 2;
       double? u, v;
       for (var tries = 0; tries < 24 && u == null; tries++) {
-        final x = random.nextDouble();
+        final x =
+            region.left + random.nextDouble() * (region.right - region.left);
         // A little denser toward the top.
-        final y = math.pow(random.nextDouble(), 1.2) * share;
+        final y = region.top +
+            math.pow(random.nextDouble(), 1.2) * (region.bottom - region.top);
         final p = ui.Offset(
             picture.left + x * picture.width, picture.top + y * picture.height);
-        if (!avoid.any((box) => box.inflate(6).contains(p))) {
+        if (!avoid.any((box) => box.contains(p))) {
           u = x;
           v = y.toDouble();
         }
       }
-      final size = random.nextDouble();
-      final hz = look.hz0 + random.nextDouble() * (look.hz1 - look.hz0);
-      final phase = random.nextDouble() * math.pi * 2;
       // A sky full of scenery keeps fewer stars rather than stars on the scenery.
       if (u == null || v == null) continue;
       stars.add((

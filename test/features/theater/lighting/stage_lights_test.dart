@@ -11,7 +11,7 @@ import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/star_sky.dart'
-    show StarShine;
+    show StarShine, starClearance;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/backdrop_component.dart';
@@ -40,6 +40,7 @@ class LightImages implements TheaterImages {
   LightImages(this.png,
       {this.words = const {},
       this.sources = const {},
+      this.cloudsOf = const {},
       this.settings = const {}});
 
   final Uint8List png;
@@ -48,6 +49,7 @@ class LightImages implements TheaterImages {
   final Map<String, int> asked = {};
   final Map<String, LightWords> words;
   final Map<DrawingRef, List<StageLightSource>> sources;
+  final Map<DrawingRef, List<StageCloud>> cloudsOf;
   final Map<DrawingRef, List<String>> settings;
 
   @override
@@ -63,7 +65,8 @@ class LightImages implements TheaterImages {
   Future<List<int>?> palette(DrawingRef drawing) async => null;
 
   @override
-  Future<List<StageCloud>> clouds(DrawingRef drawing) async => const [];
+  Future<List<StageCloud>> clouds(DrawingRef drawing) async =>
+      cloudsOf[drawing] ?? const [];
 
   @override
   Future<List<StageLightSource>> lights(DrawingRef drawing) async =>
@@ -120,6 +123,7 @@ void main() {
   Future<TheaterGame> stage(List<Scene> scenes,
       {Map<String, LightWords> words = const {},
       List<StageLightSource>? sources,
+      List<StageCloud> clouds = const [],
       List<String> setting = const [],
       bool looks = true}) async {
     final game = await initializeGame(() {
@@ -131,6 +135,8 @@ void main() {
           ...words,
         }, sources: {
           screen: sources ?? screenLights
+        }, cloudsOf: {
+          screen: clouds
         }, settings: {
           screen: setting
         }),
@@ -1228,6 +1234,71 @@ void main() {
       game.lights.detach();
       await advance(game, const Duration(milliseconds: 100));
       expect(game.lights.starLights, isNull);
+    });
+
+    test(
+        'no star stands on what is drawn in the sky or leans against it: a '
+        'sun, a moon, a rainbow, a cloud (owner, 2026-12-30)', () async {
+      const cloud = PlateCloud(SpriteBox(0.62, 0.02, 0.8, 0.14));
+      final scenes = [night()];
+      final game =
+          await stage(scenes, sources: noDrawnStars, clouds: const [cloud]);
+      await play(game, 0, scenes[0]);
+      final area = game.grade.picture;
+      // The drawn sky things of this view, where they stand on the stage.
+      final view = game.views.single;
+      final clouds = view.cloudBoxes;
+      expect(clouds, hasLength(1));
+      final drawing = view.drawingRect!
+          .shift(ui.Offset(view.absolutePosition.x, view.absolutePosition.y));
+      ui.Rect boxOf(SpriteBox b) => ui.Rect.fromLTRB(
+          drawing.left + b.left * drawing.width,
+          drawing.top + b.top * drawing.height,
+          drawing.left + b.right * drawing.width,
+          drawing.top + b.bottom * drawing.height);
+      final drawn = [
+        ...clouds,
+        boxOf(const SpriteBox(0.4, 0.05, 0.6, 0.25)), // the rainbow
+        for (final (:light, :item) in view.lightItems)
+          if (light.light.kind == 'sun' || light.light.kind == 'moon')
+            item.toAbsoluteRect(),
+      ];
+      expect(drawn, hasLength(4));
+      void clear(StarLights stars, String what) {
+        expect(stars.stars, isNotEmpty, reason: what);
+        for (final star in stars.stars) {
+          final at = stars.stageOf(star);
+          for (final box in drawn) {
+            expect(
+                box
+                    .inflate(starClearance(box.width, box.height) - 1e-6)
+                    .contains(at),
+                isFalse,
+                reason: '$what: $at at $box');
+          }
+          expect(area.contains(at), isTrue);
+        }
+      }
+
+      // The night's own stars, then a sky full of them and the shining ones.
+      clear(game.lights.starLights!, 'the night\'s own');
+      for (final id in ['light:star:starry', 'light:star:shining']) {
+        game.effect(StageEffectStep(EffectId(id)));
+        await advance(game, const Duration(milliseconds: 100));
+        final stars = game.lights.starLights!;
+        expect(stars.sky.count, 80);
+        clear(stars, id);
+        // Less sky is left than a free one has: fewer stars stand, none on a drawing.
+        expect(stars.stars.length, lessThanOrEqualTo(80));
+        // What is drawn in the sky also covers a star that comes to stand behind it (a
+        // cloud drifts): its boxes are among those no star is drawn in.
+        for (final box in drawn) {
+          expect(
+              stars.cover().any((c) =>
+                  c.contains(box.topLeft) && c.contains(box.bottomRight)),
+              isTrue);
+        }
+      }
     });
 
     test('asked-for stars play beside drawn stars and with the lights off',

@@ -618,6 +618,16 @@ The drawn lights and the lighting steps of format v5 (plan
     stars"). No alias of the stars holds a time's word: "starry night" turns the scene to night, which brings its own stars. A tint word or the step's colour colours them. They
     play beside drawn stars and with the light sources off, at night only (`skyBodyShown`), dimmed by the weather's
     and the time's star factors.
+  - **Where they stand.** `starRegion(sky)` (`star_sky.dart`) is the one place that says where in the picture
+    stars may stand: today the upper part over the whole width (`StarSky.skyShare`), later a picture's own sky zone
+    (its `zone` parameter; scans find none yet). Inside it both kinds keep clear of what is drawn in the sky
+    (owner, 2026-12-30): the view's drawn lights (a sun, a moon, drawn stars, a lamp, a rainbow; on the plate, as a
+    layer or a canvas item) and its drawn clouds (the port `LitBackdrop.cloudBoxes`), each box with a margin
+    (`starClearance`: 15 % of its longer side, 24 to 64 stage units). A star that finds no free place in 24 tries
+    is left out: fewer stars, never one on a drawing. Each star draws its places from its own seed, so another
+    view's picture moves only the stars that have to move; what moves afterwards (a drifting cloud, a travelling
+    sun) hides the stars it passes. Plain scenery painted on the plate (a tower, hills) is not known to the stage
+    and waits for the sky zone.
   - They stand behind the figures (a star inside a figure's box is not drawn) and off a canvas picture's items; one
     sky fades out while the next fades in (1.5 s, its starlight with it; a cut takes the old sky along at once), and none of the night's own while the view is detached (a travel's strip). Reduced motion: no twinkle, no fade. The detail level (ADR-0037)
     scales their number by its particle factor (1, 0.6, 0.35) and drops the halos at `minimal`.
