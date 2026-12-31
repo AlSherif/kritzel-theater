@@ -93,10 +93,9 @@ void main() {
     Widget harness() => ProviderScope(
           key: UniqueKey(),
           overrides: [dictationProvider.overrideWithValue(dictation)],
-          child: MaterialApp(
+          // The button is the look's: under the look's scope, as in the app.
+          child: lookHarnessApp(
             locale: locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: Center(child: DictationButton(onText: heard.add)),
             ),

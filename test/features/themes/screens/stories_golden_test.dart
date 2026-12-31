@@ -116,16 +116,24 @@ void main() {
             .overrideWithValue(StageSetFlats(h.stageSets, _Painter(beach))),
         aiAccountConnectedProvider.overrideWith((ref) async => true),
         ...storyOpensInReview(),
+        // The shell's pickers: with them the chooser offers all four ways.
+        ...pickForOneTapOverrides(PickForOneTap(
+            pictures: (context) async => null,
+            stageSet: (context) async => null)),
       ];
 
   /// A start screen with one button that opens what [open] opens: the screens are shown as
   /// in the app, on top of another one (with their back mark).
   Future<void> pumpOpened(WidgetTester tester, Size size,
       Future<void> Function(BuildContext context) open,
-      {String preset = 'kids'}) async {
+      {String preset = 'kids',
+      Locale locale = const Locale('en'),
+      double textScale = 1}) async {
     await pumpScreen(tester,
         size: size,
         preset: preset,
+        locale: locale,
+        textScale: textScale,
         overrides: overrides(),
         home: Scaffold(
           body: Builder(
@@ -156,23 +164,30 @@ void main() {
   }
 
   Future<void> openMaker(WidgetTester tester, Size size,
-          {String preset = 'kids'}) =>
+          {String preset = 'kids',
+          Locale locale = const Locale('en'),
+          double textScale = 1}) =>
       pumpOpened(
           tester,
           size,
           preset: preset,
+          locale: locale,
+          textScale: textScale,
           (context) => Navigator.of(context).push(themedRoute<void>((_) =>
               StoryMakerScreen(
                   inputs: MakerInputs(
                       stageSets: const [StageSetId('garden')],
                       figures: [FigureRef(h.figures['Ball']!.id.value)],
-                      language: 'en')))));
+                      language: locale.languageCode)))));
 
-  Future<void> openEditor(WidgetTester tester, Size size) async {
+  Future<void> openEditor(WidgetTester tester, Size size,
+      {Locale locale = const Locale('en'), double textScale = 1}) async {
     final set = (await tester.runAsync(h.stageSets.stageSets))!.single;
     await pumpOpened(
         tester,
         size,
+        locale: locale,
+        textScale: textScale,
         (context) => Navigator.of(context).push(
             themedRoute<void>((_) => StageSetEditorScreen(stageSet: set))));
     expect(find.byKey(const ValueKey('stageSetCanvas')), findsOneWidget);
@@ -284,6 +299,135 @@ void main() {
     await pumpOpened(tester, screenPhoneLandscape, openCreateStory);
     await expectScreenGolden(tester, 'screen_create_story_kids_phone_wide');
   });
+
+  // Plan 10's "Checks for a converted screen", with the looks' real fonts: a phone and a
+  // tablet, both ways round, English at text scale 1.0 and German at 2.0; nothing overflows
+  // and what can be tapped is at least 48 points. A list builds what is far below only when
+  // it is scrolled to, so each target is brought into view first.
+  Future<void> expectTargets(WidgetTester tester, List<String> keys) async {
+    for (final key in keys) {
+      final finder = find.byKey(ValueKey(key));
+      if (finder.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(finder, 120,
+            scrollable: find.byType(Scrollable).first);
+      }
+      expect(finder, findsOneWidget, reason: key);
+      await tester.ensureVisible(finder);
+      await tester.pump();
+      final size = tester.getSize(finder);
+      expect(size.width >= 48 && size.height >= 48, isTrue,
+          reason: '$key is $size');
+    }
+    await _settle(tester, h);
+  }
+
+  for (final (label, size) in const [
+    ('phone portrait', Size(390, 844)),
+    ('phone landscape', Size(844, 390)),
+    ('tablet portrait', Size(1024, 1366)),
+    ('tablet landscape', Size(1366, 1024)),
+  ]) {
+    for (final (code, scale) in const [('en', 1.0), ('de', 2.0)]) {
+      final name = '$label, $code, text scale $scale';
+      final locale = Locale(code);
+
+      testWidgets('"Create a story" and one tap fit ($name)', (tester) async {
+        await fill(tester);
+        await pumpOpened(tester, size, openCreateStory,
+            locale: locale, textScale: scale);
+        await expectTargets(tester, [
+          'screenHeadingBack',
+          'createFromPicture',
+          'createFromIdea',
+          'createFromLibrary',
+          'createFromStageSet',
+        ]);
+        expect(tester.takeException(), isNull, reason: 'the chooser');
+        await tap(tester, 'createFromPicture');
+        await expectTargets(tester, [
+          'oneTapPrompt',
+          'dictationButton',
+          'oneTapTakePhoto',
+          'oneTapPickPhotos'
+        ]);
+        expect(tester.takeException(), isNull, reason: 'one tap');
+      });
+
+      testWidgets('one tap from a saved picture fits ($name)', (tester) async {
+        await fill(tester);
+        await pumpOpened(tester, size,
+            (context) => openOneTap(context, FromPictures([h.room.id])),
+            locale: locale, textScale: scale);
+        await expectTargets(tester, [
+          'oneTapPlayer-${h.figures['Fox']!.id.value}',
+          'oneTapEveryonePlays',
+          'oneTapGo',
+        ]);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('"Make a story" fits ($name)', (tester) async {
+        await fill(tester);
+        await openMaker(tester, size, locale: locale, textScale: scale);
+        await expectTargets(tester, [
+          'makerAddStageSet',
+          'makerAddFigures',
+          'makerPrompt',
+          'dictationButton',
+          'makerSurprise',
+          'makerWrite',
+        ]);
+        expect(tester.takeException(), isNull, reason: 'the maker');
+        await tap(tester, 'makerAddFigures');
+        await expectTargets(tester, ['makerChooseDone', 'makerChooserClose']);
+        expect(tester.takeException(), isNull, reason: 'the chooser');
+      });
+
+      testWidgets(
+          'the stage set editor, the way sheet and "Add scene" fit '
+          '($name)', (tester) async {
+        await fill(tester);
+        await openEditor(tester, size, locale: locale, textScale: scale);
+        await expectTargets(tester, [
+          'screenHeadingBack',
+          'stageSetSave',
+          'stageSetPlayThrough',
+          'stageSetWay-1',
+          'stageSetAddScreen',
+        ]);
+        expect(tester.takeException(), isNull, reason: 'the editor');
+        await tap(tester, 'stageSetWay-1');
+        await tap(tester, 'wayTile');
+        await tap(tester, 'wayTileFigure-${h.figures['Tree']!.id.value}');
+        for (final key in ['wayScreensLess', 'wayScreensMore', 'wayDone']) {
+          final finder = find.byKey(ValueKey(key));
+          await tester.ensureVisible(finder);
+          await tester.pump();
+          final target = tester.getSize(finder);
+          expect(target.width >= 48 && target.height >= 48, isTrue,
+              reason: '$key is $target');
+        }
+        expect(tester.takeException(), isNull, reason: 'the way sheet');
+        await tap(tester, 'wayDone');
+        await tap(tester, 'stageSetAddScreen');
+        expect(find.byKey(const ValueKey('addSceneDialog')), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: 'the add-scene dialog');
+      });
+
+      testWidgets('"stage set from an image" fits ($name)', (tester) async {
+        await fill(tester);
+        await pumpOpened(
+            tester,
+            size,
+            locale: locale,
+            textScale: scale,
+            (context) => Navigator.of(context).push(themedRoute<void>(
+                (_) => StageSetFromImageScreen(drawing: h.room.id))));
+        await expectTargets(tester, ['screenHeadingBack', 'fromImageNext']);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   for (final preset in const ['little', 'teens', 'grown']) {
     testWidgets('"Make a story", $preset, phone', (tester) async {
