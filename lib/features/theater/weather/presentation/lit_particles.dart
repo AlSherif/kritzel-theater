@@ -537,6 +537,9 @@ class LitParticles extends PositionComponent implements LitField {
       _drawn[l] = 0;
     }
     final piece = this.piece;
+    // Under reduced motion a stream stands still and its particles aren't replaced: they stay
+    // in the first third of their life instead of dying away.
+    final stands = reduceMotion && !recipe.burst && emitter == null;
     for (var i = 0; i < _capacity; i++) {
       if (!_alive[i]) continue;
       final layer = _layer[i];
@@ -568,9 +571,10 @@ class LitParticles extends PositionComponent implements LitField {
       var angle = 0.0;
       var scale = 1.0;
       int colour;
-      final age = _age[i], life = _life[i];
+      final life = _life[i];
+      final age = stands ? math.min(_age[i], life * 0.3) : _age[i];
       // The fade in at birth and out when the field stops.
-      final born = math.min(1.0, math.min(age, _clock) / _fade) * _stopFade;
+      final born = math.min(1.0, math.min(_age[i], _clock) / _fade) * _stopFade;
       switch (recipe.kind) {
         case LitKind.rain:
           if (_what[i] == _splash) {

@@ -172,6 +172,103 @@ void main() {
     }
   });
 
+  testWithFlameGame('the last tongues of a breath fly on to the target',
+      (game) async {
+    final effects = StageEffects();
+    final fire = Fire.breath(effects,
+        from: const ui.Offset(300, 500), to: const ui.Offset(900, 500));
+    await game.ensureAdd(fire);
+    final flames = fire.children
+        .whereType<LitParticles>()
+        .firstWhere((f) => f.recipe.kind == LitKind.flame);
+    for (var i = 0; i < 66; i++) {
+      game.update(1 / 60);
+    }
+    // 1.1 s: past the end, and past the flames' short fade.
+    expect(flames.alive, greaterThan(0));
+    fire.removeFromParent();
+    await game.ready();
+    effects.dispose();
+  });
+
+  testWithFlameGame('sparks fly back from a breath and all round from a burst',
+      (game) async {
+    final effects = StageEffects();
+    Future<List<ui.Offset>> sparks(Fire fire) async {
+      await game.ensureAdd(fire);
+      LitParticles? field;
+      for (var i = 0; i < 60 && field == null; i++) {
+        game.update(1 / 60);
+        await game.ready();
+        field = fire.children
+            .whereType<LitParticles>()
+            .where((f) => f.recipe.kind == LitKind.sparks)
+            .firstOrNull;
+      }
+      for (var i = 0; i < 6; i++) {
+        game.update(1 / 60);
+      }
+      final t = field!.debugTransforms(0);
+      fire.removeFromParent();
+      await game.ready();
+      return [
+        for (var i = 0; i < t.length; i += 4) ui.Offset(t[i + 2], t[i + 3])
+      ];
+    }
+
+    final back = await sparks(Fire.breath(effects,
+        from: const ui.Offset(300, 500), to: const ui.Offset(900, 500)));
+    expect(back.where((o) => o.dx < 900).length, greaterThan(back.length * 0.7),
+        reason: 'back toward the figure');
+    final round = await sparks(Fire.burst(effects, const ui.Offset(800, 500)));
+    expect(round.where((o) => o.dy > 530), isNotEmpty, reason: 'also down');
+    effects.dispose();
+  });
+
+  testWithFlameGame('flames and a trail stopped while they load still end',
+      (game) async {
+    final effects = StageEffects();
+    for (final (c, stop) in [
+      () {
+        final f = Fire.flames(effects, place: () => _spot, smoke: true);
+        return (f as Component, f.stop);
+      }(),
+      () {
+        final t = Trail(effects,
+            material: EffectMaterial.fire,
+            figure: () => (box: _spot, foot: _spot.bottomCenter));
+        return (t as Component, t.stop);
+      }(),
+    ]) {
+      final added = game.ensureAdd(c);
+      stop();
+      await added;
+      for (var i = 0; i < 90; i++) {
+        game.update(1 / 60);
+        await Future<void>.value();
+      }
+      expect(c.isMounted, isFalse, reason: '$c');
+      expect(effects.budget.used, 0);
+    }
+    effects.dispose();
+  });
+
+  testWithFlameGame('still smoke at a place stays under reduced motion',
+      (game) async {
+    final effects = StageEffects()..reduceMotion = true;
+    final smoke = smokeColumn(effects, _spot);
+    await game.ensureAdd(smoke);
+    for (var i = 0; i < 600; i++) {
+      game.update(1 / 60);
+    }
+    final field = smoke as LitParticles;
+    expect(field.debugColours(0).map((c) => (c >> 24) & 0xFF),
+        anyElement(greaterThan(60)));
+    smoke.removeFromParent();
+    await game.ready();
+    effects.dispose();
+  });
+
   group('the trail', () {
     testWithFlameGame('is left only while the figure moves; a jump is no move',
         (game) async {

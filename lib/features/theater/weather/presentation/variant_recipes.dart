@@ -267,7 +267,14 @@ PositionComponent customLitLook(ParticleSpec spec, StageEffects effects,
               center: at, width: hearts ? 170 : 80, height: hearts ? 90 : 50),
       bounds: bounds,
       directionDeg: heading,
-      colours: s.colours,
+      // A figure's copies: some in its own colours, the others only half way to a tint.
+      colours: s.shape == ToolkitShape.sprite
+          ? [
+              0xFFFFFFFF,
+              for (final c in s.colours.take(5))
+                ParticleLight.mixed(c, 0xFFFFFFFF, 0.5),
+            ]
+          : s.colours,
       sprite: s.shape == ToolkitShape.sprite ? sprite : null,
       duration: s.duration,
       seed: seed);

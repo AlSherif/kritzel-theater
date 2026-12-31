@@ -89,6 +89,16 @@ void main() {
         expect(effects.budget.used, 0);
       }
     }
+    // A figure as confetti: some copies keep the drawing's own colours.
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawColor(const ui.Color(0xFF3366CC), ui.BlendMode.src);
+    final image = recorder.endRecording().toImageSync(20, 20);
+    final copies = customLitLook(
+        const ParticleSpec(shape: ToolkitShape.sprite, colours: [0xFF2E7D32]),
+        effects,
+        sprite: (image: image, source: const ui.Rect.fromLTWH(0, 0, 20, 20)));
+    expect((copies as LitPaper).colours, [0xFFFFFFFF, 0xFF97BE99]);
+    image.dispose();
     for (final (preset, kind) in [
       ('particles.fireflies', LitKind.fireflies),
       ('particles.risingStars', LitKind.risingStars),

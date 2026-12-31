@@ -96,6 +96,8 @@ class Trail extends PositionComponent implements LitField {
       emitter: _emit,
       seed: seed,
     ));
+    // Stopped while it was still loading.
+    if (_stopping) _field.stop();
   }
 
   /// The point behind the figure at [at] it leaves its trail from: its feet for dust, low on

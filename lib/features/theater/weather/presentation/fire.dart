@@ -117,6 +117,8 @@ class Fire extends PositionComponent implements LitField {
 
   Future<void> _put(LitParticles field) async {
     _fields.add(field);
+    // Stopped while it was still loading: what comes later ends too.
+    if (_stopping) field.stop();
     await add(field);
   }
 
@@ -162,13 +164,16 @@ class Fire extends PositionComponent implements LitField {
         }
       case _Form.breath:
         final line = _to! - at.center;
+        final tongues = FireBreath.tongues(line.distance, _size.scale);
         await _put(effects.lit(
-          FireBreath.tongues(line.distance, _size.scale),
+          tongues,
           area: at,
           bounds: _room,
           directionDeg: line.direction * 180 / math.pi,
-          duration: FireBreath.ends,
+          // The last tongues still fly to the target.
+          duration: FireBreath.ends + tongues.life.$2,
           emitter: () {
+            if (_clock >= FireBreath.ends) return null;
             // Under reduced motion the tongues stand along the way.
             final k = still ? _random.nextDouble() : 0.0;
             return (at: at.center + line * k, carried: ui.Offset.zero);
@@ -181,6 +186,7 @@ class Fire extends PositionComponent implements LitField {
         await _put(effects.lit(
             LitRecipes.hotSparks(scale: 0.5 + 0.3 * _size.scale, spread: 360),
             area: at,
+            from: at.center,
             bounds: _room,
             seed: _random.nextInt(1 << 20)));
     }
@@ -271,6 +277,7 @@ class Fire extends PositionComponent implements LitField {
         _put(effects.lit(LitRecipes.hotSparks(scale: 0.7, spread: 150),
             area: ui.Rect.fromCenter(center: _to, width: 20, height: 20),
             bounds: _room,
+            from: _to,
             directionDeg: back,
             seed: _random.nextInt(1 << 20)));
       }
