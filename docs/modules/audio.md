@@ -265,11 +265,12 @@ complete while held, and `stop` ends a held line as before. `AudioPlayback` has 
   `lib/core/pausable_timer.dart`; the early-completion guard moves by the time held); a clip asked for while held
   starts on resume.
 - `NeuralVoice`: holds its player and the render limit (a pause never makes the own voice give up); rendering goes on.
-- `FlutterTtsVoice` (flutter_tts 4.2.5): `pause` calls the plugin's pause and ignores the answer to the held `speak`;
-  `resume` asks to speak the same text again and ends the line on that answer. iOS holds the line at a word
-  (`pauseSpeaking(at: .word)`) and continues it; Android stops the engine and speaks the rest from the last word it
-  reported (Android 8+, engines that report ranges), otherwise the whole line again. An engine that answers 0 to
-  `pause` is stopped, and `resume` speaks the line from its beginning.
+- `FlutterTtsVoice` (flutter_tts 4.2.5): `pause` stops the engine (not the plugin's own pause) and ignores the answer
+  to the stopped `speak` (Android: 0); an answer of 1 still ends the line (it ended as the pause came). It follows the
+  engine's current word (`setProgressHandler`), and `resume` speaks the rest from that word, ending the line on that
+  answer; iOS and Android 8+ report every word, older Android engines none, so there the line starts again. The
+  plugin's pause is avoided: on Android a second pause before the resumed rest reported a word cut it by the old
+  offset (words lost), on iOS it holds only at the next word, so a quick resume queued the whole line again.
 - `RoutingVoice` passes both to the own voice and the system voice.
 
 ### Personal Voice (iOS 17+)

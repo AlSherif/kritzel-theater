@@ -245,7 +245,7 @@ tap; they never fade for a screen reader or at a show's end. **Pause** (plan
 close mark (`StageMark.pause`; held, `StageMark.play` labelled "Go on"). It holds the show (`TimelineRunner.pause`);
 held, the marks don't fade, a veil (`PausedVeil`, `show_pause.dart`) dims the stage under the captions and a big
 "Go on" (the dress's primary `endAction`) stands in the stage's middle (`PausedGoOn`; a tap anywhere on the stage goes
-on too); the frame's play mark, the space bar and the media play/pause key (`PauseKeys`) go on as well. A tap on the
+on too); the frame's play mark, the space bar (while no control has the keyboard focus) and the media play/pause key (`PauseKeys`) go on as well. A tap on the
 playing stage only shows the marks. The app no longer shown (`AppLifecycleListener.onHide`: background, a call taken,
 the app switcher) holds the show, and it stays held on return (not `inactive`: Android passes through it when the
 theater turns the screen, and with a pulled-down shade); the screen turns off Flame's own background pause
