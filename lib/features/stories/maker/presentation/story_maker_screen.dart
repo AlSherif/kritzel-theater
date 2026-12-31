@@ -742,54 +742,60 @@ class _StageSetChooserState extends State<_StageSetChooser> {
               text: l10n.makerNoStageSets,
               onVisitLibrary: widget.onVisitLibrary)
         else ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LibraryFindBar<StageSetListing>(
-                items: rows,
-                fields: _fields,
-                query: _query,
-                onQuery: (q) => setState(() => _query = q),
-                labels: labels),
-          ),
-          if (sets.isEmpty)
-            Flexible(
-              child: SingleChildScrollView(
-                child: nothingFoundOf(context, rows, _fields, _query, labels,
-                    onQuery: (q) => setState(() => _query = q)),
-              ),
-            ),
+          // The find bar scrolls with the things, so a low sheet (a phone held sideways,
+          // large text) keeps room for them under the title.
           Flexible(
-            child: GridView.builder(
-              shrinkWrap: true,
-              padding: const EdgeInsets.all(12),
-              gridDelegate:
-                  libraryGridOf(context, extent: 280, childAspectRatio: 1.3),
-              itemCount: sets.length,
-              itemBuilder: (context, i) => Stack(children: [
-                Positioned.fill(
-                  child: DrawnTile(
-                    key: ValueKey('makerChooseStageSet-${sets[i].id.value}'),
-                    label: sets[i].title ?? l10n.stageSetUnnamed,
-                    onTap: () => Navigator.of(context).pop(sets[i].id),
-                    picture: Center(
-                      child: AspectRatio(
-                        aspectRatio: StageFrame.aspectRatio,
-                        child: StageSetCanvas(
-                            screen: sets[i].screens.first, figures: figures),
+            child: CustomScrollView(shrinkWrap: true, slivers: [
+              SliverToBoxAdapter(
+                  child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: LibraryFindBar<StageSetListing>(
+                    items: rows,
+                    fields: _fields,
+                    query: _query,
+                    onQuery: (q) => setState(() => _query = q),
+                    labels: labels),
+              )),
+              if (sets.isEmpty)
+                SliverToBoxAdapter(
+                    child: nothingFoundOf(
+                        context, rows, _fields, _query, labels,
+                        onQuery: (q) => setState(() => _query = q))),
+              SliverPadding(
+                padding: const EdgeInsets.all(12),
+                sliver: SliverGrid.builder(
+                  gridDelegate: libraryGridOf(context,
+                      extent: 280, childAspectRatio: 1.3),
+                  itemCount: sets.length,
+                  itemBuilder: (context, i) => Stack(children: [
+                    Positioned.fill(
+                      child: DrawnTile(
+                        key:
+                            ValueKey('makerChooseStageSet-${sets[i].id.value}'),
+                        label: sets[i].title ?? l10n.stageSetUnnamed,
+                        onTap: () => Navigator.of(context).pop(sets[i].id),
+                        picture: Center(
+                          child: AspectRatio(
+                            aspectRatio: StageFrame.aspectRatio,
+                            child: StageSetCanvas(
+                                screen: sets[i].screens.first,
+                                figures: figures),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    if (widget.isNew.contains(sets[i].id))
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: IgnorePointer(
+                            child: _NewMark(
+                                id: 'makerNewStageSet-${sets[i].id.value}')),
+                      ),
+                  ]),
                 ),
-                if (widget.isNew.contains(sets[i].id))
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    child: IgnorePointer(
-                        child: _NewMark(
-                            id: 'makerNewStageSet-${sets[i].id.value}')),
-                  ),
-              ]),
-            ),
+              ),
+            ]),
           ),
         ],
       ],
@@ -834,83 +840,87 @@ class _FigureChooserState extends State<_FigureChooser> {
           rows, _fields, _query, (row) => widget.isNew.contains(row.figure.id)))
         row.figure,
     ];
+    final title = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: WrittenText(widget.title, size: WrittenSize.title),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          // The button moves below a title it has no room beside.
-          child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                WrittenText(widget.title, size: WrittenSize.title),
-                KritzelButton(
-                  key: const ValueKey('makerChooseDone'),
-                  onPressed: () => Navigator.of(context).pop([..._picked]),
-                  label: l10n.makerChooseDone,
-                ),
-              ]),
-        ),
-        if (widget.figures.isEmpty)
+        if (widget.figures.isEmpty) ...[
+          title,
           _EmptyChooser(
               textKey: 'makerNoFigures',
               text: l10n.makerNoFigures,
-              onVisitLibrary: widget.onVisitLibrary)
-        else ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LibraryFindBar<FigureListing>(
-                items: rows,
-                fields: _fields,
-                query: _query,
-                onQuery: (q) => setState(() => _query = q),
-                labels: labels),
-          ),
-          if (figures.isEmpty)
-            Flexible(
-              child: SingleChildScrollView(
-                child: nothingFoundOf(context, rows, _fields, _query, labels,
-                    onQuery: (q) => setState(() => _query = q)),
-              ),
-            ),
+              onVisitLibrary: widget.onVisitLibrary),
+        ] else ...[
+          // The title and the find bar scroll with the figures, so a low sheet (a phone
+          // held sideways, large text) keeps room for them; "Done" stays in view under them.
           Flexible(
-            child: GridView.builder(
-              shrinkWrap: true,
-              padding: const EdgeInsets.all(12),
-              gridDelegate: libraryGridOf(context),
-              itemCount: figures.length,
-              itemBuilder: (context, i) {
-                final figure = figures[i];
-                final on = _picked.contains(figure.id);
-                return Stack(children: [
-                  Positioned.fill(
-                    child: DrawnTile(
-                      key: ValueKey('makerChooseFigure-${figure.id.value}'),
-                      label: figure.name ?? '…',
-                      selected: on,
-                      picture: FigureSprite(figure: figure.id),
-                      onTap: () => setState(() => on
-                          ? _picked.remove(figure.id)
-                          : _picked.add(figure.id)),
-                    ),
-                  ),
-                  if (widget.isNew.contains(figure.id))
-                    Positioned(
-                      top: 6,
-                      left: 6,
-                      child: IgnorePointer(
-                          child: _NewMark(
-                              id: 'makerNewFigure-${figure.id.value}')),
-                    ),
-                ]);
-              },
-            ),
+            child: CustomScrollView(shrinkWrap: true, slivers: [
+              SliverToBoxAdapter(child: title),
+              SliverToBoxAdapter(
+                  child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: LibraryFindBar<FigureListing>(
+                    items: rows,
+                    fields: _fields,
+                    query: _query,
+                    onQuery: (q) => setState(() => _query = q),
+                    labels: labels),
+              )),
+              if (figures.isEmpty)
+                SliverToBoxAdapter(
+                    child: nothingFoundOf(
+                        context, rows, _fields, _query, labels,
+                        onQuery: (q) => setState(() => _query = q))),
+              SliverPadding(
+                padding: const EdgeInsets.all(12),
+                sliver: SliverGrid.builder(
+                  gridDelegate: libraryGridOf(context),
+                  itemCount: figures.length,
+                  itemBuilder: (context, i) {
+                    final figure = figures[i];
+                    final on = _picked.contains(figure.id);
+                    return Stack(children: [
+                      Positioned.fill(
+                        child: DrawnTile(
+                          key: ValueKey('makerChooseFigure-${figure.id.value}'),
+                          label: figure.name ?? '…',
+                          selected: on,
+                          picture: FigureSprite(figure: figure.id),
+                          onTap: () => setState(() => on
+                              ? _picked.remove(figure.id)
+                              : _picked.add(figure.id)),
+                        ),
+                      ),
+                      if (widget.isNew.contains(figure.id))
+                        Positioned(
+                          top: 6,
+                          left: 6,
+                          child: IgnorePointer(
+                              child: _NewMark(
+                                  id: 'makerNewFigure-${figure.id.value}')),
+                        ),
+                    ]);
+                  },
+                ),
+              ),
+            ]),
           ),
         ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: KritzelButton(
+              key: const ValueKey('makerChooseDone'),
+              onPressed: () => Navigator.of(context).pop([..._picked]),
+              label: l10n.makerChooseDone,
+            ),
+          ),
+        ),
       ],
     );
   }

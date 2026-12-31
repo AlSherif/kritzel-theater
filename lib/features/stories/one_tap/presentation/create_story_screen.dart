@@ -272,6 +272,7 @@ class _Way extends StatelessWidget {
               label: way.title(l10n),
               icon: way.icon,
               selected: last && enabled ? true : null,
+              autofocus: last && enabled,
               onTap: onTap,
             ),
           ),

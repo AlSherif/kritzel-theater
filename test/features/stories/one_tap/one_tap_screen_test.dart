@@ -26,7 +26,8 @@ import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/maker/data/create_story_choices.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
-import 'package:kritzel_theater/features/themes/themes.dart' show WaitingMark;
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnTile, WaitingMark;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -216,6 +217,19 @@ void main() {
           find.byKey(const ValueKey('createFromLibrary-last')), findsOneWidget);
       expect(
           find.byKey(const ValueKey('createFromPicture-last')), findsNothing);
+      // The way used last has the keyboard's focus.
+      expect(
+          tester
+              .widget<DrawnTile>(
+                  find.byKey(const ValueKey('createFromLibrary')))
+              .autofocus,
+          isTrue);
+      expect(
+          tester
+              .widget<DrawnTile>(
+                  find.byKey(const ValueKey('createFromPicture')))
+              .autofocus,
+          isFalse);
       expect(tester.takeException(), isNull);
     });
 
