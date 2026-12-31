@@ -1034,12 +1034,14 @@ class StageLights extends PositionComponent {
       add(made);
       return made;
     }();
-    // Another view's picture has its own scenery and sky: the stars find their places again.
-    if (!identical(_starsPlacedFor, _view)) {
+    // Another view's picture has its own scenery and sky, and a sky body the time shows or
+    // hides changes it: the stars find their places again (only those that have to move).
+    final placement = _starPlacement();
+    if (!_same(_starsPlacedFor, placement)) {
       stars
         ..picture = picture
         ..place(_starAvoid(offset));
-      _starsPlacedFor = _view;
+      _starsPlacedFor = placement;
     }
     stars
       ..picture = picture
@@ -1048,27 +1050,57 @@ class StageLights extends PositionComponent {
       ..reduceMotion = _reduceMotion;
   }
 
-  /// The view the stars were placed for.
-  LitBackdrop? _starsPlacedFor;
+  /// What the stars were placed for ([_starPlacement]).
+  List<Object?> _starsPlacedFor = const [];
 
-  /// What is drawn in the picture's sky now, each with its margin ([starClearance]): the
-  /// view's drawn lights (a sun, a moon, drawn stars, a lamp, a rainbow; on the plate, as a
-  /// layer or a canvas item) and its drawn clouds. No star stands on them or leans against
-  /// them (owner, 2026-12-30).
-  List<ui.Rect> _drawnInSky(ui.Offset offset) => [
-        for (final s in _sources) s.box.shift(offset),
+  /// The view's drawn lights that show in the sky now (a sun, a moon, drawn stars, a lamp, a
+  /// rainbow; on the plate, as a layer or a canvas item): not one the time hides (a sun layer
+  /// at night), nor scenery that only a glow step lights.
+  Iterable<_Source> get _skySources =>
+      _sources.where((s) => !s.stepOnly && (s.item?.opacity ?? 1) >= 0.5);
+
+  /// [boxes], each with its margin ([starClearance]): no star stands on what is drawn in the
+  /// sky or leans against it (owner, 2026-12-30).
+  static List<ui.Rect> _withClearance(Iterable<ui.Rect> boxes) => [
+        for (final box in boxes)
+          box.inflate(starClearance(box.width, box.height)),
+      ];
+
+  /// What is drawn in the picture's sky where it stands now (a cloud drifts, a sun travels):
+  /// the drawn lights that show and the drawn clouds. No star is drawn there.
+  List<ui.Rect> _drawnInSky(ui.Offset offset) => _withClearance([
+        for (final s in _skySources) s.box.shift(offset),
         ...?_view?.cloudBoxes,
-      ]
-          .map((box) => box.inflate(starClearance(box.width, box.height)))
-          .toList();
+      ]);
 
-  /// Where no star is placed: a canvas picture's items and what is drawn in the sky.
+  /// Where no star is placed: a canvas picture's items and what is drawn in the sky, a sun or
+  /// moon on its way (a change of time) at its drawn place, where it stands again afterwards.
   List<ui.Rect> _starAvoid(ui.Offset offset) => [
         if (_view case final view? when view.backdrop is CanvasBackdrop)
           for (final item in view.items)
             _localBox(item).shift(offset).inflate(6),
-        ..._drawnInSky(offset),
+        ..._withClearance([
+          for (final s in _skySources) (_homes[s]?.box ?? s.box).shift(offset),
+          ...?_view?.cloudBoxes,
+        ]),
       ];
+
+  /// What the stars' places depend on: the view (once it stands on the stage, so its boxes
+  /// are where they show) and the drawn lights that show, at their drawn places. A cloud's
+  /// drift is not among them: the stars it passes are hidden, not moved.
+  List<Object?> _starPlacement() => [
+        _view,
+        _view?.isMounted ?? false,
+        for (final s in _skySources) ...[s, _homes[s]?.box ?? s.box],
+      ];
+
+  static bool _same(List<Object?> a, List<Object?> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
 
   // --- The practicals (plan light-sources-and-shapes) ---------------------------------------
 

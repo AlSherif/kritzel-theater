@@ -1238,7 +1238,8 @@ void main() {
 
     test(
         'no star stands on what is drawn in the sky or leans against it: a '
-        'sun, a moon, a rainbow, a cloud (owner, 2026-12-30)', () async {
+        'moon, a rainbow, a cloud, a sun that shows (owner, 2026-12-30)',
+        () async {
       const cloud = PlateCloud(SpriteBox(0.62, 0.02, 0.8, 0.14));
       final scenes = [night()];
       final game =
@@ -1260,10 +1261,18 @@ void main() {
         ...clouds,
         boxOf(const SpriteBox(0.4, 0.05, 0.6, 0.25)), // the rainbow
         for (final (:light, :item) in view.lightItems)
-          if (light.light.kind == 'sun' || light.light.kind == 'moon')
-            item.toAbsoluteRect(),
+          if (light.light.kind == 'moon') item.toAbsoluteRect(),
       ];
-      expect(drawn, hasLength(4));
+      expect(drawn, hasLength(3));
+      // The sun layer is hidden at night: it leaves no empty patch in the sky.
+      final sun =
+          view.lightItems.firstWhere((l) => l.light.light.kind == 'sun').item;
+      expect(sun.opacity, lessThan(0.5));
+      final sunBox = sun.toAbsoluteRect();
+      expect(
+          game.lights.starLights!.cover().any((c) =>
+              c.contains(sunBox.topLeft) && c.contains(sunBox.bottomRight)),
+          isFalse);
       void clear(StarLights stars, String what) {
         expect(stars.stars, isNotEmpty, reason: what);
         for (final star in stars.stars) {
@@ -1299,6 +1308,45 @@ void main() {
               isTrue);
         }
       }
+    });
+
+    test(
+        'a sun layer hidden at night is sky like any other; one that shows '
+        '(the sky as drawn) is kept clear of', () async {
+      final scenes = [
+        night(),
+        night(SceneLook(
+            time: const LookId('night'), skyBodies: SkyBodies.asDrawn)),
+      ];
+      final game = await stage(scenes, sources: noDrawnStars);
+      await play(game, 0, scenes[0]);
+      game.effect(StageEffectStep(const EffectId('light:star:starry')));
+      await advance(game, const Duration(milliseconds: 100));
+      sunOf() => game.views.single.lightItems
+          .firstWhere((l) => l.light.light.kind == 'sun')
+          .item;
+      var sun = sunOf();
+      final box = sun.toAbsoluteRect();
+      final keepOut = box.inflate(starClearance(box.width, box.height) - 1e-6);
+      int onSun() {
+        final stars = game.lights.starLights!;
+        return stars.stars
+            .where((s) => keepOut.contains(stars.stageOf(s)))
+            .length;
+      }
+
+      // Hidden, the sun's place is sky like any other.
+      expect(sun.opacity, lessThan(0.5));
+      final free = game.lights.starLights!.stars.length;
+      // The same picture with its sky as drawn: the sun shows, the stars stand clear of it.
+      await play(game, 1, scenes[1]);
+      game.effect(StageEffectStep(const EffectId('light:star:starry')));
+      await advance(game, const Duration(seconds: 2));
+      sun = sunOf();
+      expect(sun.opacity, greaterThan(0.5));
+      expect(sun.toAbsoluteRect(), box);
+      expect(onSun(), 0);
+      expect(game.lights.starLights!.stars.length, lessThanOrEqualTo(free));
     });
 
     test('asked-for stars play beside drawn stars and with the lights off',
