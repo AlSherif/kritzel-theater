@@ -240,7 +240,16 @@ picture) and the frame's marks on top. **The frame's dress** (plan
 look's buttons and paper note; where no look is around, as in a test that builds the theater in a bare app, it wears
 `PlainStageDress` too), unwired the stage wears `PlainStageDress` (Material glyphs and buttons). The marks
 fade three seconds after the last touch and come back with a tap on the stage; a faded close mark still takes its
-tap; they never fade for a screen reader or at a show's end. At the end the ways on ("Play again", "Edit", "Made
+tap; they never fade for a screen reader or at a show's end. **Pause** (plan
+[player-pause](../plans/m5-single-player-pause.md)): while a show plays, the pause mark stands top right, opposite the
+close mark (`StageMark.pause`; held, `StageMark.play` labelled "Go on"). It holds the show (`TimelineRunner.pause`);
+held, the marks don't fade, a veil (`PausedVeil`, `show_pause.dart`) dims the stage under the captions and a big
+"Go on" (the dress's primary `endAction`) stands in the stage's middle (`PausedGoOn`; a tap anywhere on the stage goes
+on too); the frame's play mark, the space bar and the media play/pause key (`PauseKeys`) go on as well. A tap on the
+playing stage only shows the marks. The app leaving the foreground (any `AppLifecycleState` but `resumed`) holds the
+show, and it stays held on return; the screen turns off Flame's own background pause
+(`pauseWhenBackgrounded = false`). The caption overlay holds a long line's page (`CaptionOverlay.paused`), and the
+`GameWidget` takes no focus (it would swallow every key). The probe reads `showPaused`. At the end the ways on ("Play again", "Edit", "Made
 together") stand below the stage where the frame leaves at least 104 points there (a phone in portrait, a tablet),
 else on the stage's lower edge. While it is open the
 app is landscape-only and immersive; on close both return to the app defaults (Flutter can't read the previous
