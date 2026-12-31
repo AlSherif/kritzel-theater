@@ -30,8 +30,9 @@ import '../../effects/effects.dart'
         lightKindOf,
         lightWordKind;
 import '../../looks/looks.dart' show LookCatalog;
+import '../../scene_look/scene_look_model.dart'
+    show LayerCloud, StageCloud, StageCloudReader;
 import '../../weather/weather.dart' show StageEffects;
-import '../domain/stage_cloud.dart';
 import '../domain/stage_light_source.dart';
 import '../domain/stage_setting_reader.dart';
 import 'contour_glows.dart';
