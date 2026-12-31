@@ -623,7 +623,10 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   tables: saved backdrops reach `stories` through `drawings`' `BackdropHandover` (pending, then finished per item;
   idempotent, run once at start), and the legacy rows are dropped before the beta.
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
-- **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`), and integration
+- **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`: the suite runs
+  split by file in three `unit-tests` shards side by side, `.github/scripts/test_shard.sh`; the static checks run in
+  `static-checks`; the one required check `checks` passes only when both and `key-service` passed,
+  `.github/scripts/checks_result.sh`), and integration
   tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in
   `.github/workflows/platform.yml` ([plan](../plans/m1-script-player-1-platform-ci.md)); screenshots, an Android debug APK and an iOS
   simulator app are uploaded as run artifacts. Its job `platform` sums the platform jobs up as one check and lets
@@ -709,7 +712,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   imports no module; notes on converted screens are the look's `showNote` at the top edge, not snack bars (plan
   design-home-library, which also sets the steps and checks for converting a screen: design system §10). Golden tests of the look use the bundled fonts and a
   tolerant comparator (`test/support/golden.dart`); Linux is their reference, because macOS rasterizes the fonts
-  differently: only a Linux run (CI's `checks`) compares them, a macOS run skips the comparison with a note, and the
+  differently: only a Linux run (CI's `unit-tests` shards) compares them, a macOS run skips the comparison with a note, and the
   workflow `goldens.yml` writes them (by hand, or on a pull request that changes them) as an artifact to commit.
 
 ## 9. Architecture decisions

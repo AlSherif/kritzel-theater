@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Self-test of platform_result.sh (CI job `checks`): when the required check `platform` passes and when it fails.
+# Self-test of platform_result.sh (CI job `static-checks`): when the required check `platform` passes and when it fails.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 failures=0
