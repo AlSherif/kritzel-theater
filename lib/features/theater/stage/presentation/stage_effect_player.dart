@@ -467,7 +467,8 @@ final class StageEffectPlayer {
   /// (golden) and `moonbeam` (silver) are presets of these; `faint` and `bright` are the
   /// writer's strength words. Null (the light plays as any
   /// other, [_lightOf]) for a light with a shape, on a role, a point or another source, and in
-  /// a picture without drawn windows.
+  /// a picture without drawn windows. A step that names one window (`lightsource:window 2`)
+  /// lights only that one.
   void Function()? _windowLight(
       EffectPart part, EffectPlan plan, StageEffectStep step) {
     if (!plan.id.startsWith(const EffectId('light:window'))) return null;
@@ -483,7 +484,13 @@ final class StageEffectPlayer {
       LightSourceTarget(:final kind) => kind.id == 'window',
       _ => false,
     };
-    if (!onWindows || lights.windowBoxes.isEmpty) return null;
+    final named = source is LightSourceTarget ? source : null;
+    if (!onWindows ||
+        (named == null
+            ? lights.windowBoxes.isEmpty
+            : lights.windowBoxOf(named) == null)) {
+      return null;
+    }
     final key = part.key;
     final steps = lighting.steps;
     final tinted = settings.word('tint') != null ||
@@ -494,14 +501,13 @@ final class StageEffectPlayer {
         ? _lightColourOf(
             plan, step, source ?? const AmbientSource(LookId('scene')), look)
         : null;
-    lights.askWindows(
-        key,
-        askedWindowLight(
-            strength: part.strength, shaft: shaft, colour: colour));
+    lights.askWindows(key,
+        askedWindowLight(strength: part.strength, shaft: shaft, colour: colour),
+        only: named);
     final beams = <String>[];
     if (shaft) {
       const w = StageGeometry.width, h = StageGeometry.height;
-      final count = source is LightSourceTarget
+      final count = named != null
           ? 1
           : math.min(maxWindowShafts, lights.windowBoxes.length);
       final hard = settings.word('edge') == 'hard';
@@ -509,8 +515,8 @@ final class StageEffectPlayer {
       // the stage, away from the nearer side, down to the floor, or onto the step's target.
       ({ui.Offset origin, ui.Rect target})? place(int i) {
         final ui.Rect? box;
-        if (source is LightSourceTarget) {
-          box = lights.boundsOf(source);
+        if (named != null) {
+          box = lights.windowBoxOf(named);
         } else {
           final boxes = lights.windowBoxes;
           box = i < boxes.length ? boxes[i] : null;

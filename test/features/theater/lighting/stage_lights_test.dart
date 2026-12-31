@@ -1698,6 +1698,9 @@ void main() {
           .ignore();
       await advance(game, const Duration(milliseconds: 500));
       expect(shafts(game), 1);
+      // Only the window it names lights up.
+      expect(source(game, 'window').glows, isFalse);
+      expect(source(game, 'window', 1).glows, isTrue);
 
       // A picture without windows: the light plays as before (no window to ask).
       final bare = await stage(scenes, sources: const []);

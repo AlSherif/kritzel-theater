@@ -664,7 +664,8 @@ The drawn lights and the lighting steps of format v5 (plan
     `askedWindowLight`), warm from a house, as light coming in for a room (a patch even at night, cold under a dark
     sky), in a tint when named. A light aimed at a role without a visible beam plays on the role, as before. With `beam: visible` a `DirectedLight` falls from each of the two biggest windows
     (`maxWindowShafts`; from the one the step's source names) to the floor beside it, or onto the step's target;
-    it follows its window and its target each frame (a pan, a walking role).
+    it follows its window and its target each frame (a pan, a walking role). A step whose source names one window
+    (`lightsource:window 2`) lights only that one; a window a glow step switched off gets neither light nor shaft.
     The definition's details are presets: `sunbeam` (visible, golden), `moonbeam` (visible, silver), `moonlight`
     (silver), `shaft`, and `sonnenstrahl`, `mondstrahl`, `mondlicht`, `lichtstrahl`; `faint` and `bright` are the
     resolver's strength words. With a shape, on a role or point, or in a picture without drawn windows the light

@@ -1532,6 +1532,8 @@
      "sunbeam through the window",
      "sunbeams through the window",
      "sunbeam from the window",
+     "sunbeams from the window",
+     "moonlight from the window",
      "moonbeam through the window",
      "moonbeam from the window",
      "moonlight through the window"
@@ -1545,6 +1547,10 @@
      "sonnenstrahl durchs fenster",
      "sonnenstrahlen durchs fenster",
      "mondstrahl durchs fenster",
+     "sonnenstrahl aus dem fenster",
+     "sonnenstrahlen aus dem fenster",
+     "mondstrahl aus dem fenster",
+     "mondlicht aus dem fenster",
      "mondlicht durchs fenster"
     ]
    },

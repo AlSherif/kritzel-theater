@@ -505,10 +505,8 @@ class StageLights extends PositionComponent {
                   : skyTimeOf(_look)),
           _look.glow);
     }
-    // A window in changing colours keeps its magic glow (below).
-    if (_isWindow(s) && s.light.colour != 'changing') {
-      return _windowGlowOf(s, lightsOff: lightsOff);
-    }
+    // (A window in changing colours is none here: it keeps its magic glow, below.)
+    if (_isWindow(s)) return _windowGlowOf(s, lightsOff: lightsOff);
     if (s.stepOnly || lightsOff || s.light.optional) return null;
     if (!_shows(s.light.kind)) return null;
     return switch (s.wordKind) {
@@ -1010,15 +1008,26 @@ class StageLights extends PositionComponent {
   (bool, bool, bool, int)? _windowRig;
 
   /// The window light the light effects ask for now (`light:window`), by their key.
-  final Map<String, WindowLight> _windowAsks = {};
+  final Map<String, ({WindowLight light, LightTarget? only})> _windowAsks = {};
 
   /// Makes the scene's drawn windows give light as [light] asks, for the light effect [key]
-  /// (`light:window`), until [endWindows]. The effect asked last counts.
-  void askWindows(String key, WindowLight light) {
+  /// (`light:window`), until [endWindows]: all of them, or only the one [only] names. The
+  /// effect asked last counts for a window.
+  void askWindows(String key, WindowLight light, {LightTarget? only}) {
     _windowAsks
       ..remove(key)
-      ..[key] = light;
+      ..[key] = (light: light, only: only);
     _dirty = true;
+  }
+
+  /// What the light effects ask of the window [s] now: the ask made last that names it or
+  /// every window.
+  WindowLight? _askedOf(_Source s) {
+    for (final ask in _windowAsks.values.toList().reversed) {
+      final only = ask.only;
+      if (only == null || identical(_sourceOf(only), s)) return ask.light;
+    }
+    return null;
   }
 
   /// Ends the window light of the light effect [key].
@@ -1026,25 +1035,41 @@ class StageLights extends PositionComponent {
     if (_windowAsks.remove(key) != null) _dirty = true;
   }
 
-  /// Where the drawn windows of the scene's picture are now (stage units), the biggest first.
+  /// Where the drawn windows of the scene's picture are now (stage units), the biggest first;
+  /// without those a glow step switched off.
   List<ui.Rect> get windowBoxes {
     final offset = _offset;
     return [
       for (final s in _sources)
-        if (_isWindow(s)) s.box.shift(offset),
+        if (_isWindow(s) && !_windowOff(s)) s.box.shift(offset),
     ]..sort((a, b) => (b.width * b.height).compareTo(a.width * a.height));
   }
 
+  /// Where the drawn window [target] names is now (stage units); null when it names none, or
+  /// one a glow step switched off.
+  ui.Rect? windowBoxOf(LightTarget target) {
+    final s = _sourceOf(target);
+    return s != null && _isWindow(s) && !_windowOff(s)
+        ? s.box.shift(_offset)
+        : null;
+  }
+
+  /// A drawn window that follows the windows' rule: not one in changing colours, which is a
+  /// magic light like any other.
   static bool _isWindow(_Source s) =>
       !s.stepOnly &&
       s.wordKind == LightWordKind.source &&
-      s.kind == LightSourceKind.window;
+      s.kind == LightSourceKind.window &&
+      s.light.colour != 'changing';
+
+  /// Whether a glow step switched the window [s] off.
+  bool _windowOff(_Source s) => _steps[_sourceKey(s)]?.off ?? false;
 
   /// How the window [s] looks now ([windowLook]): by the time and the room, or as the light
   /// effect that was asked last wants it; nothing by itself while the scene's light sources
   /// are off or its rig is the picture as drawn.
   WindowLook _windowLookOf(_Source s, {required bool lightsOff}) {
-    final asked = _windowAsks.values.lastOrNull;
+    final asked = _askedOf(s);
     if (asked == null && (lightsOff || grade.rig.isAsDrawn)) return darkWindow;
     return windowLook(_look.timeLook,
         indoors: grade.indoors,
@@ -1074,13 +1099,11 @@ class StageLights extends PositionComponent {
   /// scan's glow colour or, cold from outside, the moon's.
   GlowLook? _windowGlowOf(_Source s, {required bool lightsOff}) {
     final look = _windowLookOf(s, lightsOff: lightsOff);
+    final colour = _askedOf(s)?.colour;
     final glow = windowGlow(_look, look,
-        colour: _windowAsks.values.lastOrNull?.colour,
-        coldColour: _moonlit ? grade.rig.key.colour : null);
-    if (glow == null || look.cold) return glow;
-    return _windowAsks.values.lastOrNull?.colour != null
-        ? glow
-        : _coloured(glow, s.light.colour);
+        colour: colour, coldColour: _moonlit ? grade.rig.key.colour : null);
+    if (glow == null || look.cold || colour != null) return glow;
+    return _coloured(glow, s.light.colour);
   }
 
   // --- The night's stars (plan light-sources-and-shapes, Decision 4; owner, 2026-12-30) --------
@@ -1386,11 +1409,10 @@ class StageLights extends PositionComponent {
     final key = grade.rig.key;
     final rig = grade.shownRig;
     final lightsOff = _scene.lightSources == LightSources.off;
-    final asked = _windowAsks.values.lastOrNull;
     const w = StageGeometry.width, h = StageGeometry.height;
     final window = _catalog.lightSource('window');
     final need = (1 - rig.ambientLuminance).clamp(0.0, 1.0);
-    bool off(_Source s) => _steps[_sourceKey(s)]?.off ?? false;
+    final off = _windowOff;
     final out = <PracticalCandidate>[];
     var n = 0;
     if (grade.indoors) {
@@ -1411,7 +1433,7 @@ class StageLights extends PositionComponent {
             y: y / h,
             rx: window.radius,
             ry: window.radiusY,
-            colour: (own ? asked?.colour : null) ??
+            colour: (own ? _askedOf(s)?.colour : null) ??
                 (key.shining > 0.05
                     ? key.colour
                     : look.cold
@@ -1443,7 +1465,7 @@ class StageLights extends PositionComponent {
           y: (box.center.dy + box.height * 0.35) / h,
           rx: radius,
           ry: radius,
-          colour: asked?.colour ?? window.colour,
+          colour: _askedOf(s)?.colour ?? window.colour,
           strength: (need * look.spill).clamp(0.0, 1.0),
           inner: (half / radius).clamp(0.2, 0.6),
         ),

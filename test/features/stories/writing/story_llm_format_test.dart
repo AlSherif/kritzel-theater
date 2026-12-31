@@ -413,11 +413,15 @@ void main() {
       _effect('a sunbeam from the window'),
       _effect('Sonnenstrahlen durchs Fenster'),
       _effect('Mondstrahl durchs Fenster'),
+      _effect('Sonnenstrahl aus dem Fenster'),
+      _effect('moonlight from the window'),
     ])).cast<StageEffectStep>();
-    for (final i in [14, 15, 16, 17]) {
+    for (final i in [14, 15, 16, 17, 18]) {
       expect(steps[i].effect.id, startsWith('light:window'), reason: '$i');
       expect(steps[i].settings.word('beam'), 'visible', reason: '$i');
     }
+    expect(steps[19].effect.id, startsWith('light:window'));
+    expect(steps[19].settings.word('tint'), 'silver');
     for (final s in steps.take(13)) {
       expect(s.effect.id, startsWith('light:window'), reason: s.effect.id);
       expect(s.settings.word(EffectSettings.more), isNull, reason: s.effect.id);
