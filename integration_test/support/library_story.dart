@@ -149,19 +149,22 @@ class LibraryStoryWorld {
     await reach(tester, key);
     final finder = find.byKey(ValueKey(key));
     final clock = Stopwatch()..start();
-    while (!shows(finder)) {
-      expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
-          reason: '$key never showed');
-      final lists = find.byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-      if (shows(lists)) {
-        await tester.drag(lists.last, const Offset(0, -200));
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      await tester.pumpAndSettle();
-    }
     final free = finder.hitTestable();
     while (true) {
+      if (!shows(finder)) {
+        // Not built yet, or no longer: a keyboard that opens late shrinks the screen, and its
+        // lazy list drops what is then far below the fold.
+        expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
+            reason: '$key never showed');
+        final lists = find.byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        if (shows(lists)) {
+          await tester.drag(lists.last, const Offset(0, -200));
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+        continue;
+      }
       await bringIntoReach(tester, finder.first);
       if (shows(free)) break;
       expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
