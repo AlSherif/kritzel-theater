@@ -211,6 +211,10 @@ describes. Blocking questions: none.
   hand-back); runs on that head: CI 52851576762, Platform 52851576681, Goldens 52851576689 (a comparison run on the
   pull request), CLA 52851576701 (passed). Not merged by this session; the coordinator watches the runs. This notes
   commit stays local until the next push or the close-out.
+- Phone 2/3 failed twice on infrastructure (an emulator dropout, then `lights_weather_test` could not take a screenshot
+  on a stalling emulator, "Could not copy the pixels"; not this plan's test, every other file passed); rerun green the
+  third time. Merged by the coordinator as PR #301, merge commit `40fcde4b`; branch deleted remotely and locally.
+- Done: PR #301 merged on 2026-12-31 (`40fcde4b`). Not to be resumed.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
