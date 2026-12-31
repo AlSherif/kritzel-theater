@@ -76,24 +76,40 @@ PositionComponent materialBurst(
 }
 
 /// Smoke rising from [box] (stage units) until it is stopped or for [seconds], drifting toward
-/// [driftDeg]; [scale] times the normal size.
+/// [driftDeg]; [scale] times the normal size. With [follow] it rises from the box that gives now
+/// (a figure's, as it walks), none while it gives null.
 PositionComponent smokeColumn(StageEffects effects, ui.Rect box,
-        {double scale = 1,
-        double strength = 0.6,
-        double? driftDeg,
-        double? seconds,
-        List<int> colours = const [],
-        int? seed}) =>
-    effects.lit(LitRecipes.smoke(scale: scale),
-        area: ui.Rect.fromCenter(
-            center: box.center,
-            width: math.min(box.width * 0.5, 90),
-            height: 16),
-        bounds: _room,
-        directionDeg: driftDeg == null
-            ? -90
-            : -90 + 16 * math.cos(driftDeg * math.pi / 180),
-        intensity: 0.4 + 0.6 * strength,
-        tint: colours,
-        duration: seconds,
-        seed: seed);
+    {double scale = 1,
+    double strength = 0.6,
+    double? driftDeg,
+    double? seconds,
+    List<int> colours = const [],
+    ui.Rect? Function()? follow,
+    int? seed}) {
+  ui.Rect start(ui.Rect box) => ui.Rect.fromCenter(
+      center: box.center, width: math.min(box.width * 0.5, 90), height: 16);
+  final random = math.Random(seed);
+  return effects.lit(LitRecipes.smoke(scale: scale),
+      area: start(box),
+      bounds: _room,
+      directionDeg: driftDeg == null
+          ? -90
+          : -90 + 16 * math.cos(driftDeg * math.pi / 180),
+      intensity: 0.4 + 0.6 * strength,
+      tint: colours,
+      duration: seconds,
+      emitter: follow == null
+          ? null
+          : () {
+              final now = follow();
+              if (now == null) return null;
+              final from = start(now);
+              return (
+                at: from.topLeft +
+                    ui.Offset(random.nextDouble() * from.width,
+                        random.nextDouble() * from.height),
+                carried: ui.Offset.zero
+              );
+            },
+      seed: seed);
+}

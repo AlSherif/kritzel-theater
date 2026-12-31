@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flame/components.dart';
+
+import '../../effects/effects.dart';
+import '../domain/fire.dart';
+import '../domain/weather_recipes.dart';
+import 'lit_field.dart';
+import 'lit_particles.dart';
+import 'materials.dart';
+import 'stage_effects.dart';
+
+/// The trail a moving figure leaves behind (plan effect-looks, T3): dust, smoke, sparks or
+/// flames that start behind it and stay where they were left. It reads the figure's place from
+/// [figure] each frame (its box on the stage, and its foot in the picture, which a pan of the
+/// view leaves alone; null: the role is away) and emits only while the figure moves: a trail
+/// behind a figure that stands shows nothing. A jump (a new place at once) is no move. [onGone]
+/// is called when the role has left; the trail then fades and removes itself.
+class Trail extends PositionComponent implements LitField {
+  Trail(this.effects,
+      {required this.material,
+      required this.figure,
+      this.onGone,
+      this.seed = 0})
+      : super(position: Vector2.zero());
+
+  final StageEffects effects;
+  final EffectMaterial material;
+  final ({ui.Rect box, ui.Offset foot})? Function() figure;
+  final void Function()? onGone;
+  final int seed;
+
+  /// The slowest a figure moves to leave a trail, and the fastest that is still a move (stage
+  /// units a second).
+  static const double slowest = 40, fastest = 9000;
+
+  /// How long the role may be away before the trail ends (seconds).
+  static const double _away = 0.2;
+
+  late final math.Random _random = math.Random(seed);
+  late final LitParticles _field;
+  ui.Rect? _last;
+  ui.Offset? _foot;
+  ui.Offset _speed = ui.Offset.zero;
+  double _missing = 0;
+  bool _stopping = false, _gone = false;
+
+  @override
+  int get alive => isLoaded ? _field.alive : 0;
+
+  @override
+  bool get stopping => _stopping;
+
+  /// Whether the figure moves now (so the trail emits).
+  bool get moving => _speed.distance >= slowest;
+
+  /// Where it is left now and how strongly (a trail of fire lights the stage there); null while
+  /// the figure stands.
+  FireGlow? get glow {
+    final at = _last;
+    if (at == null || !moving || _stopping) return null;
+    final from = _behind(at);
+    return (x: from.dx, y: from.dy, radius: at.height * 0.8, strength: 1);
+  }
+
+  @override
+  void stop() {
+    _stopping = true;
+    if (isLoaded) _field.stop();
+  }
+
+  @override
+  Future<void> onLoad() async {
+    final at = figure()?.box;
+    final scale =
+        (at?.height ?? StageGeometry.figureHeight) / StageGeometry.figureHeight;
+    await add(_field = effects.lit(
+      trailRecipe(
+          switch (material) {
+            EffectMaterial.smoke => LitKind.smoke,
+            EffectMaterial.sparks => LitKind.sparks,
+            EffectMaterial.fire => LitKind.flame,
+            _ => LitKind.dust,
+          },
+          scale),
+      area: at ?? ui.Rect.zero,
+      bounds: ui.Rect.fromLTWH(
+          -300, -300, StageGeometry.width + 600, StageGeometry.height + 600),
+      emitter: _emit,
+      seed: seed,
+    ));
+  }
+
+  /// The point behind the figure at [at] it leaves its trail from: its feet for dust, low on
+  /// its back for the others; against its way.
+  ui.Offset _behind(ui.Rect at) {
+    final way = _speed.distance < 1 ? ui.Offset.zero : _speed / _speed.distance;
+    final up = switch (material) {
+      EffectMaterial.dust || EffectMaterial.paper => 0.03,
+      EffectMaterial.smoke => 0.25,
+      _ => 0.2,
+    };
+    return ui.Offset(at.center.dx - way.dx * at.width * 0.4,
+        at.bottom - at.height * up - way.dy * at.height * 0.2);
+  }
+
+  ({ui.Offset at, ui.Offset carried})? _emit() {
+    final at = _last;
+    if (at == null || !moving) return null;
+    final spread = material == EffectMaterial.dust ? 0.12 : 0.2;
+    return (
+      at: _behind(at) +
+          ui.Offset((_random.nextDouble() - 0.5) * at.width * 0.25,
+              -_random.nextDouble() * at.height * spread),
+      // Drawn along a little, then left behind.
+      carried: _speed * 0.12,
+    );
+  }
+
+  @override
+  void update(double dt) {
+    if (_stopping) {
+      if (_field.isRemoved) removeFromParent();
+      return;
+    }
+    final now = figure();
+    if (now == null) {
+      _missing += dt;
+      _speed = ui.Offset.zero;
+      if (_missing >= _away && !_gone) {
+        _gone = true;
+        final gone = onGone;
+        stop();
+        gone?.call();
+      }
+      return;
+    }
+    _missing = 0;
+    final before = _foot;
+    _last = now.box;
+    _foot = now.foot;
+    if (before == null || dt <= 0) return;
+    final step = (now.foot - before) / dt;
+    _speed =
+        step.distance > fastest ? ui.Offset.zero : _speed * 0.5 + step * 0.5;
+  }
+}

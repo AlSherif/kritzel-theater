@@ -419,13 +419,16 @@ class LightingSteps extends PositionComponent {
 
   /// A burst's light (plan weather-renderers, T3: sparks and sparkles light the stage for a
   /// moment): a practical at [at] (stage units) in [colour] (default the sparks' `#FFB262`),
-  /// 0.8 strong and fading out over 0.4 s.
-  void burstLight(ui.Offset at, {int colour = 0xFFFFB262}) {
+  /// 0.8 strong and fading out over 0.4 s unless told otherwise.
+  void burstLight(ui.Offset at,
+      {int colour = 0xFFFFB262,
+      double strength = 0.8,
+      double seconds = burstSeconds}) {
     final key = 'burst#${_bursts++}';
     final start = _clock;
     effectLight(key, at: () {
       final t = _clock - start;
-      if (t >= burstSeconds) return null;
+      if (t >= seconds) return null;
       return (
         name: key,
         practical: Practical(
@@ -434,19 +437,56 @@ class LightingSteps extends PositionComponent {
           rx: 0.5,
           ry: 0.5,
           colour: colour,
-          strength: 0.8 * (1 - t / burstSeconds),
+          strength: strength * (1 - t / seconds),
           inner: 0.1,
         ),
       );
     });
     add(TimerComponent(
-        period: burstSeconds,
+        period: seconds,
         removeOnFinish: true,
         onTick: () => endEffectWash(key)));
   }
 
   /// How long a burst's light lasts.
   static const double burstSeconds = 0.4;
+
+  /// Plays the field [field] (fire, dust, smoke, sparks, an impact, a trail; plan
+  /// effect-looks) with the steps' particles. A lighting end of the particles ends it too.
+  void playField(Component field) {
+    _particles.add(field);
+    _particleTargets[field] = const {};
+    add(field);
+  }
+
+  /// The light a fire [glow]s under [key] (plan effect-looks, T3): a practical of the source
+  /// `fire` (its Kelvin and flicker), as wide as the fire and at most [strongest] strong, read
+  /// each frame; none while [glow] is null.
+  void fireLight(String key, FireGlow? Function() glow,
+      {double strongest = 0.9}) {
+    final fire = catalog.lightSource('fire');
+    // The same in every run (a string's hash need not be).
+    final seed = key.codeUnits.fold(0, (a, c) => (a * 31 + c) & 0xff);
+    effectLight(key, at: () {
+      final g = glow();
+      if (g == null || g.strength <= 0) return null;
+      final r = g.radius / StageGeometry.height;
+      return (
+        name: key,
+        practical: Practical(
+          x: g.x / StageGeometry.width,
+          y: g.y / StageGeometry.height,
+          rx: r,
+          ry: r,
+          colour: fire.colour,
+          strength: strongest *
+              g.strength *
+              (reduceMotion ? 1 : fire.flickerAt(_clock, seed: seed)),
+          inner: 0.15,
+        ),
+      );
+    });
+  }
 
   /// Stops the particles [particles] (one [presetParticles] gave).
   void stopParticles(Component particles) {

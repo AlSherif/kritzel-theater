@@ -42,7 +42,10 @@ enum LitKind {
   smoke,
 
   /// Glowing dots that rise from a fire and cool.
-  ember;
+  ember,
+
+  /// Tongues of flame along their way, the second layer their pale core.
+  flame;
 
   /// Whether its particles always start in the field's area and live their life (none falls
   /// through the picture).
@@ -51,7 +54,8 @@ enum LitKind {
       this == risingStars ||
       this == dust ||
       this == smoke ||
-      this == ember;
+      this == ember ||
+      this == flame;
 }
 
 /// How a lit field blends onto the stage.
@@ -99,8 +103,9 @@ final class LitLayer {
 /// it leaves the picture or lands), [sway] and [swayHz] the sideways sway, [gravity] and [drag]
 /// (per second, sparks), [glint] the share that glints (snow: the sparkles a flake a second),
 /// [splash] whether the near and middle drops splash where they land, [burst] one burst instead
-/// of a stream (a stream emitted from a point spawns as fast as its particles live), [bounce] the share of a pellet's speed kept on its one bounce (0: none),
-/// [blend] how it draws, [layers] its depth layers.
+/// of a stream (a stream emitted from a point spawns as fast as its particles live), [bounce]
+/// the share of a pellet's speed kept on its one bounce (0: none), [blend] how it draws,
+/// [layers] its depth layers.
 final class LitRecipe {
   const LitRecipe({
     required this.kind,
@@ -148,7 +153,8 @@ final class LitRecipe {
   /// the upper half, ± 50° along a direction).
   final double spread;
 
-  /// How much larger a particle is at the end of its life (a share of its size; puffs).
+  /// How much larger a particle is at the end of its life (a share of its size; puffs;
+  /// negative: it shrinks, a flame).
   final double grow;
 
   /// The particles alive at [detail] and [intensity] (0..1): the count × the level's particle

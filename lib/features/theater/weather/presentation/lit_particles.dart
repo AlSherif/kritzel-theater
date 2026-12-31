@@ -8,6 +8,7 @@ import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../effects/effects.dart';
+import '../domain/fire.dart';
 import '../domain/weather_recipes.dart';
 import 'lit_field.dart';
 import 'weather_atlas.dart';
@@ -97,6 +98,7 @@ class LitParticles extends PositionComponent implements LitField {
         LitKind.fog => 2,
         LitKind.dust || LitKind.smoke when recipe.burst => 0.12,
         LitKind.sparks when recipe.blend == LitBlend.glow => 0.05,
+        LitKind.flame when !reduceMotion => 0.08,
         _ => 0.35,
       };
 
@@ -194,7 +196,8 @@ class LitParticles extends PositionComponent implements LitField {
     if (!recipe.burst &&
         !reduceMotion &&
         emitter == null &&
-        recipe.kind != LitKind.smoke) {
+        recipe.kind != LitKind.smoke &&
+        recipe.kind != LitKind.flame) {
       // A stream starts with the stage already filled (rain doesn't start at the top only).
       final prefill =
           recipe.kind == LitKind.fog ? _target : (_target * 0.8).round();
@@ -318,7 +321,8 @@ class LitParticles extends PositionComponent implements LitField {
               LitKind.risingStars ||
               LitKind.dust ||
               LitKind.smoke ||
-              LitKind.ember:
+              LitKind.ember ||
+              LitKind.flame:
           // Without a point: from the area's centre, upward.
           final a = -math.pi / 2 +
               (_random.nextDouble() * 2 - 1) * (math.pi / 2 + 0.3);
@@ -516,6 +520,8 @@ class LitParticles extends PositionComponent implements LitField {
       LitKind.fog => WeatherSprite.fog,
       LitKind.fireflies || LitKind.ember => WeatherSprite.disc,
       LitKind.risingStars => WeatherSprite.glint,
+      LitKind.flame =>
+        WeatherSprite.values[WeatherSprite.tongue0.index + i % 3],
       LitKind.dust ||
       LitKind.smoke =>
         i.isEven ? WeatherSprite.puff0 : WeatherSprite.puff1,
@@ -670,6 +676,17 @@ class LitParticles extends PositionComponent implements LitField {
           angle = light.towardLight + math.pi / 2;
           colour = light.puffEdge(own);
           alpha *= 0.8;
+        case LitKind.flame:
+          _wander(i, (dx, dy) => x += dx * math.min(1.0, age / life * 2));
+          final k = (age / life).clamp(0.0, 1.0);
+          scale = _size[i] * (1 + recipe.grow * k) / cell.width;
+          // Thin out at the very end rather than blink off.
+          if (k > 0.7) scale *= 1 - 0.5 * (k - 0.7) / 0.3;
+          alpha *= 0.95 * _outAt(age, life, 0.4);
+          angle = reduceMotion
+              ? 0.15 * math.sin(_phase[i])
+              : math.atan2(_vy[i], _vx[i]) + math.pi / 2;
+          colour = flameColourAt(k, core: layer > 0);
         case LitKind.ember:
           _wander(i, (dx, dy) => x += dx);
           final k = (age / life).clamp(0.0, 1.0);

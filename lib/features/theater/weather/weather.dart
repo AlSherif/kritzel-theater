@@ -14,6 +14,7 @@
 /// See docs/modules/theater.md, "Structure (level 2)".
 library;
 
+export 'domain/fire.dart' show FireGlow, FireSize;
 export 'domain/light_bow.dart'
     show
         afterRainBow,
@@ -24,12 +25,14 @@ export 'domain/light_bow.dart'
 export 'domain/scene_weather.dart' show moodLook;
 export 'domain/weather_recipes.dart'
     show LitKind, LitRecipe, LitRecipes, ParticleLight;
+export 'presentation/fire.dart' show Fire;
 export 'presentation/light_bow.dart' show LightBow;
 export 'presentation/lit_field.dart' show LitField;
 export 'presentation/lit_particles.dart' show LitParticles;
 export 'presentation/materials.dart'
     show EffectMaterial, materialBurst, smokeColumn;
 export 'presentation/stage_effects.dart' show StageEffects;
+export 'presentation/trail.dart' show Trail;
 export 'presentation/variant_recipes.dart'
     show customLitLook, customLitParticles, customParticles, isLitShape;
 export 'presentation/weather_extras.dart' show ThunderFlash;

@@ -71,6 +71,37 @@ final _kinds = <String, _Kind>{
   ], again: 1.6),
   'smoke':
       _kind(const [ParticlesStep(ParticlesKind.smoke, from: RoleTarget(_fox))]),
+  // The new effects: they have no look today.
+  'fire-flames': _kind(
+      [_effect('fire:flames', at: const StagePoint(0.42, 0.84))],
+      today: false),
+  'fire-figure': _kind([
+    _effect('fire',
+        target: _fox, settings: const {'sparks': 'on', 'smoke': 'on'})
+  ], today: false),
+  'fire-breath': _kind([
+    _effect('fire:breath', target: _fox, settings: const {'to': 'owl'})
+  ], again: 2, today: false),
+  'fire-burst': _kind([_effect('fire:burst', at: const StagePoint(0.4, 0.6))],
+      again: 2, today: false),
+  'dust': _kind([_effect('dust', target: _fox)], again: 2, today: false),
+  'sparks': _kind([_effect('sparks', target: _fox)], again: 1.6, today: false),
+  'smoke-lasting': _kind([
+    _effect('smoke',
+        at: const StagePoint(0.4, 0.8), settings: const {'size': 'big'})
+  ], today: false),
+  for (final material in ['dust', 'smoke', 'sparks'])
+    'impact-$material': _kind([_effect('impact:$material', target: _fox)],
+        again: 1.6, today: false),
+  for (final material in ['dust', 'sparks', 'smoke', 'fire'])
+    'trail-$material': _kind([
+      FigureEffectStep(_fox, EffectId('trail:$material'),
+          duration: const Duration(milliseconds: 100)),
+      const MoveStep(_fox, StagePoint(0.5, 0.8),
+          duration: Duration(milliseconds: 1400)),
+      const MoveStep(_fox, StagePoint(0.22, 0.8),
+          duration: Duration(milliseconds: 1400)),
+    ], today: false),
 };
 
 /// The part of the 1280 × 720 stage the frames show, so the pieces are large enough to compare.
