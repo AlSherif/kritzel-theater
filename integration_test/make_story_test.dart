@@ -50,7 +50,11 @@ import '../test/support/finding.dart' show actionEnabled;
 /// app playing with German voices; the library switch is on and marks the story.
 /// The first walk sees the playbill while the story is written (plan playbill): the family's
 /// figure, the title and the first line, then the review.
-/// Screenshots `make-story-maker`, `make-story-playbill`, `make-story-review`.
+/// A second walk makes a story from the family's own lines (plan own-lines-speakers,
+/// ADR-0043): two rows, the fox's and the narrator's, each with its speaker picked first; the
+/// story says them by those speakers.
+/// Screenshots `make-story-maker`, `make-story-playbill`, `make-story-review`,
+/// `make-story-speaker-picker`, `make-story-own-lines`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -301,6 +305,68 @@ void main() {
     await tapWhenFree(tester, 'playStoryButton-$id');
     await waitFor(tester, find.byType(TheaterScreen));
     await closeTheater(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'own lines: each row gets its speaker first; the story says them by '
+      'those speakers', (tester) async {
+    await seed(tester);
+    await binding.convertFlutterSurfaceToImage();
+    final stories = await startApp(tester);
+    await tapKey(tester, 'libraryTab-stories');
+    await tapKey(tester, 'storiesMakeStory');
+    await tapKey(tester, 'createFromLibrary');
+    await tapKey(tester, 'makerAddStageSet');
+    await tapKey(tester, 'makerChooseStageSet-meadow');
+    await tapKey(tester, 'makerModeOwnLines');
+    // No row yet, so nothing to write.
+    expect(find.byKey(const ValueKey('makerOwnLinesEmpty')), findsOneWidget);
+    expect(actionEnabled(tester, 'makerWrite'), isFalse);
+
+    // The fox's line: the picker first (the stage set's figure, the narrator, anyone), then
+    // the row.
+    await tapKey(tester, 'ownLineAdd');
+    await waitFor(tester, find.byKey(const ValueKey('speakerPickerList')));
+    expect(find.byKey(const ValueKey('speakerNarrator')), findsOneWidget);
+    expect(find.byKey(const ValueKey('speakerAnyone')), findsOneWidget);
+    // One figure: nobody to choose between.
+    expect(find.byKey(const ValueKey('speakerOneOf')), findsNothing);
+    await binding.takeScreenshot('make-story-speaker-picker');
+    await tapKey(tester, 'speakerFigure-${fox.id.value}');
+    await waitFor(tester, find.byKey(const ValueKey('ownLineText-0')));
+    await typeInto(tester, find.byKey(const ValueKey('ownLineText-0')),
+        'Where is my ball?');
+    // The narrator's line.
+    await tapKey(tester, 'ownLineAdd');
+    await waitFor(tester, find.byKey(const ValueKey('speakerPickerList')));
+    await tapKey(tester, 'speakerNarrator');
+    await waitFor(tester, find.byKey(const ValueKey('ownLineText-1')));
+    await typeInto(tester, find.byKey(const ValueKey('ownLineText-1')),
+        'Once upon a time.');
+    await settle(tester);
+    await binding.takeScreenshot('make-story-own-lines');
+
+    await tapWhenFree(tester, 'makerWrite');
+    await waitFor(tester, find.byKey(const ValueKey('storyReview')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('writingProblem')), findsNothing);
+    final story = (await stories.story(StoryId(await onlyStory(stories))))!;
+    final foxRef = FigureRef(fox.id.value);
+    expect(story.brief!.ownLines, [
+      OwnLine(FigureSpeaks('Fox', ref: foxRef), 'Where is my ball?'),
+      const OwnLine(NarratorSpeaks(), 'Once upon a time.'),
+    ]);
+    // The story says each line by the speaker picked for it.
+    final script = (story.content as ScriptedStory).script;
+    final says = {
+      for (final step
+          in script.scenes.expand((s) => s.timeline).whereType<SayStep>())
+        step.text: step.speaker,
+    };
+    final role = script.cast.singleWhere((c) => c.figure == foxRef).id;
+    expect((says['Where is my ball?']! as RoleSpeaker).role, role);
+    expect(says['Once upon a time.'], isA<Narrator>());
     expect(tester.takeException(), isNull);
   });
 

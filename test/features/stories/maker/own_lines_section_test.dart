@@ -400,6 +400,30 @@ void main() {
     });
   }
 
+  for (final (locale, (size, label)) in [
+    ('en', librarySizes.first),
+    ('de', librarySizes.last)
+  ]) {
+    testWidgets(
+        'a line the story gives to somebody else is named with its speaker; '
+        'the story can be kept as it is ($label, $locale)', (tester) async {
+      await pumpMaker(tester, size,
+          locale: locale, lines: () => [OwnLine(speaks('Mia'), 'Juhu!')]);
+      final l10n = lookupAppLocalizations(Locale(locale));
+      // The writer gives every line to the narrator.
+      author.everyLineByNarrator = true;
+      await h.tapKey(tester, 'makerWrite');
+      await h.settle(tester);
+      expect(find.byKey(const ValueKey('storyReview')), findsNothing);
+      expect(saying(l10n.makerOwnLinesMisgiven('Mia: Juhu!')), findsOneWidget);
+      expect(actionLabel(tester, 'writingKeepWithout'), l10n.makerKeepAsIs);
+      await h.tapKey(tester, 'writingKeepWithout');
+      await h.settle(tester);
+      expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final (size, label) in [librarySizes.first, librarySizes.last]) {
     testWidgets('said words go into the row they were said for ($label)',
         (tester) async {

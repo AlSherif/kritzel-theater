@@ -224,7 +224,10 @@ class WritingProblemCard extends StatelessWidget {
                       key: const ValueKey('writingKeepWithout'),
                       rank: ActionRank.secondary,
                       onPressed: onKeep,
-                      label: l10n.makerKeepWithout,
+                      // Nothing is missing when a line only went to somebody else.
+                      label: problem.lost.isEmpty
+                          ? l10n.makerKeepAsIs
+                          : l10n.makerKeepWithout,
                     ),
                   if (settings)
                     KritzelButton(

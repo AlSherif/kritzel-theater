@@ -781,6 +781,7 @@
   "makerTooMuch": "Das ist zu viel für eine Geschichte. Nimm weniger Kulissen oder Figuren.",
   "makerInvalid": "Die Geschichte ist nicht richtig geworden. Noch mal versuchen?",
   "makerOwnLinesLost": "Dieser Satz von dir fehlt in der Geschichte: {line}",
+  "makerKeepAsIs": "So behalten",
   "makerKeepWithout": "Ohne den Satz behalten",
   "makerNotSaved": "Die Geschichte konnte nicht auf dem Gerät gespeichert werden. Sie bleibt hier offen.",
   "makerChooseStageSet": "Such eine Kulisse aus",

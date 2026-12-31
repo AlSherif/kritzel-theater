@@ -192,3 +192,47 @@ type belongs to `library` with the brief; one unreleased format version shared b
 speaker rule gets an ADR.
 
 ## Execution notes (nonbinding)
+- 2026-12-31, start: executed on Fable (writer and design tasks included), in the worktree
+  `../kritzel-theater-story` on `feat/own-lines-speakers`, rebuilt on `origin/main` `03d020d1` (the plan's baseline
+  `2d1c27ac` is long behind) with the two playbill notes commits of the old branch cherry-picked (`fdd3eb34`,
+  `f76b634f`; the old branch differed from `main` only in `docs/plans/m5-story-quality-9-playbill.md` and was
+  deleted with `-D`). Working tree clean, nothing of the owner's to preserve. 0 USD, no AI request, no new
+  dependency, no new sound, made-up drawings only.
+- Adjustments to what `main` became since the plan was written (each decided here, batch-pipeline rules):
+  - **No migration** (owner, 2026-12-30, CLAUDE.md "Hard rules"): the v7 → v8 migration, its test and the
+    "migration integration test" are dropped (that device test no longer exists since v7). The format is v8 with
+    its schema (`story.v8.schema.json`, renamed from v7's) and fixtures (`test/fixtures/stories/v8/`); a v7 story is
+    `olderVersion` and listed as outdated (`older_version.json` is now a v7 document; the drift library's test
+    covers the listing). The 89 committed story documents (fixtures, the sample pack's 22 stories, the test pack's
+    17, the web stage's fixture) were rebuilt in v8 by a script, their lines the same words in the same order, a
+    `Name: words` row that figure's line by name, a nameless one the narrator's; sample pack 5.
+  - `parseOwnLines` and `ownLinesOf` moved to `library/domain/own_line.dart`, not `library/data`: with no
+    migration there is no data-side reader for them; they are the notation of recipes and test matrices.
+  - **T1's mock-up is the built screen:** the rows and the picker are built from the look's components as
+    plans 10 to 12 left them (`SurfaceKind.note`, `IconAction`, `KritzelButton`, `showPaperSheet`, `DrawnTile`,
+    the dictation sticker; Material for the field and the chip, design system section 10, step 6), and the owner
+    sees the screenshots and goldens with the pull request instead of a separate mock-up before building. Reason:
+    the components and the conversion rules exist now and leave little to choose; a change he asks for is a
+    follow-up on built code. No new component, no new icon (`stories` for the narrator, `group` for "one of",
+    `surprise` for anyone, `move` for the handle).
+  - ADR number: **ADR-0043** (0042 was the last on `main`; no open branch claims it).
+- Decisions (best judgement, each with its reason):
+  - v8 writes `figures` for every known kind (empty for the narrator and anyone) and a figure's `ref` as `null`
+    when unknown, where the plan said "absent" and "optional": the codec's rule since v4 is that every known key is
+    written. The reader requires both and rejects a known kind with the wrong number of figures.
+  - An unknown speaker kind is kept whole (`OtherSpeaker(kind, rest)`) and asked of the writer as "anyone"
+    (the plan); it is shown on the chip by its word.
+  - A row has its own microphone and said words go into that row (joined to what it says), where the plan said
+    "the row that has the focus": one button per row needs no rule about focus.
+  - The play-level check is lenient (a speaker the commission does not list is not flagged, the play may rename or
+    translate names); the strict check is on the staged script, by figure refs. The single-call writer uses its
+    one repair for a lost or misgiven line; the pipeline's stager gets no extra send (the plan: "the one repair the
+    pipeline has").
+  - A story whose line only went to somebody else can be kept: the button then says "Keep it as it is"
+    (`makerKeepAsIs`), not "Keep it without the line".
+  - "One of these …" is offered when the story has two or more figures; ticked figures are stored in the
+    picker's order. Limits: 20 figures per speaker, 200 code points per name (`StoryBriefLimits`).
+  - The sample recipe's own lines name their figures by id (`StoryRecipe.speakers`), which also closes the
+    follow-up of plan sample-pack-artefacts (the speakers no longer named a figure).
+  - The web stage's run reader (`asCurrentStoryFormat`, eval tooling) rebuilds a run's format 6 or 7 story in v8.
+  - Plan 10's file is not edited (its executor adapts it); its `TASKS.md` line says "adds to v8, no migration".

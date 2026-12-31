@@ -460,7 +460,7 @@ flowchart LR
 - **Samples** (plan [sample-stories](../plans/m4-story-writing-11-sample-stories.md)): the app ships a versioned
   sample pack in `assets/samples/` (a manifest with each file's size and SHA-256; per owner its own files in its own
   format: `drawings/` the drawings, figures and plates, `stories/` the stage sets and stories). It is made offline by
-  `tool/sample_stories/` from eight of the made-up photos in `test/fixtures/drawings/photos/` (pack 4: the stories in storage format v7, plan one-tap-from-anywhere; pack 3, its sizes
+  `tool/sample_stories/` from eight of the made-up photos in `test/fixtures/drawings/photos/` (pack 5: the stories in storage format v8, plan own-lines-speakers; pack 4: storage format v7, plan one-tap-from-anywhere; pack 3, its sizes
   balanced once by plan [figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md); pack 2 from plan
   [replace-real-drawings](../plans/m5-single-replace-real-drawings.md): no real child's drawing is committed) with the app's own code: the
   recorded scan answers, the cut assist, the writer (paid once, on the owner's key; the answers are kept outside the
@@ -754,6 +754,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 - [ADR-0040](adr/0040-the-stage-is-wired-through-ports.md): the stage is wired through ports and also runs in a browser (accepted 2026-12-30, plan web-stage-spike; built in its first pull request): pure model entries for `stories` and `audio`, pure by their compile closure; the stage's sound port; the stage entry `theater_stage.dart`; the web stage as a second composition root.
 - [ADR-0041](adr/0041-three-kinds-of-module-entry.md): three kinds of module entry, and purity is a compile closure (accepted 2026-12-30, plan module-model-entries): model entries where needed in every module, pure by their compile closure; the barrel unchanged as the interface for the app; the wiring entry named, not built (follow-up 3); domain purity checked on the compile closure; barrels show port-typed providers only; no pub workspace packages for now.
 - [ADR-0042](adr/0042-pictures-are-checked-on-the-device-before-sharing.md): pictures are checked on the device before sharing (accepted 2026-12-30, plan image-check): Marqo's nsfw-image-detection-384 as a pinned pack in the part `drawings/image_check`; flagged at 0.8 for every audience; an export warns ("share anyway" behind the parent gate), an upload is blocked; the result is never stored, logged or sent; never before an AI send or at scan time.
+- [ADR-0043](adr/0043-every-own-line-has-a-speaker.md): every own line has a speaker (accepted 2026-12-29, plan own-lines-speakers): rows with the speaker picked first (a figure, the narrator, one of several, anyone; an open kind), in the brief and story format v8, the writer asked and checked by speaker.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
@@ -1023,7 +1024,8 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 | Script | Cast, scenes and timeline of a scripted story, as a Dart model; validated it is a `ValidScript` (`stories/script`, the bottom part of `stories`, ADR-0023). |
 | Story | What the family keeps, plays and shares: metadata (title, dates, figures, tags) plus content (`stories`, which keeps the formats; the theater plays it). |
 | Story content | The sealed part that varies by kind: v1 only `ScriptedStory`; later e.g. `UploadedVideo`. |
-| Brief | What the family asked the writer for (prompt, own lines word for word, tone, genre, seed, the chosen stage sets and figures), kept with the saved story for a later change round or a new version; on the device only (`StoryBrief`, `stories`, format v3, ADR-0022). |
+| Brief | What the family asked the writer for (prompt, own lines word for word and each with its speaker (ADR-0043), tone, genre, seed, the chosen stage sets and figures), kept with the saved story for a later change round or a new version; on the device only (`StoryBrief`, `stories`, format v3, ADR-0022). |
+| Own line | A line the family wrote itself for a story: its words, kept word for word, and its speaker, picked before the words: a figure of the story, the narrator, one of several figures or anyone (`OwnLine`, `LineSpeaker`, `stories/library`, format v8, ADR-0043). |
 | System mark | A word the app sets on a resource (it acts on `draft` and `sample` and keeps any other well-formed one, ADR-0026), kept apart from the family's tags: never typed, renamed or sent to the AI (`SystemMark`, `resources`, ADR-0020). |
 | Based on | The story a story was made from ("Make a new story from this"); a story's version is derived from this chain, and deleting a story rebases the stories based on it onto its own base (`Story.basedOn`, `versionOf`, `rebaseAfterDelete`, `stories`). |
 | Attachment | A media file on a step or scene, e.g. a recorded line or a rendered scene video; not a story kind. |

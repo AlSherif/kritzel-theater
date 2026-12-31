@@ -1565,6 +1565,8 @@
   "@makerInvalid": { "description": "Story maker: the answer still broke the rules after the repair." },
   "makerOwnLinesLost": "This line of yours isn't in the story: {line}",
   "@makerOwnLinesLost": { "description": "Story maker: an own line the writer lost.", "placeholders": { "line": { "type": "String" } } },
+  "makerKeepAsIs": "Keep it as it is",
+  "@makerKeepAsIs": {"description": "Story maker: keep the story whose own line another speaker says."},
   "makerKeepWithout": "Keep it without the line",
   "@makerKeepWithout": { "description": "Story maker: keeps the story without the lost own line." },
   "makerNotSaved": "The story couldn't be kept on this device. It stays open here.",

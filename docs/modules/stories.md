@@ -30,9 +30,9 @@ files use each other only through the part model entries (`library_model.dart`, 
 **Internal layout:** eight parts so far, each a folder `lib/features/stories/<part>/` with `domain/`, `data/` and `presentation/` as it needs and an entry `<part>/<part>.dart` ([Structure (level 2)](#structure-level-2) has the allowed dependencies and the table owners).
 - `script/`: `domain/` only, the script model and its validation ([Script (part)](#script-part)).
 - `stage_sets/`: `domain/` the stage set model (`stage_set.dart`), the `StageSetLibrary` port with `FlatId` and `FlatSlot` (`stage_set_library.dart`), flat recipes and `StageSetFlats` with the `FlatPainter` port (`stage_set_flats.dart`), `PlateTidier` with the `PlateStore` port (`stage_set_plates.dart`), who plays in a stage set's show (`stage_set_show.dart`: `stageSetCasting`, `StageSetCasting`, `ShowFigure`), what the theater reads (`stage_set_catalog.dart`: the `StageSetCatalog` port with `LibraryStageSetCatalog`, `stageSetShowImages`), start sizes (`start_size.dart`: `StartSize`, `startSizeOf`, `startScale`, `placedStartScale`), the draft rules (`stage_set_drafts.dart`: `DraftHint`, `draftHintOf`, `draftRun`, `draftTitleAndSetting`), the use case `StageSetFromPictures` (`stage_set_from_pictures_use_case.dart`: `choose` a plate per picture with `PlateChoice`, `takenOutFigures` and `startingRole`, `draft`, `save` with the flat images; ADR-0015 note of 2026-12-20), which stage sets show a picture (`picture_stage_sets.dart`: `stageSetsShowing`), the stage set analysis (`stage_set_analysis.dart`: `StageSetAnalyzer` port, `StageSetAnalysis`, `StageSetDescription`, `applyStageSetAnalysis`, `undoStageSetField`, `redoStageSetField`); `data/` `StoriesDatabase` (drift, generated `stories_database.g.dart` and `stories_database.steps.dart`, schema dump in `drift_schemas/stories/`; exported to other parts' `data/` only by `stage_sets_data.dart`), `stage_set_codec.dart` (screens JSON, version 1), `DriftStageSetLibrary`, `LibraryFlatPainter` (on `FlatImages`), `LibraryPlateStore` (on `FigureCatalog` and `BackgroundPlates`), `BackdropImport` (the handover), `stage_set_description_codec.dart`, `ai/` (`OpenRouterStageSetAnalyzer`, which lays the scenes out with `drawings`' `ContactSheets`, `stage_set_request.dart` with its schema from `ai_access`' `PortableSchema`, its stored field limits and its parser on `AnswerReader` and `TagSet.fromAnswer`, `stage_set_input.dart`); `presentation/` the providers (`stage_sets_providers.dart`: `storiesDatabaseProvider` (the one shared database), `stageSetLibraryProvider`, `stageSetUsageProvider` (unwired: fails, so a delete doesn't go ahead), `stageSetFlatsProvider`, `stageSetFromPicturesProvider`, `stageSetCatalogProvider`, `plateTidierProvider`, `stageSetAnalyzerProvider`, `stageSetAnalysisInputProvider`), `StageSetsTab`, `StageSetEditorScreen` (the screen state; its panels in `editor/`: the layout, the toolbar, the figure tools and panel, the figure and base pickers, the stage set fields, the dialogs, `PaperPreset`) with `StageSetCanvas` and the path strip and way sheet (`stage_set_path.dart`), the `ShowStage` port (`show_stage.dart`: `ShowStage`, `UnwiredShowStage`, `showStageProvider`), `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts` and `draftHints` (`stage_set_from_images.dart`; the screens call `StageSetFromPictures`), `describeStageSetWithAi` (`stage_set_ai.dart`).
-- `library/`: `domain/` `Story`, `StoryContent`, `ScriptedStory`, `StoryId` (`story.dart`), screen resolution (`screen_resolution.dart`: `ScreenResolver`, `ResolvedScreen`, `resolveScreens`, `PlayableScript`), the `StoryLibrary` port with `StorySummary`, `StoryNotSaved`, `StoryUnreadable` (`story_library.dart`), `storyUses` (`story_uses.dart`), `storyVoiceLanguage` (`story_language.dart`), `PlayableStories` with `PlayableStory` (`playable_story.dart`); `data/` the story storage codec (`story_storage_codec.dart`, the entry, with `story_format_json.dart`, `story_format_reader.dart`, `story_format_writer.dart`, `story_format_lighting_reader.dart` and `story_format_lighting_writer.dart`; no migrations until the public release) with its JSON Schema (`schema/story.v7.schema.json`), the story's audience (`domain/story_audience.dart`), the `StageSetScreenResolver` (`stage_set_screen_resolver.dart`), `DriftStoryLibrary` on the part's drift accessor `StoryStoreAccess`, `StoriesResourceUsage`; `presentation/` `StoriesTab`, the `StoryStage` port (`story_stage.dart`: `StoryStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`), the `StoryEditing` port (`story_editing.dart`), the providers (`story_providers.dart`: `storyLibraryProvider`, `playableStoriesProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides`).
+- `library/`: `domain/` `Story`, `StoryContent`, `ScriptedStory`, `StoryId` (`story.dart`), the family's own lines with their speakers (`own_line.dart`: `OwnLine`, `LineSpeaker`, `goneSpeakers`, and `parseOwnLines` for recipes; ADR-0043), screen resolution (`screen_resolution.dart`: `ScreenResolver`, `ResolvedScreen`, `resolveScreens`, `PlayableScript`), the `StoryLibrary` port with `StorySummary`, `StoryNotSaved`, `StoryUnreadable` (`story_library.dart`), `storyUses` (`story_uses.dart`), `storyVoiceLanguage` (`story_language.dart`), `PlayableStories` with `PlayableStory` (`playable_story.dart`); `data/` the story storage codec (`story_storage_codec.dart`, the entry, with `story_format_json.dart`, `story_format_reader.dart`, `story_format_writer.dart`, `story_format_lighting_reader.dart` and `story_format_lighting_writer.dart`; no migrations until the public release) with its JSON Schema (`schema/story.v8.schema.json`), the story's audience (`domain/story_audience.dart`), the `StageSetScreenResolver` (`stage_set_screen_resolver.dart`), `DriftStoryLibrary` on the part's drift accessor `StoryStoreAccess`, `StoriesResourceUsage`; `presentation/` `StoriesTab`, the `StoryStage` port (`story_stage.dart`: `StoryStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`), the `StoryEditing` port (`story_editing.dart`), the providers (`story_providers.dart`: `storyLibraryProvider`, `playableStoriesProvider`, `storiesResourceUsageProvider`, `storiesUsageOverrides`).
 - `writing/` ([Writing (part)](#writing-part)): the writer and the translator, no screens. `domain/` the `ScriptAuthor` port with `AuthoredStory`, `ChangeRequest`, `OutlineEntry`, `AuthorProblem` and the change round's `mergeChangedScenes` (`script_author.dart`), `StoryRequest` and `buildStoryRequest` with `FigureFacts`, `StoryPlace`, `StoryFigure` (optional ones from the library), `suggestedLook`, `figuresTakenFromBackground`, `usedOptional`, `scriptUses` (`story_request.dart`; the input
-text's rendering in its `part` file `story_request_text.dart`, review "Easy AI access & content safety" G3), the library's candidates (`library_candidates.dart`: `libraryCandidates`, `FigureCandidate`, `StageSetCandidate`, `LibraryChoice`), the tone, genre and story idea dealt from `playwright`'s craft cards, own lines (`own_lines.dart`), `StoryMaking` (`story_making.dart`), the maker session's pure rules (`story_session.dart`: `MakerInputs`, `briefOf`, `draftOf`, `finishedOf`, `storyWith`, `newVersionOf`, `changeRequestsOf`, `takenOutOfBackground`, the maker's limits; `newStoryId` moved to `library/domain/story.dart`, which the store uses for the copy of a newer story), the one write path `WriteStory` (`write_story_use_case.dart`, review E2: the request, the writer, the story's drawings, the draft and its store, the change round, a new version), the `StoryTranslator` port and `TranslateStory` (`story_translator.dart`, `translate_story_use_case.dart`); `data/` `OpenRouterScriptAuthor`, `OpenRouterStoryTranslator`, `StoryMaterial` (a brief → its request, from `FigureCatalog` and the `StageSetLibrary`), `llm/` (the writer's format: schema, instructions, reader, mapping to the script and back; the translation format); `presentation/` the providers only (`writing_providers.dart`: `scriptAuthorProvider`, `storyMaterialProvider`, `writeStoryProvider`, `storyTranslatorProvider`, `translateStoryProvider`; `look_vocabulary_provider.dart`). The model entry `writing_model.dart` exports the writer's use case `WriteStory` with `StoryRequest`, `MakerInputs`, `briefOf`, `StoryMaking` and their results to `one_tap`'s `domain/` (plan [module-model-entries](../plans/m5-single-module-model-entries.md)).
+text's rendering in its `part` file `story_request_text.dart`, review "Easy AI access & content safety" G3), the library's candidates (`library_candidates.dart`: `libraryCandidates`, `FigureCandidate`, `StageSetCandidate`, `LibraryChoice`), the tone, genre and story idea dealt from `playwright`'s craft cards, own lines by speaker (`own_lines.dart`: `askedLines`, `lostOwnLines`, `misgivenOwnLines`), `StoryMaking` (`story_making.dart`), the maker session's pure rules (`story_session.dart`: `MakerInputs`, `briefOf`, `draftOf`, `finishedOf`, `storyWith`, `newVersionOf`, `changeRequestsOf`, `takenOutOfBackground`, the maker's limits; `newStoryId` moved to `library/domain/story.dart`, which the store uses for the copy of a newer story), the one write path `WriteStory` (`write_story_use_case.dart`, review E2: the request, the writer, the story's drawings, the draft and its store, the change round, a new version), the `StoryTranslator` port and `TranslateStory` (`story_translator.dart`, `translate_story_use_case.dart`); `data/` `OpenRouterScriptAuthor`, `OpenRouterStoryTranslator`, `StoryMaterial` (a brief → its request, from `FigureCatalog` and the `StageSetLibrary`), `llm/` (the writer's format: schema, instructions, reader, mapping to the script and back; the translation format); `presentation/` the providers only (`writing_providers.dart`: `scriptAuthorProvider`, `storyMaterialProvider`, `writeStoryProvider`, `storyTranslatorProvider`, `translateStoryProvider`; `look_vocabulary_provider.dart`). The model entry `writing_model.dart` exports the writer's use case `WriteStory` with `StoryRequest`, `MakerInputs`, `briefOf`, `StoryMaking` and their results to `one_tap`'s `domain/` (plan [module-model-entries](../plans/m5-single-module-model-entries.md)).
 - `playwright/` ([Playwright (part)](#playwright-part), [ADR-0038](../architecture/adr/0038-a-story-is-a-play-first.md),
   plan [craft-cards](../plans/m5-story-quality-3-craft-cards.md)): `domain/` `CraftCard` with `CardKinds`
   (`craft_card.dart`), `CraftDeck` (`craft_deck.dart`), the deal (`deal.dart`: `CardPicks`, `DealtCards`, `dealCards`,
@@ -450,7 +450,9 @@ between scenes, none of the stage grammar.
   speaker's next line (a verse runs on), the lines below a name alone on its line are that speaker's; a line read
   the first way is a guess and is reported to the repair. A heading without brackets ("Scene 2: At the pond") is
   stage business, never a spoken line.
-- **The checks** (`playProblems`, pure): an own line of the family's missing or changed, more words than the
+- **The checks** (`playProblems`, pure): an own line of the family's missing or changed, or said by somebody it
+  was not given to (`misgivenOwnLines`, [ADR-0043](../architecture/adr/0043-every-own-line-has-a-speaker.md): a
+  speaker the commission does not list is not flagged, the play may rename), more words than the
   length band's most plus 15 %, fewer than half its fewest (not for a play around the family's own lines), a
   thing without a voice that speaks, more than six speakers or scenes, a figure speaking when the commission has none.
   None blocks: the play is asked again once with the problems named and kept when the second answer is no better.
@@ -546,8 +548,19 @@ stay aliases in the definitions.
 in as a function) and `buildStoryRequest` takes it (`deck:`, required) and deals the brief's tone, genre and idea from
 it.
 
-**Own lines (Decision 4):** `parseOwnLines` reads `Name: text` (`Erzähler:` / `Narrator:` or no name = the narrator);
-the instructions ask for them word for word, and `lostOwnLines` checks each appears verbatim and in order.
+**Own lines (Decision 4; [ADR-0043](../architecture/adr/0043-every-own-line-has-a-speaker.md), plan
+[own-lines-speakers](../plans/m5-single-own-lines-speakers.md)):** the brief's own lines are rows with a speaker
+(`OwnLine`, `LineSpeaker`, in `library/domain/own_line.dart`). `askedLines(request)` (`domain/own_lines.dart`)
+resolves each speaker for the request (`AskedLine`, `AskedSpeaker`): a figure by its ref to the name the request
+gives it, a name without a ref by the name itself, an unknown kind as "anyone". The instructions ask for the lines
+word for word and by speaker (`- Name: words`, `- narrator: words`, `- one of A, B (you choose who fits): words`,
+`- any figure (you choose who fits; the narrator only when no figure is on stage): words`); `lostOwnLines` checks
+each appears verbatim and in order, `misgivenOwnLines` that the role that says it shows one of the speaker's figures
+(a name without a ref is matched by the role's name; a line for anyone is the narrator's only in a story without a
+cast). The single-call writer repairs a lost or misgiven line once; `WriteStory` checks the pipeline's staged script
+the same way without a further send; what is left is `AuthorOwnLinesLost` (`lost`, `misgiven`, the story).
+`parseOwnLines` and `ownLinesOf` (`Name: text`; `Erzähler:` / `Narrator:` or no name = the narrator) are the
+notation of recipes and test matrices only (`library/domain`); no screen reads a line this way.
 
 **The pipeline (plan [writer-pipeline](../plans/m5-story-quality-6-writer-pipeline.md), 2026-12-28,
 [ADR-0038](../architecture/adr/0038-a-story-is-a-play-first.md)):** `WriteStory` writes a story in two paid steps:
@@ -789,7 +802,8 @@ completes with the saved stage set; leaving it opens nothing. The pictures becom
 
 - **Maker** (`StoryMakerScreen`): the picked stage sets and figures as chips (more from choosers, each with the find
   bar's search and sort; what was made on a trip comes first), "My idea" (prompt,
-  typed or said through `audio`'s `DictationButton` in the story's language) or "My own lines" (`Name: text`), tone,
+  typed or said through `audio`'s `DictationButton` in the story's language) or "My own lines" (rows, each with its
+  speaker picked first, see "My own lines" below), tone,
   genre and, without a prompt, a story idea ("Surprise me"), the story's language (the app's by default), the send
   notice (one send to the writer's estimate of three) and "Write the story". Writing asks whether the inputs fit
   (`StoryRequestTooMuch` says "pick fewer" before anything is asked), then consent and the cost gate (`ensureAiSend`,
@@ -799,7 +813,19 @@ completes with the saved stage set; leaving it opens nothing. The pictures becom
   it keeps only the screen state: inputs, the request it estimates and sends, busy, the problem, the review's outline,
   questions and typed changes): a written story is stored at once as a draft (`draftOf`: marked `draft`, made here,
   with its brief and sources); problems are `MakerProblem`s (too much, the AI's `AiProblem` with "AI settings" where the way out
-  is there, invalid, own lines lost with "Keep it without the line", not saved).
+  is there, invalid, own lines lost with "Keep it without the line" or said by somebody else with "Keep it as it
+  is", each line named with its speaker, not saved).
+- **My own lines** (`OwnLinesSection` in `own_lines_section.dart`, `pickSpeaker` in `speaker_picker.dart`;
+  [ADR-0043](../architecture/adr/0043-every-own-line-has-a-speaker.md)): "Add a line" opens the speaker picker (a
+  paper sheet of drawn tiles: the story's figures with their cut-outs, that is the chosen figures and those standing
+  on the chosen stage sets, plates left out (`speakerChoicesOf`); then the narrator, "One of these …" with two or
+  more figures to tick when the story has two, and "Anyone"); only a pick makes the row, which opens with its field
+  focused. A row is a paper note: the speaker as a chip (a tap picks again), a handle to move it, delete, the words
+  (at most `maxMakerLineLength`, kept as typed: nothing in them is read as a name) and the row's own microphone
+  (said words join the row's). At `maxMakerOwnLines` rows no more can be added. A row whose figure the story no
+  longer has (`goneSpeakers`) is marked and blocks "Write" until the family picks again or deletes it. Rows without
+  words are not sent (`briefOf`). The section has its own spoken hint (`makerOwnLines`). The rows are kept while
+  the family looks at "My idea".
 - **Review** (`StoryReviewScreen`): the title (editable), a Yes/No per painted figure the story casts ("yes" makes the
   placed figure an actor in its stage set, which other stories using it see too; "no" asks the next change round to
   keep it in the background), who plays, what happens (the outline), the scenes as cards with the screen, the lines
@@ -1168,7 +1194,10 @@ own figures, the transformations' figures, the figures the lighting steps aim at
 items of its backdrop and of its travel tile, each figure once.
 
 - **Brief** (`StoryBrief`, format v3): what the family asked the writer for, kept so a later change round or a new
-  version works from it: `prompt`, `ownLines` (word for word, in order), `tone`, `genre` and `seed` (ids of the
+  version works from it: `prompt`, `ownLines` (rows of `OwnLine`: the words, word for word and in order, each with
+  its `LineSpeaker`: `NarratorSpeaks`, `FigureSpeaks` (name and figure ref), `OneOfSpeaks`, `AnyoneSpeaks`, or
+  `OtherSpeaker` for a kind this version does not know; format v8,
+  [ADR-0043](../architecture/adr/0043-every-own-line-has-a-speaker.md)), `tone`, `genre` and `seed` (ids of the
   writer's craft cards as plain strings: an unknown id is kept and shown as it is), the chosen `stageSets` and
   `figures`, and since format v7 ([ADR-0035](../architecture/adr/0035-what-the-family-asked-everyone-plays.md))
   `everyonePlays` (the family asked that every figure that can act or move is on stage at least once) and `leftOut`
@@ -1180,27 +1209,33 @@ items of its backdrop and of its travel tile, each figure once.
   new `basedOn` of every story based on a deleted one: the deleted story's own base, so the chain persists. The store
   applies it in the delete's transaction (plan [prompt-screen](../plans/m4-story-writing-7-prompt-screen.md)).
 
-## Storage format v7
+## Storage format v8
 Codec: `library/data/story_storage_codec.dart` (`encodeStory`, `decodeStory`, `StoryFormatException`,
-`storyFormatVersion = 7`), split by direction (review E8): `story_format_json.dart` (constants, paths, the object view
+`storyFormatVersion = 8`), split by direction (review E8): `story_format_json.dart` (constants, paths, the object view
 with extras, the read primitives), `story_format_reader.dart` and `story_format_writer.dart` with the lighting objects
 in `story_format_lighting_reader.dart` and `story_format_lighting_writer.dart`. Schema:
-[`story.v7.schema.json`](../../lib/features/stories/library/data/schema/story.v7.schema.json); fixtures in
-`test/fixtures/stories/v7/` (`good` and `bad`; `newer_version.json` and `newer_broken.json` stand for a later version, v8). **No migrations and no reader for
+[`story.v8.schema.json`](../../lib/features/stories/library/data/schema/story.v8.schema.json); fixtures in
+`test/fixtures/stories/v8/` (`good` and `bad`; `newer_version.json` and `newer_broken.json` stand for a later version, v9; `older_version.json` is a v7 document). **No migrations and no reader for
 older versions until the public release** (owner, 2026-12-30; plan
 [one-tap-from-anywhere](../plans/m5-themes-design-8-one-tap-from-anywhere.md)): the migrations v1 → v6, the older
 schemas and their fixtures are gone, and a document of an older version is `olderVersion`, see "Older documents"
-below. Rules ([ADR-0006](../architecture/adr/0006-story-storage-format.md),
+below. v8 (plan [own-lines-speakers](../plans/m5-single-own-lines-speakers.md)) came the same way: no step from
+v7, the fixtures and the sample pack rebuilt. Rules ([ADR-0006](../architecture/adr/0006-story-storage-format.md),
 [ADR-0022](../architecture/adr/0022-story-script-format-v2.md) with its amendments "v3" to "v7",
 [ADR-0035](../architecture/adr/0035-what-the-family-asked-everyone-plays.md),
+[ADR-0043](../architecture/adr/0043-every-own-line-has-a-speaker.md),
 [ADR-0028](../architecture/adr/0028-looks-are-data.md), [ADR-0030](../architecture/adr/0030-effects-are-open-hierarchical-ids.md),
 [ADR-0026](../architecture/adr/0026-robustness-and-extensibility.md)):
-- Envelope `{"format": "kritzel-theater.story", "version": 7, "story": {…}}`; the story has `id`, `title`,
+- Envelope `{"format": "kritzel-theater.story", "version": 8, "story": {…}}`; the story has `id`, `title`,
   `language`, `createdAt`, `updatedAt`, `tags`, `marks` (open words such as `"draft"` and `"sample"`, sorted, each
   once, at most 16), `sources`, `origin`
   (`"madeHere" | "imported" | "demo"`), `basedOn` (a story id or `null`), `brief` (`null` or `{"prompt", "ownLines",
   "tone", "genre", "seed", "stageSets", "figures", "everyonePlays", "leftOut"}`; v7, ADR-0035: `everyonePlays` a
-  boolean, `leftOut` figure ids, each once), `content` (`{"type": "scripted", "script": {"mood", "style", "cast", "scenes", "look", "opening", "closing"}}`),
+  boolean, `leftOut` figure ids, each once; v8, ADR-0043: each item of `ownLines` is `{"speaker": {"kind",
+  "figures": [{"name", "ref"}]}, "text"}` with `kind` `"narrator"`, `"figure"` (one figure), `"oneOf"` (two to twenty)
+  or `"anyone"` (`figures` empty for the narrator and anyone, `ref` a figure id or `null`), or another well-formed
+  word, whose speaker is kept with all its keys and asked of the writer as anyone; a known kind with the wrong
+  number of figures, a figure without a name or a line without a speaker is rejected), `content` (`{"type": "scripted", "script": {"mood", "style", "cast", "scenes", "look", "opening", "closing"}}`),
   `audience` (v5). A scene has `look` after `stageWish`; a stage effect `variant` after `durationMs`.
 - **Effects (v6, ADR-0030):** a stage effect is `{"type": "stageEffect", "effect": "<id>", "target", "strength",
   "colour", "at", "direction", "durationMs", "variant", "source", "settings"}`, a figure effect `{"type":
@@ -1225,7 +1260,7 @@ below. Rules ([ADR-0006](../architecture/adr/0006-story-storage-format.md),
   `OpaqueStep` (valid, kept by every edit, named in the story editor, skipped by the theater); an unknown mark is kept
   (only `draft` and `sample` show and act); an unknown mood or style plays as `cheerful` or `paper` and is written
   back as read.
-- **Older documents (owner, 2026-12-30):** a document of version 1 to 6 is not read: `decodeStory` rejects it as
+- **Older documents (owner, 2026-12-30):** a document of version 1 to 7 is not read: `decodeStory` rejects it as
   `olderVersion` at `version`, whatever it holds. The library lists such a row as `StoryRowProblem.outdated` ("From
   an older app version; it can't be opened any more"), never loads or plays it, lets the family delete it, and a
   save with its id replaces it; an outdated sample story is deleted and installed again. From the public release on
@@ -1252,9 +1287,9 @@ below. Rules ([ADR-0006](../architecture/adr/0006-story-storage-format.md),
 
 ```mermaid
 flowchart LR
-  json[("storage JSON v7 (newer: as far as understood; older: not read)")] -->|decodeStory| codec["stories/library/data story_storage_codec"]
-  codec -->|encodeStory, v7 (a newer story: its own version)| json
-  schema["story.v7.schema.json"] -. documents, checked in tests .- json
+  json[("storage JSON v8 (newer: as far as understood; older: not read)")] -->|decodeStory| codec["stories/library/data story_storage_codec"]
+  codec -->|encodeStory, v8 (a newer story: its own version)| json
+  schema["story.v8.schema.json"] -. documents, checked in tests .- json
   codec --> story["Story + ScriptedStory (stories/library/domain)"]
   story --> script["StoryScript (stories/script)"]
   script -->|resolveScreens, play-time copy| playable["script + palettes"]
@@ -1359,7 +1394,9 @@ by `tool/sample_stories/` from eight made-up drawings (pack 2 since plan
 nine stage sets; pack 1 had eighteen on seven; pack 3, plan
 [figure-balancing](../plans/m5-lights-stage-7-figure-balancing.md), the same with its figures' sizes balanced once;
 pack 4, plan [one-tap-from-anywhere](../plans/m5-themes-design-8-one-tap-from-anywhere.md), the same stories in
-storage format v7, so samples installed in an older format are replaced).
+storage format v7, so samples installed in an older format are replaced; pack 5, plan
+[own-lines-speakers](../plans/m5-single-own-lines-speakers.md), the same stories in storage format v8, the own
+lines of `sample-story-our-lines` as rows whose speakers name their figures).
 Since plan [sample-pack-artefacts](../plans/m5-single-sample-pack-artefacts.md) a sample picture has the rows and files
 of a scanned picture used by the one-tap flow: the drawings bring their automatic plates, measured looks and the
 actors' parts and mouths (asked once, recorded in `test/fixtures/drawings/photos/parts-answers/`), the stage sets'

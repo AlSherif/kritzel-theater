@@ -232,7 +232,7 @@ void main() {
     });
 
     test('unknown fields and opaque steps are copied unchanged', () {
-      final file = File('test/fixtures/stories/v7/good/unknown_parts.json');
+      final file = File('test/fixtures/stories/v8/good/unknown_parts.json');
       final story = decodeStory(jsonDecode(file.readAsStringSync()));
       final script = scriptOf(story);
       final texts = storyTexts(script);
