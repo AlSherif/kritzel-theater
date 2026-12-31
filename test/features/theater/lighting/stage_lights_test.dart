@@ -1559,6 +1559,40 @@ void main() {
       expect(windowLights(game), isEmpty);
     });
 
+    test('a window a glow step switched off lights nothing around it',
+        () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: house);
+      await play(game, 0, scenes[0]);
+      expect(windowLights(game), hasLength(2));
+      await game.effect(GlowStep(const LightSourceTarget(LookId('window')),
+          strength: LookStrength.off));
+      await advance(game, const Duration(milliseconds: 200));
+      expect(source(game, 'window').glows, isFalse);
+      expect(source(game, 'window', 1).glows, isTrue);
+      expect(windowLights(game), hasLength(1));
+    });
+
+    test(
+        'a room keeps a patch for every window; light:window on a role '
+        'plays on the role', () async {
+      final scenes = [at('noon')];
+      final game = await stage(scenes,
+          sources: [
+            for (var i = 0; i < 5; i++)
+              PlateLight(SpriteBox(0.1 + i * 0.15, 0.3, 0.2 + i * 0.15, 0.4),
+                  LightWords('window', glow: const ['optional'])),
+          ],
+          setting: kitchen);
+      await play(game, 0, scenes[0]);
+      expect(windowLights(game), hasLength(5));
+      game
+          .effect(StageEffectStep(const EffectId('light:window'), target: fox))
+          .ignore();
+      await advance(game, const Duration(milliseconds: 500));
+      expect(source(game, 'window').glows, isFalse);
+    });
+
     test(
         'a room: daylight through the window by day, a glow from outside at '
         'night, the moon\'s patch under a moon', () async {

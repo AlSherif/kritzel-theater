@@ -506,8 +506,8 @@ theater's `TheaterLookVocabulary` by `appOverrides()`; unwired it throws, so a w
 the wash and particle presets, the glow colours, the variants per effect; every id always, the definitions' writer
 hints while the text stays within `lookChoicesCap` (2,600 since plan effects-round-2, before 2,400; since plan [writer-lights](../plans/m5-lights-stage-8-writer-lights.md) the shipped looks take 2,579 with every time of day offered and its hint one short clause: its light's colour and side, "Low golden light from the right, long shadows."; `day`'s says "a morning, afternoon or goldenHour often tells more").
 Each place lists its screen's lights (`screenLights` of `stage_sets` through `lightLookupProvider`: "lamp; window 1
-(glows in the dark); window 2": an optional window glows by itself under a dark sky, owner, 2026-12-31, any other
-optional light says "(optional: glows only with a glow step)"; a word outside the theater's kinds as `otherLight`, numbered as the
+(glows at night); window 2": an optional window of a place glows by itself at dusk and at night, owner, 2026-12-31; any other
+optional light, and a figure's window, says "(optional: glows only with a glow step)"; a word outside the theater's kinds as `otherLight`, numbered as the
 stage numbers it). Drawn sky bodies suggest a time (owner, 2026-12-31: "stars and moon are a hint that the time of
 day is probably night"; `skyTimeHint`, `StoryPlace.skyTime`): a place whose picture shows a moon or stars and no sun
 says night; a sun says day, which a scene has anyway; both, or neither, say nothing. The request tells the writer

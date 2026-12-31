@@ -444,6 +444,19 @@ class StageLights extends PositionComponent {
       _scene = now.scene;
       _dirty = true;
     }
+    // The windows' glow follows the rig too (a moon's key that comes or goes on a change of
+    // time's way without a new look).
+    final rigKey = grade.rig.key;
+    final windowRig = (
+      grade.indoors,
+      grade.rig.isAsDrawn,
+      _moonlit,
+      _moonlit ? rigKey.colour : 0
+    );
+    if (windowRig != _windowRig) {
+      _windowRig = windowRig;
+      _dirty = true;
+    }
     if (_dirty) {
       _dirty = false;
       _refresh();
@@ -492,7 +505,10 @@ class StageLights extends PositionComponent {
                   : skyTimeOf(_look)),
           _look.glow);
     }
-    if (_isWindow(s)) return _windowGlowOf(s, lightsOff: lightsOff);
+    // A window in changing colours keeps its magic glow (below).
+    if (_isWindow(s) && s.light.colour != 'changing') {
+      return _windowGlowOf(s, lightsOff: lightsOff);
+    }
     if (s.stepOnly || lightsOff || s.light.optional) return null;
     if (!_shows(s.light.kind)) return null;
     return switch (s.wordKind) {
@@ -990,6 +1006,9 @@ class StageLights extends PositionComponent {
 
   // --- The windows' light (owner, 2026-12-31) ----------------------------------------------------
 
+  /// What of the rig the windows' glow was last made from ([update]).
+  (bool, bool, bool, int)? _windowRig;
+
   /// The window light the light effects ask for now (`light:window`), by their key.
   final Map<String, WindowLight> _windowAsks = {};
 
@@ -1353,16 +1372,16 @@ class StageLights extends PositionComponent {
     return out;
   }
 
-  /// The most windows that give light around themselves or lay a patch (the biggest ones).
+  /// The most windows that give light around themselves outdoors (the biggest ones).
   static const int maxWindowLights = 3;
 
-  /// The light of the drawn windows on the stage ([windowLook]; owner, 2026-12-31), for the
-  /// biggest [maxWindowLights] of them:
+  /// The light of the drawn windows on the stage ([windowLook]; owner, 2026-12-31):
   /// - in a room by its setting a patch of light on the floor beside each (plan
   ///   light-sources-and-shapes, "Rooms"; the key itself is off indoors): the key's by day and
   ///   under a moon, or the one a `light:window` asks for;
   /// - outdoors, where a window glows from inside, a little of its warm light around and
-  ///   below it, as strong as the stage is dark.
+  ///   below it, as strong as the stage is dark, for the biggest [maxWindowLights] windows.
+  /// A window a glow step switched off gives none of its own (the key's patch stays).
   List<PracticalCandidate> _windowPatches(ui.Offset offset) {
     final key = grade.rig.key;
     final rig = grade.shownRig;
@@ -1371,21 +1390,20 @@ class StageLights extends PositionComponent {
     const w = StageGeometry.width, h = StageGeometry.height;
     final window = _catalog.lightSource('window');
     final need = (1 - rig.ambientLuminance).clamp(0.0, 1.0);
-    final windows = [
-      for (final s in _sources)
-        if (_isWindow(s)) s,
-    ]..sort((a, b) =>
-        (b.box.width * b.box.height).compareTo(a.box.width * a.box.height));
+    bool off(_Source s) => _steps[_sourceKey(s)]?.off ?? false;
     final out = <PracticalCandidate>[];
     var n = 0;
-    for (final s in windows.take(maxWindowLights)) {
-      final look = _windowLookOf(s, lightsOff: lightsOff);
-      final box = s.box.shift(offset);
-      if (grade.indoors) {
-        final daylight = key.shining > 0.05 ? math.min(0.7, key.shining) : 0.0;
+    if (grade.indoors) {
+      final daylight = key.shining > 0.05 ? math.min(0.7, key.shining) : 0.0;
+      for (final s in _sources) {
+        if (!_isWindow(s)) continue;
+        final look =
+            off(s) ? darkWindow : _windowLookOf(s, lightsOff: lightsOff);
         final strength = math.max(daylight, look.patch ?? 0.0);
         if (strength <= 0.05) continue;
+        final box = s.box.shift(offset);
         final y = math.min(h * 0.92, math.max(box.bottom + h * 0.08, h * 0.75));
+        final own = (look.patch ?? 0.0) > daylight;
         out.add((
           name: 'window#${n++}',
           practical: Practical(
@@ -1393,7 +1411,7 @@ class StageLights extends PositionComponent {
             y: y / h,
             rx: window.radius,
             ry: window.radiusY,
-            colour: asked?.colour ??
+            colour: (own ? asked?.colour : null) ??
                 (key.shining > 0.05
                     ? key.colour
                     : look.cold
@@ -1403,22 +1421,33 @@ class StageLights extends PositionComponent {
             inner: window.inner,
           ),
         ));
-      } else if (look.spill > 0 && need >= 0.08 && !rig.isAsDrawn) {
-        final half = math.max(box.width, box.height) / 2 / h;
-        final radius = math.max(half * 2.6, 0.09);
-        out.add((
-          name: 'window#${n++}',
-          practical: Practical(
-            x: box.center.dx / w,
-            y: (box.center.dy + box.height * 0.35) / h,
-            rx: radius,
-            ry: radius,
-            colour: asked?.colour ?? window.colour,
-            strength: (need * look.spill).clamp(0.0, 1.0),
-            inner: (half / radius).clamp(0.2, 0.6),
-          ),
-        ));
       }
+      return out;
+    }
+    if (need < 0.08 || rig.isAsDrawn) return out;
+    final windows = [
+      for (final s in _sources)
+        if (_isWindow(s) && !off(s)) s,
+    ]..sort((a, b) =>
+        (b.box.width * b.box.height).compareTo(a.box.width * a.box.height));
+    for (final s in windows.take(maxWindowLights)) {
+      final look = _windowLookOf(s, lightsOff: lightsOff);
+      if (look.spill <= 0) continue;
+      final box = s.box.shift(offset);
+      final half = math.max(box.width, box.height) / 2 / h;
+      final radius = math.max(half * 2.6, 0.09);
+      out.add((
+        name: 'window#${n++}',
+        practical: Practical(
+          x: box.center.dx / w,
+          y: (box.center.dy + box.height * 0.35) / h,
+          rx: radius,
+          ry: radius,
+          colour: asked?.colour ?? window.colour,
+          strength: (need * look.spill).clamp(0.0, 1.0),
+          inner: (half / radius).clamp(0.2, 0.6),
+        ),
+      ));
     }
     return out;
   }

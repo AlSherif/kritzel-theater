@@ -649,20 +649,22 @@ The drawn lights and the lighting steps of format v5 (plan
     biggest three windows (`StageLights.maxWindowLights`), a practical around and a little below the window
     (`window#n`, 0.2 to 0.3 of what the dark lacks), which takes part in the choice of practicals by the detail
     level (ADR-0037). By day and at the neutral time nothing.
-  - **By itself, a room:** by day the patch of the key's light on the floor beside each window, as before, and no
-    glow; under a dark sky a cold glow (`coldWindowColour`; 0.6, under a shining moon 0.8 in the moon's colour), and
+  - **By itself, a room:** by day the patch of the key's light on the floor beside each window (every window, as
+    before), and no glow; under a dark sky a cold glow (`coldWindowColour`; 0.6, under a shining moon 0.8 in the moon's colour), and
     the moon's patch as before.
   - **A time without a sky** (dark room, pitch black) keeps what it had: a window glows unless the scan marked it
     `optional`.
   - **`optional` no longer keeps a window dark** where the time has a sky: the scan marks nearly every window so.
-    `lightSources: off`, the rig "as drawn" and a glow step with strength off keep it dark; a glow step lights it by
+    `lightSources: off`, the rig "as drawn" and a glow step with strength off keep it dark (and without light
+    around it); a window whose glow colour is `changing` keeps the magic glow of an ordinary light; a glow step lights it by
     day as before.
   - **Asked for** (`light:window`; `StageEffectPlayer._windowLight`, `StageLights.askWindows` and `endWindows`; the
     step asked last counts): on a picture with drawn windows, without a `shape` and not on a role or a point, the
     windows give light at any time of day: faint, mild or bright by the step's strength (under 0.35, from 0.8;
     `askedWindowLight`), warm from a house, as light coming in for a room (a patch even at night, cold under a dark
-    sky), in a tint when named. With `beam: visible` a `DirectedLight` falls from each of the two biggest windows
-    (`maxWindowShafts`; from the one the step's source names) to the floor beside it, or onto the step's target.
+    sky), in a tint when named. A light aimed at a role without a visible beam plays on the role, as before. With `beam: visible` a `DirectedLight` falls from each of the two biggest windows
+    (`maxWindowShafts`; from the one the step's source names) to the floor beside it, or onto the step's target;
+    it follows its window and its target each frame (a pan, a walking role).
     The definition's details are presets: `sunbeam` (visible, golden), `moonbeam` (visible, silver), `moonlight`
     (silver), `shaft`, and `sonnenstrahl`, `mondstrahl`, `mondlicht`, `lichtstrahl`; `faint` and `bright` are the
     resolver's strength words. With a shape, on a role or point, or in a picture without drawn windows the light

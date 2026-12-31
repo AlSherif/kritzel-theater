@@ -475,8 +475,10 @@ final class StageEffectPlayer {
     if (settings.word('shape') != null) return null;
     final source = step.source;
     final lights = lighting.lights;
+    final shaft = settings.word('beam') == 'visible';
+    // A light on a role or at a point plays there as any other; a shaft may aim at a role.
     final onWindows = switch (source) {
-      null => _pointArea(step) == null,
+      null => _pointArea(step) == null && (step.target == null || shaft),
       AmbientSource() => true,
       LightSourceTarget(:final kind) => kind.id == 'window',
       _ => false,
@@ -492,7 +494,6 @@ final class StageEffectPlayer {
         ? _lightColourOf(
             plan, step, source ?? const AmbientSource(LookId('scene')), look)
         : null;
-    final shaft = settings.word('beam') == 'visible';
     lights.askWindows(
         key,
         askedWindowLight(
@@ -500,37 +501,61 @@ final class StageEffectPlayer {
     final beams = <String>[];
     if (shaft) {
       const w = StageGeometry.width, h = StageGeometry.height;
-      final named =
-          source is LightSourceTarget ? lights.boundsOf(source) : null;
-      final boxes = named != null
-          ? [named]
-          : lights.windowBoxes.take(maxWindowShafts).toList();
-      final aimed =
-          step.target == null ? null : onStage()[step.target!]?.stageBounds;
+      final count = source is LightSourceTarget
+          ? 1
+          : math.min(maxWindowShafts, lights.windowBoxes.length);
       final hard = settings.word('edge') == 'hard';
-      for (final (i, box) in boxes.indexed) {
-        // It falls into the stage: away from the nearer side, down to the floor.
+      // Where the shaft [i] comes from and lands now: its window (the picture may pan), into
+      // the stage, away from the nearer side, down to the floor, or onto the step's target.
+      ({ui.Offset origin, ui.Rect target})? place(int i) {
+        final ui.Rect? box;
+        if (source is LightSourceTarget) {
+          box = lights.boundsOf(source);
+        } else {
+          final boxes = lights.windowBoxes;
+          box = i < boxes.length ? boxes[i] : null;
+        }
+        if (box == null) return null;
+        final aimed =
+            step.target == null ? null : onStage()[step.target!]?.stageBounds;
         final side = box.center.dx < w / 2 ? 1.0 : -1.0;
-        final floor = ui.Rect.fromCenter(
-            center: ui.Offset(
-                (box.center.dx + side * h * 0.1).clamp(0.0, w), h * 0.82),
-            width: math.max(box.width * 1.6, h * 0.22),
-            height: h * 0.2);
+        return (
+          origin: box.center,
+          target: aimed ??
+              ui.Rect.fromCenter(
+                  center: ui.Offset(
+                      (box.center.dx + side * h * 0.1).clamp(0.0, w), h * 0.82),
+                  width: math.max(box.width * 1.6, h * 0.22),
+                  height: h * 0.2),
+        );
+      }
+
+      for (var i = 0; i < count; i++) {
+        final at = place(i);
+        if (at == null) continue;
+        final beam = DirectedLight(
+          origin: at.origin,
+          target: at.target,
+          colour: colour ?? lights.windowShaftColour,
+          spreadDeg: 18,
+          strength: _lightStrength(part.strength),
+          reduceMotion: effects.reduceMotion,
+          hardEdge: hard,
+          seed: i,
+          priority: -1,
+        );
         final beamKey = '$key#shaft$i';
         beams.add(beamKey);
-        steps.effectBeam(
-            beamKey,
-            DirectedLight(
-              origin: box.center,
-              target: aimed ?? floor,
-              colour: colour ?? lights.windowShaftColour,
-              spreadDeg: 18,
-              strength: _lightStrength(part.strength),
-              reduceMotion: effects.reduceMotion,
-              hardEdge: hard,
-              seed: i,
-              priority: -1,
-            ));
+        // It gives no practical of its own (the windows' patches do): the callback only
+        // keeps the shaft on its window.
+        steps.effectLight(beamKey, at: () {
+          if (place(i) case final now?) {
+            beam
+              ..origin = now.origin
+              ..target = now.target;
+          }
+          return null;
+        }, beam: beam);
       }
     }
     return () {

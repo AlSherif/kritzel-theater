@@ -1530,6 +1530,10 @@
      "lit windows",
      "glowing windows",
      "sunbeam through the window",
+     "sunbeams through the window",
+     "sunbeam from the window",
+     "moonbeam through the window",
+     "moonbeam from the window",
      "moonlight through the window"
     ],
     "de": [
@@ -1539,6 +1543,8 @@
      "erleuchtete fenster",
      "leuchtende fenster",
      "sonnenstrahl durchs fenster",
+     "sonnenstrahlen durchs fenster",
+     "mondstrahl durchs fenster",
      "mondlicht durchs fenster"
     ]
    },

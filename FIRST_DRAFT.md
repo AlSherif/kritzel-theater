@@ -3021,7 +3021,7 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     the strength words, in a tint when named; `sunbeam` and `moonbeam` (German: `sonnenstrahl`, `mondstrahl`) add a
     visible shaft of light from the window to the floor, golden or silver; `moonlight` tints it silver. The writer's
     menu stays as long as it was (the words are understood, not listed); a place's light list now says "window
-    (glows in the dark)".
+    (glows at night)".
   - **Windows are scenery under the cut-out goal above:** the scan marks whole figures, so a house whose windows
     should glow one by one needs its windows as parts (follow-up in `TASKS.md`); a window drawn by itself (a room's)
     works today.

@@ -32,7 +32,9 @@ class DirectedLight extends PositionComponent with Fading {
   })  : _seed = seed,
         super(size: Vector2(StageGeometry.width, StageGeometry.height));
 
-  final ui.Offset origin;
+  /// Where it comes from (stage units). The host may move it (a window in a picture that
+  /// pans).
+  ui.Offset origin;
 
   /// Where the light lands (stage units); its pool is an ellipse over the rect's lower part.
   /// The host may move it (the light follows a walking figure).

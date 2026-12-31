@@ -409,7 +409,15 @@ void main() {
       _effect('helle leuchtende Fenster'),
       _effect('light:window:sunbeam tint:white'),
       _effect('sunbeam'),
+      _effect('moonbeam through the window'),
+      _effect('a sunbeam from the window'),
+      _effect('Sonnenstrahlen durchs Fenster'),
+      _effect('Mondstrahl durchs Fenster'),
     ])).cast<StageEffectStep>();
+    for (final i in [14, 15, 16, 17]) {
+      expect(steps[i].effect.id, startsWith('light:window'), reason: '$i');
+      expect(steps[i].settings.word('beam'), 'visible', reason: '$i');
+    }
     for (final s in steps.take(13)) {
       expect(s.effect.id, startsWith('light:window'), reason: s.effect.id);
       expect(s.settings.word(EffectSettings.more), isNull, reason: s.effect.id);
