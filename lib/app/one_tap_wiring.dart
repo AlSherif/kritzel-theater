@@ -2,6 +2,8 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show PaperScreen, themedRoute;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
@@ -49,8 +51,8 @@ List<Override> oneTapOverrides() => [
 /// filters and sorting (what the family set in the library stays as it is); completes with the
 /// picked pictures, or null when the family went back.
 Future<List<DrawingId>?> pickPicturesForOneTap(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute<List<DrawingId>>(
-        builder: (_) => ProviderScope(
+    Navigator.of(context)
+        .push(themedRoute<List<DrawingId>>((_) => ProviderScope(
               overrides: [picturesFindProvider.overrideWith(FindNotifier.new)],
               child: Builder(
                 builder: (context) => _PickScreen(
@@ -68,19 +70,18 @@ Future<List<DrawingId>?> pickPicturesForOneTap(BuildContext context) =>
 /// "From a stage set": the library's Stage sets tab in its picker form; completes with the
 /// picked stage set, or null when the family went back.
 Future<StageSetId?> pickStageSetForOneTap(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute<StageSetId>(
-        builder: (_) => ProviderScope(
-              overrides: [stageSetsFindProvider.overrideWith(FindNotifier.new)],
-              child: Builder(
-                builder: (context) => _PickScreen(
-                  key: const ValueKey('oneTapPickStageSet'),
-                  title: AppLocalizations.of(context).oneTapPickStageSetTitle,
-                  child: StageSetsTab(
-                      pickForStory: (context, stageSet) =>
-                          Navigator.of(context).pop(stageSet)),
-                ),
-              ),
-            )));
+    Navigator.of(context).push(themedRoute<StageSetId>((_) => ProviderScope(
+          overrides: [stageSetsFindProvider.overrideWith(FindNotifier.new)],
+          child: Builder(
+            builder: (context) => _PickScreen(
+              key: const ValueKey('oneTapPickStageSet'),
+              title: AppLocalizations.of(context).oneTapPickStageSetTitle,
+              child: StageSetsTab(
+                  pickForStory: (context, stageSet) =>
+                      Navigator.of(context).pop(stageSet)),
+            ),
+          ),
+        )));
 
 /// One library tab alone on a screen, to pick from.
 class _PickScreen extends StatelessWidget {
@@ -90,8 +91,6 @@ class _PickScreen extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: SafeArea(child: child),
-      );
+  Widget build(BuildContext context) => PaperScreen(
+      title: title, screenId: 'oneTapPick', pictures: true, body: child);
 }

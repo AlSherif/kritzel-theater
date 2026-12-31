@@ -7,7 +7,16 @@ import '../core/l10n/app_localizations.dart';
 import '../features/ai_access/ai_access.dart';
 import '../features/stories/stories.dart' show AiWishesScreen;
 import '../features/theater/theater.dart';
-import '../features/themes/themes.dart' show lookChoiceProvider;
+import '../features/themes/themes.dart'
+    show
+        IconId,
+        KIcons,
+        PaperRow,
+        PaperSection,
+        ParentAreaScope,
+        ParentPage,
+        lookChoiceProvider,
+        themedRoute;
 import 'about_screen.dart';
 import 'app_language.dart';
 import 'developer/developer_build.dart';
@@ -68,8 +77,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// Opens a settings screen and, once it is left, makes the offer its change calls for.
   Future<void> _open(Widget Function() screen) async {
     final look = ref.read(lookChoiceProvider).preset;
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => screen()));
+    await Navigator.of(context).push(themedRoute<void>((_) => screen()));
     if (!mounted) return;
     if (ref.read(lookChoiceProvider).preset != look && !_offering) {
       _offering = true;
@@ -85,7 +93,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final textTheme = Theme.of(context).textTheme;
     // a changed story audience (not its first reading) is remembered until its look was
     // offered; a change that is stored only after the AI settings were left is offered then
     ref.listen(currentAudienceProvider, (before, now) {
@@ -96,86 +103,59 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _offerLook();
     });
 
-    Widget entry(String key, IconData icon, String title, String hint,
+    Widget entry(String key, IconId icon, String title, String hint,
             Widget Function() screen) =>
-        Card(
-          child: ListTile(
-            key: ValueKey(key),
-            minTileHeight: 88,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            leading: Icon(icon, size: 40),
-            title: Text(title, style: textTheme.titleLarge),
-            subtitle: Text(hint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _open(screen),
-          ),
+        PaperRow(
+          key: ValueKey(key),
+          icon: icon,
+          title: title,
+          hint: hint,
+          onTap: () => _open(screen),
         );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.settings)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _LanguageChoice(
-                    language: ref.watch(appLanguageProvider),
-                    onChanged: (language) => ref
-                        .read(appLanguageProvider.notifier)
-                        .choose(language)
-                        .catchError((Object error) {
-                      FlutterError.reportError(FlutterErrorDetails(
-                        exception: error,
-                        library: 'app',
-                        context: ErrorDescription('while saving the language'),
-                      ));
-                    }),
-                  ),
-                  const SizedBox(height: 12),
-                  entry(
-                      'settingsLook',
-                      Icons.palette_outlined,
-                      l10n.settingsLook,
-                      l10n.settingsLookHint,
-                      () => const LookSettingsScreen()),
-                  const SizedBox(height: 12),
-                  entry(
-                      'settingsStage',
-                      Icons.theater_comedy,
-                      l10n.settingsStage,
-                      l10n.settingsStageHint,
-                      () => const StageSettingsScreen()),
-                  const SizedBox(height: 12),
-                  entry(
-                      'settingsSoundAndSpeech',
-                      Icons.record_voice_over,
-                      l10n.settingsSoundAndSpeech,
-                      l10n.settingsSoundAndSpeechHint,
-                      () => const SoundAndSpeechScreen()),
-                  const SizedBox(height: 12),
-                  entry('settingsAi', Icons.auto_awesome, l10n.settingsAi,
-                      l10n.settingsAiHint, () => const AiSettingsScreen()),
-                  const SizedBox(height: 12),
-                  entry(
-                      'settingsAiWishes',
-                      Icons.lightbulb_outline,
-                      l10n.settingsAiWishes,
-                      l10n.settingsAiWishesHint,
-                      () => const AiWishesScreen()),
-                  if (kritzelDev) const DeveloperEntry(),
-                  const SizedBox(height: 12),
-                  entry('settingsAbout', Icons.info_outline, l10n.settingsAbout,
-                      l10n.settingsAboutHint, () => const AboutScreen()),
-                ],
-              ),
-            ),
+    return ParentPage(
+      title: l10n.settings,
+      screenId: 'settings',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          _LanguageChoice(
+            language: ref.watch(appLanguageProvider),
+            onChanged: (language) => ref
+                .read(appLanguageProvider.notifier)
+                .choose(language)
+                .catchError((Object error) {
+              FlutterError.reportError(FlutterErrorDetails(
+                exception: error,
+                library: 'app',
+                context: ErrorDescription('while saving the language'),
+              ));
+            }),
           ),
-        ),
+          entry('settingsLook', KIcons.brush, l10n.settingsLook,
+              l10n.settingsLookHint, () => const LookSettingsScreen()),
+          entry('settingsStage', KIcons.stageSettings, l10n.settingsStage,
+              l10n.settingsStageHint, () => const StageSettingsScreen()),
+          entry(
+              'settingsSoundAndSpeech',
+              KIcons.volume,
+              l10n.settingsSoundAndSpeech,
+              l10n.settingsSoundAndSpeechHint,
+              () => const SoundAndSpeechScreen()),
+          entry('settingsAi', KIcons.ai, l10n.settingsAi, l10n.settingsAiHint,
+              () => const AiSettingsScreen()),
+          // `stories`' own screen: the parents' area gives it its look here.
+          entry(
+              'settingsAiWishes',
+              KIcons.describe,
+              l10n.settingsAiWishes,
+              l10n.settingsAiWishesHint,
+              () => const ParentAreaScope(child: AiWishesScreen())),
+          if (kritzelDev) const DeveloperEntry(),
+          entry('settingsAbout', KIcons.info, l10n.settingsAbout,
+              l10n.settingsAboutHint, () => const AboutScreen()),
+        ],
       ),
     );
   }
@@ -192,54 +172,35 @@ class _LanguageChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    return Card(
+    return PaperSection(
       key: const ValueKey('settingsLanguage'),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.language, size: 40),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.settingsLanguage, style: textTheme.titleLarge),
-                      Text(l10n.settingsLanguageHint),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SegmentedButton<AppLanguage>(
-              key: const ValueKey('appLanguage'),
-              segments: [
-                for (final (value, label) in [
-                  (AppLanguage.device, l10n.settingsLanguageDevice),
-                  (AppLanguage.de, l10n.settingsLanguageGerman),
-                  (AppLanguage.en, l10n.settingsLanguageEnglish),
-                ])
-                  ButtonSegment(
-                    value: value,
-                    label:
-                        Text(label, key: ValueKey('appLanguage-${value.name}')),
-                  ),
-              ],
-              selected: {language},
-              showSelectedIcon: false,
-              onSelectionChanged: (selection) => onChanged(selection.single),
-              style: SegmentedButton.styleFrom(
-                minimumSize: const Size(0, 56),
-                textStyle: textTheme.titleMedium,
+      icon: KIcons.language,
+      title: l10n.settingsLanguage,
+      children: [
+        Text(l10n.settingsLanguageHint),
+        const SizedBox(height: 12),
+        SegmentedButton<AppLanguage>(
+          key: const ValueKey('appLanguage'),
+          segments: [
+            for (final (value, label) in [
+              (AppLanguage.device, l10n.settingsLanguageDevice),
+              (AppLanguage.de, l10n.settingsLanguageGerman),
+              (AppLanguage.en, l10n.settingsLanguageEnglish),
+            ])
+              ButtonSegment(
+                value: value,
+                label: Text(label, key: ValueKey('appLanguage-${value.name}')),
               ),
-            ),
           ],
+          selected: {language},
+          showSelectedIcon: false,
+          onSelectionChanged: (selection) => onChanged(selection.single),
+          style: SegmentedButton.styleFrom(
+            minimumSize: const Size(0, 56),
+            textStyle: textTheme.titleMedium,
+          ),
         ),
-      ),
+      ],
     );
   }
 }
