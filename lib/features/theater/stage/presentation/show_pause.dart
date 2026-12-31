@@ -3,7 +3,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'stage_dress.dart';
+import '../../captions/captions.dart' show StageDress, StageMark;
 
 /// The veil over a held show (plan player-pause): it dims the stage under the captions, so
 /// the picture and the line on screen stay readable. It shows and hides with a short fade,

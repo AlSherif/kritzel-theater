@@ -8,7 +8,7 @@ import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/figure_component.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/placeholder_sprite.dart';

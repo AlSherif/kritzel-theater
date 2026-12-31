@@ -16,13 +16,13 @@ import 'package:kritzel_theater/features/ai_access/settings/presentation/model_s
     show aiModelsProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/ai_access/settings/presentation/free_models.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_style.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart' as looks
     show lookCatalogProvider;
-import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/caption_overlay.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/caption_stage.dart';
+import 'package:kritzel_theater/features/theater/captions/presentation/caption_overlay.dart';
+import 'package:kritzel_theater/features/theater/captions/presentation/caption_facts.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
