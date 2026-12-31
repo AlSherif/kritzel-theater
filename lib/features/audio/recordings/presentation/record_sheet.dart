@@ -3,10 +3,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/full_sheet.dart';
 import '../../hints/hints.dart';
 import '../../playback/playback.dart';
 import '../domain/recorder.dart';
@@ -42,7 +42,7 @@ final class RecordingRemoved extends RecordSheetResult {
 /// app goes to the background. Nothing is sent or logged.
 Future<RecordSheetResult?> showRecordSheet(BuildContext context,
         {required String text, String? speaker, RecordingId? recording}) =>
-    showFullSheet<RecordSheetResult>(
+    showPaperSheet<RecordSheetResult>(
       context,
       closeKey: 'recordClose',
       builder: (_) =>
@@ -281,8 +281,7 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
       await _playback.play(clip);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
-            content: Text(AppLocalizations.of(context).recordCannotPlay)));
+        showNote(context, AppLocalizations.of(context).recordCannotPlay);
       }
     } finally {
       claim.release();
@@ -349,8 +348,7 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
     } catch (_) {
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+      showNote(context, AppLocalizations.of(context).actionFailed);
     }
   }
 
@@ -379,23 +377,21 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
               Row(
                 children: [
                   Expanded(
-                    child: Text(l10n.recordTitle,
-                        style: theme.textTheme.titleMedium),
+                    child:
+                        WrittenText(l10n.recordTitle, size: WrittenSize.title),
                   ),
                   ScreenHint(id: 'record', text: l10n.hintRecord),
                 ],
               ),
               const SizedBox(height: 8),
               if (speaker != null)
-                Text(speaker,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(color: theme.colorScheme.primary)),
+                WrittenText(speaker, size: WrittenSize.small),
               Text(widget.text,
                   key: const ValueKey('recordLineText'),
                   style: theme.textTheme.headlineSmall),
               const SizedBox(height: 24),
               if (_loading)
-                const Center(child: CircularProgressIndicator())
+                const Center(child: WaitingMark(icon: KIcons.mic))
               else if (recording)
                 _recordingControls(context)
               else if (sound == null)
@@ -423,26 +419,31 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
     );
   }
 
+  /// A big drawn button on a sticker (the record button: the sticker in the look's first
+  /// colour while [strong]), with its label under it.
   Widget _bigButton(
           {required String key,
-          required IconData icon,
+          required IconId icon,
           required String label,
           required VoidCallback? onPressed,
-          Color? color}) =>
+          bool strong = false}) =>
       Column(mainAxisSize: MainAxisSize.min, children: [
         SizedBox.square(
           dimension: 88,
-          child: IconButton.filled(
-            key: ValueKey(key),
-            style: IconButton.styleFrom(backgroundColor: color),
-            iconSize: 48,
-            tooltip: label,
-            onPressed: onPressed,
-            icon: Icon(icon),
-          ),
+          child: Stack(fit: StackFit.expand, children: [
+            StickerPiece(colourIndex: strong ? 0 : 1, seed: 13),
+            IconAction(
+              key: ValueKey(key),
+              icon: icon,
+              label: label,
+              size: 48,
+              target: 88,
+              onPressed: onPressed,
+            ),
+          ]),
         ),
         const SizedBox(height: 8),
-        Text(label, textAlign: TextAlign.center),
+        ExcludeSemantics(child: Text(label, textAlign: TextAlign.center)),
       ]);
 
   Widget _startControls(BuildContext context) {
@@ -457,9 +458,9 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
         ),
       _bigButton(
         key: 'recordStart',
-        icon: Icons.mic,
+        icon: KIcons.mic,
         label: l10n.recordStart,
-        color: Theme.of(context).colorScheme.error,
+        strong: true,
         onPressed: _busy ? null : _startRecording,
       ),
       const SizedBox(height: 12),
@@ -467,12 +468,12 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
           textAlign: TextAlign.center),
       if (_missing && widget.recording != null) ...[
         const SizedBox(height: 16),
-        TextButton.icon(
+        KritzelButton(
           key: const ValueKey('recordDelete'),
-          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          rank: ActionRank.secondary,
           onPressed: _delete,
-          icon: const Icon(Icons.delete_outline),
-          label: Text(l10n.recordDelete),
+          icon: KIcons.delete,
+          label: l10n.recordDelete,
         ),
       ],
     ]);
@@ -485,12 +486,11 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
           key: const ValueKey('recordTimer'),
           style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 12),
-      LinearProgressIndicator(
-          key: const ValueKey('recordLevel'), value: _level, minHeight: 12),
+      RecordLevel(key: const ValueKey('recordLevel'), level: _level),
       const SizedBox(height: 16),
       _bigButton(
         key: 'recordStop',
-        icon: Icons.stop,
+        icon: KIcons.stop,
         label: l10n.recordStop,
         onPressed: _stopRecording,
       ),
@@ -505,12 +505,12 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
     return Column(mainAxisSize: MainAxisSize.min, children: [
       _bigButton(
         key: _listening ? 'recordListenStop' : 'recordListen',
-        icon: _listening ? Icons.stop : Icons.play_arrow,
+        icon: _listening ? KIcons.stop : KIcons.play,
         label: _listening ? l10n.recordStop : l10n.recordListen,
         onPressed: _listening ? _stopListening : _listen,
       ),
       const SizedBox(height: 16),
-      Text(l10n.recordTrim, style: Theme.of(context).textTheme.titleSmall),
+      WrittenText(l10n.recordTrim, size: WrittenSize.small),
       if (max > 0)
         RangeSlider(
           key: const ValueKey('recordTrim'),
@@ -533,31 +533,73 @@ class _RecordSheetState extends ConsumerState<RecordSheet>
         spacing: 12,
         runSpacing: 8,
         children: [
-          OutlinedButton.icon(
+          KritzelButton(
             key: const ValueKey('recordAgain'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+            rank: ActionRank.secondary,
             onPressed: _busy ? null : _startRecording,
-            icon: const Icon(Icons.mic),
-            label: Text(l10n.recordAgain),
+            icon: KIcons.mic,
+            label: l10n.recordAgain,
           ),
-          TextButton.icon(
+          KritzelButton(
             key: const ValueKey('recordDelete'),
-            style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
+            rank: ActionRank.secondary,
             onPressed: _busy ? null : _delete,
-            icon: const Icon(Icons.delete_outline),
-            label: Text(l10n.recordDelete),
+            icon: KIcons.delete,
+            label: l10n.recordDelete,
           ),
         ],
       ),
       const SizedBox(height: 16),
-      FilledButton.icon(
+      KritzelButton(
         key: const ValueKey('recordUse'),
-        style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
         onPressed: _busy ? null : _use,
-        icon: const Icon(Icons.check, size: 32),
-        label: Text(l10n.recordUse),
+        icon: KIcons.done,
+        label: l10n.recordUse,
       ),
     ]);
+  }
+}
+
+/// How loud the microphone hears the voice, drawn: a faint hand-drawn line, and over it a
+/// thick one in the look's main colour as long as the [level] (0 to 1).
+class RecordLevel extends StatelessWidget {
+  const RecordLevel({super.key, required this.level});
+
+  final double level;
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = KritzelThemeScope.of(context).colours;
+    final shown = level.isFinite ? level.clamp(0.0, 1.0) : 0.0;
+    return Semantics(
+      value: '${(shown * 100).round()} %',
+      child: SizedBox(
+        height: 18,
+        child: LayoutBuilder(
+          builder: (context, box) => Stack(children: [
+            Positioned.fill(
+                child: DrawnLine(colour: colours.divider, height: 18, seed: 3)),
+            // The thick line is drawn over the whole width and shown up to the level.
+            PositionedDirectional(
+              key: const ValueKey('recordLevelBar'),
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: box.maxWidth * shown,
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: AlignmentDirectional.centerStart,
+                  minWidth: box.maxWidth,
+                  maxWidth: box.maxWidth,
+                  child: DrawnLine(
+                      colour: colours.main, height: 18, weight: 3.2, seed: 3),
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 }
 

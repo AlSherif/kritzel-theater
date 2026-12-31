@@ -772,6 +772,14 @@ behind the parent gate keeps the answer with no new request: `StoryMakerControll
 The review has "Report this" (`reviewReport`).
 
 ### Make a story and the review
+**The look** (plan [design-stories-editor](../plans/m5-themes-design-12-design-stories-editor.md), 2026-12-31): the maker, the review, the translation and the
+library trip's bar are `PaperScreen`s with `KritzelButton`s, `DrawnTile`s in the choosers (sheets of
+`showPaperSheet` with a close mark; title and find bar scroll with the things, the figure chooser's "Done" stays
+in view under them), `PaperDialog`s
+and `showNote`; the wait (`WritingBusy`, the playbill) shows `themes`' `WaitingMark` over a written message; fields,
+chips, switches and the language choice stay Material. The review's "Send changes" is a secondary button; "Play
+the story" is the screen's primary action.
+
 Plan [prompt-screen](../plans/m4-story-writing-7-prompt-screen.md) (2026-12-20). One screen, four doors (Decision 1):
 the Stories tab, a stage set's sheet, picked figures on the Figures tab and a picture's actions on the Images tab
 (`drawings`' `MakeStory`); `one_tap`'s `LibraryStoryDoors.home()` points them to `openStoryMaker`, and the shell's
@@ -964,6 +972,11 @@ from the home every door goes to the writer, the chooser included; on the trip t
 (`createStoryChoicesProvider`) from `maker`. Owns no data.
 
 ### Create a story and the one-tap story
+**The look** (plan [design-stories-editor](../plans/m5-themes-design-12-design-stories-editor.md)): the chooser's ways are `DrawnTile`s with their sentence under
+each (a row when held sideways); the one-tap screen's start tiles, "Who plays", its notes and its steps are the
+look's (`DrawnTile`, `CutOutFrame`, `StepRow`, whose running state is the `WaitingMark`); "Make the story" is the
+primary action.
+
 Plan [one-tap-story](../plans/m4-one-tap-story-2-one-tap-story.md) (2026-12-20). The home shows "Play a story" (the
 Stories tab) and "Create a story" on top, "Scan a drawing" and "Library" below, the sample show at the bottom.
 "Create a story" (the home, the Stories tab's button) opens one chooser (`CreateStoryScreen`, `stories.dart`'s
@@ -1106,6 +1119,9 @@ the look's card and "Try again" as a `KritzelButton`.
   one go, a run's cost and failed steps); `TASKS.md` holds the outline.
 
 ## AI wishes (part)
+The screen "What the AI asked for" is a `PaperScreen` in the look (plan [design-stories-editor](../plans/m5-themes-design-12-design-stories-editor.md)); "Clear"
+asks in a `PaperDialog`, "Copied" is a note.
+
 Plan [ai-wishes-and-test-stories](../plans/m4-single-ai-wishes-and-test-stories.md) (2026-12-22),
 [ADR-0029](../architecture/adr/0029-ai-wishes-and-developer-only-test-material.md). The bottom part `ai_wishes` (no
 dependencies; used by `writing`) counts what the writer's AI asked for that the app lacks, so the owner can add the
@@ -1559,6 +1575,14 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   in the library as a figure (deletable there; the set then shows paper and says so).
 
 ## Path of screens
+**The look** (plan [design-stories-editor](../plans/m5-themes-design-12-design-stories-editor.md)): the stage set editor and "stage set from an image" are
+`PaperScreen`s; the editor's stage and the preview of the image flow lie on `drawings`' neutral `DrawingMat`; a
+figure's role is a `LookChoiceTile`, "Save" and the show's mark stand beside the heading or under it, and a
+running save, show or balance shows the busy mark on its button. The way sheet (usability U12) starts with nothing
+chosen: the directions and the repeating piece are tiles, the chosen piece is shown three times side by side
+(`WayTilePreview`) and the way's length as one frame per scene with a minus and a plus (`WayLength`). The add-scene
+dialog is a `PaperDialog` of tiles. Layouts follow the screen's shape, not the room the keyboard leaves.
+
 Plan [wide-stage-sets](../plans/m2.6-library-stage-sets-6-wide-stage-sets.md) (owner decisions 2026-12-10, trimmed
 batch). A stage set's screens form a *path*: an ordered list of up to six, each the size of the stage; each way names
 only its direction from the previous screen, so going right and then left reaches a new screen, not the first one.

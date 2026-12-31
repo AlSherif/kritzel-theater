@@ -7,6 +7,7 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show ScreenHint;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -59,10 +60,10 @@ Route<void> storyReviewRoute(BuildContext context, Story story) {
   unawaited(controller.open(story));
   // Named as the story's page (ADR-0033): a link to the draft returns to this review
   // instead of opening a second one over it.
-  return MaterialPageRoute<void>(
+  return themedRoute<void>(
       settings:
           ItemLinks.routeOf(ResourceRef(ResourceKind.story, story.id.value)),
-      builder: (_) => StoryReviewScreen(controller: controller));
+      (_) => StoryReviewScreen(controller: controller));
 }
 
 /// The longest title the family types in the review (the writer is asked for 40; a stored
@@ -165,28 +166,25 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     if (figure == null) return;
     final l10n = AppLocalizations.of(context);
     final open = ref.read(storiesItemLinksProvider).open;
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (open != null)
-            ListTile(
-              key: const ValueKey('reviewRoleOpen'),
-              minTileHeight: 56,
-              leading: const Icon(Icons.open_in_new),
-              title: Text(l10n.reviewRoleOpenFigure),
-              onTap: () => Navigator.of(context).pop('open'),
-            ),
+    final choice = await showPaperSheet<String>(
+      context,
+      builder: (context) => Column(mainAxisSize: MainAxisSize.min, children: [
+        if (open != null)
           ListTile(
-            key: const ValueKey('reviewRoleNotAFigure'),
+            key: const ValueKey('reviewRoleOpen'),
             minTileHeight: 56,
-            leading: const Icon(Icons.wallpaper),
-            title: Text(l10n.notAFigure),
-            onTap: () => Navigator.of(context).pop('notAFigure'),
+            leading: const DrawnIcon(KIcons.forward, size: 28),
+            title: Text(l10n.reviewRoleOpenFigure),
+            onTap: () => Navigator.of(context).pop('open'),
           ),
-        ]),
-      ),
+        ListTile(
+          key: const ValueKey('reviewRoleNotAFigure'),
+          minTileHeight: 56,
+          leading: const DrawnIcon(KIcons.figureNotAFigure, size: 28),
+          title: Text(l10n.notAFigure),
+          onTap: () => Navigator.of(context).pop('notAFigure'),
+        ),
+      ]),
     );
     if (!mounted) return;
     switch (choice) {
@@ -339,20 +337,21 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
 
   Future<void> _done() async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     await _rename();
     if (await _c.done()) {
-      messenger.showSnackBar(SnackBar(
-          key: const ValueKey('reviewDoneNote'),
-          content: Text(l10n.reviewDoneNote)));
+      // The note lies in the app's top overlay: it stays when this screen goes.
+      if (mounted) {
+        showNote(context, l10n.reviewDoneNote,
+            key: const ValueKey('reviewDoneNote'));
+      }
       navigator.pop();
     }
   }
 
   Future<void> _writeAgain() async {
-    await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-        builder: (_) => StoryMakerScreen(inputs: _c.inputs)));
+    await Navigator.of(context).pushReplacement(
+        themedRoute<void>((_) => StoryMakerScreen(inputs: _c.inputs)));
   }
 
   Future<void> _newVersion() async {
@@ -368,8 +367,8 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
       inputs: _c.inputs,
     );
     unawaited(controller.open(copy));
-    await navigator.pushReplacement(MaterialPageRoute<void>(
-        builder: (_) => StoryReviewScreen(controller: controller)));
+    await navigator.pushReplacement(
+        themedRoute<void>((_) => StoryReviewScreen(controller: controller)));
   }
 
   /// "Translate into …": a new story in the other language, based on this one (plan
@@ -384,23 +383,23 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
   Future<void> _throwAway() async {
     final l10n = AppLocalizations.of(context);
     final navigator = Navigator.of(context);
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
+    final yes = await showPaperDialog<bool>(
+      context,
+      builder: (context) => PaperDialog(
         key: const ValueKey('reviewThrowAwayDialog'),
-        title: Text(l10n.reviewThrowAwayQuestion),
+        title: l10n.reviewThrowAwayQuestion,
         actions: [
-          TextButton(
-            key: const ValueKey('reviewThrowAwayNo'),
-            style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.no),
-          ),
-          FilledButton(
+          ActionSpec(
             key: const ValueKey('reviewThrowAwayYes'),
-            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+            rank: ActionRank.secondary,
+            label: l10n.yes,
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.yes),
+          ),
+          // the safe choice last
+          ActionSpec(
+            key: const ValueKey('reviewThrowAwayNo'),
+            label: l10n.no,
+            onPressed: () => Navigator.of(context).pop(false),
           ),
         ],
       ),
@@ -417,237 +416,225 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     final l10n = AppLocalizations.of(context);
     final story = _c.story;
     if (story == null) {
-      return Scaffold(
-          appBar: AppBar(title: Text(l10n.storyReviewTitle)),
-          body: const Center(child: CircularProgressIndicator()));
+      return PaperScreen(
+          title: l10n.storyReviewTitle,
+          screenId: 'storyReview',
+          body: const Center(child: WaitingMark()));
     }
     final script = switch (story.content) {
       ScriptedStory(:final script) => script,
     };
     final problem = _c.problem;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.storyReviewTitle),
-        actions: [
-          ScreenHint(id: 'storyReview', text: l10n.hintStoryReview),
-          IconButton(
-            key: const ValueKey('reviewReport'),
-            tooltip: l10n.reportThis,
-            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.flag_outlined),
-            onPressed: () => reportStory(context, story),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilledButton.tonalIcon(
-              key: const ValueKey('reviewDone'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-              onPressed: _c.busy ? null : _done,
-              icon: const Icon(Icons.check),
-              label: Text(l10n.reviewDone),
-            ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Stack(children: [
-          ListView(
-            key: const ValueKey('storyReview'),
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              writingColumn(Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(
-                    key: const ValueKey('reviewStoryTitle'),
-                    controller: _title,
-                    focusNode: _titleFocus,
-                    maxLength: maxReviewTitleLength,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                    decoration: InputDecoration(
-                        labelText: l10n.reviewStoryTitle,
-                        border: const OutlineInputBorder()),
-                    onSubmitted: (_) => _rename(),
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: StoryAudienceChip(story.audience,
-                        key: const ValueKey('reviewAudience')),
-                  ),
-                  if (story.madeByNewerVersion)
-                    // Plays as far as this version understands it (ADR-0026).
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(children: [
-                        const Icon(Icons.info_outline),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(l10n.storyMadeByNewerVersion,
-                              key: const ValueKey('reviewNewerVersion'),
-                              style: Theme.of(context).textTheme.bodyMedium),
-                        ),
-                      ]),
-                    ),
-                  const SizedBox(height: 8),
-                  FilledButton.icon(
-                    key: const ValueKey('reviewPlay'),
-                    style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 64),
-                        textStyle: Theme.of(context).textTheme.titleLarge),
-                    onPressed: _c.busy ? null : _play,
-                    icon: const Icon(Icons.play_arrow, size: 36),
-                    label: Text(l10n.reviewPlay),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    key: const ValueKey('reviewEdit'),
-                    style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, writingButtonHeight)),
-                    onPressed: _c.busy ? null : () => _edit(),
-                    icon: const Icon(Icons.edit_note),
-                    label: Text(l10n.editStory),
-                  ),
-                  if (problem != null) ...[
-                    const SizedBox(height: 12),
-                    WritingProblemCard(
-                        problem: problem,
-                        onRetry: _c.hasChanges ? _sendChanges : null,
-                        onKeep: _c.keepWithoutLostLines,
-                        onShowWhere: problem is MakerUnsuitableRequest
-                            ? () => _showWhere(problem)
-                            : null,
-                        onShowAnyway: _showAnyway),
-                  ],
-                  for (final figure in _c.toAsk) _question(context, figure),
-                  for (final name in _c.keptInBackground)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(l10n.reviewKeptNote(name),
-                          key: ValueKey('reviewKept-$name'),
-                          style: Theme.of(context).textTheme.bodySmall),
-                    ),
-                  if (script.cast.isNotEmpty) ...[
-                    writingHeading(context, l10n.reviewCast),
-                    Wrap(
-                      key: const ValueKey('reviewCast'),
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final member in script.cast)
-                          // A tap: the figure's page, or "Not a figure" (plan
-                          // item-pages-and-links); a role whose figure is gone only shows.
-                          ActionChip(
-                            key: ValueKey('reviewRole-${member.id.value}'),
-                            avatar: SizedBox.square(
-                                dimension: 28,
-                                child: FigureSprite(
-                                    figure: FigureId(member.figure.id))),
-                            label: Text(member.name),
-                            onPressed: _cutOut(member.figure.id) == null
-                                ? null
-                                : () => _roleActions(member),
-                          ),
-                      ],
-                    ),
-                    // The draft is the writer's answer and is kept (Decision 9): a role
-                    // whose figure is gone is named, with the way to a story without it.
-                    for (final member in script.cast)
-                      if (_figuresRead &&
-                          !_figures.containsKey(FigureId(member.figure.id)))
-                        Padding(
-                          key: ValueKey(
-                              'reviewRoleNoPicture-${member.id.value}'),
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Wrap(
-                            spacing: 12,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(l10n.reviewRoleNoPicture(member.name)),
-                              OutlinedButton.icon(
-                                key: ValueKey(
-                                    'reviewRoleWriteAgain-${member.id.value}'),
-                                style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(0, 48)),
-                                onPressed: _c.busy ? null : _writeAgain,
-                                icon: const Icon(Icons.refresh),
-                                label: Text(l10n.reviewWriteAgain),
-                              ),
-                            ],
-                          ),
-                        ),
-                    // "Everyone plays" (ADR-0035): the story is kept as written; a figure
-                    // the family asked for that is in no scene is named, with the way to a
-                    // new try.
-                    if (_request case final request?)
-                      for (final figure in WriteStory.missingIn(story, request))
-                        Padding(
-                          key: ValueKey(
-                              'reviewEveryoneMissing-${figure.ref.id}'),
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Wrap(
-                            spacing: 12,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                                SizedBox.square(
-                                    dimension: 28,
-                                    child: FigureSprite(
-                                        figure: FigureId(figure.ref.id))),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(l10n.reviewEveryoneMissing(
-                                      figure.facts?.name ??
-                                          l10n.reviewBackgroundUnnamed)),
-                                ),
-                              ]),
-                              OutlinedButton.icon(
-                                key: ValueKey(
-                                    'reviewEveryoneWriteAgain-${figure.ref.id}'),
-                                style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(0, 48)),
-                                onPressed: _c.busy ? null : _writeAgain,
-                                icon: const Icon(Icons.refresh),
-                                label: Text(l10n.reviewWriteAgain),
-                              ),
-                            ],
-                          ),
-                        ),
-                  ],
-                  // What it was made from, as links to those things' pages (plan
-                  // item-pages-and-links): the review is a draft's page.
+    return PaperScreen(
+      title: l10n.storyReviewTitle,
+      screenId: 'storyReview',
+      actions: [
+        ScreenHint(id: 'storyReview', text: l10n.hintStoryReview),
+        IconAction(
+          key: const ValueKey('reviewReport'),
+          icon: KIcons.report,
+          label: l10n.reportThis,
+          onPressed: () => reportStory(context, story),
+        ),
+      ],
+      roomyActions: [
+        KritzelButton(
+          key: const ValueKey('reviewDone'),
+          rank: ActionRank.secondary,
+          onPressed: _c.busy ? null : _done,
+          icon: KIcons.done,
+          label: l10n.reviewDone,
+        ),
+      ],
+      body: Stack(children: [
+        ListView(
+          key: const ValueKey('storyReview'),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            writingColumn(Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  key: const ValueKey('reviewStoryTitle'),
+                  controller: _title,
+                  focusNode: _titleFocus,
+                  maxLength: maxReviewTitleLength,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  decoration: InputDecoration(
+                      labelText: l10n.reviewStoryTitle,
+                      border: const OutlineInputBorder()),
+                  onSubmitted: (_) => _rename(),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StoryAudienceChip(story.audience,
+                      key: const ValueKey('reviewAudience')),
+                ),
+                if (story.madeByNewerVersion)
+                  // Plays as far as this version understands it (ADR-0026).
                   Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: StoryMadeFrom(story: story),
-                  ),
-                  if (_c.outline.isNotEmpty) ...[
-                    writingHeading(context, l10n.reviewOutline),
-                    for (final (i, entry) in _c.outline.indexed)
-                      Padding(
-                        key: ValueKey('reviewOutline-${entry.scene}'),
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text('${i + 1}. ${entry.summary}'),
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(children: [
+                      const DrawnIcon(KIcons.info, size: 24),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(l10n.storyMadeByNewerVersion,
+                            key: const ValueKey('reviewNewerVersion'),
+                            style: Theme.of(context).textTheme.bodyMedium),
                       ),
-                  ],
-                  for (final (i, scene) in script.scenes.indexed)
-                    _sceneCard(context, script, scene, i + 1),
-                  ..._changeSection(context, story),
-                  ..._moreSection(context),
+                    ]),
+                  ),
+                const SizedBox(height: 8),
+                KritzelButton(
+                  key: const ValueKey('reviewPlay'),
+                  onPressed: _c.busy ? null : _play,
+                  icon: KIcons.play,
+                  label: l10n.reviewPlay,
+                ),
+                const SizedBox(height: 8),
+                KritzelButton(
+                  key: const ValueKey('reviewEdit'),
+                  rank: ActionRank.secondary,
+                  onPressed: _c.busy ? null : () => _edit(),
+                  icon: KIcons.edit,
+                  label: l10n.editStory,
+                ),
+                if (problem != null) ...[
+                  const SizedBox(height: 12),
+                  WritingProblemCard(
+                      problem: problem,
+                      onRetry: _c.hasChanges ? _sendChanges : null,
+                      onKeep: _c.keepWithoutLostLines,
+                      onShowWhere: problem is MakerUnsuitableRequest
+                          ? () => _showWhere(problem)
+                          : null,
+                      onShowAnyway: _showAnyway),
                 ],
-              )),
-            ],
-          ),
-          if (_c.busy)
-            // A change of the story shows the title it has; one of the staging only the
-            // message, as before.
-            PlaybillCover(
-                playbill: Playbill.changing(
-                    title: _c.changingStory ? story.title : null,
-                    message: l10n.reviewChanging),
-                onStop: _c.cancel),
-        ]),
-      ),
+                for (final figure in _c.toAsk) _question(context, figure),
+                for (final name in _c.keptInBackground)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(l10n.reviewKeptNote(name),
+                        key: ValueKey('reviewKept-$name'),
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ),
+                if (script.cast.isNotEmpty) ...[
+                  writingHeading(context, l10n.reviewCast),
+                  Wrap(
+                    key: const ValueKey('reviewCast'),
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final member in script.cast)
+                        // A tap: the figure's page, or "Not a figure" (plan
+                        // item-pages-and-links); a role whose figure is gone only shows.
+                        ActionChip(
+                          key: ValueKey('reviewRole-${member.id.value}'),
+                          avatar: SizedBox.square(
+                              dimension: 28,
+                              child: FigureSprite(
+                                  figure: FigureId(member.figure.id))),
+                          label: Text(member.name),
+                          onPressed: _cutOut(member.figure.id) == null
+                              ? null
+                              : () => _roleActions(member),
+                        ),
+                    ],
+                  ),
+                  // The draft is the writer's answer and is kept (Decision 9): a role
+                  // whose figure is gone is named, with the way to a story without it.
+                  for (final member in script.cast)
+                    if (_figuresRead &&
+                        !_figures.containsKey(FigureId(member.figure.id)))
+                      Padding(
+                        key: ValueKey('reviewRoleNoPicture-${member.id.value}'),
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(l10n.reviewRoleNoPicture(member.name)),
+                            KritzelButton(
+                              key: ValueKey(
+                                  'reviewRoleWriteAgain-${member.id.value}'),
+                              rank: ActionRank.secondary,
+                              onPressed: _c.busy ? null : _writeAgain,
+                              icon: KIcons.refresh,
+                              label: l10n.reviewWriteAgain,
+                            ),
+                          ],
+                        ),
+                      ),
+                  // "Everyone plays" (ADR-0035): the story is kept as written; a figure
+                  // the family asked for that is in no scene is named, with the way to a
+                  // new try.
+                  if (_request case final request?)
+                    for (final figure in WriteStory.missingIn(story, request))
+                      Padding(
+                        key: ValueKey('reviewEveryoneMissing-${figure.ref.id}'),
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                              SizedBox.square(
+                                  dimension: 28,
+                                  child: FigureSprite(
+                                      figure: FigureId(figure.ref.id))),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(l10n.reviewEveryoneMissing(
+                                    figure.facts?.name ??
+                                        l10n.reviewBackgroundUnnamed)),
+                              ),
+                            ]),
+                            KritzelButton(
+                              key: ValueKey(
+                                  'reviewEveryoneWriteAgain-${figure.ref.id}'),
+                              rank: ActionRank.secondary,
+                              onPressed: _c.busy ? null : _writeAgain,
+                              icon: KIcons.refresh,
+                              label: l10n.reviewWriteAgain,
+                            ),
+                          ],
+                        ),
+                      ),
+                ],
+                // What it was made from, as links to those things' pages (plan
+                // item-pages-and-links): the review is a draft's page.
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: StoryMadeFrom(story: story),
+                ),
+                if (_c.outline.isNotEmpty) ...[
+                  writingHeading(context, l10n.reviewOutline),
+                  for (final (i, entry) in _c.outline.indexed)
+                    Padding(
+                      key: ValueKey('reviewOutline-${entry.scene}'),
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text('${i + 1}. ${entry.summary}'),
+                    ),
+                ],
+                for (final (i, scene) in script.scenes.indexed)
+                  _sceneCard(context, script, scene, i + 1),
+                ..._changeSection(context, story),
+                ..._moreSection(context),
+              ],
+            )),
+          ],
+        ),
+        if (_c.busy)
+          // A change of the story shows the title it has; one of the staging only the
+          // message, as before.
+          PlaybillCover(
+              playbill: Playbill.changing(
+                  title: _c.changingStory ? story.title : null,
+                  message: l10n.reviewChanging),
+              onStop: _c.cancel),
+      ]),
     );
   }
 
@@ -659,46 +646,45 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
             _figures[FigureId(figure.figure.id)]?.name;
     final shown = name ?? l10n.reviewBackgroundUnnamed;
     final key = '${figure.screen.value}-${figure.placed.value}';
-    return Card(
+    return Padding(
       key: ValueKey('reviewQuestion-$key'),
-      margin: const EdgeInsets.only(top: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              SizedBox.square(
-                  dimension: 48,
-                  child: FigureSprite(figure: FigureId(figure.figure.id))),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Text(l10n.reviewBackgroundQuestion(shown),
-                      style: Theme.of(context).textTheme.titleMedium)),
-            ]),
-            const SizedBox(height: 4),
-            Text(l10n.reviewBackgroundUsedElsewhere,
-                style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 12),
-            Wrap(spacing: 12, runSpacing: 8, children: [
-              FilledButton(
-                key: ValueKey('reviewTakeOut-$key'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: () =>
-                    _c.answerBackground(figure, takeOut: true, name: shown),
-                child: Text(l10n.reviewTakeOut),
-              ),
-              OutlinedButton(
-                key: ValueKey('reviewKeepIn-$key'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: () =>
-                    _c.answerBackground(figure, takeOut: false, name: shown),
-                child: Text(l10n.reviewKeepIn),
-              ),
-            ]),
-          ],
-        ),
-      ),
+      padding: const EdgeInsets.only(top: 12),
+      child: KritzelThemeScope.of(context).shapes.surface(
+            SurfaceKind.note,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  SizedBox.square(
+                      dimension: 48,
+                      child: FigureSprite(figure: FigureId(figure.figure.id))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                      child: Text(l10n.reviewBackgroundQuestion(shown),
+                          style: Theme.of(context).textTheme.titleMedium)),
+                ]),
+                const SizedBox(height: 4),
+                Text(l10n.reviewBackgroundUsedElsewhere,
+                    style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 12),
+                Wrap(spacing: 12, runSpacing: 8, children: [
+                  KritzelButton(
+                    key: ValueKey('reviewTakeOut-$key'),
+                    onPressed: () =>
+                        _c.answerBackground(figure, takeOut: true, name: shown),
+                    label: l10n.reviewTakeOut,
+                  ),
+                  KritzelButton(
+                    key: ValueKey('reviewKeepIn-$key'),
+                    rank: ActionRank.secondary,
+                    onPressed: () => _c.answerBackground(figure,
+                        takeOut: false, name: shown),
+                    label: l10n.reviewKeepIn,
+                  ),
+                ]),
+              ],
+            ),
+          ),
     );
   }
 
@@ -714,82 +700,84 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     final stageScreen =
         set?.screens.where((s) => s.id == screen!.screen).firstOrNull;
     final field = _fieldOf(scene.id);
-    return Card(
+    return Padding(
       key: ValueKey('reviewScene-${scene.id}'),
-      margin: const EdgeInsets.only(top: 16),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(
-                width: 120,
-                child: AspectRatio(
-                  aspectRatio: StageFrame.aspectRatio,
-                  child: stageScreen != null
-                      ? StageSetCanvas(screen: stageScreen, figures: _figures)
-                      : DecoratedBox(
-                          decoration: BoxDecoration(
-                              color: const Color(0xFFFFF8E7),
-                              border: Border.all(color: theme.dividerColor)),
-                          child: Center(
-                              child: Text(l10n.reviewOnPaper,
-                                  style: theme.textTheme.bodySmall)),
-                        ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.reviewScene(number),
-                          style: theme.textTheme.titleMedium),
-                      if (set != null)
-                        Text(set.title ?? l10n.stageSetUnnamed,
-                            style: theme.textTheme.bodySmall),
-                    ]),
-              ),
-            ]),
-            const SizedBox(height: 8),
-            for (final line in linesOf(scene))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text.rich(TextSpan(children: [
-                  TextSpan(
-                      text:
-                          '${speakerName(line, script) ?? l10n.reviewNarrator}: ',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  TextSpan(text: line.text),
-                ])),
-              ),
-            if (scene.stageWish case final wish? when wish.trim().isNotEmpty)
-              Text(wish,
-                  key: ValueKey('reviewStageWish-${scene.id}'),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(fontStyle: FontStyle.italic)),
-            if (_c.canChange) ...[
-              const SizedBox(height: 8),
-              TextField(
-                key: ValueKey('reviewSceneChange-${scene.id}'),
-                controller: field,
-                focusNode: _sceneFocus[scene.id] ??= FocusNode(),
-                minLines: 1,
-                maxLines: 4,
-                maxLength: maxMakerLineLength,
-                decoration: InputDecoration(
-                  labelText: l10n.reviewSceneChange,
-                  border: const OutlineInputBorder(),
-                  counterText: '',
-                ),
-                onChanged: (text) => _c.setSceneChange(scene.id, text),
-              ),
-            ],
-          ],
-        ),
-      ),
+      padding: const EdgeInsets.only(top: 16),
+      child: KritzelThemeScope.of(context).shapes.surface(
+            SurfaceKind.card,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(
+                    width: 120,
+                    child: AspectRatio(
+                      aspectRatio: StageFrame.aspectRatio,
+                      child: stageScreen != null
+                          ? StageSetCanvas(
+                              screen: stageScreen, figures: _figures)
+                          : DecoratedBox(
+                              decoration: BoxDecoration(
+                                  color: const Color(0xFFFFF8E7),
+                                  border:
+                                      Border.all(color: theme.dividerColor)),
+                              child: Center(
+                                  child: Text(l10n.reviewOnPaper,
+                                      style: theme.textTheme.bodySmall)),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          WrittenText(l10n.reviewScene(number),
+                              size: WrittenSize.small),
+                          if (set != null)
+                            Text(set.title ?? l10n.stageSetUnnamed,
+                                style: theme.textTheme.bodySmall),
+                        ]),
+                  ),
+                ]),
+                const SizedBox(height: 8),
+                for (final line in linesOf(scene))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text.rich(TextSpan(children: [
+                      TextSpan(
+                          text:
+                              '${speakerName(line, script) ?? l10n.reviewNarrator}: ',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                      TextSpan(text: line.text),
+                    ])),
+                  ),
+                if (scene.stageWish case final wish?
+                    when wish.trim().isNotEmpty)
+                  Text(wish,
+                      key: ValueKey('reviewStageWish-${scene.id}'),
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(fontStyle: FontStyle.italic)),
+                if (_c.canChange) ...[
+                  const SizedBox(height: 8),
+                  TextField(
+                    key: ValueKey('reviewSceneChange-${scene.id}'),
+                    controller: field,
+                    focusNode: _sceneFocus[scene.id] ??= FocusNode(),
+                    minLines: 1,
+                    maxLines: 4,
+                    maxLength: maxMakerLineLength,
+                    decoration: InputDecoration(
+                      labelText: l10n.reviewSceneChange,
+                      border: const OutlineInputBorder(),
+                      counterText: '',
+                    ),
+                    onChanged: (text) => _c.setSceneChange(scene.id, text),
+                  ),
+                ],
+              ],
+            ),
+          ),
     );
   }
 
@@ -822,13 +810,12 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
       storySendNotice(
           _c.estimateChange, (story.id, story.updatedAt, _c.hasChanges)),
       const SizedBox(height: 8),
-      FilledButton.icon(
+      KritzelButton(
         key: const ValueKey('reviewSendChanges'),
-        style: FilledButton.styleFrom(
-            minimumSize: const Size(0, writingButtonHeight)),
+        rank: ActionRank.secondary,
         onPressed: _c.hasChanges && !_c.busy ? _sendChanges : null,
-        icon: const Icon(Icons.edit_note),
-        label: Text(l10n.reviewSendChanges),
+        icon: KIcons.edit,
+        label: l10n.reviewSendChanges,
       ),
     ];
   }
@@ -837,41 +824,36 @@ class _StoryReviewScreenState extends ConsumerState<StoryReviewScreen> {
     final l10n = AppLocalizations.of(context);
     return [
       const SizedBox(height: 24),
-      const Divider(),
       Wrap(spacing: 12, runSpacing: 8, children: [
-        OutlinedButton.icon(
+        KritzelButton(
           key: const ValueKey('reviewWriteAgain'),
-          style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, writingButtonHeight)),
+          rank: ActionRank.secondary,
           onPressed: _c.busy ? null : _writeAgain,
-          icon: const Icon(Icons.refresh),
-          label: Text(l10n.reviewWriteAgain),
+          icon: KIcons.refresh,
+          label: l10n.reviewWriteAgain,
         ),
-        OutlinedButton.icon(
+        KritzelButton(
           key: const ValueKey('reviewNewVersion'),
-          style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, writingButtonHeight)),
+          rank: ActionRank.secondary,
           onPressed: _c.busy ? null : _newVersion,
-          icon: const Icon(Icons.call_split),
-          label: Text(l10n.makeNewFromStory),
+          icon: KIcons.versions,
+          label: l10n.makeNewFromStory,
         ),
         if (_c.story case final story?)
-          OutlinedButton.icon(
+          KritzelButton(
             key: const ValueKey('reviewTranslate'),
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, writingButtonHeight)),
+            rank: ActionRank.secondary,
             onPressed: _c.busy ? null : _translate,
-            icon: const Icon(Icons.translate),
-            label: Text(translateLabel(l10n, story.language)),
+            icon: KIcons.translate,
+            label: translateLabel(l10n, story.language),
           ),
         if (_c.story?.marks.contains(SystemMark.draft) ?? false)
-          TextButton.icon(
+          KritzelButton(
             key: const ValueKey('reviewThrowAway'),
-            style: TextButton.styleFrom(
-                minimumSize: const Size(0, writingButtonHeight)),
+            rank: ActionRank.secondary,
             onPressed: _c.busy ? null : _throwAway,
-            icon: const Icon(Icons.delete_outline),
-            label: Text(l10n.reviewThrowAway),
+            icon: KIcons.delete,
+            label: l10n.reviewThrowAway,
           ),
       ]),
     ];

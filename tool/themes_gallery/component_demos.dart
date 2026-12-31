@@ -403,6 +403,29 @@ class OverlayDemo extends StatelessWidget {
   }
 }
 
+/// Waiting (plan design-stories-editor): the mark that is drawn again slowly, and a button
+/// and an icon action while their work runs.
+class WaitingDemo extends StatelessWidget {
+  const WaitingDemo({super.key});
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: 16,
+        runSpacing: 12,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const WaitingMark(),
+          const WaitingMark(icon: KIcons.brush, size: 56),
+          KritzelButton(label: 'Speichern', busy: true, onPressed: () {}),
+          IconAction(
+              icon: KIcons.save,
+              label: 'Speichern',
+              busy: true,
+              onPressed: () {}),
+        ],
+      );
+}
+
 /// Every state of a step.
 class StepsDemo extends StatelessWidget {
   const StepsDemo({super.key, this.states = StepStatus.values});
@@ -705,6 +728,8 @@ List<ComponentDemo> componentDemos(ImageProvider? figure) => [
           (_) => const SizedBox(height: 520, child: ItemPageDemo())),
       ComponentDemo('overlay', 'OverlayMark, PaperNote, StickerPiece',
           (_) => const OverlayDemo()),
+      ComponentDemo(
+          'waiting', 'WaitingMark, busy actions', (_) => const WaitingDemo()),
       ComponentDemo('steps', 'StepRow', (_) => const StepsDemo()),
       ComponentDemo('screen-change', 'Screen change (themedRoute)',
           (_) => const ScreenChangeDemo()),

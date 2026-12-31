@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/parent_gate.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/dictation.dart';
@@ -53,23 +54,27 @@ Future<DictationRoute?> ensureDictation(
 /// True when the family wants to ask a grown-up.
 Future<bool> _explainDeviceService(BuildContext context) async {
   final l10n = AppLocalizations.of(context);
-  final ask = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
+  final ask = await showPaperDialog<bool>(
+    context,
+    builder: (context) => PaperDialog(
       key: const ValueKey('dictationExplain'),
-      icon: const Icon(Icons.mic, size: 40),
-      title: Text(l10n.dictationExplainTitle),
-      content: SingleChildScrollView(child: Text(l10n.dictationExplainBody)),
+      title: l10n.dictationExplainTitle,
+      body: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const DrawnIcon(KIcons.mic, size: 40),
+        const SizedBox(width: 12),
+        Expanded(child: Text(l10n.dictationExplainBody)),
+      ]),
       actions: [
-        TextButton(
+        ActionSpec(
           key: const ValueKey('dictationTypeInstead'),
+          rank: ActionRank.secondary,
+          label: l10n.dictationTypeInstead,
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.dictationTypeInstead),
         ),
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('dictationAskGrownUp'),
+          label: l10n.dictationExplainAllow,
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.dictationExplainAllow),
         ),
       ],
     ),
@@ -79,18 +84,21 @@ Future<bool> _explainDeviceService(BuildContext context) async {
 
 Future<void> _explainNone(BuildContext context) {
   final l10n = AppLocalizations.of(context);
-  return showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
+  return showPaperDialog<void>(
+    context,
+    builder: (context) => PaperDialog(
       key: const ValueKey('dictationNone'),
-      icon: const Icon(Icons.mic_off, size: 40),
-      title: Text(l10n.dictationNoneTitle),
-      content: SingleChildScrollView(child: Text(l10n.dictationNoneBody)),
+      title: l10n.dictationNoneTitle,
+      body: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const DrawnIcon(KIcons.micOff, size: 40),
+        const SizedBox(width: 12),
+        Expanded(child: Text(l10n.dictationNoneBody)),
+      ]),
       actions: [
-        FilledButton(
+        ActionSpec(
           key: const ValueKey('dictationNoneOk'),
+          label: l10n.ok,
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.ok),
         ),
       ],
     ),

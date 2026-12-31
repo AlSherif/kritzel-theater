@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -47,12 +48,10 @@ Future<StageSet?> makeStageSetFromImages(
   final tidier = container.read(plateTidierProvider);
   final fromPictures = container.read(stageSetFromPicturesProvider);
   final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.maybeOf(context);
   final (:run, :capped) = draftRun(images, onePerPhoto: onePerPhoto);
   if (capped) {
-    messenger?.showSnackBar(SnackBar(
-        key: const ValueKey('fromImagesCapped'),
-        content: Text(l10n.fromImagesCapped(StageSetLimits.maxScreens))));
+    showNote(context, l10n.fromImagesCapped(StageSetLimits.maxScreens),
+        key: const ValueKey('fromImagesCapped'));
   }
   final choices = <PlateChoice>[];
   Future<void> tidy(Iterable<PlateChoice> made) => tidier.deleteUnused([
@@ -66,14 +65,15 @@ Future<StageSet?> makeStageSetFromImages(
     // loop has moved on), and must not read the loop's counter then.
     final step = i;
     final drawing = run[step];
-    final choice = await navigator.push<PlateChoice>(MaterialPageRoute(
-        builder: (_) => StageSetFromImageScreen(
-            drawing: drawing,
-            current: previous?.plate.plate,
-            preselected: hints[drawing]?.takenOut,
-            progress: run.length > 1
-                ? l10n.fromImageProgress(step + 1, run.length)
-                : null)));
+    final choice = await navigator.push<PlateChoice>(themedRoute(
+      (_) => StageSetFromImageScreen(
+          drawing: drawing,
+          current: previous?.plate.plate,
+          preselected: hints[drawing]?.takenOut,
+          progress: run.length > 1
+              ? l10n.fromImageProgress(step + 1, run.length)
+              : null),
+    ));
     if (!navigator.mounted) {
       await tidy([...choices, if (choice != null) choice]);
       return null;
@@ -107,17 +107,20 @@ Future<StageSet?> makeStageSetFromImages(
         if (!saved[i]) choice
     ]);
     final count = saved.where((s) => s).length;
-    messenger?.showSnackBar(SnackBar(
-        key: const ValueKey('stageSetDraftsSaved'),
-        content: Text(count == choices.length
-            ? l10n.stageSetDraftsSaved(count)
-            : l10n.actionFailed)));
+    if (navigator.mounted) {
+      showNote(
+          _underOverlay(navigator),
+          count == choices.length
+              ? l10n.stageSetDraftsSaved(count)
+              : l10n.actionFailed,
+          key: const ValueKey('stageSetDraftsSaved'));
+    }
     return null;
   }
   final draft = drafts.single;
   // The editor pops with the saved stage set (null: left without saving).
-  final saved = await navigator.push<StageSet>(MaterialPageRoute(
-    builder: (_) => StageSetEditorScreen.fromImage(
+  final saved = await navigator.push<StageSet>(themedRoute(
+    (_) => StageSetEditorScreen.fromImage(
       draft: draft,
       madePlates: {
         for (final choice in choices)
@@ -126,11 +129,8 @@ Future<StageSet?> makeStageSetFromImages(
     ),
   ));
   if (saved == null || !navigator.mounted) return saved;
-  messenger
-    ?..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-        key: const ValueKey('stageSetSaved'),
-        content: Text(l10n.stageSetSaved)));
+  showNote(_underOverlay(navigator), l10n.stageSetSaved,
+      key: const ValueKey('stageSetSaved'));
   if (showPage) {
     // The flow ends on what it made (U28): the stage set's page, with the app's doors when
     // they are wired. Not awaited: the caller has its stage set while the page is open.
@@ -172,8 +172,7 @@ Future<StageSet?> makeStageSetDrafts(
     hints = await draftHints(library, images);
   } on Object {
     if (context.mounted) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
+      showNote(context, AppLocalizations.of(context).actionFailed);
     }
     return null;
   }
@@ -209,4 +208,16 @@ Future<Map<DrawingId, DraftHint<FigureId>>> draftHints(
     if (hint != null) hints[id] = hint;
   }
   return hints;
+}
+
+/// The context of the screen on top of [navigator]: a note lies on the overlay, which the
+/// navigator's own context is above (the screen that started the flow may be gone by now).
+BuildContext _underOverlay(NavigatorState navigator) {
+  BuildContext? top;
+  // Reads the route on top; `true` at once, so nothing is popped.
+  navigator.popUntil((route) {
+    top = route is ModalRoute ? route.subtreeContext : null;
+    return true;
+  });
+  return top ?? navigator.context;
 }

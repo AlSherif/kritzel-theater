@@ -23,12 +23,14 @@ import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_s
 import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/busy.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
 import 'support/typing.dart';
+import 'support/look_finders.dart';
 
 /// The story store on a real device (plan story-store): two stories (German and English) are
 /// seeded through the store, with the fox of a drawing and a stage set's screen. The app runs in
@@ -51,9 +53,7 @@ void main() {
     while (clock.elapsed < const Duration(seconds: 30)) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
-          ? 0
-          : calm + 1;
+      calm = shows(busyMarks()) ? 0 : calm + 1;
       if (calm >= 3) break;
     }
     await tester.pumpAndSettle();
@@ -194,7 +194,7 @@ void main() {
     await tapKey(tester, 'libraryTab-stories');
     expect(find.byKey(const ValueKey('story-dragon')), findsOneWidget);
     expect(find.byKey(const ValueKey('story-bedtime')), findsOneWidget);
-    expect(find.text('Drachenreise'), findsOneWidget);
+    expect(shown('Drachenreise'), findsOneWidget);
     await binding.takeScreenshot('stories-tab');
 
     // The German story plays with German voices in the English app.
@@ -210,7 +210,7 @@ void main() {
 
     // The English story is deleted behind the parent gate.
     await tapKey(tester, 'deleteStory-bedtime');
-    expect(find.text('Delete this story?'), findsOneWidget);
+    expect(shown('Delete this story?'), findsOneWidget);
     await holdGate(tester);
     expect(find.byKey(const ValueKey('story-bedtime')), findsNothing);
     expect([for (final s in await stories.stories()) s.id.value], ['dragon']);
@@ -259,7 +259,7 @@ void main() {
     await tapKey(tester, 'stageSetRemove');
     await tapKey(tester, 'stageSetSave');
     expect(find.byKey(const ValueKey('stageSetUsedDialog')), findsOneWidget);
-    expect(find.text('Overwrite (1 story plays the change)'), findsOneWidget);
+    expect(shown('Overwrite (1 story plays the change)'), findsOneWidget);
     await binding.takeScreenshot('stories-stage-set-used');
     await tapKey(tester, 'stageSetSaveAsCopy');
     // The field opens focused with the old name in it: typed the way that outlasts the

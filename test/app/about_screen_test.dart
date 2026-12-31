@@ -17,6 +17,8 @@ import 'package:kritzel_theater/features/ai_access/ai_access.dart'
     show supportAddress;
 import 'package:material_ui/material_ui.dart';
 
+import '../support/finding.dart';
+
 /// "About and legal" (plan privacy-and-store-texts, T2): the Impressum from its asset, the privacy
 /// summary, the allowance terms only in a store build, help, the source code and the licences;
 /// every link opens outside the app.
@@ -177,7 +179,7 @@ void main() {
           }),
         ]));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.aboutTitle), findsOneWidget);
+        expect(saying(l10n.aboutTitle), findsOneWidget);
         for (final key in [
           'aboutImpressum',
           'aboutPrivacy',
@@ -197,7 +199,7 @@ void main() {
         expect(imprint, contains(l10n.aboutCountryGermany));
         expect(imprint, contains(l10n.aboutImpressumVatId('DE123456789')));
         expect(imprint, contains(l10n.aboutImpressumPhone('+49 30 1234567')));
-        expect(find.text(l10n.aboutPrivacyKritzelAi), findsOneWidget);
+        expect(saying(l10n.aboutPrivacyKritzelAi), findsOneWidget);
 
         final de = locale.languageCode == 'de';
         for (final (key, uri) in [
@@ -238,7 +240,7 @@ void main() {
     ]));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('aboutTerms')), findsNothing);
-    expect(find.text(l10n.aboutPrivacyKritzelAi), findsNothing);
+    expect(saying(l10n.aboutPrivacyKritzelAi), findsNothing);
     expect(find.byKey(const ValueKey('aboutPrivacy')), findsOneWidget);
   });
 
@@ -265,7 +267,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('aboutSupportWrite')));
     await tester.tap(find.byKey(const ValueKey('aboutSupportWrite')));
     await tester.pump();
-    expect(find.text(l10n.aboutLinkFailed('hello@kritzeltheater.app')),
+    expect(saying(l10n.aboutLinkFailed('hello@kritzeltheater.app')),
         findsOneWidget);
   });
 }

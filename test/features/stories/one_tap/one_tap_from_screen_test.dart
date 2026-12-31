@@ -258,7 +258,7 @@ void main() {
 
         // "Everyone plays" is on for a story from pictures.
         await scrollTo(tester, 'oneTapEveryonePlays');
-        expect(find.text(l10n.everyonePlays), findsOneWidget);
+        expect(saying(l10n.everyonePlays), findsOneWidget);
         expect(
             tester
                 .widget<SwitchListTile>(
@@ -355,11 +355,11 @@ void main() {
       from = FromStageSet(set.id);
       await h.tapKey(tester, 'openFrom');
       await h.settle(tester);
-      expect(find.text(l10n.oneTapStartsOnStageSet), findsOneWidget);
-      expect(find.byKey(const ValueKey('oneTapStageSet')), findsOneWidget);
+      expect(saying(l10n.oneTapStartsOnStageSet), findsOneWidget);
       expect(find.byKey(const ValueKey('oneTapPictures')), findsNothing);
       // The stage set's tile opens its page; back, the screen is as it was.
       await scrollTo(tester, 'oneTapStageSet');
+      expect(find.byKey(const ValueKey('oneTapStageSet')), findsOneWidget);
       await h.tapKey(tester, 'oneTapStageSet');
       expect(opened.single, ResourceRef(ResourceKind.stageSet, set.id.value));
       await tester.tap(backMark());
@@ -403,14 +403,14 @@ void main() {
     await h.settle(tester);
     await scrollTo(tester, 'oneTapAboveLimit');
     expect(
-        find.text(l10n.oneTapAboveLimit(
+        saying(l10n.oneTapAboveLimit(
             ScriptLimits.maxCharacters, names.take(6).join(', '))),
         findsOneWidget);
     // Ben stays out: Gus moves up.
     await tapBelow(tester, 'oneTapPlayer-${figures[1].id.value}');
     await scrollTo(tester, 'oneTapAboveLimit');
     expect(
-        find.text(l10n.oneTapAboveLimit(ScriptLimits.maxCharacters,
+        saying(l10n.oneTapAboveLimit(ScriptLimits.maxCharacters,
             ['Ada', 'Cleo', 'Dan', 'Eve', 'Finn', 'Gus'].join(', '))),
         findsOneWidget);
     // Without "Everyone plays" the writer chooses: nothing to announce. Remembered.
@@ -483,7 +483,7 @@ void main() {
     await tester.tap(backMark());
     await h.settle(tester);
     expect(find.byKey(const ValueKey('oneTapProgress')), findsOneWidget);
-    expect(find.text(l10n.oneTapDoneNote), findsOneWidget);
+    expect(saying(l10n.oneTapDoneNote), findsOneWidget);
     for (final key in [
       'oneTapRow-looking-0',
       'oneTapRow-cutting-1',
@@ -526,7 +526,7 @@ void main() {
     final missing = 'reviewEveryoneMissing-${figures[1].id.value}';
     await tester.scrollUntilVisible(find.byKey(ValueKey(missing)), 100,
         scrollable: find.byType(Scrollable).first);
-    expect(find.text(l10n.reviewEveryoneMissing('Fox')), findsOneWidget);
+    expect(saying(l10n.reviewEveryoneMissing('Fox')), findsOneWidget);
     expect(find.byKey(ValueKey('reviewEveryoneMissing-${figures[0].id.value}')),
         findsNothing);
     // "Write again" opens the story maker with what was asked for, the switch still on.
@@ -562,8 +562,7 @@ void main() {
     await tester.runAsync(() => h.library.deleteDrawing(a.id));
     await tester.tap(backMark());
     await h.settle(tester);
-    expect(
-        find.text(AppLocalizationsEn().oneTapNothingToStart), findsOneWidget);
+    expect(saying(AppLocalizationsEn().oneTapNothingToStart), findsOneWidget);
     expect(find.byKey(const ValueKey('oneTapGo')), findsNothing);
   });
 
@@ -573,8 +572,7 @@ void main() {
     await pumpHome(tester, librarySizes.first.$1);
     await h.tapKey(tester, 'openFrom');
     await h.settle(tester);
-    expect(
-        find.text(AppLocalizationsEn().oneTapNothingToStart), findsOneWidget);
+    expect(saying(AppLocalizationsEn().oneTapNothingToStart), findsOneWidget);
     await h.tapKey(tester, 'oneTapClose');
     expect(find.byType(OneTapScreen), findsNothing);
   });

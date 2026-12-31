@@ -19,10 +19,10 @@ import 'package:kritzel_theater/features/drawings/drawings.dart'
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceQuery, applyQuery;
 import 'package:kritzel_theater/features/stories/stories.dart' show FigureRef;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/widgets/full_sheet.dart';
 
 /// "Swap figure" (plan manual-adjustment, Decision 3): the family's scanned drawings as a strip;
 /// the chosen one is shown with its figures outlined (`drawings`' [DrawingFigureChooser],
@@ -32,7 +32,7 @@ import '../../../core/widgets/full_sheet.dart';
 /// the newest drawing. Returns the figure chosen; null if closed.
 Future<FigureRef?> showFigureChooser(BuildContext context,
         {FigureRef? current}) =>
-    showFullSheet<FigureRef>(
+    showPaperSheet<FigureRef>(
       context,
       closeKey: 'editorFigureClose',
       builder: (_) => _FigureChooser(current: current),
@@ -82,7 +82,6 @@ class _FigureChooserState extends ConsumerState<_FigureChooser> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final colors = Theme.of(context).colorScheme;
     return SizedBox(
       key: const ValueKey('editorFigureChooser'),
       height: MediaQuery.sizeOf(context).height * 0.8,
@@ -94,7 +93,7 @@ class _FigureChooserState extends ConsumerState<_FigureChooser> {
             return Center(child: Text(l10n.actionFailed));
           }
           if (library == null) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: WaitingMark());
           }
           if (library.drawings.isEmpty) {
             return Center(
@@ -134,7 +133,7 @@ class _FigureChooserState extends ConsumerState<_FigureChooser> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.editorChooseFigure, style: textTheme.titleLarge),
+                WrittenText(l10n.editorChooseFigure, size: WrittenSize.title),
                 const SizedBox(height: 8),
                 LibraryFindBar<FigureListing>(
                     items: rows,
@@ -154,27 +153,16 @@ class _FigureChooserState extends ConsumerState<_FigureChooser> {
                       for (final d in drawings)
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
-                          child: Semantics(
-                            button: true,
-                            selected: d.id == shown,
-                            child: InkWell(
+                          child: SizedBox(
+                            width: 104,
+                            child: DrawnTile(
                               key:
                                   ValueKey('editorFigureDrawing-${d.id.value}'),
-                              borderRadius: BorderRadius.circular(12),
+                              label: l10n.scanStep(
+                                  drawings.indexOf(d) + 1, drawings.length),
+                              picture: DrawingThumbnail(drawing: d),
+                              selected: d.id == shown,
                               onTap: () => setState(() => _drawing = d.id),
-                              child: Container(
-                                width: 104,
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                      color: d.id == shown
-                                          ? colors.primary
-                                          : colors.outlineVariant,
-                                      width: d.id == shown ? 4 : 1),
-                                ),
-                                child: DrawingThumbnail(drawing: d),
-                              ),
                             ),
                           ),
                         ),

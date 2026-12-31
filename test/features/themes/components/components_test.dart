@@ -6,7 +6,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
-import 'package:kritzel_theater/features/themes/components/presentation/parts.dart';
 import 'package:kritzel_theater/features/themes/components/presentation/theme_data.dart'
     show paperWhite;
 import 'package:kritzel_theater/features/themes/themes.dart';

@@ -18,7 +18,6 @@ import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/widgets/full_sheet.dart';
 import 'figure_chooser_sheet.dart';
 import 'story_editor_controller.dart';
 
@@ -99,9 +98,7 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
   }
 
   void _say(String text) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(text)));
+    showNote(context, text, key: const ValueKey('editorNote'));
   }
 
   /// Tells the family why an edit was refused; true when it was.
@@ -173,10 +170,9 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
 
   Future<void> _openLine(ScriptLine line) async {
     final script = _c.session!.script;
-    final text = await showFullSheet<String>(
+    final text = await showPaperSheet<String>(
       context,
       closeKey: 'editorLineClose',
-      messenger: true,
       builder: (_) => _LineSheet(
         controller: _c,
         path: line.path,
@@ -198,56 +194,50 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _leave();
       },
-      child: Scaffold(
+      child: PaperScreen(
+        title: l10n.editorTitle,
+        screenId: 'storyEditor',
+        pictures: true,
         // The body has no text field (the line sheet handles the keyboard itself): a keyboard
         // still closing must not squeeze the scenes and lines.
-        resizeToAvoidBottomInset: false,
-        appBar: AppBar(
-          title: Text(l10n.editorTitle),
-          actions: [
-            ScreenHint(id: 'storyEditor', text: l10n.hintStoryEditor),
-            IconButton(
-              key: const ValueKey('editorUndo'),
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              tooltip: l10n.editorUndo,
-              onPressed: session?.canUndo ?? false ? _c.undo : null,
-              icon: const Icon(Icons.undo),
-            ),
-            IconButton(
-              key: const ValueKey('editorRedo'),
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              tooltip: l10n.editorRedo,
-              onPressed: session?.canRedo ?? false ? _c.redo : null,
-              icon: const Icon(Icons.redo),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilledButton.tonalIcon(
-                key: const ValueKey('editorSave'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: _c.unsaved && !_c.saving ? _save : null,
-                icon: const Icon(Icons.save),
-                label: Text(l10n.save),
+        resizesForKeyboard: false,
+        actions: [
+          ScreenHint(id: 'storyEditor', text: l10n.hintStoryEditor),
+        ],
+        roomyActions: [
+          IconAction(
+            key: const ValueKey('editorUndo'),
+            icon: KIcons.undo,
+            label: l10n.editorUndo,
+            onPressed: session?.canUndo ?? false ? _c.undo : null,
+          ),
+          IconAction(
+            key: const ValueKey('editorRedo'),
+            icon: KIcons.redo,
+            label: l10n.editorRedo,
+            onPressed: session?.canRedo ?? false ? _c.redo : null,
+          ),
+          KritzelButton(
+            key: const ValueKey('editorSave'),
+            rank: ActionRank.secondary,
+            onPressed: _c.unsaved && !_c.saving ? _save : null,
+            icon: KIcons.save,
+            label: l10n.save,
+          ),
+        ],
+        body: switch (_c.load) {
+          EditorLoad.loading => const Center(child: WaitingMark()),
+          EditorLoad.missing => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(l10n.editorCannotOpen,
+                    key: const ValueKey('editorCannotOpen'),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge),
               ),
             ),
-          ],
-        ),
-        body: SafeArea(
-          child: switch (_c.load) {
-            EditorLoad.loading =>
-              const Center(child: CircularProgressIndicator()),
-            EditorLoad.missing => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(l10n.editorCannotOpen,
-                      key: const ValueKey('editorCannotOpen'),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleLarge),
-                ),
-              ),
-            EditorLoad.ready => _body(context, session!.script, session.scene),
-          },
-        ),
+          EditorLoad.ready => _body(context, session!.script, session.scene),
+        },
       ),
     );
   }
@@ -255,73 +245,86 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
   Widget _body(BuildContext context, StoryScript script, int selected) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final shapes = KritzelThemeScope.of(context).shapes;
     final scene = script.scenes[selected];
     final lines = linesWithPaths(scene);
     final unknown = unknownStepsIn(scene);
+    final scenes = SizedBox(
+      height: 72,
+      child: ListView(
+        key: const ValueKey('editorScenes'),
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        children: [
+          for (final (i, _) in script.scenes.indexed)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                key: ValueKey('editorScene-$i'),
+                label: Text(l10n.editorScene(i + 1),
+                    style: theme.textTheme.titleMedium),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                selected: i == selected,
+                onSelected: (_) => _c.selectScene(i),
+              ),
+            ),
+        ],
+      ),
+    );
+    final view = SegmentedButton<bool>(
+      style: SegmentedButton.styleFrom(
+          minimumSize: const Size(0, 56),
+          textStyle: theme.textTheme.titleMedium),
+      segments: [
+        ButtonSegment(
+            value: false,
+            icon: const DrawnIcon(KIcons.describe,
+                key: ValueKey('editorShowLines'), size: 24),
+            label: Text(l10n.editorShowLines)),
+        ButtonSegment(
+            value: true,
+            icon: const DrawnIcon(KIcons.stage,
+                key: ValueKey('editorShowStage'), size: 24),
+            label: Text(l10n.editorShowStage)),
+      ],
+      selected: {_stage},
+      showSelectedIcon: false,
+      onSelectionChanged: (chosen) => setState(() => _stage = chosen.single),
+    );
+    final play = KritzelButton(
+      key: const ValueKey('editorPlayFromScene'),
+      onPressed: () => _playFrom(selected),
+      icon: KIcons.play,
+      label: l10n.editorPlayFromScene,
+    );
+    // A phone held sideways: the scenes, the view switch and "Play" share one row, so the
+    // lines (or the stage) keep the height. Chosen by the screen's shape.
+    final screen = MediaQuery.sizeOf(context);
+    final oneRow = screen.width > screen.height && screen.height < 500;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 72,
-          child: ListView(
-            key: const ValueKey('editorScenes'),
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            children: [
-              for (final (i, _) in script.scenes.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    key: ValueKey('editorScene-$i'),
-                    label: Text(l10n.editorScene(i + 1),
-                        style: theme.textTheme.titleMedium),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 10),
-                    selected: i == selected,
-                    onSelected: (_) => _c.selectScene(i),
-                  ),
-                ),
-            ],
+        if (oneRow)
+          Row(children: [
+            Expanded(child: scenes),
+            view,
+            const SizedBox(width: 8),
+            Flexible(child: play),
+            const SizedBox(width: 12),
+          ])
+        else ...[
+          scenes,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [view, play],
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SegmentedButton<bool>(
-                style: SegmentedButton.styleFrom(
-                    minimumSize: const Size(0, 56),
-                    textStyle: theme.textTheme.titleMedium),
-                segments: [
-                  ButtonSegment(
-                      value: false,
-                      icon: const Icon(Icons.notes,
-                          key: ValueKey('editorShowLines')),
-                      label: Text(l10n.editorShowLines)),
-                  ButtonSegment(
-                      value: true,
-                      icon: const Icon(Icons.theaters,
-                          key: ValueKey('editorShowStage')),
-                      label: Text(l10n.editorShowStage)),
-                ],
-                selected: {_stage},
-                showSelectedIcon: false,
-                onSelectionChanged: (chosen) =>
-                    setState(() => _stage = chosen.single),
-              ),
-              FilledButton.icon(
-                key: const ValueKey('editorPlayFromScene'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-                onPressed: () => _playFrom(selected),
-                icon: const Icon(Icons.play_arrow, size: 32),
-                label: Text(l10n.editorPlayFromScene),
-              ),
-            ],
-          ),
-        ),
+        ],
         const SizedBox(height: 8),
         Expanded(
           child: _stage
@@ -341,12 +344,24 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
                           return Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 760),
-                              child: Card(
-                                key: const ValueKey('editorUnknownSteps'),
-                                child: ListTile(
-                                  minTileHeight: 72,
-                                  leading: const Icon(Icons.help_outline),
-                                  title: Text(l10n.editorUnknownSteps(unknown)),
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
+                                child: KeyedSubtree(
+                                  key: const ValueKey('editorUnknownSteps'),
+                                  child: shapes.surface(
+                                    SurfaceKind.note,
+                                    Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Row(children: [
+                                        const DrawnIcon(KIcons.help, size: 24),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                            child: Text(l10n
+                                                .editorUnknownSteps(unknown))),
+                                      ]),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -358,45 +373,46 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
                         return Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 760),
-                            child: Card(
-                              key: ValueKey('editorLine-$index'),
-                              child: InkWell(
-                                onTap: () => _openLine(line),
-                                child: ConstrainedBox(
-                                  constraints:
-                                      const BoxConstraints(minHeight: 72),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Row(children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(speaker,
-                                                style: theme
-                                                    .textTheme.titleSmall
-                                                    ?.copyWith(
-                                                        color: theme.colorScheme
-                                                            .primary)),
-                                            Text(line.line.text,
-                                                key: ValueKey(
-                                                    'editorLineText-$index'),
-                                                style:
-                                                    theme.textTheme.titleLarge),
-                                          ],
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Pressable(
+                                key: ValueKey('editorLine-$index'),
+                                label: '$speaker: ${line.line.text}',
+                                // A line with its own recording says so.
+                                hint: line.line.recording != null
+                                    ? l10n.editorRecorded
+                                    : null,
+                                onPressed: () => _openLine(line),
+                                child: shapes.surface(
+                                  SurfaceKind.card,
+                                  ConstrainedBox(
+                                    constraints:
+                                        const BoxConstraints(minHeight: 72),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Row(children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              WrittenText(speaker,
+                                                  size: WrittenSize.small),
+                                              Text(line.line.text,
+                                                  key: ValueKey(
+                                                      'editorLineText-$index'),
+                                                  style: theme
+                                                      .textTheme.titleLarge),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                      if (line.line.recording != null)
-                                        Tooltip(
-                                          message: l10n.editorRecorded,
-                                          child: Icon(Icons.mic,
+                                        if (line.line.recording != null)
+                                          DrawnIcon(KIcons.mic,
                                               key: ValueKey(
                                                   'editorLineRecorded-$index'),
-                                              size: 32,
-                                              color: theme.colorScheme.error),
-                                        ),
-                                    ]),
+                                              size: 32),
+                                      ]),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -478,39 +494,41 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
                     key: const ValueKey('editorRoleEntersLater'),
                     style: theme.textTheme.titleMedium),
               ),
-            OutlinedButton.icon(
+            KritzelButton(
               key: const ValueKey('editorSwapFigure'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+              rank: ActionRank.secondary,
               onPressed: () => _swapFigure(member, placement),
-              icon: const Icon(Icons.swap_horiz, size: 28),
-              label: Text(l10n.editorSwapFigure),
+              icon: KIcons.refresh,
+              label: l10n.editorSwapFigure,
             ),
             if (placement?.figure != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: TextButton.icon(
+                child: KritzelButton(
                   key: const ValueKey('editorSceneFigureBack'),
-                  style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                  rank: ActionRank.secondary,
                   onPressed: () =>
                       _refused(_c.swapFigureInScene(member.id, null)),
-                  icon: const Icon(Icons.undo),
-                  label: Text(l10n.editorSceneFigureBack),
+                  icon: KIcons.undo,
+                  label: l10n.editorSceneFigureBack,
                 ),
               ),
           ],
           const SizedBox(height: 16),
-          OutlinedButton.icon(
+          KritzelButton(
             key: const ValueKey('editorSwapBackdrop'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
+            rank: ActionRank.secondary,
             onPressed: () => _swapBackdrop(scene),
-            icon: const Icon(Icons.wallpaper, size: 28),
-            label: Text(l10n.editorSwapBackdrop),
+            icon: KIcons.figureNotAFigure,
+            label: l10n.editorSwapBackdrop,
           ),
         ],
       ),
     );
+    final screen = MediaQuery.sizeOf(context);
     return LayoutBuilder(builder: (context, constraints) {
-      if (constraints.maxWidth > constraints.maxHeight) {
+      // By the screen's shape, not the room left.
+      if (screen.width > screen.height) {
         return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: view),
           SizedBox(
@@ -551,25 +569,20 @@ class _StoryEditorScreenState extends ConsumerState<StoryEditorScreen> {
   /// True: the whole story; false: this scene only; null: closed.
   Future<bool?> _askWhere(String name) {
     final l10n = AppLocalizations.of(context);
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l10n.editorSwapWhere(name)),
-        children: [
+    return showPaperDialog<bool>(
+      context,
+      builder: (context) => PaperDialog(
+        title: l10n.editorSwapWhere(name),
+        actions: [
           for (final (whole, key, label) in [
-            (true, 'editorSwapWhole', l10n.editorSwapWhole),
             (false, 'editorSwapScene', l10n.editorSwapScene),
+            (true, 'editorSwapWhole', l10n.editorSwapWhole),
           ])
-            SimpleDialogOption(
+            ActionSpec(
               key: ValueKey(key),
+              rank: ActionRank.secondary,
               onPressed: () => Navigator.of(context).pop(whole),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(label,
-                        style: Theme.of(context).textTheme.titleMedium)),
-              ),
+              label: label,
             ),
         ],
       ),
@@ -660,9 +673,7 @@ class _LineSheetState extends State<_LineSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.speaker,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(color: theme.colorScheme.primary)),
+              WrittenText(widget.speaker, size: WrittenSize.title),
               const SizedBox(height: 8),
               TextField(
                 key: const ValueKey('editorLineField'),
@@ -682,28 +693,27 @@ class _LineSheetState extends State<_LineSheet> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(children: [
-                    Icon(Icons.mic, color: theme.colorScheme.error),
+                    DrawnIcon(KIcons.mic, size: 24),
                     const SizedBox(width: 8),
                     Text(l10n.editorRecorded,
                         key: const ValueKey('editorLineIsRecorded'),
                         style: theme.textTheme.titleMedium),
                   ]),
                 ),
-              OutlinedButton.icon(
+              KritzelButton(
                 key: const ValueKey('editorRecord'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 64)),
+                rank: ActionRank.secondary,
                 onPressed: _record,
-                icon: const Icon(Icons.mic, size: 32),
-                label: Text(
-                    recorded ? l10n.editorChangeRecording : l10n.editorRecord),
+                icon: KIcons.mic,
+                label:
+                    recorded ? l10n.editorChangeRecording : l10n.editorRecord,
               ),
               const SizedBox(height: 16),
-              FilledButton.icon(
+              KritzelButton(
                 key: const ValueKey('editorLineDone'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
                 onPressed: () => Navigator.of(context).pop(_text.text),
-                icon: const Icon(Icons.check),
-                label: Text(l10n.editorLineDone),
+                icon: KIcons.done,
+                label: l10n.editorLineDone,
               ),
             ],
           ),

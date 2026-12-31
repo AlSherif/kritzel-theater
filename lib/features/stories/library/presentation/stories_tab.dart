@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../stage_sets/stage_sets.dart' show stageSetLibraryProvider;
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/full_sheet.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
 import '../../../../core/widgets/tile_label.dart';
@@ -375,7 +374,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
   /// The versions sheet of [chain]: every version with its number, language, date and marks;
   /// what the family picks there is done once the sheet is closed.
   Future<void> _versions(StoryChain chain) async {
-    final picked = await showFullSheet<(StorySummary, _VersionAction)>(context,
+    final picked = await showPaperSheet<(StorySummary, _VersionAction)>(context,
         closeKey: 'storyVersionsClose',
         builder: (context) => _VersionsSheet(
               chain: chain,

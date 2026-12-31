@@ -69,8 +69,18 @@ void main() {
   Future<List<StageSet>> stageSets(WidgetTester tester) async =>
       (await tester.runAsync(() => h.stageSets.stageSets()))!;
 
-  Future<void> toggle(WidgetTester tester, String name) =>
-      h.tapKey(tester, 'chooserFigure-${h.figures[name]!.id.value}');
+  /// Taps the figure [name] in the picture, near its lower edge: the fixture's Sun lies
+  /// around the Ball, whose lower edge runs through the Sun's middle.
+  Future<void> toggle(WidgetTester tester, String name) async {
+    final target = find
+        .byKey(ValueKey('chooserFigure-${h.figures[name]!.id.value}'))
+        .first;
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester
+        .tapAt(tester.getRect(target).bottomCenter - const Offset(0, 6));
+    await h.settle(tester);
+  }
 
   /// Leaves the top page with the app bar's back button, discarding unsaved changes if asked.
   Future<void> leave(WidgetTester tester) async {
@@ -99,11 +109,7 @@ void main() {
       expect(
           find.byKey(const ValueKey('hint-stageSetFromImage')), findsOneWidget);
       // Nothing is taken out at first, and that is a choice too: the whole image as background.
-      expect(
-          tester
-              .widget<FilledButton>(find.byKey(const ValueKey('fromImageNext')))
-              .onPressed,
-          isNotNull);
+      expect(actionEnabled(tester, 'fromImageNext'), isTrue);
       await toggle(tester, 'Mia');
       await toggle(tester, 'Tree');
       // The preview paints just those out.
@@ -154,8 +160,7 @@ void main() {
       // Change what stays before saving: Mia stays taken out, the House comes out too.
       await h.tapKey(tester, 'stageSetChangeWhatStays');
       expect(find.byType(StageSetFromImageScreen), findsOneWidget);
-      final next = find.byKey(const ValueKey('fromImageNext'));
-      expect(tester.widget<FilledButton>(next).onPressed, isNotNull,
+      expect(actionEnabled(tester, 'fromImageNext'), isTrue,
           reason: 'Mia is preselected');
       await toggle(tester, 'House');
       await h.tapKey(tester, 'fromImageNext');
@@ -214,7 +219,7 @@ void main() {
       await h.fill(tester);
       await run(tester, size, [h.sheet.id, h.room.id], locale: 'de');
       expect(saying('Bild 1 von 2'), findsOneWidget);
-      expectWholeTitle(tester, 'Kulisse aus einem Bild');
+      expectWholeHeading(tester, 'Kulisse aus einem Bild');
     });
   }
 
@@ -228,9 +233,10 @@ void main() {
         locale: 'de');
     final err = tester.takeException();
     expect(err, isNull, reason: 'no overflow');
-    final row = tester.getRect(find.byType(AppBar));
-    expect(tester.getRect(saying('Bild 1 von 2')).bottom,
-        lessThanOrEqualTo(row.bottom));
+    // The image count stands under the heading, whole on the screen.
+    final count = tester.getRect(saying('Bild 1 von 2'));
+    expect(count.left >= 0 && count.right <= 390, isTrue, reason: '$count');
+    expectWholeHeading(tester, 'Kulisse aus einem Bild');
   });
 
   testWidgets('every part taken out reuses the automatic plate, never deleted',
@@ -412,11 +418,15 @@ void main() {
     await toggle(tester, 'Sun');
     await h.tapKey(tester, 'fromImageNext');
     expect(saying('Picture 2 of 2'), findsOneWidget);
-    for (var i = 0; i < 10; i++) {
+    // The first plate is deleted once the new one is chosen (real I/O, after the screen
+    // has moved on).
+    var plates = await platesOf(tester, h.sheet.id);
+    for (var i = 0; i < 150 && plates.any((p) => p.id == first.id); i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      plates = await platesOf(tester, h.sheet.id);
     }
-    final [replaced] = await platesOf(tester, h.sheet.id);
+    final [replaced] = plates;
     expect(replaced.id, isNot(first.id));
     // Back twice: the run is cancelled and its plate goes.
     await tester.tap(backMark());

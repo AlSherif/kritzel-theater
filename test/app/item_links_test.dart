@@ -11,6 +11,8 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart' as stories;
 import 'package:material_ui/material_ui.dart';
 
+import '../support/finding.dart';
+
 // The doors between the things' pages (ADR-0033): wired once, the same pair for every module;
 // a page that is open below is returned to instead of opened twice.
 
@@ -104,29 +106,29 @@ void main() {
     expect(routes.isOpen(drawings.ItemLinks.routeName(figure)), isTrue);
     expect(routes.isOpen(drawings.ItemLinks.routeName(stageSet)), isTrue);
     showDialog<void>(
-        context: tester.element(find.text('stage set page')),
+        context: tester.element(saying('stage set page')),
         builder: (_) => const AlertDialog(content: Text('dialog')));
     await tester.pumpAndSettle();
 
     // From the dialog on the stage set's page: back down to the figure's page.
-    await openItem(tester.element(find.text('dialog')), figure);
+    await openItem(tester.element(saying('dialog')), figure);
     await tester.pumpAndSettle();
-    expect(find.text('figure page'), findsOneWidget);
-    expect(find.text('stage set page'), findsNothing);
-    expect(find.text('dialog'), findsNothing);
+    expect(saying('figure page'), findsOneWidget);
+    expect(saying('stage set page'), findsNothing);
+    expect(saying('dialog'), findsNothing);
     expect(routes.isOpen(drawings.ItemLinks.routeName(stageSet)), isFalse);
     expect(routes.isOpen(drawings.ItemLinks.routeName(figure)), isTrue);
 
     // A plate of the same id is the same page: still not opened twice.
-    await openItem(tester.element(find.text('figure page')),
+    await openItem(tester.element(saying('figure page')),
         const ResourceRef(ResourceKind.plate, 'f1'));
     await tester.pumpAndSettle();
-    expect(find.text('figure page'), findsOneWidget);
+    expect(saying('figure page'), findsOneWidget);
 
     navigator.pop();
     await tester.pumpAndSettle();
     expect(routes.isOpen(drawings.ItemLinks.routeName(figure)), isFalse);
-    expect(find.text('home'), findsOneWidget);
+    expect(saying('home'), findsOneWidget);
   });
 
   testWidgets(

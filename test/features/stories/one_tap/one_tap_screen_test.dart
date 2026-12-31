@@ -26,6 +26,8 @@ import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/maker/data/create_story_choices.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnTile, WaitingMark;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -181,17 +183,21 @@ void main() {
         '$locale)', (tester) async {
       await pumpHome(tester, size, locale: locale);
       await h.tapKey(tester, 'openCreate');
-      expect(find.text(l10n.createStory), findsOneWidget);
+      expect(saying(l10n.createStory), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-createStory')), findsOneWidget);
       expect(find.byTooltip(l10n.hintAgain), findsOneWidget);
       final picture =
           tester.getTopLeft(find.byKey(const ValueKey('createFromPicture')));
       final library =
           tester.getTopLeft(find.byKey(const ValueKey('createFromLibrary')));
-      expect(picture.dy, lessThan(library.dy));
-      expect(find.text(l10n.createFromPicture), findsOneWidget);
-      expect(find.text(l10n.createFromLibraryLine), findsOneWidget);
-      expect(find.text(l10n.createStoryLastTime), findsNothing);
+      // In reading order: above it, or before it in the same row (held sideways).
+      expect(
+          picture.dy < library.dy ||
+              (picture.dy == library.dy && picture.dx < library.dx),
+          isTrue);
+      expect(saying(l10n.createFromPicture), findsOneWidget);
+      expect(saying(l10n.createFromLibraryLine), findsOneWidget);
+      expect(saying(l10n.createStoryLastTime), findsNothing);
       expect(
           tester
               .getSize(find.byKey(const ValueKey('createFromLibrary')))
@@ -211,6 +217,19 @@ void main() {
           find.byKey(const ValueKey('createFromLibrary-last')), findsOneWidget);
       expect(
           find.byKey(const ValueKey('createFromPicture-last')), findsNothing);
+      // The way used last has the keyboard's focus.
+      expect(
+          tester
+              .widget<DrawnTile>(
+                  find.byKey(const ValueKey('createFromLibrary')))
+              .autofocus,
+          isTrue);
+      expect(
+          tester
+              .widget<DrawnTile>(
+                  find.byKey(const ValueKey('createFromPicture')))
+              .autofocus,
+          isFalse);
       expect(tester.takeException(), isNull);
     });
 
@@ -218,7 +237,7 @@ void main() {
         (tester) async {
       await pumpHome(tester, size, locale: locale, connected: false);
       await openOneTap(tester);
-      expect(find.text(l10n.oneTapNoAccount), findsOneWidget);
+      expect(saying(l10n.oneTapNoAccount), findsOneWidget);
       expect(find.byKey(const ValueKey('oneTapSettings')), findsOneWidget);
       expect(find.byKey(const ValueKey('oneTapPickPhotos')), findsNothing);
       expect(tester.takeException(), isNull);
@@ -229,7 +248,7 @@ void main() {
         '($label, $locale)', (tester) async {
       await pumpHome(tester, size, locale: locale);
       await openOneTap(tester);
-      expect(find.text(l10n.createFromPicture), findsOneWidget);
+      expect(saying(l10n.createFromPicture), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-oneTap')), findsOneWidget);
       await tester.enterText(
           find.byKey(const ValueKey('oneTapPrompt')), 'Die Katze heißt Mimi');
@@ -268,7 +287,7 @@ void main() {
       ];
       await tapBelow(tester, 'oneTapTakePhoto');
       expect(find.byKey(const ValueKey('cropCornerEditor')), findsOneWidget);
-      expect(find.text(l10n.scanAdjustHint), findsOneWidget);
+      expect(saying(l10n.scanAdjustHint), findsOneWidget);
       expect(find.byKey(const ValueKey('hint-scan.adjust')), findsOneWidget);
       await h.tapKey(tester, 'scanSave');
       await h.settle(tester);
@@ -308,12 +327,12 @@ void main() {
               .first);
       expect(find.byKey(const ValueKey('createFromStageSet-disabled')),
           findsOneWidget);
-      expect(find.text(l10n.createFromStageSetNeedsOne), findsOneWidget);
+      expect(saying(l10n.createFromStageSetNeedsOne), findsOneWidget);
       await tester.tap(backMark());
       await h.settle(tester);
       await openOneTap(tester);
       await scrollTo(tester, 'oneTapFromMyPictures');
-      expect(find.text(l10n.oneTapFromMyPictures), findsOneWidget);
+      expect(saying(l10n.oneTapFromMyPictures), findsOneWidget);
       source.next = [
         _Photo(Uint8List.fromList([1, 2, 3]))
       ];
@@ -337,15 +356,15 @@ void main() {
       await tester.scrollUntilVisible(
           find.byKey(const ValueKey('createFromStageSet')), 100,
           scrollable: ways.first);
+      final third = tester.getTopLeft(
+          find.byKey(const ValueKey('createFromLibrary'), skipOffstage: false));
+      final fourth =
+          tester.getTopLeft(find.byKey(const ValueKey('createFromStageSet')));
       expect(
-          tester
-              .getTopLeft(find.byKey(const ValueKey('createFromLibrary'),
-                  skipOffstage: false))
-              .dy,
-          lessThan(tester
-              .getTopLeft(find.byKey(const ValueKey('createFromStageSet')))
-              .dy));
-      expect(find.text(l10n.createFromStageSet), findsOneWidget);
+          third.dy < fourth.dy ||
+              (third.dy == fourth.dy && third.dx < fourth.dx),
+          isTrue);
+      expect(saying(l10n.createFromStageSet), findsOneWidget);
       expect(
           tester
               .getSize(find.byKey(const ValueKey('createFromStageSet')))
@@ -354,6 +373,7 @@ void main() {
       await h.tapKey(tester, 'createFromStageSet');
       await h.settle(tester);
       expect(find.byType(OneTapScreen), findsOneWidget);
+      await scrollTo(tester, 'oneTapStageSet');
       expect(find.byKey(const ValueKey('oneTapStageSet')), findsOneWidget);
       expect(find.byKey(const ValueKey('oneTapPickPhotos')), findsNothing);
       await tester.tap(backMark());
@@ -435,7 +455,7 @@ void main() {
     await tapBelow(tester, 'oneTapPickPhotos');
     await h.settle(tester);
     expect(find.byKey(const ValueKey('writingProblem')), findsOneWidget);
-    expect(find.text(AppLocalizationsEn().oneTapRowParts(1)), findsOneWidget);
+    expect(saying(AppLocalizationsEn().oneTapRowParts(1)), findsOneWidget);
     expect(find.textContaining(AppLocalizationsEn().oneTapRowPartsPartly),
         findsOneWidget);
     for (final key in [
@@ -513,7 +533,7 @@ void main() {
     await h.tapKey(tester, 'parentGateCancel');
     expect(find.byKey(const ValueKey('oneTapPictures')), findsOneWidget);
     // The picture goes to the AI scan: the notice says so, not "text only".
-    await tester.ensureVisible(find.byKey(const ValueKey('oneTapNotice')));
+    await scrollTo(tester, 'oneTapNotice');
     expect(find.textContaining(l10n.aiSendNoticePictures(1)), findsOneWidget);
     expect(find.textContaining(l10n.aiSendNoticeText), findsNothing);
     expect(chain.hints, isEmpty);
@@ -522,17 +542,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('oneTapGo')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
-    expect(
-        tester
-            .widget<FilledButton>(find.byKey(const ValueKey('oneTapGo')))
-            .onPressed,
-        isNull);
+    expect(actionEnabled(tester, 'oneTapGo'), isFalse);
     await h.tapKey(tester, 'parentGateCancel');
-    expect(
-        tester
-            .widget<FilledButton>(find.byKey(const ValueKey('oneTapGo')))
-            .onPressed,
-        isNotNull);
+    expect(actionEnabled(tester, 'oneTapGo'), isTrue);
     expect(author.requests, isEmpty);
   });
 
@@ -563,7 +575,7 @@ void main() {
     expect(
         find.descendant(
             of: find.byKey(const ValueKey('oneTapRow-writing-all')),
-            matching: find.byType(CircularProgressIndicator)),
+            matching: find.byType(WaitingMark)),
         findsOneWidget);
     author.release();
     await h.settle(tester);
@@ -633,7 +645,7 @@ void main() {
       await pumpUntilRealIo(tester, () => line('title').evaluate().isNotEmpty,
           what: 'the title on the playbill', frame: Duration.zero);
       expect(find.byKey(const ValueKey('writingBusy')), findsOneWidget);
-      expect(find.text('Writing your story…'), findsOneWidget);
+      expect(saying('Writing your story…'), findsOneWidget);
       expect(tester.widget<PlaybillLine>(line('title')).text, 'Mimi im Garten');
       // The figures cut out of the picture, by the names they were given.
       expect(

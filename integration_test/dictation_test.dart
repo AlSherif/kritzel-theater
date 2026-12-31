@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
+import 'support/look_finders.dart';
 
 /// Dictation on a real device (iOS simulator, Android emulator; ADR-0024).
 ///
@@ -92,10 +93,9 @@ void main() {
     Widget harness() => ProviderScope(
           key: UniqueKey(),
           overrides: [dictationProvider.overrideWithValue(dictation)],
-          child: MaterialApp(
+          // The button is the look's: under the look's scope, as in the app.
+          child: lookHarnessApp(
             locale: locale,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: Center(child: DictationButton(onText: heard.add)),
             ),
@@ -107,10 +107,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(key('dictationButton'));
     await waitFor('explanation', key('dictationExplain'));
-    expect(find.text(l10n.dictationExplainTitle), findsOneWidget);
+    expect(shown(l10n.dictationExplainTitle), findsOneWidget);
     await tester.tap(key('dictationAskGrownUp'));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.dictationGateAction), findsOneWidget);
+    expect(shown(l10n.dictationGateAction), findsOneWidget);
     await holdGate();
     expect(await preferences.allowDeviceService(), isTrue);
     expect(dictation.listens, [('en-US', false)]);
@@ -137,8 +137,7 @@ void main() {
     final tile = key('dictationAllowDeviceService');
     expect(tester.widget<SwitchListTile>(tile).value, isTrue);
     expect(
-        find.text(
-            l10n.dictationStatusDeviceService(l10n.dictationLanguageEnglish)),
+        shown(l10n.dictationStatusDeviceService(l10n.dictationLanguageEnglish)),
         findsOneWidget);
     await tester.tap(tile);
     await tester.pumpAndSettle();

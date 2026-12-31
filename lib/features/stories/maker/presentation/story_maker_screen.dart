@@ -10,10 +10,10 @@ import 'package:kritzel_theater/features/audio/audio.dart'
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
     show ResourceFields, ResourceQuery, applyQuery;
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/widgets/full_sheet.dart';
 import '../../library/library.dart';
 import '../../playwright/playwright.dart'
     show CraftCard, craftDeckProvider, surpriseIdea;
@@ -135,16 +135,16 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     }
     if (!await _c.write() || !mounted) return;
     _handedOver = true;
-    await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-        builder: (_) => StoryReviewScreen(controller: _c)));
+    await Navigator.of(context).pushReplacement(
+        themedRoute<void>((_) => StoryReviewScreen(controller: _c)));
   }
 
   Future<void> _keepWithoutLostLines() async {
     final navigator = Navigator.of(context);
     if (!await _c.keepWithoutLostLines() || !mounted) return;
     _handedOver = true;
-    await navigator.pushReplacement(MaterialPageRoute<void>(
-        builder: (_) => StoryReviewScreen(controller: _c)));
+    await navigator.pushReplacement(
+        themedRoute<void>((_) => StoryReviewScreen(controller: _c)));
   }
 
   /// "Show where" for a request the language check blocked (plan language-check): the places
@@ -243,8 +243,8 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     if (!await confirmShowAnyway(context) || !mounted) return;
     if (!await _c.keepFlagged() || !mounted) return;
     _handedOver = true;
-    await navigator.pushReplacement(MaterialPageRoute<void>(
-        builder: (_) => StoryReviewScreen(controller: _c)));
+    await navigator.pushReplacement(
+        themedRoute<void>((_) => StoryReviewScreen(controller: _c)));
   }
 
   void _setWithLibrary(bool on) {
@@ -314,7 +314,7 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
         if (!_c.inputs.stageSets.contains(s.id)) s
     ]..sort((a, b) =>
         (_newSets.contains(a.id) ? 0 : 1) - (_newSets.contains(b.id) ? 0 : 1));
-    final picked = await showFullSheet<StageSetId>(
+    final picked = await showPaperSheet<StageSetId>(
       context,
       closeKey: 'makerChooserClose',
       builder: (context) => _StageSetChooser(
@@ -336,7 +336,7 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
     ]..sort((a, b) =>
         (_newFigures.contains(a.id) ? 0 : 1) -
         (_newFigures.contains(b.id) ? 0 : 1));
-    final picked = await showFullSheet<List<FigureId>>(
+    final picked = await showPaperSheet<List<FigureId>>(
       context,
       closeKey: 'makerChooserClose',
       builder: (context) => _FigureChooser(
@@ -358,59 +358,54 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final problem = _c.problem;
-    return Scaffold(
-      appBar: AppBar(
-          title: Text(l10n.makeStory),
-          actions: [ScreenHint(id: 'maker', text: l10n.hintMaker)]),
-      body: SafeArea(
-        child: Stack(children: [
-          ListView(
-            key: const ValueKey('storyMaker'),
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              writingColumn(Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ..._inputsSection(context),
-                  ..._wishSection(context),
-                  ..._modifierSections(context),
-                  ..._languageSection(context),
-                  const SizedBox(height: 24),
-                  if (problem != null) ...[
-                    WritingProblemCard(
-                        problem: problem,
-                        onRetry: _write,
-                        onKeep: _keepWithoutLostLines,
-                        onShowWhere: problem is MakerUnsuitableRequest
-                            ? () => _showWhere(problem)
-                            : null,
-                        onShowAnyway: _showAnyway),
-                    const SizedBox(height: 12),
-                  ],
-                  storySendNotice(_c.estimateWrite, _noticeKey),
+    return PaperScreen(
+      title: l10n.makeStory,
+      screenId: 'storyMaker',
+      actions: [ScreenHint(id: 'maker', text: l10n.hintMaker)],
+      body: Stack(children: [
+        ListView(
+          key: const ValueKey('storyMaker'),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            writingColumn(Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ..._inputsSection(context),
+                ..._wishSection(context),
+                ..._modifierSections(context),
+                ..._languageSection(context),
+                const SizedBox(height: 24),
+                if (problem != null) ...[
+                  WritingProblemCard(
+                      problem: problem,
+                      onRetry: _write,
+                      onKeep: _keepWithoutLostLines,
+                      onShowWhere: problem is MakerUnsuitableRequest
+                          ? () => _showWhere(problem)
+                          : null,
+                      onShowAnyway: _showAnyway),
                   const SizedBox(height: 12),
-                  FilledButton.icon(
-                    key: const ValueKey('makerWrite'),
-                    style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 64),
-                        textStyle: Theme.of(context).textTheme.titleLarge),
-                    onPressed: canWrite(_c.inputs) && !_c.busy ? _write : null,
-                    icon: const Icon(Icons.auto_stories, size: 32),
-                    label: Text(l10n.makerWrite),
-                  ),
                 ],
-              )),
-            ],
-          ),
-          if (_c.busy)
-            PlaybillCover(
-                playbill: Playbill(
-                    steps: _c.writeSteps,
-                    brief: _c.playbill,
-                    message: l10n.makerWriting),
-                onStop: _c.cancel),
-        ]),
-      ),
+                storySendNotice(_c.estimateWrite, _noticeKey),
+                const SizedBox(height: 12),
+                KritzelButton(
+                  key: const ValueKey('makerWrite'),
+                  onPressed: canWrite(_c.inputs) && !_c.busy ? _write : null,
+                  icon: KIcons.storyCreate,
+                  label: l10n.makerWrite,
+                ),
+              ],
+            )),
+          ],
+        ),
+        if (_c.busy)
+          PlaybillCover(
+              playbill: Playbill(
+                  steps: _c.writeSteps,
+                  brief: _c.playbill,
+                  message: l10n.makerWriting),
+              onStop: _c.cancel),
+      ]),
     );
   }
 
@@ -428,7 +423,7 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
           for (final id in inputs.stageSets)
             InputChip(
               key: ValueKey('makerStageSet-${id.value}'),
-              avatar: const Icon(Icons.landscape),
+              avatar: const DrawnIcon(KIcons.stageSets, size: 22),
               label: Text(_sets[id]?.title ?? l10n.stageSetUnnamed),
               deleteButtonTooltipMessage: l10n.makerRemove,
               onDeleted: () => _update(inputs.copyWith(
@@ -453,29 +448,26 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
       const SizedBox(height: 8),
       Wrap(spacing: 12, runSpacing: 8, children: [
         if (ref.watch(visitLibraryProvider) != null)
-          OutlinedButton.icon(
+          KritzelButton(
             key: const ValueKey('makerVisitLibrary'),
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, writingButtonHeight)),
+            rank: ActionRank.secondary,
             onPressed: _visitLibrary,
-            icon: const Icon(Icons.travel_explore),
-            label: Text(l10n.makerVisitLibrary),
+            icon: KIcons.visitLibrary,
+            label: l10n.makerVisitLibrary,
           ),
-        OutlinedButton.icon(
+        KritzelButton(
           key: const ValueKey('makerAddStageSet'),
-          style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, writingButtonHeight)),
+          rank: ActionRank.secondary,
           onPressed: _addStageSet,
-          icon: const Icon(Icons.landscape),
-          label: Text(l10n.makerAddStageSet),
+          icon: KIcons.stageSets,
+          label: l10n.makerAddStageSet,
         ),
-        OutlinedButton.icon(
+        KritzelButton(
           key: const ValueKey('makerAddFigures'),
-          style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, writingButtonHeight)),
+          rank: ActionRank.secondary,
           onPressed: _addFigures,
-          icon: const Icon(Icons.emoji_people),
-          label: Text(l10n.makerAddFigures),
+          icon: KIcons.figures,
+          label: l10n.makerAddFigures,
         ),
       ]),
       if (inputs.making.hasLibrarySwitch) ...[
@@ -524,12 +516,12 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
         segments: [
           ButtonSegment(
               value: false,
-              icon: const Icon(Icons.lightbulb_outline),
+              icon: const DrawnIcon(KIcons.storyFromIdea, size: 22),
               label: Text(l10n.makerModeIdea,
                   key: const ValueKey('makerModeIdea'))),
           ButtonSegment(
               value: true,
-              icon: const Icon(Icons.format_quote),
+              icon: const DrawnIcon(KIcons.ownLines, size: 22),
               label: Text(l10n.makerModeOwnLines,
                   key: const ValueKey('makerModeOwnLines'))),
         ],
@@ -541,8 +533,8 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
             _update(inputs.copyWith(ownLinesMode: s.first)),
       ),
       const SizedBox(height: 12),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      wishNote(
+        context,
         children: [
           Expanded(
             child: ownLines
@@ -614,10 +606,8 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
         if (cards.isLoading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(
-              child:
-                  CircularProgressIndicator(key: ValueKey('makerCardsLoading')),
-            ),
+            child:
+                Center(child: WaitingMark(key: ValueKey('makerCardsLoading'))),
           ),
       ];
     }
@@ -649,14 +639,13 @@ class _StoryMakerScreenState extends ConsumerState<StoryMakerScreen> {
         writingHeading(context, l10n.makerSeed),
         Align(
           alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
+          child: KritzelButton(
             key: const ValueKey('makerSurprise'),
-            style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, writingButtonHeight)),
+            rank: ActionRank.secondary,
             onPressed: () => _update(inputs.copyWith(
                 seed: () => surpriseIdea(deck, inputs.seed, _random.nextInt))),
-            icon: const Icon(Icons.casino),
-            label: Text(l10n.makerSurprise),
+            icon: KIcons.surprise,
+            label: l10n.makerSurprise,
           ),
         ),
         const SizedBox(height: 8),
@@ -745,8 +734,7 @@ class _StageSetChooserState extends State<_StageSetChooser> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child:
-              Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+          child: WrittenText(widget.title, size: WrittenSize.title),
         ),
         if (widget.sets.isEmpty)
           _EmptyChooser(
@@ -754,57 +742,60 @@ class _StageSetChooserState extends State<_StageSetChooser> {
               text: l10n.makerNoStageSets,
               onVisitLibrary: widget.onVisitLibrary)
         else ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LibraryFindBar<StageSetListing>(
-                items: rows,
-                fields: _fields,
-                query: _query,
-                onQuery: (q) => setState(() => _query = q),
-                labels: labels),
-          ),
-          if (sets.isEmpty)
-            nothingFoundOf(context, rows, _fields, _query, labels,
-                onQuery: (q) => setState(() => _query = q)),
+          // The find bar scrolls with the things, so a low sheet (a phone held sideways,
+          // large text) keeps room for them under the title.
           Flexible(
-            child: GridView.builder(
-              shrinkWrap: true,
-              padding: const EdgeInsets.all(12),
-              gridDelegate:
-                  libraryGridOf(context, extent: 280, childAspectRatio: 1.3),
-              itemCount: sets.length,
-              itemBuilder: (context, i) => Card(
-                key: ValueKey('makerChooseStageSet-${sets[i].id.value}'),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => Navigator.of(context).pop(sets[i].id),
-                  child: Column(children: [
-                    Expanded(
-                      child: Center(
-                        child: AspectRatio(
-                          aspectRatio: StageFrame.aspectRatio,
-                          child: StageSetCanvas(
-                              screen: sets[i].screens.first, figures: figures),
+            child: CustomScrollView(shrinkWrap: true, slivers: [
+              SliverToBoxAdapter(
+                  child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: LibraryFindBar<StageSetListing>(
+                    items: rows,
+                    fields: _fields,
+                    query: _query,
+                    onQuery: (q) => setState(() => _query = q),
+                    labels: labels),
+              )),
+              if (sets.isEmpty)
+                SliverToBoxAdapter(
+                    child: nothingFoundOf(
+                        context, rows, _fields, _query, labels,
+                        onQuery: (q) => setState(() => _query = q))),
+              SliverPadding(
+                padding: const EdgeInsets.all(12),
+                sliver: SliverGrid.builder(
+                  gridDelegate: libraryGridOf(context,
+                      extent: 280, childAspectRatio: 1.3),
+                  itemCount: sets.length,
+                  itemBuilder: (context, i) => Stack(children: [
+                    Positioned.fill(
+                      child: DrawnTile(
+                        key:
+                            ValueKey('makerChooseStageSet-${sets[i].id.value}'),
+                        label: sets[i].title ?? l10n.stageSetUnnamed,
+                        onTap: () => Navigator.of(context).pop(sets[i].id),
+                        picture: Center(
+                          child: AspectRatio(
+                            aspectRatio: StageFrame.aspectRatio,
+                            child: StageSetCanvas(
+                                screen: sets[i].screens.first,
+                                figures: figures),
+                          ),
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Row(children: [
-                        if (widget.isNew.contains(sets[i].id)) ...[
-                          _NewMark(id: 'makerNewStageSet-${sets[i].id.value}'),
-                          const SizedBox(width: 6),
-                        ],
-                        Expanded(
-                          child: Text(sets[i].title ?? l10n.stageSetUnnamed,
-                              overflow: TextOverflow.ellipsis),
-                        ),
-                      ]),
-                    ),
+                    if (widget.isNew.contains(sets[i].id))
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: IgnorePointer(
+                            child: _NewMark(
+                                id: 'makerNewStageSet-${sets[i].id.value}')),
+                      ),
                   ]),
                 ),
               ),
-            ),
+            ]),
           ),
         ],
       ],
@@ -842,7 +833,6 @@ class _FigureChooserState extends State<_FigureChooser> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
     final rows = [for (final f in widget.figures) FigureListing(f)];
     final labels = figureFindLabels(l10n);
     final figures = [
@@ -850,99 +840,87 @@ class _FigureChooserState extends State<_FigureChooser> {
           rows, _fields, _query, (row) => widget.isNew.contains(row.figure.id)))
         row.figure,
     ];
+    final title = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: WrittenText(widget.title, size: WrittenSize.title),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Row(children: [
-            Expanded(
-                child: Text(widget.title,
-                    style: Theme.of(context).textTheme.titleLarge)),
-            FilledButton(
-              key: const ValueKey('makerChooseDone'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-              onPressed: () => Navigator.of(context).pop([..._picked]),
-              child: Text(l10n.makerChooseDone),
-            ),
-          ]),
-        ),
-        if (widget.figures.isEmpty)
+        if (widget.figures.isEmpty) ...[
+          title,
           _EmptyChooser(
               textKey: 'makerNoFigures',
               text: l10n.makerNoFigures,
-              onVisitLibrary: widget.onVisitLibrary)
-        else ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: LibraryFindBar<FigureListing>(
-                items: rows,
-                fields: _fields,
-                query: _query,
-                onQuery: (q) => setState(() => _query = q),
-                labels: labels),
-          ),
-          if (figures.isEmpty)
-            nothingFoundOf(context, rows, _fields, _query, labels,
-                onQuery: (q) => setState(() => _query = q)),
+              onVisitLibrary: widget.onVisitLibrary),
+        ] else ...[
+          // The title and the find bar scroll with the figures, so a low sheet (a phone
+          // held sideways, large text) keeps room for them; "Done" stays in view under them.
           Flexible(
-            child: GridView.builder(
-              shrinkWrap: true,
-              padding: const EdgeInsets.all(12),
-              gridDelegate: libraryGridOf(context),
-              itemCount: figures.length,
-              itemBuilder: (context, i) {
-                final figure = figures[i];
-                final on = _picked.contains(figure.id);
-                return Card(
-                  key: ValueKey('makerChooseFigure-${figure.id.value}'),
-                  clipBehavior: Clip.antiAlias,
-                  shape: on
-                      ? RoundedRectangleBorder(
-                          side: BorderSide(color: colors.primary, width: 4),
-                          borderRadius: BorderRadius.circular(12))
-                      : null,
-                  child: InkWell(
-                    onTap: () => setState(() => on
-                        ? _picked.remove(figure.id)
-                        : _picked.add(figure.id)),
-                    child: Stack(children: [
+            child: CustomScrollView(shrinkWrap: true, slivers: [
+              SliverToBoxAdapter(child: title),
+              SliverToBoxAdapter(
+                  child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: LibraryFindBar<FigureListing>(
+                    items: rows,
+                    fields: _fields,
+                    query: _query,
+                    onQuery: (q) => setState(() => _query = q),
+                    labels: labels),
+              )),
+              if (figures.isEmpty)
+                SliverToBoxAdapter(
+                    child: nothingFoundOf(
+                        context, rows, _fields, _query, labels,
+                        onQuery: (q) => setState(() => _query = q))),
+              SliverPadding(
+                padding: const EdgeInsets.all(12),
+                sliver: SliverGrid.builder(
+                  gridDelegate: libraryGridOf(context),
+                  itemCount: figures.length,
+                  itemBuilder: (context, i) {
+                    final figure = figures[i];
+                    final on = _picked.contains(figure.id);
+                    return Stack(children: [
                       Positioned.fill(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 32),
-                          child: FigureSprite(figure: figure.id),
+                        child: DrawnTile(
+                          key: ValueKey('makerChooseFigure-${figure.id.value}'),
+                          label: figure.name ?? '…',
+                          selected: on,
+                          picture: FigureSprite(figure: figure.id),
+                          onTap: () => setState(() => on
+                              ? _picked.remove(figure.id)
+                              : _picked.add(figure.id)),
                         ),
-                      ),
-                      Positioned(
-                        left: 8,
-                        right: 8,
-                        bottom: 6,
-                        child: Text(figure.name ?? '…',
-                            textAlign: TextAlign.center,
-                            overflow: TextOverflow.ellipsis),
                       ),
                       if (widget.isNew.contains(figure.id))
                         Positioned(
                           top: 6,
                           left: 6,
-                          child:
-                              _NewMark(id: 'makerNewFigure-${figure.id.value}'),
+                          child: IgnorePointer(
+                              child: _NewMark(
+                                  id: 'makerNewFigure-${figure.id.value}')),
                         ),
-                      if (on)
-                        Positioned(
-                          top: 6,
-                          right: 6,
-                          child: Icon(Icons.check_circle,
-                              color: colors.primary, size: 32),
-                        ),
-                    ]),
-                  ),
-                );
-              },
-            ),
+                    ]);
+                  },
+                ),
+              ),
+            ]),
           ),
         ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: KritzelButton(
+              key: const ValueKey('makerChooseDone'),
+              onPressed: () => Navigator.of(context).pop([..._picked]),
+              label: l10n.makerChooseDone,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -969,13 +947,12 @@ class _EmptyChooser extends StatelessWidget {
           Text(text, key: ValueKey(textKey)),
           if (visit != null) ...[
             const SizedBox(height: 16),
-            OutlinedButton.icon(
+            KritzelButton(
               key: const ValueKey('makerChooserVisitLibrary'),
-              style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(0, writingButtonHeight)),
+              rank: ActionRank.secondary,
               onPressed: visit,
-              icon: const Icon(Icons.travel_explore),
-              label: Text(AppLocalizations.of(context).makerVisitLibrary),
+              icon: KIcons.visitLibrary,
+              label: AppLocalizations.of(context).makerVisitLibrary,
             ),
           ],
         ],

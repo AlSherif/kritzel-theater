@@ -14,6 +14,7 @@ import 'support/made_together.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/parent_gate.dart';
+import 'support/look_finders.dart';
 
 /// "What the AI asked for" on a device (plan ai-wishes-and-test-stories, T8) with a fake writer
 /// behind the real one (nothing leaves the device): the fake answers each scene with the look
@@ -59,16 +60,16 @@ void main() {
     await w.settle(tester);
 
     final row = find.byKey(const ValueKey('aiWish-0'));
-    expect(find.descendant(of: row, matching: find.text('Weather')),
-        findsOneWidget);
+    expect(
+        find.descendant(of: row, matching: shown('Weather')), findsOneWidget);
     expect(find.descendant(of: row, matching: find.textContaining('aurora')),
         findsOneWidget);
-    expect(find.descendant(of: row, matching: find.text('1')), findsOneWidget);
+    expect(find.descendant(of: row, matching: shown('1')), findsOneWidget);
     expect(find.byKey(const ValueKey('aiWish-1')), findsNothing);
     await binding.takeScreenshot('ai-wishes-en');
 
     await w.tapKey(tester, 'aiWishesCopy');
-    await w.waitFor(tester, find.text('Copied'));
+    await w.waitFor(tester, shown('Copied'));
 
     await w.tapKey(tester, 'aiWishesClear');
     await w.tapKey(tester, 'aiWishesClearYes');

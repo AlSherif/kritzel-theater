@@ -3,6 +3,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -97,18 +98,18 @@ Future<DescribedStageSet?> describeStageSetWithAi(
 
   Future<double?> maxCostUsd() async => (await estimate())?.maxUsd;
 
-  final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) =>
-          _DescribeQuestion(analysedAt: analysedAt, estimate: estimate));
+  final confirmed = await showPaperDialog<bool>(
+    context,
+    builder: (context) =>
+        _DescribeQuestion(analysedAt: analysedAt, estimate: estimate),
+  );
   if (confirmed != true || !context.mounted) return null;
   if (!await ensureAiSend(context,
           slot: AiModelSlot.vision, maxCostUsd: maxCostUsd) ||
       !context.mounted) {
     return null;
   }
-  return showDialog<DescribedStageSet>(
-      context: context,
+  return showPaperDialog<DescribedStageSet>(context,
       barrierDismissible: false,
       builder: (context) => _DescribeProgress(
             run: ({StageSetAnalysis? flagged}) async {
@@ -152,43 +153,40 @@ class _DescribeQuestion extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).toLanguageTag();
     final analysedAt = this.analysedAt;
-    return AlertDialog(
+    return PaperDialog(
       key: const ValueKey('stageSetDescribeQuestion'),
-      title: Text(analysedAt == null
+      title: analysedAt == null
           ? l10n.stageSetDescribe
-          : l10n.stageSetDescribeAgainTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (analysedAt != null) ...[
-              Text(
-                  l10n.stageSetDescribedOn(
-                      DateFormat.yMMMd(language).format(analysedAt.toLocal())),
-                  key: const ValueKey('stageSetDescribedOn')),
-              const SizedBox(height: 12),
-            ],
-            // One picture: the scenes laid out side by side.
-            AiSendNotice.estimated(pictures: 1, estimate: estimate),
+          : l10n.stageSetDescribeAgainTitle,
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (analysedAt != null) ...[
+            Text(
+                l10n.stageSetDescribedOn(
+                    DateFormat.yMMMd(language).format(analysedAt.toLocal())),
+                key: const ValueKey('stageSetDescribedOn')),
+            const SizedBox(height: 12),
           ],
-        ),
+          // One picture: the scenes laid out side by side.
+          AiSendNotice.estimated(pictures: 1, estimate: estimate),
+        ],
       ),
       actions: [
-        TextButton(
+        ActionSpec(
           key: const ValueKey('stageSetDescribeCancel'),
-          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          rank: ActionRank.secondary,
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
+          label: l10n.cancel,
         ),
-        FilledButton.icon(
+        ActionSpec(
           key: const ValueKey('stageSetDescribeConfirm'),
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
           onPressed: () => Navigator.of(context).pop(true),
-          icon: const Icon(Icons.auto_awesome),
-          label: Text(analysedAt == null
+          icon: KIcons.ai,
+          label: analysedAt == null
               ? l10n.stageSetDescribe
-              : l10n.stageSetDescribeAgain),
+              : l10n.stageSetDescribeAgain,
         ),
       ],
     );
@@ -295,8 +293,9 @@ class _DescribeProgressState extends State<_DescribeProgress> {
       return;
     }
     if (!mounted) return;
-    await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()));
+    await Navigator.of(context).push(themedRoute<void>(
+      (_) => const AiSettingsScreen(),
+    ));
   }
 
   void _close({required bool check}) {
@@ -316,8 +315,7 @@ class _DescribeProgressState extends State<_DescribeProgress> {
     final Widget content;
     if (_running) {
       content = Row(key: const ValueKey('stageSetDescribeRunning'), children: [
-        const SizedBox.square(
-            dimension: 20, child: CircularProgressIndicator(strokeWidth: 3)),
+        const WaitingMark(icon: KIcons.ai, size: 28),
         const SizedBox(width: 8),
         Flexible(child: Text(l10n.aiScanRunning)),
       ]);
@@ -335,36 +333,36 @@ class _DescribeProgressState extends State<_DescribeProgress> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             // Trying again can't store it either.
             if (failure.problem != StageSetAnalysisProblem.notStored)
-              OutlinedButton.icon(
+              KritzelButton(
                 key: const ValueKey('stageSetDescribeRetry'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                rank: ActionRank.secondary,
                 onPressed: _retry,
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.aiScanRetry),
+                icon: KIcons.refresh,
+                label: l10n.aiScanRetry,
               ),
             if (failure.problem == StageSetAnalysisProblem.unsuitable &&
                 failure.findings.isNotEmpty)
-              FilledButton.tonalIcon(
+              KritzelButton(
                 key: const ValueKey('stageSetDescribeShowWhere'),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                rank: ActionRank.secondary,
                 onPressed: () => _showWhere(failure),
-                icon: const Icon(Icons.search),
-                label: Text(l10n.unsuitableShowWhere),
+                icon: KIcons.search,
+                label: l10n.unsuitableShowWhere,
               ),
             if (failure.kept case final kept?)
-              OutlinedButton(
+              KritzelButton(
                 key: const ValueKey('stageSetDescribeShowAnyway'),
-                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                rank: ActionRank.secondary,
                 onPressed: () => _showAnyway(kept),
-                child: Text(l10n.unsuitableShowAnyway),
+                label: l10n.unsuitableShowAnyway,
               ),
             if (stageSetFailureNeedsSettings(failure))
-              TextButton.icon(
+              KritzelButton(
                 key: const ValueKey('stageSetDescribeSettings'),
-                style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+                rank: ActionRank.secondary,
                 onPressed: _settings,
-                icon: const Icon(Icons.settings),
-                label: Text(l10n.aiScanOpenSettings),
+                icon: KIcons.settings,
+                label: l10n.aiScanOpenSettings,
               ),
           ]),
         ],
@@ -376,7 +374,7 @@ class _DescribeProgressState extends State<_DescribeProgress> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.check_circle, color: theme.colorScheme.primary),
+            DrawnIcon(KIcons.doneCircle, size: 24),
             const SizedBox(width: 8),
             Flexible(child: Text(l10n.stageSetDescribeDone)),
           ]),
@@ -393,24 +391,23 @@ class _DescribeProgressState extends State<_DescribeProgress> {
     }
     return PopScope(
       canPop: !_running,
-      child: AlertDialog(
+      child: PaperDialog(
         key: const ValueKey('stageSetDescribeProgress'),
-        title: Text(l10n.stageSetDescribe),
-        content: SingleChildScrollView(child: content),
+        title: l10n.stageSetDescribe,
+        body: content,
         actions: [
           if (result != null && widget.offerCheck)
-            FilledButton.icon(
+            ActionSpec(
               key: const ValueKey('stageSetDescribeCheck'),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               onPressed: () => _close(check: true),
-              icon: const Icon(Icons.fact_check),
-              label: Text(l10n.aiAnalyzeCheckResults),
+              icon: KIcons.checked,
+              label: l10n.aiAnalyzeCheckResults,
             ),
-          TextButton(
+          ActionSpec(
             key: const ValueKey('stageSetDescribeClose'),
-            style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+            rank: ActionRank.secondary,
             onPressed: _running ? null : () => _close(check: false),
-            child: Text(l10n.scanDone),
+            label: l10n.scanDone,
           ),
         ],
       ),

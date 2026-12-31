@@ -43,6 +43,7 @@ import '../playwright/fake_playwright.dart';
 import '../writing/fake_find_figures.dart';
 import '../writing/fake_script_author.dart';
 import '../writing/look_vocabulary_fixture.dart';
+import '../../../support/finding.dart';
 
 class _Painter implements FlatPainter {
   @override
@@ -249,7 +250,7 @@ void main() {
 
   /// The row says [state] (and [detail] when given).
   void expectState(ChainStep step, String state, [String? detail]) {
-    expect(inRow(step, find.text(detail == null ? state : '$state · $detail')),
+    expect(inRow(step, saying(detail == null ? state : '$state · $detail')),
         findsOneWidget,
         reason: '${step.name}: $state${detail == null ? '' : ' · $detail'}');
   }
@@ -290,7 +291,7 @@ void main() {
         for (final step in ChainStep.values) {
           expect(row(step), findsOneWidget, reason: step.name);
         }
-        expect(inRow(ChainStep.picture, find.text(l10n.chainPicture)),
+        expect(inRow(ChainStep.picture, saying(l10n.chainPicture)),
             findsOneWidget);
         expectState(ChainStep.picture, l10n.lookStepDone);
         expectState(ChainStep.figures, l10n.lookStepOpen);
@@ -330,7 +331,7 @@ void main() {
             sources: [drawing], stageSet: set, recorded: 1);
         subject = pictureRef(drawing);
         await pumpHome(tester, size, locale: locale, textScale: textScale);
-        expect(find.text('Garden'), findsOneWidget);
+        expect(saying('Garden'), findsOneWidget);
         expectState(
             ChainStep.figures, l10n.lookStepDone, l10n.pictureFigureCount(3));
         expectState(
@@ -346,7 +347,7 @@ void main() {
                   skipOffstage: false),
               findsOneWidget);
         }
-        await show(tester, inRow(ChainStep.figures, find.text('Mimi')));
+        await show(tester, inRow(ChainStep.figures, saying('Mimi')));
         // A figure's tile opens its page.
         final mimi =
             find.byKey(ValueKey('chainThing-figure-${figures[0].id.value}'));
@@ -386,11 +387,9 @@ void main() {
       subject = const ResourceRef(ResourceKind.story, 's-1');
       await pumpHome(tester, size, locale: locale);
       expect(find.byKey(const ValueKey('madeTogetherName')), findsOneWidget);
-      expect(find.text('Mimi in the garden'), findsOneWidget);
-      expect(
-          inRow(ChainStep.picture, find.text(l10n.tabImages)), findsOneWidget);
-      expect(
-          inRow(ChainStep.story, find.text(l10n.chainStory)), findsOneWidget);
+      expect(saying('Mimi in the garden'), findsOneWidget);
+      expect(inRow(ChainStep.picture, saying(l10n.tabImages)), findsOneWidget);
+      expect(inRow(ChainStep.story, saying(l10n.chainStory)), findsOneWidget);
       expect(row(ChainStep.parts), findsNothing);
       expectState(
           ChainStep.figures, l10n.lookStepDone, l10n.pictureFigureCount(1));
@@ -501,7 +500,7 @@ void main() {
     await pumpHome(tester, phone);
     await tap(tester, action(ChainStep.story, ChainAction.oneTap));
     expect(find.byType(OneTapScreen), findsOneWidget);
-    expect(find.text(en.oneTapStartsOnStageSet), findsOneWidget);
+    expect(saying(en.oneTapStartsOnStageSet), findsOneWidget);
     expect((await tester.runAsync(h.stageSets.stageSets))!, hasLength(1));
   });
 
@@ -572,7 +571,7 @@ void main() {
         locale: 'en');
     await h.tapKey(tester, 'openTogether');
     await h.settle(tester);
-    expect(inRow(ChainStep.figures, find.text('Mimi')), findsOneWidget);
+    expect(inRow(ChainStep.figures, saying('Mimi')), findsOneWidget);
     expect(inRow(ChainStep.picture, find.byKey(const ValueKey('stepRowOpen'))),
         findsNothing);
     await tester
@@ -593,29 +592,29 @@ void main() {
       madeTogetherProvider.overrideWithValue(MadeTogether(
           figures: h.library, stageSets: sets, stories: h.stories)),
     ]);
-    expect(find.text(en.madeTogetherUnread), findsOneWidget);
+    expect(saying(en.madeTogetherUnread), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.byKey(const ValueKey('madeTogetherPage')), findsNothing);
     // Still unreadable: it says so again.
     await h.tapKey(tester, 'madeTogetherRetry');
-    expect(find.text(en.madeTogetherUnread), findsOneWidget);
+    expect(saying(en.madeTogetherUnread), findsOneWidget);
     sets.fail = false;
     await h.tapKey(tester, 'madeTogetherRetry');
     expect(find.byKey(const ValueKey('madeTogetherPage')), findsOneWidget);
-    expect(find.text(en.madeTogetherUnread), findsNothing);
+    expect(saying(en.madeTogetherUnread), findsNothing);
     // A later read that fails keeps the rows as they were.
     sets.fail = true;
     await cutOut(tester, drawing, ['Fox']);
     await h.settle(tester);
     expect(find.byKey(const ValueKey('madeTogetherPage')), findsOneWidget);
-    expect(find.text(en.madeTogetherUnread), findsNothing);
+    expect(saying(en.madeTogetherUnread), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('a thing that is gone: the page says so', (tester) async {
     subject = const ResourceRef(ResourceKind.drawing, 'gone');
     await pumpHome(tester, phone);
-    expect(find.text(en.madeTogetherGone), findsOneWidget);
+    expect(saying(en.madeTogetherGone), findsOneWidget);
     expect(find.byKey(const ValueKey('madeTogetherPage')), findsNothing);
   });
 }

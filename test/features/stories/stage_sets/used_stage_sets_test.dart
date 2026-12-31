@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../drawings/library_tabs/library_tab_harness.dart';
 import '../../../support/fake_usage.dart';
 import '../../../support/real_io.dart';
+import '../../../support/finding.dart';
 
 ResourceUse _story(String id, String title) =>
     ResourceUse(ResourceRef(ResourceKind.story, id), title);
@@ -111,8 +112,8 @@ void main() {
         await tapSave(tester);
         expect(
             find.byKey(const ValueKey('stageSetUsedDialog')), findsOneWidget);
-        expect(find.text(overwrite), findsOneWidget);
-        expect(find.text(copy), findsOneWidget);
+        expect(actionSaying(overwrite), findsOneWidget);
+        expect(actionSaying(copy), findsOneWidget);
         expect(usage.asked, [_screenRef]);
         await finishSave(tester, 'stageSetOverwrite');
         final sets = await stored(tester);

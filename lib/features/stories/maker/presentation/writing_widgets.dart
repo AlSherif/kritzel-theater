@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -13,12 +14,25 @@ const writingMaxWidth = 760.0;
 /// A big target for a child's finger.
 const writingButtonHeight = 56.0;
 
-/// A section heading of the maker and the review.
+/// A section heading of the maker and the review: written in the look's hand.
 Widget writingHeading(BuildContext context, String text, {Key? key}) => Padding(
       padding: const EdgeInsets.only(top: 20, bottom: 8),
-      child:
-          Text(text, key: key, style: Theme.of(context).textTheme.titleMedium),
+      child: Semantics(
+          header: true,
+          label: text,
+          excludeSemantics: true,
+          child: WrittenText(text, key: key, size: WrittenSize.small)),
     );
+
+/// The cover's ground while the writer works: the look's ground, nearly opaque.
+Color writingCoverOf(BuildContext context) =>
+    Theme.of(context).colorScheme.surface.withValues(alpha: 0.92);
+
+/// The wish on a paper note: the field and, beside it, the dictation button ([children]: a
+/// row's, the field `Expanded`).
+Widget wishNote(BuildContext context, {required List<Widget> children}) =>
+    KritzelThemeScope.of(context).shapes.surface(SurfaceKind.note,
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: children));
 
 /// [child] centred and no wider than [writingMaxWidth].
 Widget writingColumn(Widget child) => Center(
@@ -28,8 +42,9 @@ Widget writingColumn(Widget child) => Center(
       ),
     );
 
-/// Covers the screen while the writer works: [message], a spinner, "Stop waiting" and what
-/// happens to a story that still arrives.
+/// Covers the screen while the writer works: [message] as a written heading, the look's
+/// waiting mark (drawn again slowly, no spinner; still with reduced motion), "Stop waiting"
+/// and what happens to a story that still arrives.
 class WritingBusy extends StatelessWidget {
   const WritingBusy({super.key, required this.message, required this.onStop});
 
@@ -43,28 +58,26 @@ class WritingBusy extends StatelessWidget {
     return Positioned.fill(
       child: ColoredBox(
         key: const ValueKey('writingBusy'),
-        color: theme.colorScheme.surface.withValues(alpha: 0.92),
+        color: writingCoverOf(context),
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox.square(
-                    dimension: 72,
-                    child: CircularProgressIndicator(strokeWidth: 6)),
+                const WaitingMark(size: 64),
+                const SizedBox(height: 16),
+                WrittenText(message,
+                    size: WrittenSize.title,
+                    maxLines: 3,
+                    align: WritingAlign.centre),
                 const SizedBox(height: 24),
-                Text(message,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall),
-                const SizedBox(height: 24),
-                OutlinedButton.icon(
+                KritzelButton(
                   key: const ValueKey('writingStop'),
-                  style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, writingButtonHeight)),
+                  rank: ActionRank.secondary,
                   onPressed: onStop,
-                  icon: const Icon(Icons.close),
-                  label: Text(l10n.makerStopWaiting),
+                  icon: KIcons.close,
+                  label: l10n.makerStopWaiting,
                 ),
                 const SizedBox(height: 8),
                 Text(l10n.makerStopWaitingNote,
@@ -154,71 +167,71 @@ class WritingProblemCard extends StatelessWidget {
         (problem.story != null || problem.texts != null) &&
         onShowAnyway != null;
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    return KeyedSubtree(
       key: const ValueKey('writingProblem'),
-      color: colors.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.info_outline, color: colors.onErrorContainer),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(message,
-                    key: const ValueKey('writingProblemText'),
-                    style: TextStyle(color: colors.onErrorContainer)),
-              ),
-            ]),
-            if (retry || settings || keep || showWhere || showAnyway)
-              const SizedBox(height: 12),
-            Wrap(spacing: 12, runSpacing: 8, children: [
-              if (retry)
-                FilledButton.icon(
-                  key: const ValueKey('writingRetry'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.aiScanRetry),
-                ),
-              if (showWhere)
-                FilledButton.icon(
-                  key: const ValueKey('writingShowWhere'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: onShowWhere,
-                  icon: const Icon(Icons.search),
-                  label: Text(l10n.unsuitableShowWhere),
-                ),
-              if (showAnyway)
-                OutlinedButton(
-                  key: const ValueKey('writingShowAnyway'),
-                  style:
-                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: onShowAnyway,
-                  child: Text(l10n.unsuitableShowAnyway),
-                ),
-              if (keep)
-                OutlinedButton(
-                  key: const ValueKey('writingKeepWithout'),
-                  style:
-                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: onKeep,
-                  child: Text(l10n.makerKeepWithout),
-                ),
-              if (settings)
-                OutlinedButton.icon(
-                  key: const ValueKey('writingSettings'),
-                  style:
-                      OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: () => openWritingAiSettings(context),
-                  icon: const Icon(Icons.settings),
-                  label: Text(l10n.aiScanOpenSettings),
-                ),
-            ]),
-          ],
-        ),
-      ),
+      child: KritzelThemeScope.of(context).shapes.surface(
+            SurfaceKind.note,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const DrawnIcon(KIcons.warning, size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(message,
+                        key: const ValueKey('writingProblemText'),
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyLarge
+                            ?.copyWith(color: colors.onSurface)),
+                  ),
+                ]),
+                if (retry || settings || keep || showWhere || showAnyway)
+                  const SizedBox(height: 12),
+                Wrap(spacing: 12, runSpacing: 8, children: [
+                  if (retry)
+                    KritzelButton(
+                      key: const ValueKey('writingRetry'),
+                      rank: ActionRank.secondary,
+                      onPressed: onRetry,
+                      icon: KIcons.refresh,
+                      label: l10n.aiScanRetry,
+                    ),
+                  if (showWhere)
+                    KritzelButton(
+                      key: const ValueKey('writingShowWhere'),
+                      rank: ActionRank.secondary,
+                      onPressed: onShowWhere,
+                      icon: KIcons.search,
+                      label: l10n.unsuitableShowWhere,
+                    ),
+                  if (showAnyway)
+                    KritzelButton(
+                      key: const ValueKey('writingShowAnyway'),
+                      rank: ActionRank.secondary,
+                      onPressed: onShowAnyway,
+                      label: l10n.unsuitableShowAnyway,
+                    ),
+                  if (keep)
+                    KritzelButton(
+                      key: const ValueKey('writingKeepWithout'),
+                      rank: ActionRank.secondary,
+                      onPressed: onKeep,
+                      label: l10n.makerKeepWithout,
+                    ),
+                  if (settings)
+                    KritzelButton(
+                      key: const ValueKey('writingSettings'),
+                      rank: ActionRank.secondary,
+                      onPressed: () => openWritingAiSettings(context),
+                      icon: KIcons.settings,
+                      label: l10n.aiScanOpenSettings,
+                    ),
+                ]),
+              ],
+            ),
+          ),
     );
   }
 }
@@ -231,7 +244,7 @@ Future<void> openWritingAiSettings(BuildContext context) async {
     return;
   }
   await Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => const AiSettingsScreen()));
+      .push(themedRoute<void>((_) => const AiSettingsScreen()));
 }
 
 /// The send notice for a story send: text only, the writer's estimate as the upper bound (the
@@ -257,7 +270,7 @@ Widget everyonePlaysSwitch(BuildContext context,
     key: ValueKey(key),
     contentPadding: EdgeInsets.zero,
     minTileHeight: 64,
-    secondary: const Icon(Icons.groups, size: 32),
+    secondary: const DrawnIcon(KIcons.figures, size: 32),
     title: Text(l10n.everyonePlays),
     subtitle: Text(l10n.everyonePlaysLine),
     value: value,
@@ -276,7 +289,7 @@ Widget withLibrarySwitch(BuildContext context,
     key: ValueKey(key),
     contentPadding: EdgeInsets.zero,
     minTileHeight: 64,
-    secondary: const Icon(Icons.collections_bookmark, size: 32),
+    secondary: const DrawnIcon(KIcons.library, size: 32),
     title: Text(l10n.withLibrarySwitch),
     subtitle: Text(l10n.withLibrarySwitchLine),
     value: value,

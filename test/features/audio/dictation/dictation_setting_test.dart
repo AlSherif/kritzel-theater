@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../voices/voice_fakes.dart';
 import 'dictation_fakes.dart';
+import '../../../support/finding.dart';
 
 /// Answers the setting only when the test says so.
 class _SlowPreferences extends DictationPreferences {
@@ -72,13 +73,12 @@ void main() {
         final tile = key('dictationAllowDeviceService');
         expect(tester.widget<SwitchListTile>(tile).value, isFalse);
         expect(tester.getSize(tile).height, greaterThanOrEqualTo(72));
-        expect(find.text(l10n.dictationAllowDeviceServiceHint), findsOneWidget);
+        expect(saying(l10n.dictationAllowDeviceServiceHint), findsOneWidget);
         expect(
-            find.text(
-                l10n.dictationStatusOnDevice(l10n.dictationLanguageGerman)),
+            saying(l10n.dictationStatusOnDevice(l10n.dictationLanguageGerman)),
             findsOneWidget);
         expect(
-            find.text(l10n
+            saying(l10n
                 .dictationStatusDeviceService(l10n.dictationLanguageEnglish)),
             findsOneWidget);
 
@@ -106,8 +106,8 @@ void main() {
     expect(
         tester.widget<SwitchListTile>(key('dictationAllowDeviceService')).value,
         isTrue);
-    expect(find.text('English: not available on this device'), findsOneWidget);
-    expect(find.text('German: not available on this device'), findsOneWidget);
+    expect(saying('English: not available on this device'), findsOneWidget);
+    expect(saying('German: not available on this device'), findsOneWidget);
   });
 
   testWidgets('leaving before the setting is read is fine', (tester) async {

@@ -32,6 +32,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/busy.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import 'fixtures/test_photos.dart';
 import 'support/made_together.dart';
@@ -40,6 +41,7 @@ import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// "One picture, one tap" on a device (plan one-tap-story) with the real OpenCV, the cut-out
 /// model the build carries and a fake AI (no key, no request leaves the device): the scan
@@ -73,9 +75,7 @@ void main() {
     while (clock.elapsed < const Duration(seconds: 60)) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
       await tester.pump();
-      calm = shows(find.byType(CircularProgressIndicator, skipOffstage: false))
-          ? 0
-          : calm + 1;
+      calm = shows(busyMarks()) ? 0 : calm + 1;
       if (calm >= 3) break;
     }
     await tester.pumpAndSettle();
@@ -197,7 +197,7 @@ void main() {
       final l10n = lookupAppLocalizations(locale);
       await start(tester, locale);
       await openOneTap(tester);
-      expect(find.text(l10n.createFromPicture), findsWidgets);
+      expect(shown(l10n.createFromPicture), findsWidgets);
       await typeInto(tester, find.byKey(const ValueKey('oneTapPrompt')),
           'Der Hund heißt Bello');
       await tapKey(tester, 'oneTapLanguage-de');
@@ -213,7 +213,7 @@ void main() {
       await waitFor(tester, line('firstLine'));
       expect(tester.widget<PlaybillLine>(line('firstLine')).text,
           'Es war einmal Bello.');
-      expect(find.text(l10n.makerWriting), findsOneWidget);
+      expect(shown(l10n.makerWriting), findsOneWidget);
       // "Stop" is on the playbill, free to take a tap.
       expect(find.byKey(const ValueKey('oneTapStop')).hitTestable(),
           findsOneWidget);
