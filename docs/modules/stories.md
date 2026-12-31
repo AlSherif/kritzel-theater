@@ -507,7 +507,14 @@ the wash and particle presets, the glow colours, the variants per effect; every 
 hints while the text stays within `lookChoicesCap` (2,600 since plan effects-round-2, before 2,400; since plan [writer-lights](../plans/m5-lights-stage-8-writer-lights.md) the shipped looks take 2,579 with every time of day offered and its hint one short clause: its light's colour and side, "Low golden light from the right, long shadows."; `day`'s says "a morning, afternoon or goldenHour often tells more").
 Each place lists its screen's lights (`screenLights` of `stage_sets` through `lightLookupProvider`: "lamp; window 1
 (optional: glows only with a glow step); window 2"; a word outside the theater's kinds as `otherLight`, numbered as the
-stage numbers it), each figure its light and glow words (`FigureFacts.light`,
+stage numbers it). Drawn sky bodies suggest a time (owner, 2026-12-31: "stars and moon are a hint that the time of
+day is probably night"; `skyTimeHint`, `StoryPlace.skyTime`): a place whose picture shows a moon or stars and no sun
+says night; a sun says day, which a scene has anyway; both, or neither, say nothing. The request tells the writer
+beside such a place's lights (`skyNightNote`, 74 characters, in the stager's request and the playwright's
+commission: "Drawn moon or stars: a night scene, unless the play wants another time."), and the answer's mapping
+(`sceneLookOf`'s `defaultTime`) gives a scene on that place the night only when its look names no time, or a new
+scene has no look; a time the writer names always holds. The place's default before this was the day in every
+case. Each figure lists its light and glow words (`FigureFacts.light`,
 `glow`, out of its tag list). The tone's start looks (`ToneLooks` on each tone card, `looks` in the card file: weather,
 time, mood look, variants; `moodLooks` for a mood without a tone; both the part `playwright`'s) go into the wish; for one own place and no prompt
 the wish asks for two or three scenes there (Decision 9, the owner 2026-12-22).

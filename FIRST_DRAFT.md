@@ -2965,6 +2965,29 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     ground and the band between, so the stage knows where stars, flying, swimming and walking things go.
   - **Reduced motion:** no twinkle. **Slow devices** (the stage's detail levels): fewer stars, without halos at the
     lowest level.
+- **Drawn sun, moon and stars follow the time** (owner, 2026-12-31, on the second pictures: "Good stuff. I have to
+  point out tjough that the sun should not be visible at night even a drawn one", then: "If we have figures recognized
+  as stars in the sky, moon and sun, then by default they should be hidden if the time of day changes to one where
+  they are notmally not visible. At the same time stars and moon are a hint that the time of day is probably night.
+  So if we add sunshine to a scene we should hide moon and stars and vice versa"). Built before the merge:
+  - **Hidden when the time does not show them,** whether the scan found them painted in the picture, as a cut-out
+    layer or as a figure: the sun at night, in the blue hour and at dusk; the moon and the stars in full day
+    (morning, noon, afternoon, the plain day). At dawn, sunrise, the golden hour and sunset both show: a moon is
+    seen in a low sun's sky. Each fades with a change of time. A scene whose sky is kept "as drawn" keeps them all.
+  - **A painted one is covered with its sky,** not cut out of the picture: the stage continues the colours around
+    its box across it. It needs no mask and changes no stored picture; what crosses the box (a cloud in front of
+    the sun) is covered with it. Painting it out of the plate, as cut-out figures are, stays open as the cleaner
+    way once a plan settles how a stage set's plate and its sky bodies are stored.
+  - **Drawn moon and stars suggest night.** A scene whose story names no time plays at night on a picture with a
+    drawn moon or stars and no sun; a picture with both, or with neither, gives no hint, and a sun says day, which a
+    scene has anyway. The writer is told beside the place ("Drawn moon or stars: a night scene, unless the play
+    wants another time.") and may set any time: creativity is king.
+  - **Sunshine and night exclude each other.** While a step's sunshine lasts (`light:sun`, a light on a drawn sun),
+    the drawn moon and stars and every added star hide; while moonlight or stars a step added last (`light:moon`,
+    `light:star`, a light on a drawn moon or star), the drawn sun hides. Both fade; "as drawn" keeps the drawing. A
+    change of time (also "daylight", which is the time `day`) hides by the time's own rule. The added light only
+    hides: sunshine at night does not bring a drawn sun out that the night hides.
+  - **Stars use the freed sky:** where a hidden sun was painted, stars may stand.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
   makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row
   of "Made together" can open the filtered tab ("makes sense - add the filter"); the size mark of

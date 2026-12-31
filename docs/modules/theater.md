@@ -555,9 +555,39 @@ The drawn lights and the lighting steps of format v5 (plan
   hint `changing`) as a `MagicGlow` cycling its colours; an `optional` light glows only after a glow step;
   `lightSources: off` silences every default glow. A cast figure with a light word glows behind its art in its turn
   layer (`FigureLightGlow`, the `behind` layer of the figure's `SpriteLight`, under the speaker's glow and the mouth layer).
-- **Sky bodies by time** (`skyBodies: auto`): layers, canvas items and cast figures of kind `sun` fade out at night and
-  a moonlit night, `moon` and `star` by day (1.2 s, at once under reduced motion); sunrise and sunset show both;
-  `asDrawn` keeps all. A sky body painted into a whole drawing stays as scanned and only its glow follows the rule.
+- **Sky bodies by time** (`skyBodies: auto`; owner, 2026-12-31: "If we have figures recognized as stars in the sky,
+  moon and sun, then by default they should be hidden if the time of day changes to one where they are notmally not
+  visible."; before that: "the sun should not be visible at night even a drawn one"). One rule, `skyBodyShown`
+  (`effects/domain/light_sources.dart`), for every drawn sun, moon and star: a plate light, a layer, a canvas item
+  or a cast figure with that light word.
+  - **Which time shows what.** A sun shows while the time's sun is up (`TimeLook.sunUp`): `day`, `dawn`, `sunrise`,
+    `morning`, `noon`, `afternoon`, `goldenHour`, `sunset`. A moon and stars show except in full day
+    (`TimeLook.fullDay`): `dawn`, `sunrise`, `goldenHour`, `sunset`, `blueHour`, `dusk`, `night`, `moonlitNight`. So
+    at dawn, sunrise, golden hour and sunset both show (a moon is seen in a low sun's sky), in the blue hour and at
+    dusk the sun is gone, and a room without a sky (`darkRoom`, `pitchBlack`) shows none. A test pins the two lists
+    to the shipped times.
+  - **How it hides.** A layer, a canvas item and a cast figure fade by their opacity (1.2 s, at once under reduced
+    motion). One painted on the plate hides under a cover of sky: `PlateSkyCover`
+    (`lighting/presentation/plate_sky_cover.dart`), mounted by the backdrop view over its drawing and under
+    everything else, inside the grade, at the light's box widened by `skyCoverMargin`. Its picture is `skyPatch`
+    (`lighting/domain/sky_patch.dart`): the drawing's colours from a ring around the box, continued across it; a
+    ring step far from the ring's median colour (a ray, a neighbouring drawing) takes the median. The lights set the
+    cover's `hidden` as they set a layer's opacity, so it fades the same way, and the body's glow goes with it. The
+    port `LitBackdrop.skyCovers` hands the covers to the lights. The plate itself is not painted again (ADR-0015's
+    paint-out needs the cut-out's mask and makes a new stored plate; the cover needs only the light's box, works for
+    a whole drawing too and changes nothing stored). Its limits: what crosses the box (a cloud in front of the sun)
+    is covered with it, and strokes that reach far past the box stay. A box with no room around it gets no cover and
+    stays as drawn.
+  - **`asDrawn` keeps all,** under any time and any added light.
+  - **Sunshine and night exclude each other** (owner, 2026-12-31: "if we add sunshine to a scene we should hide moon
+    and stars and vice versa"). While a light effect of the sun lasts (`light:sun` and its details, or a light whose
+    source is a drawn sun) the drawn moon and stars, the stars a step added and the night's own hide; while one of
+    the moon or the stars lasts (`light:moon`, `light:star` and their details, or a light on a drawn moon or star)
+    the drawn sun hides (`skyClaimOf`, `StageLights.claimSky`; the claim made last counts, it ends with its effect
+    and with the scene). A claim only hides: sunshine at night does not show a sun the night hides. A change of
+    time (a `LookStep`'s time, a `time:` state or a transition such as `transition:day-to-night`; "daylight" is the
+    time `day`) claims nothing: the new time hides what it does not show, by the lists above. Every other light
+    (lamp, candle, fire, window, torch, cool, magic, lightning, the plain `light`) claims nothing.
 - **No added sky, except small stars of light** (plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md),
   2026-12-26; amended by the owner 2026-12-30). The stage adds no sun, moon or clouds of its own (the corner sky
   went): only drawn ones show, hide and glow by the time. A night whose picture shows no drawn stars gets a few faint
@@ -622,8 +652,8 @@ The drawn lights and the lighting steps of format v5 (plan
     stars may stand: today the upper part over the whole width (`StarSky.skyShare`), later a picture's own sky zone
     (its `zone` parameter; scans find none yet). Inside it both kinds keep clear of what is drawn in the sky
     (owner, 2026-12-30): the view's drawn lights (a sun, a moon, drawn stars, a lamp, a rainbow; on the plate, as a
-    layer or a canvas item; not one the time hides, such as a sun layer at night, nor scenery only a glow step
-    lights) and its drawn clouds (the port `LitBackdrop.cloudBoxes`), each box with a margin
+    layer or a canvas item; not one the time or an added light hides, such as a sun at night, whose sky is free for
+    stars, nor scenery only a glow step lights) and its drawn clouds (the port `LitBackdrop.cloudBoxes`), each box with a margin
     (`starClearance`: 15 % of its longer side, 24 to 64 stage units). A star that finds no free place in 24 tries
     is left out: fewer stars, never one on a drawing. Each star draws its places from its own seed, so another
     view's picture, or a sky body the time shows or hides, moves only the stars that have to move (placed once the
