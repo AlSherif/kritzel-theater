@@ -117,9 +117,17 @@ void main() {
                   key: const ValueKey('open'),
                   label: 'Löschen',
                   icon: KIcons.delete,
-                  onPressed: () => confirmByParent(context,
-                      action: 'Dieses Bild löschen?',
-                      detail: 'Die Figur „Mia“ spielt in 2 Geschichten mit.'),
+                  // the dialog as `confirmByParent` opens it, with a known question (the
+                  // golden is written in one run and compared in another)
+                  onPressed: () => Theme.of(context)
+                      .extension<ParentGateLook>()!
+                      .show(
+                          context,
+                          (_) => ParentGateDialog(
+                              action: 'Dieses Bild löschen?',
+                              detail:
+                                  'Die Figur „Mia“ spielt in 2 Geschichten mit.',
+                              random: math.Random(7))),
                 ),
               ),
             ),
