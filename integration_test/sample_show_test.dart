@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// The sample show on a real device (iOS simulator, Android emulator), in English: open it from
 /// the start screen, watch it to the end with the device voice (or timed captions when the
@@ -175,7 +176,7 @@ void main() {
 
     final toEnd = await waitFor('replay button', () => shows(replay));
     report('show ended ${toEnd.inSeconds} s after the together moment');
-    expect(find.text(l10n.theaterReplay), findsOneWidget);
+    expect(shown(l10n.theaterReplay), findsOneWidget);
     await screenshot('end');
 
     // The replay opens again from the closing's cover (format v5: no curtain); armed before
