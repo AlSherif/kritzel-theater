@@ -259,7 +259,9 @@ frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/p
     where the look is still). `KritzelButton.busy` and `IconAction.busy` show the waiting icon in a `Redrawing` in
     the icon's place and take no tap; a running `StepRow` shows the `WaitingMark`. `showPaperSheet(closeKey:)` gives
     a sheet a close mark at its top; `PaperScreen.resizesForKeyboard: false` keeps a screen's size under the
-    keyboard (the story editor). The entry also exports `DrawnLine` and `Pressable`. Tests find a wait with
+    keyboard (the story editor); with the keyboard up a bottom sheet takes all the room that is left (else at
+    most 88 % of the height). `Pressable` and `DrawnTile` take `autofocus` (the way used last in "Create a
+    story"). The entry also exports `DrawnLine` and `Pressable`. Tests find a wait with
     `isBusyMark` (`test/support/real_io.dart`), device tests with `busyMarks()` (`integration_test/support/busy.dart`).
   - The shared widgets of `lib/core/widgets` draw their marks as `Glyph`s: `themes` puts a `GlyphLook` (a
     `ThemeExtension`) into its `ThemeData` that draws each `GlyphId` as a `DrawnIcon`; without it a Material glyph

@@ -140,8 +140,9 @@ VCS writes as the batch pipeline describes. Blocking questions: none.
   goldens of `stories_golden_test.dart`.
 - T2 done ("Make a story", the review, the translation, "What the AI asked for", the dictation button): the wish
   field and the dictation button lie on a paper note; the dictation button is a `StickerPiece` with an `IconAction`
-  (72 points); the choosers are paper sheets of `DrawnTile`s, their "Done" button moves under a title it has no room
-  beside (it overflowed a tablet's sheet), and "Nothing fits" scrolls (it overflowed a phone held sideways); the
+  (72 points); the choosers are paper sheets of `DrawnTile`s whose title and find bar scroll with the things, and the figure
+  chooser's "Done" stays in view under them (beside the title it overflowed a tablet's sheet, and the fixed parts
+  left no room on a phone held sideways with large text); the
   review's "Play the story" is the primary action, "Send changes", "Edit" and the rest secondary; the playbill's
   wait is the mark over the written message and "Stop waiting" a secondary button (the `TASKS.md` line of plan
   playbill; `PlaybillLine` keeps its own `LookScope`). Adjustment: the playbill is always in the look now, so
@@ -172,6 +173,21 @@ VCS writes as the batch pipeline describes. Blocking questions: none.
   editor and the chooser on a phone held sideways; the maker in the three other presets) and `editor_golden_test.dart`
   (the story editor, its line sheet and the record sheet); made-up pictures and figures only. The gallery has a
   `waiting` demo; the bench lists ten screens of this plan (`bench_screens.dart`, plan 15).
+- Goldens, the `fits` cases (plan 10's checks, in the two golden test files): a phone and a tablet, both ways round,
+  English at text scale 1.0 and German at 2.0, no overflow and targets of at least 48 points, for the chooser and
+  one tap, one tap from a saved picture, the maker with its figure chooser, the stage set editor with the way sheet
+  and the add-scene dialog, "stage set from an image", and the story editor with its line sheet and record sheet.
+- `/code-review` at medium on the branch (2026-12-31): four findings, all confirmed and fixed. (1) The record
+  sheet's drawn level always showed a full bar (an `Align` under tight constraints): it is positioned by the level
+  now, with a test at 0, 0.5 and 1. (2) A recorded line was no longer announced as recorded in the editor (the
+  line's `Pressable` hides its child from the screen reader): the line carries it as its hint. (3) A sheet with a
+  close mark kept the 88 % height cap with the keyboard up, which the old full sheet did not have: with the
+  keyboard up a sheet takes all the room left (tested on a 375 × 667 phone). (4) "Create a story" no longer put the
+  keyboard's focus on the way used last: `Pressable` and `DrawnTile` take `autofocus`.
+- Device tests on the agent's own emulators (Android 34, `kt12_phone` as a Pixel 7 and `kt12_tablet` as a Pixel
+  Tablet, cold boot, animations off, `--flavor play`, one build of the suite entry): 21 affected files each; the
+  results are in the PR. Found there: `integration_test/dictation_test.dart` built the button without the look's
+  scope (now `lookHarnessApp`).
 - Size marks: `lib/features/stories/writing` stays at 9,410 lines (mark 9,000; untouched by this plan, its cut is
   plan writer-pipeline's); `lib/features/stories/stage_sets` grew by 39 lines and stays under its mark of 11,000.
   PR #299 (stars) touches `theater` and `stories/writing`: no file of this plan.
