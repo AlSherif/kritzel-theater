@@ -8,24 +8,15 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
 
 import '../../effects/effects_model.dart' show SpriteBox, SpriteView;
 import '../../lighting/lighting_model.dart'
-    show
-        LightWords,
-        StageCloud,
-        StageCloudReader,
-        StageLightReader,
-        StageLightSource,
-        StageSettingReader;
+    show LightWords, StageLightReader, StageLightSource, StageSettingReader;
+import '../../scene_look/scene_look_model.dart'
+    show StageCloud, StageCloudReader;
 
 export '../../effects/effects_model.dart' show SpriteBox, SpriteView;
 export '../../lighting/lighting_model.dart'
-    show
-        LayerCloud,
-        LayerLight,
-        LightWords,
-        PlateCloud,
-        PlateLight,
-        StageCloud,
-        StageLightSource;
+    show LayerLight, LightWords, PlateLight, StageLightSource;
+export '../../scene_look/scene_look_model.dart'
+    show LayerCloud, PlateCloud, StageCloud;
 
 /// A sprite's [view] and the [headingDeg] it is drawn pointing at: whole degrees,
 /// counter-clockwise, 0° = pointing right, 90° = up (side: 0 or 180; top: 0..359; front and

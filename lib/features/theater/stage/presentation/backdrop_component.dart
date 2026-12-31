@@ -10,17 +10,9 @@ import 'package:kritzel_theater/features/stories/stories_model.dart';
 
 import '../../effects/effects.dart';
 import '../../lighting/lighting.dart'
-    show
-        CloudWeather,
-        DrawnClouds,
-        LayerCloud,
-        LayerLight,
-        LitBackdrop,
-        PlateCloud,
-        PlateSkyCover,
-        drawingPixels,
-        StageCloud,
-        skyCoverMargin;
+    show LayerLight, LitBackdrop, PlateSkyCover, drawingPixels, skyCoverMargin;
+import '../../scene_look/scene_look.dart'
+    show CloudWeather, DrawnClouds, LayerCloud, PlateCloud, StageCloud;
 import '../domain/sprite_turn.dart';
 import '../domain/theater_images.dart';
 import 'placeholder_sprite.dart';
