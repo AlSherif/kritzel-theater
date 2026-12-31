@@ -103,6 +103,29 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('a screen that never comes to rest fails and says so',
+      (tester) async {
+    await pump(
+        tester,
+        (button, _) =>
+            Column(children: [const CircularProgressIndicator(), button]));
+    await expectLater(bringIntoReach(tester, finder, settleLimit: short),
+        failsWith(['The screen with', 'did not come to rest']));
+  });
+
+  testWidgets('looks a few times however long the first look took',
+      (tester) async {
+    await pump(
+        tester,
+        (button, changed) => Stack(children: [
+              Center(child: button),
+              if (!changed) const Positioned.fill(child: cover),
+            ]));
+    Timer(const Duration(milliseconds: 150), () => changed.value = true);
+    await tapWhenFree(tester, finder, limit: Duration.zero);
+    expect(taps, 1);
+  });
+
   testWidgets('a disabled button is tapped once and stays without effect',
       (tester) async {
     await pump(tester, (button, _) => Center(child: button), enabled: false);

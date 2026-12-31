@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'look_finders.dart';
 
-/// How long a screen may take to come to rest before a tap: a minute (flutter_test's own
-/// limit is ten, as long as the runner gives a whole test file).
-const _settleLimit = Duration(minutes: 1);
+/// How often [tapWhenFree] looks at least, however long a look takes: on a stalling emulator
+/// the first one alone can use up its time.
+const _minLooks = 5;
 
 /// Taps the first widget [finder] finds, once it can take the tap: the one way a device test
 /// taps what may still move or be covered.
@@ -22,8 +22,9 @@ const _settleLimit = Duration(minutes: 1);
 ///
 /// It taps exactly once and never looks at what the tap did, so a button that is there but does
 /// nothing (disabled, broken) still fails the test's next check. One that is missing, covered or
-/// off the screen fails here after [limit] of real time, naming [what] (default: [finder]), where
-/// it is and what lies on it. It doesn't wait for what the tap starts: the caller settles.
+/// off the screen fails here after [limit] of real time (and a few looks), naming [what]
+/// (default: [finder]), where it is and what lies on it. It doesn't wait for what the tap
+/// starts: the caller settles.
 ///
 /// With [settles] false it pumps single frames instead of settling (the theater's game loop
 /// never settles). [whileMissing] runs before each new look while [finder] finds nothing, e.g.
@@ -35,13 +36,13 @@ Future<void> tapWhenFree(WidgetTester tester, Finder finder,
     Future<void> Function()? whileMissing}) async {
   final free = finder.hitTestable();
   final clock = Stopwatch()..start();
-  while (true) {
+  for (var looks = 1;; looks++) {
     final there = _finds(finder);
     if (there) {
       await bringIntoReach(tester, finder.first, settles: settles);
       if (_finds(free)) break;
     }
-    if (clock.elapsed > limit) {
+    if (clock.elapsed > limit && looks >= _minLooks) {
       fail('No tap on ${what ?? finder} within $limit: '
           '${_whyNotFree(tester, finder)}');
     }
@@ -55,15 +56,22 @@ Future<void> tapWhenFree(WidgetTester tester, Finder finder,
 /// Scrolls [finder] to the middle of its page and takes a note ("… saved") away that lies
 /// over it: the look's note lies at the top edge of a screen in the look, a snack bar over
 /// the bottom edge of the others, where a plain `ensureVisible` would leave the widget. When
-/// [finder] finds nothing any more after a frame, the rest is left out.
+/// [finder] finds nothing any more after a frame, the rest is left out. Fails when the screen
+/// doesn't come to rest within [settleLimit] of real time (`pumpAndSettle` waits ten minutes,
+/// as long as the runner gives a whole test file); with [settles] false it doesn't wait for that.
 Future<void> bringIntoReach(WidgetTester tester, Finder finder,
-    {bool settles = true}) async {
+    {bool settles = true,
+    Duration settleLimit = const Duration(minutes: 1)}) async {
   Future<void> frames() async {
-    if (settles) {
-      await tester.pumpAndSettle(const Duration(milliseconds: 100),
-          EnginePhase.sendSemanticsUpdate, _settleLimit);
-    } else {
-      await tester.pump();
+    final clock = Stopwatch()..start();
+    await tester.pump();
+    while (settles && tester.binding.hasScheduledFrame) {
+      if (clock.elapsed > settleLimit) {
+        fail('The screen with $finder did not come to rest within '
+            '$settleLimit: does something on it move all the time (then '
+            '`settles: false`)?');
+      }
+      await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
