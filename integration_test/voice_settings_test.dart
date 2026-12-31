@@ -21,6 +21,7 @@ import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
 import 'support/item_pages.dart';
+import 'support/look_finders.dart';
 
 /// The voice settings ("Voices") on a real device (iOS simulator, Android emulator), in
 /// English: open them from the start screen through the settings hub, switch the app language to
@@ -105,12 +106,16 @@ void main() {
     final german = lookupAppLocalizations(const Locale('de'));
     await tester.tap(find.byKey(const ValueKey('appLanguage-de')));
     await tester.pumpAndSettle();
-    expect(find.text(german.settingsLanguage), findsOneWidget);
+    expect(shown(german.settingsLanguage), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('appLanguage-device')));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.settingsLanguage), findsOneWidget);
+    expect(shown(l10n.settingsLanguage), findsOneWidget);
     report('app language: German and back to the device language');
     expect(find.byKey(const ValueKey('settingsStage')), findsOneWidget);
+    await tester
+        .ensureVisible(find.byKey(const ValueKey('settingsSoundAndSpeech')));
+    await tester.pumpAndSettle();
+    // below the fold of a tablet held sideways: the hub scrolls
     await tester
         .ensureVisible(find.byKey(const ValueKey('settingsSoundAndSpeech')));
     await tester.pumpAndSettle();
@@ -119,9 +124,9 @@ void main() {
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 30));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text(l10n.settingsSoundAndSpeech), findsOneWidget);
-    expect(find.text(l10n.settingsVoices), findsOneWidget);
-    expect(find.text(l10n.voiceAutomatic), findsNWidgets(2));
+    expect(shown(l10n.settingsSoundAndSpeech), findsOneWidget);
+    expect(shown(l10n.settingsVoices), findsOneWidget);
+    expect(shown(l10n.voiceAutomatic), findsNWidgets(2));
 
     final access = await devicePersonalVoice().access();
     report('personal voice: ${access.name}');
@@ -165,12 +170,12 @@ void main() {
     report('tempo set to slower');
 
     // Voice settings → settings hub → start screen.
-    await tester.pageBack();
+    await goBack(tester);
     await waitFor('settings hub',
         () => !shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
     // The stage's frame times while the own voice renders the show's lines (prepare at the
     // start) and speaks them.

@@ -22,8 +22,10 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show KritzelButton;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/finding.dart';
 import '../../../support/real_io.dart';
 import '../../../support/stage_sound.dart';
 import '../../../support/look_app.dart';
@@ -191,8 +193,8 @@ void main() {
       expect(find.byKey(const ValueKey('hint-tryOnStage')), findsOneWidget);
       expect(find.text('Background'), findsOneWidget);
       expect(find.text('Backdrop'), findsNothing);
-      FloatingActionButton play() => tester
-          .widget<FloatingActionButton>(find.byKey(const ValueKey('tryPlay')));
+      KritzelButton play() =>
+          tester.widget<KritzelButton>(find.byKey(const ValueKey('tryPlay')));
       expect(play().onPressed, isNull);
       expect(find.byKey(const ValueKey('tryPickSomeone')), findsOneWidget);
       expect(find.text('Figure 1'), findsOneWidget);
@@ -462,7 +464,7 @@ void main() {
         .setMockMethodCallHandler(tts, null));
     await fill(tester);
     await pump(tester, const Size(1366, 1024), choice: ImageShow(room.id));
-    expect(find.text('Auf der Bühne ausprobieren'), findsOneWidget);
+    expect(saying('Auf der Bühne ausprobieren'), findsOneWidget);
     await tapKey(tester, 'tryFigure-${figures['Fox']!.id.value}');
     await tester.tap(find.byKey(const ValueKey('tryPlay')));
     await tester.pump();

@@ -278,6 +278,110 @@ format change, no new dependency, no AI spend. VCS writes as the batch pipeline 
 2026-12-26 (below).
 
 ## Execution notes (nonbinding)
+- 2026-12-31, start: executed on Fable (a design plan), in the worktree `../kritzel-theater-next` on
+  `feat/design-settings-theater`. Baseline `06016929` → `72a49b53` (`origin/main` `1be861e7`, plan 12 merged as PR
+  #304, plus the coordinator's notes commit of plan 12, which goes up with this branch's first push); working tree
+  clean, nothing of the owner's to preserve. Since the plan was written main gained plans 10 to 12 as built (the
+  conversion steps and checks of design system section 10 and their components), ADR-0040 (the stage is wired
+  through ports; the stage entry's compile closure is guarded), ADR-0041, PR #303 (device tests on a PR only when
+  needed) and the stars and drawn sky bodies (PR #299); the plan is adapted to them, each adjustment below. No story
+  format is touched, no new dependency, no new sound, 0 USD.
+- 2026-12-31, T4a to T4d (captions and speech bubbles) and the frame of T3 built; adjustments and decisions: (1) **the
+  stage's dress is a port** (`StageDress`, `stageDressProvider`, ADR-0043): the plan built the overlay on `themes`,
+  but since ADR-0040 the stage entry's compile closure holds other modules only through model entries, so the stage
+  cannot import `themes`; the stage decides size, pages, tone and place and asks the dress to draw plate, bubble,
+  letters, frame marks, end actions and notes; its own `PlainStageDress` is the default (the web stage, the lab), the
+  app fills it with `LookStageDress` (`lib/app/stage_dress.dart`, `stageDressOverrides()` in `stageOverrides`). (2)
+  The rules are pure Dart in `stage/domain/caption_rules.dart` (tone, subtitle place, five bubble places with the
+  score, tail tip, pages and their times); `CaptionStage` gives the overlay the stage's facts after the frame (the
+  lesson of the build-time write), each tied to its line so a bubble never shows as a subtitle for a frame. (3)
+  `Caption` carries the line's expected `length`; the runner resolves a recording before it shows the caption, so a
+  recorded line's pages follow the clip's length. (4) Pages turn at 85 % of their share (`pageLead`): a voice may be
+  faster than the estimate, and a page never stays past its words; the name stands on every page of a subtitle,
+  underlined, no bold. (5) The tone is read when a line appears and kept for the line (not only at a scene change: a
+  night step inside a scene changes it for the next line). (6) A bubble's text is at most 14 − 1.4 units wide (the
+  bubble with its padding stays within 14); "Text only" keeps a bubble's line and tail without a fill. (7) **No pause,
+  skip or caption switch exists in the code** (the frame has the close mark and the end's actions only); building them
+  is new function beyond a design plan: a follow-up in `TASKS.md`. (8) The frame's marks fade three seconds after the
+  last touch and come back on any touch; the faded close mark still takes a tap; they never fade with a screen reader
+  or at the end. (9) "Nothing of the frame overlaps the stage" holds where the black frame has room: at the end the
+  ways on stand in the black under the stage when at least 104 points are free (a phone or tablet held upright), else
+  over the covered stage as before (16:9 and 16:10 screens have no frame to stand in); the close mark stays in the
+  corner, over the picture only on screens without side bars. (10) Stage settings: the rows "Caption font" and
+  "Caption background" (`theater.captionFont`, `theater.captionBackground`, both with safe fallbacks), the preview in
+  the family's look inside the parents' area; the tiles are the look's `DrawnTile`. (11) `performance`: "Try on stage"
+  on `PaperScreen` with "Play" as the heading's roomy action (always in view; the floating button is gone), notes
+  instead of snack bars, `themedRoute`. Size mark: `lib/features/theater/stage` is at 9,148 of 9,000 lines (about
+  8,300 before); the named next cut is a part `captions` below `stage` (the rules, the overlay and the dress, about
+  1,100 lines), entered in `TASKS.md`. Checks: `flutter analyze` clean, boundaries 0 violations, `flutter test
+  test/features/theater test/architecture test/app` green.
+- 2026-12-31, **finished on Opus** (the owner, 2026-12-31: "finish plan 13 on Opus"; the Fable session stopped on
+  Fable's usage limit, the coordinator saved its uncommitted work as a WIP commit). No redesign: the built look is kept,
+  only what checks and the review find is fixed. **T1 and T2 confirmed** from the file state: the hub and every page
+  behind the gate (Look, Language, Stage, Sound and speech, AI with the model picker, Kritzel AI and the subscription
+  row, "What the AI asked for" in `ParentAreaScope`, About, the app's own Licences page, Developer) are `ParentPage`s
+  with `PaperRow`/`PaperSection` and drawn icons; the parent gate takes the look through Material's theme
+  (`ParentGateLook`, `lib/core` imports no module; `themes` puts `parentGateLook` into every `ThemeData`), every
+  caller and so every gate unchanged; the notes fix (owner on plan 12: a note covered a heading's actions on wide
+  screens) via `HeadingActions.onTop`. `full_sheet.dart`, `roomy_title.dart` and their test helpers removed (plan
+  12's follow-up, ticked). The WIP commit split into eight Conventional Commits (themes, notes fix, gate, ai_access,
+  audio, app, removal, tests) plus the review fix and the docs. Checks on that state: `flutter analyze` clean, `dart
+  format` clean, boundaries 0 violations (`PAST MARK` theater/stage 9,148 and stories/writing, as before), SPDX 0,
+  full `flutter test` 6,501 passed, 304 skipped (Linux-only golden comparisons), 0 failed. `/code-review` medium: one
+  finding, fixed (`captionPages` read a letter of an emptied word: a RangeError in build when a one-letter word or a
+  long speaker name filled the plate; now an emptied word is dropped, a page where not even one letter fits takes the
+  rest, and a subtitle leaves out a name that alone fills its lines; tests added). T5 docs: ADR-0043 complete and
+  linked (architecture §9 list, ADR index), design system, `themes`, `ai_access`, `audio`, `theater` pages updated;
+  `TASKS.md`: follow-ups for the missing pause/skip/caption switch (owner 2026-12-31: "plan a pause function soon for
+  the player", noted on "Player pause/resume" too) and the `captions` part cut for the size mark.
+- 2026-12-31, **paused** at the coordinator's request (tool update). Nothing pushed. My emulator and the APK build
+  were stopped (AVDs `plan13_phone`, `plan13_tablet` kept for the resume). **Next step:** finish the docs impact check
+  (a sentence in `theater.md` "Pages" on the review fix; a `docs/log.md` entry; stale-reference grep), run the OKF
+  validator; then `.github/scripts/write_test_entry.sh` and `flutter build apk --debug --flavor play --target
+  integration_test/suite_entry.dart`, cold-boot `plan13_phone`/`plan13_tablet`, run settings, ai_settings,
+  about, kritzel_ai, voice_settings, own_voice, screen_hints, story_audience, sample_show, speaker_cues, shadows,
+  stage_preview with `android_settle.sh`; U35 check; screenshots to `build/owner-pictures/plan13-*.png`; then
+  delivery (merge origin/main, push, goldens.yml, PR via pr-summary, no merge).
+- 2026-12-31, resumed on Opus after the tool update. Docs impact check finished: `theater.md` "Pages" names the
+  review fix, `docs/log.md` has the plan's entry, no page refers to the removed widgets any more; the OKF validator is
+  conformant (5 known warnings). `origin/main` (`65fb943f`, PR #307, the owner's answers on the open reviews) merged
+  in, `TASKS.md` and `docs/log.md` resolved by keeping both sides. **Device tests** on my own emulators (cold boot,
+  animations off, `android_settle.sh`; AVDs `plan13_phone` 1080 × 2400 and `plan13_tablet` 2560 × 1600, Android 14,
+  one after the other, deleted afterwards), the files for these screens: about, ai_settings, kritzel_ai, own_voice,
+  sample_show, screen_hints, shadows, speaker_cues, stage_preview, story_audience, voice_settings, look_setting,
+  mouths (plus effects_round_2 and lights_rainbow on the phone, which build the theater the same way as shadows).
+  They found four things, each fixed: (1) **bug** `LookStageDress` asserted where no look scope is around (the device
+  tests that build `TheaterScreen` in a bare `MaterialApp` with the app's stage wiring: shadows, mouths, the lights
+  and effects tests); it now wears the plain dress there (`fix(app)`, a unit test); (2) **bug** the parent gate on a
+  16:10 tablet held sideways (1280 × 800, about 740 points high) kept the column, so the pad and "Cancel" fell below
+  the paper's edge; a screen at least 1000 points wide and less than 900 high now takes the side-by-side layout like
+  a phone held sideways (`fix(core)`, the fit test gained 1280 × 740, which failed before the fix); (3) and (4) tests
+  only: the settings hub scrolls on a tablet held sideways and the German AI page is longer on a phone, so the tests
+  scroll to the entry, to "Paste a key" and to the key dialog's confirm (which moves while the keyboard's insets
+  arrive). Final results: phone 15 of 15 files passed (ai_settings and shadows after fixes 1 and 3), tablet 13 of 13
+  (ai_settings, story_audience after fixes 2 to 4); the phone did not rerun the last two test-only changes (they only
+  scroll to what a phone shows already). **U35**, on the phone emulator with the plain app: the first time the show
+  goes full screen Android 14 shows its own "Viewing full screen / To exit, swipe down from the top / Got it" window,
+  which takes every input, system back included (three backs did nothing, the show played on); after "Got it" the
+  first back leaves the show. It is the platform's own confirmation, shown once per app, outside the frame; nothing
+  to fix inside the frame. **Not run:** the theater's bench before and after (`KRITZEL_LAB=bench-all` on the tablet
+  emulator, T3's check); plan 15 (speed check) measures the frame time over every screen. Owner pictures:
+  `build/owner-pictures/plan13-*.png` in the main checkout (40, made-up content, phone and tablet, from the device
+  runs and the goldens' local previews) and `plan13-contact-sheet.png`.
+- Intent (remote writes): push `feat/design-settings-theater` (with the coordinator's notes commit of plan 12 under
+  it), let `goldens.yml` write the new goldens on the pull request, look at them and commit them, then open the pull
+  request. No merge by this session.
+- 2026-12-31, delivered: `origin/main` merged twice more (`9544f6d3`: the lighting review and two Dependabot bumps;
+  `ad05c243`: PR #309, the weather detail's strength), `docs/log.md` both sides kept; analyze clean, boundaries 0
+  violations (`PAST MARK` theater/stage now 9,169 with main's fix), full `flutter test` 6,513 passed, 304 skipped
+  (before the second merge), then architecture, app, core, json_schema and theater stage, lighting and weather
+  tests green. Branch pushed. `goldens.yml` run 52997174686 failed only on reading back the parent gate's goldens:
+  the gate asked a random question, so the text differed between writing and reading; the golden test now opens the
+  dialog as `confirmByParent` does with a seeded question (`test(themes)`); run 52999414708 green, its 27 new look
+  goldens committed (the two one-tap player goldens changed at the pixel level only, look the same; the stage goldens
+  unchanged). PR #311 https://github.com/AlSherif/kritzel-theater/pull/311 opened at `3f95992e`, head now
+  `349da6a4` (after the second merge); CI 53001967555, Platform 53001967589, Goldens 53001967541. Not merged by this
+  session. My AVDs `plan13_phone` and `plan13_tablet` deleted.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

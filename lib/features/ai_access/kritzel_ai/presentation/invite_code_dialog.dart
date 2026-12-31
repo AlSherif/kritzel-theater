@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show ActionRank, KritzelButton, PaperDialog, showPaperDialog;
 import 'package:material_ui/material_ui.dart';
 
 /// The invite code (behind the parent gate: the first-use flow asks it first, the AI settings sit
@@ -9,8 +11,8 @@ import 'package:material_ui/material_ui.dart';
 /// null.
 Future<String?> showInviteCodeDialog(BuildContext context,
         {required bool setUp}) =>
-    showDialog<String>(
-      context: context,
+    showPaperDialog<String>(
+      context,
       builder: (_) => _InviteCodeDialog(setUp: setUp),
     );
 
@@ -35,12 +37,10 @@ class _InviteCodeDialogState extends State<_InviteCodeDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const buttonSize = Size(120, 64);
-    return AlertDialog(
+    return PaperDialog(
       key: const ValueKey('kritzelAiInviteDialog'),
-      scrollable: true,
-      title: Text(l10n.kritzelAiInviteTitle),
-      content: ConstrainedBox(
+      title: l10n.kritzelAiInviteTitle,
+      body: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -69,23 +69,22 @@ class _InviteCodeDialogState extends State<_InviteCodeDialog> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  OutlinedButton(
+                  KritzelButton(
                     key: const ValueKey('kritzelAiInviteSkip'),
-                    style: OutlinedButton.styleFrom(minimumSize: buttonSize),
+                    label:
+                        widget.setUp ? l10n.kritzelAiInviteSkip : l10n.cancel,
+                    rank: ActionRank.secondary,
                     onPressed: () =>
                         Navigator.of(context).pop(widget.setUp ? '' : null),
-                    child: Text(
-                        widget.setUp ? l10n.kritzelAiInviteSkip : l10n.cancel),
                   ),
-                  FilledButton(
+                  KritzelButton(
                     key: const ValueKey('kritzelAiInviteConfirm'),
-                    style: FilledButton.styleFrom(minimumSize: buttonSize),
+                    label: widget.setUp
+                        ? l10n.kritzelAiInviteContinue
+                        : l10n.kritzelAiInviteRedeem,
                     onPressed: _code.text.trim().isEmpty
                         ? null
                         : () => Navigator.of(context).pop(_code.text.trim()),
-                    child: Text(widget.setUp
-                        ? l10n.kritzelAiInviteContinue
-                        : l10n.kritzelAiInviteRedeem),
                   ),
                 ],
               ),

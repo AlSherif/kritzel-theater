@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/role_voices.dart';
 import 'package:kritzel_theater/features/audio/voices/domain/spoken_line.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/timeline_runner.dart';
 
 import '../../stories/script/sample_script.dart';
@@ -117,12 +116,16 @@ void main() {
       const SayStep(RoleSpeaker(fox), 'Hi'),
     ])));
 
-    expect(stage.captions, const [
-      Caption(speakerName: null, text: 'Once upon a time'),
-      Caption(
-          speakerName: 'Hedgehog', text: 'Hello from offstage', role: hedgehog),
-      Caption(speakerName: 'Fox', text: 'Hi', role: fox),
+    // Each caption carries how long its line takes (the pages turn by it).
+    expect([
+      for (final c in stage.captions) (c.speakerName, c.text, c.role)
+    ], const [
+      (null, 'Once upon a time', null),
+      ('Hedgehog', 'Hello from offstage', hedgehog),
+      ('Fox', 'Hi', fox),
     ]);
+    expect(stage.captions.first.length, lineLength('Once upon a time', 1));
+    expect(stage.captions.every((c) => c.length! > Duration.zero), isTrue);
     expect(stage.captions.first.role, isNull);
     expect(
       [for (final l in voice.lines) (l.text, l.language, l.pitch, l.speed)],

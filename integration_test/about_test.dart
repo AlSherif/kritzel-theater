@@ -3,12 +3,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/app/about_screen.dart';
+import 'package:kritzel_theater/app/licences_screen.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/parent_gate.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/look_finders.dart';
 
 /// "About and legal" on a real device (plan privacy-and-store-texts, T2), in English: from the
 /// start screen through the parent gate and the settings hub to the about page, which shows the
@@ -59,8 +61,8 @@ void main() {
         .data!;
     expect(imprint, contains('hello@kritzeltheater.app'));
     expect(imprint, contains(l10n.aboutCountryGermany));
-    expect(find.text(l10n.aboutPrivacyDevice), findsOneWidget);
-    expect(find.text(l10n.aboutPrivacyKritzelAi), findsOneWidget);
+    expect(shown(l10n.aboutPrivacyDevice), findsOneWidget);
+    expect(shown(l10n.aboutPrivacyKritzelAi), findsOneWidget);
     for (final key in ['aboutTerms', 'aboutSupport', 'aboutSource']) {
       await tester.ensureVisible(find.byKey(ValueKey(key)));
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
@@ -69,12 +71,12 @@ void main() {
 
     await tester.ensureVisible(find.byKey(const ValueKey('settingsLicences')));
     await tester.tap(find.byKey(const ValueKey('settingsLicences')));
-    await waitFor('licence page', find.byType(LicensePage));
+    await waitFor('licence page', find.byType(LicencesScreen));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
     expect(find.byType(AboutScreen), findsOneWidget);
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('settingsAbout')), findsOneWidget);
   });

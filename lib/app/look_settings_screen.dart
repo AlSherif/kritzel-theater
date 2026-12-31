@@ -3,7 +3,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n/app_localizations.dart';
-import '../features/themes/themes.dart' show LookSettingsSection;
+import '../features/themes/themes.dart' show LookSettingsSection, ParentPage;
 
 /// Settings → Look (plan look-setting): `themes`' [LookSettingsSection] on a screen of the
 /// settings hub, behind its parent gate. What follows a changed look (the offer of the
@@ -14,19 +14,10 @@ class LookSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsLook)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: const LookSettingsSection(),
-            ),
-          ),
-        ),
-      ),
+    return ParentPage(
+      title: l10n.settingsLook,
+      screenId: 'lookSettings',
+      child: const LookSettingsSection(),
     );
   }
 }

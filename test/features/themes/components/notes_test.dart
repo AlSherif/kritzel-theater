@@ -58,6 +58,48 @@ void main() {
       }
     }
 
+    // The owner's feedback on plan design-stories-editor: "saved" covered "Undo" on a wide
+    // screen.
+    for (final (name, size, actionsWidth) in const [
+      ('tablet landscape, two actions', Size(1366, 1024), 120.0),
+      ('tablet landscape, undo, redo and save', Size(1180, 820), 420.0),
+      ('tablet portrait, many actions', Size(820, 1180), 520.0),
+      ('phone landscape, two actions', Size(844, 390), 120.0),
+      ('phone landscape, a wide button', Size(844, 390), 300.0),
+    ]) {
+      testWidgets(
+          'on a wide screen a note keeps clear of the heading\'s actions ($name)',
+          (tester) async {
+        final media = await loadTestMedia(tester);
+        setGoldenView(tester, size, pixelRatio: 1);
+        await tester.pumpWidget(lookTestApp(media,
+            disableAnimations: true,
+            fill: true,
+            child: Column(children: [
+              ScreenHeading('Editor', actions: [
+                SizedBox(
+                    key: const ValueKey('actions'),
+                    width: actionsWidth,
+                    height: 56),
+              ]),
+              const Spacer(),
+            ])));
+        final context = tester.element(find.byKey(const ValueKey('actions')));
+        showNote(context, 'The stage set “At the lake” is saved.',
+            key: const ValueKey('saved'));
+        await tester.pump();
+        await tester.pump();
+        final note = tester.getRect(find.byKey(const ValueKey('saved')));
+        final actions = tester.getRect(find.byKey(const ValueKey('actions')));
+        expect(note.overlaps(actions), isFalse,
+            reason: 'note $note, actions $actions');
+        expect(note.left, greaterThanOrEqualTo(0));
+        expect(note.right, lessThanOrEqualTo(size.width));
+        expect(note.top, lessThan(20));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('it goes by itself, and a tap takes it away', (tester) async {
       final context = await pump(tester, const Size(390, 844));
       showNote(context, 'Saved', key: const ValueKey('note'));

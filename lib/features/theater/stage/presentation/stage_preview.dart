@@ -14,17 +14,22 @@ import '../domain/stage_port.dart';
 import '../domain/stage_style.dart';
 import '../domain/theater_images.dart';
 import 'caption_overlay.dart';
+import 'stage_dress.dart';
 import 'theater_game.dart';
 
 /// A small live stage for the theater settings: two placeholder figures take turns "speaking" a
 /// short line every 2.5 s with the chosen speaker cue and caption style (no voice), in a rainy
 /// autumn scene look ([previewLook]) as the chosen [weatherLooks] plays it. A change of
-/// [cueStyle], [captionStyle] or [weatherLooks] shows at once.
+/// [cueStyle], [captionStyle], [captionBackground], [captionFont] or [weatherLooks] shows at
+/// once.
 class StagePreview extends StatefulWidget {
   const StagePreview({
     super.key,
     required this.cueStyle,
     required this.captionStyle,
+    this.captionBackground = CaptionBackground.soft,
+    this.captionFont,
+    this.dress = const PlainStageDress(),
     this.weatherLooks = WeatherLooks.automatic,
     required this.looks,
     this.animate = true,
@@ -32,6 +37,11 @@ class StagePreview extends StatefulWidget {
 
   final SpeakerCueStyle cueStyle;
   final CaptionStyle captionStyle;
+
+  /// The caption background and font (null: the dress's own) and who draws the captions.
+  final CaptionBackground captionBackground;
+  final String? captionFont;
+  final StageDress dress;
 
   /// Whether the scene looks colour the stage (plan scene-looks, Decision 6).
   final WeatherLooks weatherLooks;
@@ -162,6 +172,7 @@ class _StagePreviewState extends State<StagePreview> {
     _disposed = true;
     _game?.caption.dispose();
     _game?.speakerHead.dispose();
+    _game?.captionFacts.dispose();
     super.dispose();
   }
 
@@ -181,9 +192,12 @@ class _StagePreviewState extends State<StagePreview> {
               GameWidget(game: game),
               CaptionOverlay(
                 caption: game.caption,
-                stageHeight: constraints.maxHeight,
+                stageBox: Offset.zero & constraints.biggest,
                 style: widget.captionStyle,
-                speakerHead: game.speakerHead,
+                background: widget.captionBackground,
+                fontFamily: widget.captionFont,
+                facts: game.captionFacts,
+                dress: widget.dress,
               ),
             ],
           ),

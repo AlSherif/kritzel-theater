@@ -6,6 +6,7 @@ import '../../../../core/widgets/glyph.dart';
 import '../../definitions/definitions.dart';
 import '../domain/contrast.dart';
 import '../domain/icon_id.dart';
+import 'parent_gate_look.dart';
 import 'themed_route.dart';
 import 'written_text.dart';
 
@@ -289,7 +290,8 @@ ThemeData _build(LookPreset preset, ThemeShapes shapes, String change) {
     progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
     iconTheme: IconThemeData(color: ink),
     // the shared widgets of lib/core draw their marks as the look does
-    extensions: const [GlyphLook(_drawnGlyph)],
+    // … and the parent gate sits on the look's dialog paper
+    extensions: const [GlyphLook(_drawnGlyph), parentGateLook],
   );
 }
 

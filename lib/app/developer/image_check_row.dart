@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/app_localizations.dart';
+import '../../features/themes/themes.dart'
+    show ActionRank, KIcons, KritzelButton, PaperCard;
 import '../../features/drawings/drawings.dart'
     show
         CheckPictures,
@@ -98,20 +100,20 @@ class _ImageCheckRowState extends ConsumerState<ImageCheckRow> {
         const SizedBox(height: 8),
         Text(l10n.developerImageCheckHow, style: textTheme.bodyLarge),
         const SizedBox(height: 16),
-        FilledButton.tonalIcon(
-          key: const ValueKey('developerImageCheckRun'),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(64)),
-          icon: _running
-              ? const SizedBox.square(
-                  dimension: 24,
-                  child: CircularProgressIndicator(strokeWidth: 3))
-              : const Icon(Icons.image_search),
-          label: Text(l10n.developerImageCheckRun),
-          onPressed: _running ? null : _check,
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: KritzelButton(
+            key: const ValueKey('developerImageCheckRun'),
+            label: l10n.developerImageCheckRun,
+            icon: KIcons.search,
+            rank: ActionRank.secondary,
+            busy: _running,
+            onPressed: _running ? null : _check,
+          ),
         ),
         if (_result case final result?) ...[
           const SizedBox(height: 16),
-          Card(
+          PaperCard(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(result,
@@ -125,17 +127,17 @@ class _ImageCheckRowState extends ConsumerState<ImageCheckRow> {
           spacing: 12,
           runSpacing: 12,
           children: [
-            OutlinedButton(
+            KritzelButton(
               key: const ValueKey('developerImageCheckExport'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(48, 56)),
+              label: l10n.developerImageCheckExport,
+              rank: ActionRank.secondary,
               onPressed: () => _show(ShareWay.export),
-              child: Text(l10n.developerImageCheckExport),
             ),
-            OutlinedButton(
+            KritzelButton(
               key: const ValueKey('developerImageCheckUpload'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(48, 56)),
+              label: l10n.developerImageCheckUpload,
+              rank: ActionRank.secondary,
               onPressed: () => _show(ShareWay.upload),
-              child: Text(l10n.developerImageCheckUpload),
             ),
           ],
         ),

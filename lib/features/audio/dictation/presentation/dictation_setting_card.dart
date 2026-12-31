@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnIcon, KIcons, PaperCard;
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/dictation.dart';
@@ -71,10 +73,8 @@ class _DictationSettingCardState extends ConsumerState<DictationSettingCard> {
       ..._languages.where((l) => l.$1 == appLanguage),
       ..._languages.where((l) => l.$1 != appLanguage),
     ];
-    return Card(
+    return PaperCard(
       key: const ValueKey('dictationSetting'),
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
@@ -84,7 +84,7 @@ class _DictationSettingCardState extends ConsumerState<DictationSettingCard> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Row(
                 children: [
-                  Icon(Icons.mic, size: 32, color: theme.colorScheme.primary),
+                  DrawnIcon(KIcons.mic, size: 32),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(l10n.dictationSettingTitle,
@@ -108,15 +108,13 @@ class _DictationSettingCardState extends ConsumerState<DictationSettingCard> {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Row(
                     children: [
-                      Icon(
+                      DrawnIcon(
                           switch (availability) {
-                            DictationAvailability.onDevice =>
-                              Icons.check_circle_outline,
-                            DictationAvailability.deviceService =>
-                              Icons.cloud_outlined,
-                            DictationAvailability.none => Icons.mic_off,
+                            DictationAvailability.onDevice => KIcons.doneCircle,
+                            DictationAvailability.deviceService => KIcons.cloud,
+                            DictationAvailability.none => KIcons.micOff,
                           },
-                          size: 20),
+                          size: 22),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(

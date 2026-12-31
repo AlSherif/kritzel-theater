@@ -118,6 +118,31 @@ class _NoteState extends State<_Note> with SingleTickerProviderStateMixin {
     } else if (_in.status == AnimationStatus.dismissed) {
       _in.forward();
     }
+    // the heading is laid out after this build (a turned device): place the note again
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Where the note lies at the top edge. On a phone: in the middle, the back mark's place
+  /// free on both sides (as wide as a heading's one action). On a wider screen the heading's
+  /// actions stand beside its title, where the middle of the screen can be theirs: there the
+  /// note lies over the title, between the back mark and the actions, where that leaves it
+  /// [_least] of room (the owner's feedback on plan design-stories-editor: "saved" covered
+  /// "Undo" on a wide screen).
+  static const _least = 200.0;
+
+  /// The width the back mark takes at the heading's start.
+  static const _backMark = 64.0;
+
+  ({double left, double right}) _place(Size screen, double side) {
+    if (screen.width < 600) return (left: side, right: side);
+    final actions = HeadingActions.onTop();
+    if (actions == null || actions.width <= 0) return (left: side, right: side);
+    final left = math.max(side, _backMark);
+    final taken = screen.width - (actions.left - 8);
+    if (screen.width - taken - left < _least) return (left: side, right: side);
+    return (left: left, right: math.max(side, taken));
   }
 
   @override
@@ -131,9 +156,11 @@ class _NoteState extends State<_Note> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final look = KritzelThemeScope.of(context);
     final k = componentScaleOf(context);
-    final width = MediaQuery.sizeOf(context).width;
-    // On a phone the back mark and a heading's action stay free beside the note.
-    final side = width < 600 ? 56.0 : 16.0;
+    final screen = MediaQuery.sizeOf(context);
+    // On a phone the back mark's place stays free beside the note.
+    final side = screen.width < 600 ? 56.0 : 16.0;
+    final insets = MediaQuery.paddingOf(context);
+    final place = _place(screen, side);
     final action = widget.action;
     final note = look.shapes.surface(
       SurfaceKind.note,
@@ -167,7 +194,8 @@ class _NoteState extends State<_Note> with SingleTickerProviderStateMixin {
       child: Align(
         alignment: Alignment.topCenter,
         child: Padding(
-          padding: EdgeInsets.fromLTRB(side, 6, side, 0),
+          padding: EdgeInsets.fromLTRB(
+              place.left, 6, math.max(side, place.right - insets.right), 0),
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 520 * math.min(k, 1.3)),
             child: FadeTransition(

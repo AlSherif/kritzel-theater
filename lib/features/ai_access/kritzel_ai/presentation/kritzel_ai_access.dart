@@ -3,6 +3,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/parent_gate.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show ActionSpec, PaperDialog, WaitingMark, showPaperDialog;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
@@ -120,19 +122,15 @@ Future<T> runWithKritzelAiProgress<T>(
   final l10n = AppLocalizations.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
   var shown = true;
-  showDialog<void>(
-    context: context,
+  showPaperDialog<void>(
+    context,
     barrierDismissible: false,
-    useRootNavigator: true,
     builder: (_) => PopScope(
       canPop: false,
-      child: AlertDialog(
+      child: PaperDialog(
         key: const ValueKey('kritzelAiProgress'),
-        content: Row(children: [
-          const CircularProgressIndicator(),
-          const SizedBox(width: 20),
-          Expanded(child: Text(l10n.kritzelAiSettingUp)),
-        ]),
+        title: l10n.kritzelAiSettingUp,
+        body: const Center(child: WaitingMark()),
       ),
     ),
   ).whenComplete(() => shown = false);
@@ -166,20 +164,19 @@ String kritzelAiProblemMessage(
 /// Shows [problem]'s message in a dialog with OK.
 Future<void> showKritzelAiProblem(
         BuildContext context, KritzelAiProblem problem) =>
-    showDialog<void>(
-      context: context,
+    showPaperDialog<void>(
+      context,
       builder: (context) {
         final l10n = AppLocalizations.of(context);
-        return AlertDialog(
+        return PaperDialog(
           key: ValueKey('kritzelAiError-${problem.name}'),
-          title: Text(l10n.kritzelAiErrorTitle),
-          content: Text(kritzelAiProblemMessage(l10n, problem)),
+          title: l10n.kritzelAiErrorTitle,
+          body: Text(kritzelAiProblemMessage(l10n, problem)),
           actions: [
-            FilledButton(
+            ActionSpec(
               key: const ValueKey('kritzelAiErrorOk'),
-              style: FilledButton.styleFrom(minimumSize: const Size(120, 56)),
+              label: l10n.ok,
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.ok),
             ),
           ],
         );

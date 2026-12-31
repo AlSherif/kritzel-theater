@@ -133,12 +133,15 @@ Future<T?> showPaperSheet<T>(BuildContext context,
 
 /// Shows [builder]'s dialog (a [PaperDialog]) in the look of the place it is opened from.
 Future<T?> showPaperDialog<T>(BuildContext context,
-    {required WidgetBuilder builder, bool barrierDismissible = true}) {
+    {required WidgetBuilder builder,
+    bool barrierDismissible = true,
+    bool useRootNavigator = true}) {
   final look = KritzelThemeScope.of(context);
   final scale = componentScaleOf(context);
   return showDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
+    useRootNavigator: useRootNavigator,
     animationStyle: lookIsStill(context) ? AnimationStyle.noAnimation : null,
     builder: (context) => inLook(look, scale, Builder(builder: builder)),
   );
@@ -153,11 +156,16 @@ class PaperDialog extends StatelessWidget {
     required this.title,
     this.body,
     this.actions = const [],
+    this.maxWidth = 480,
   });
 
   final String title;
   final Widget? body;
   final List<ActionSpec> actions;
+
+  /// The paper's greatest width at the usual component size (a body that lays two columns
+  /// side by side asks for more).
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +181,7 @@ class PaperDialog extends StatelessWidget {
         explicitChildNodes: true,
         label: title,
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 480 * math.min(k, 1.4)),
+          constraints: BoxConstraints(maxWidth: maxWidth * math.min(k, 1.4)),
           child: look.shapes.surface(
             SurfaceKind.dialog,
             // On a short screen (a phone held sideways, a large text size) the whole dialog

@@ -2,10 +2,11 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show ActionRank, DrawnIcon, KIcons, KritzelButton, PaperCard;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
-import 'settings_common.dart';
 
 /// The parent's consent: given on a date, or not; give it (the consent dialog) or withdraw it.
 class ConsentCard extends ConsumerWidget {
@@ -17,7 +18,7 @@ class ConsentCard extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final consent = ref.watch(aiConsentProvider);
     final given = consent.value;
-    return Card(
+    return PaperCard(
       key: ValueKey(given == null ? 'aiConsent-none' : 'aiConsent-given'),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -25,7 +26,7 @@ class ConsentCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              Icon(given == null ? Icons.shield_outlined : Icons.verified_user,
+              DrawnIcon(given == null ? KIcons.privacy : KIcons.checked,
                   size: 36),
               const SizedBox(width: 12),
               Expanded(
@@ -43,20 +44,19 @@ class ConsentCard extends ConsumerWidget {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: given == null
-                    ? FilledButton.icon(
+                    ? KritzelButton(
                         key: const ValueKey('aiConsentGive'),
-                        style: bigButtonStyle,
+                        label: l10n.aiConsentGive,
+                        icon: KIcons.checked,
                         onPressed: () => askForAiConsent(context),
-                        icon: const Icon(Icons.fact_check_outlined),
-                        label: Text(l10n.aiConsentGive),
                       )
-                    : OutlinedButton.icon(
+                    : KritzelButton(
                         key: const ValueKey('aiConsentWithdraw'),
-                        style: bigOutlinedStyle,
+                        label: l10n.aiConsentWithdrawButton,
+                        icon: KIcons.undo,
+                        rank: ActionRank.secondary,
                         onPressed: () =>
                             ref.read(aiConsentProvider.notifier).withdraw(),
-                        icon: const Icon(Icons.undo),
-                        label: Text(l10n.aiConsentWithdrawButton),
                       ),
               ),
             ],

@@ -16,7 +16,12 @@ library;
 export 'effects/domain/stage_detail.dart' show StageDetail;
 export 'looks/domain/look_catalog.dart' show LookCatalog;
 export 'stage/domain/stage_style.dart'
-    show CaptionStyle, EffectsLook, SpeakerCueStyle, WeatherLooks;
+    show
+        CaptionBackground,
+        CaptionStyle,
+        EffectsLook,
+        SpeakerCueStyle,
+        WeatherLooks;
 export 'stage/domain/theater_clips.dart' show TheaterClips;
 export 'stage/domain/theater_images.dart'
     show
@@ -34,6 +39,14 @@ export 'stage/domain/theater_images.dart'
         TheaterImages;
 export 'stage/presentation/show_audience.dart'
     show ShowAudience, showAudienceProvider;
+export 'stage/domain/caption_rules.dart' show CaptionLight;
+export 'stage/presentation/stage_dress.dart'
+    show
+        CaptionInks,
+        PlainStageDress,
+        StageDress,
+        StageMark,
+        stageDressProvider;
 export 'stage/presentation/stage_sound.dart'
     show StagePlayback, StageSound, stageSoundProvider;
 export 'stage/presentation/theater_screen.dart'

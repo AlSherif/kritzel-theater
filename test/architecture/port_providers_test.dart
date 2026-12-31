@@ -48,6 +48,8 @@ const providerExceptions = {
       'a screen port (OpenItem opens "Made together")',
   'storiesMadeTogetherProvider':
       'a screen port (OpenItem opens "Made together")',
+  'stageDressProvider':
+      'the stage\'s dress port (StageDress, ADR-0043, filled by the composition root)',
   'stageSoundProvider':
       'the stage\'s sound port (StageSound, ADR-0040, filled by the composition root)',
 };

@@ -128,6 +128,14 @@ abstract interface class TheaterProbe {
     int particles,
   }) get lighting;
 
+  /// What the caption overlay laid out last (plan design-settings-theater, T4c): the plate's
+  /// or the bubble's rectangle on the screen, the lines and the page shown, the tone, the
+  /// fill and a bubble's place; null while no caption shows.
+  CaptionLayout? get captionLayout;
+
+  /// What the captions know of the stage now ([CaptionFacts], stage units).
+  CaptionFacts get captionFacts;
+
   /// How [role]'s figure talks (plan mouths): whether it has a mouth, whether it talks now, how
   /// it moves ([TalkMotion]; null: it doesn't move) and how far its mouth is open (0 closed);
   /// null when the role is not on stage.
@@ -146,9 +154,16 @@ abstract interface class TheaterProbe {
 /// The probe of a [TheaterGame]. (In this library because `TheaterProbe` is visible for tests
 /// only.)
 class _GameProbe implements TheaterProbe {
-  _GameProbe(this._game);
+  _GameProbe(this._game, this._captionLayout);
 
   final TheaterGame _game;
+  final CaptionLayoutHolder _captionLayout;
+
+  @override
+  CaptionLayout? get captionLayout => _captionLayout.value;
+
+  @override
+  CaptionFacts get captionFacts => _game.captionFacts.value;
 
   @override
   int? get sceneIndex => _game.sceneIndex;

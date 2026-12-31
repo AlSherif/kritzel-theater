@@ -226,10 +226,21 @@ frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/p
     the safe area; `PaperCard` is the look's card with a tap, a long press and a chosen state; `IconAction` is an
     action shown as its drawn icon alone, announced by its label, at least 48 points; `LinkTile` (moved here from
     `lib/core/widgets`) is one thing in a row of links, on the look's card.
+  - `PaperRow`, `PaperSection` and `ParentPage` (plan design-settings-theater): a list row on the look's card (a
+    drawn icon, the title, a hint, what stands at its end; a row with `onTap` shows the chevron; at least 72 points
+    high), a card with a headline around a section's children, and a page behind the parent gate (`ParentAreaScope`
+    around a `PaperScreen` whose body is one scrolling column, at most `maxWidth` wide, 720 by default).
+  - `parentGateLook` (`parent_gate_look.dart`): the `ParentGateLook` theme extension of `lib/core`'s parent gate,
+    part of every `ThemeData` the look builds like `GlyphLook`: the gate opens with `showPaperDialog` in the look of
+    the place that asks and sits on a `PaperDialog` (640 points wide when its pad lies beside the texts;
+    `PaperDialog.maxWidth`).
   - `showNote` and `hideNote` (`notes.dart`): the look's paper note at the top edge, in the app's top overlay and so
     above sheets and dialogs; one at a time, gone after 4 s (7 s with an action) or at a tap, announced to the screen
-    reader; on a phone it leaves the heading's back mark and action free, and its action goes under its words where
-    one line has no room. It replaces Material's snack bar on converted screens (U13). No sound.
+    reader; on a phone it leaves the heading's back mark free, and its action goes under its words where
+    one line has no room. On a screen at least 600 points wide, where the heading's actions stand beside its
+    title, it keeps clear of them (`HeadingActions.onTop`, the actions of the screen on top): it lies over the title,
+    between the back mark's place and the actions, where that leaves 200 points (the owner's feedback on plan
+    design-stories-editor: "saved" over "Undo" on a wide screen); on a phone it stays in the middle. It replaces Material's snack bar on converted screens (U13). No sound.
   - `askToLeave` with `LeaveChoice` (`leave_dialog.dart`, moved here from `lib/core/widgets`): "Save", "Discard" or
     "Cancel" as a `PaperDialog`, which scrolls as a whole when its column of actions is higher than the screen.
   - `DrawnIcon` answers intrinsic and dry layout with its size, so it is safe inside Material's dialogs, menus and

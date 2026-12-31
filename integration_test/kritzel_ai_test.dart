@@ -121,7 +121,7 @@ void main() {
           tester,
           find.byKey(const ValueKey('aiConsentDialog-managed')),
           'the Kritzel AI consent');
-      expect(find.text(l10n.kritzelAiConsentWho), findsOneWidget);
+      expect(shown(l10n.kritzelAiConsentWho), findsOneWidget);
       await binding.takeScreenshot('kritzel-ai-consent-$language');
       await tapKey(tester, 'aiConsentAgree');
       await waitFor(tester, find.byKey(const ValueKey('kritzelAiInviteField')),
@@ -166,14 +166,14 @@ void main() {
       await tapKey(tester, 'settings');
       await passParentGate(tester);
       await tapKey(tester, 'settingsAi');
-      await waitFor(tester, find.text(l10n.kritzelAiStoriesLeftMonth(150)),
+      await waitFor(tester, shown(l10n.kritzelAiStoriesLeftMonth(150)),
           'the allowance as stories');
-      expect(find.text(l10n.aiWayTitle), findsOneWidget);
+      expect(shown(l10n.aiWayTitle), findsOneWidget);
       await binding
           .takeScreenshot('kritzel-ai-settings-${locale.languageCode}');
       await tapKey(tester, 'kritzelAiDisconnect');
       await tapKey(tester, 'kritzelAiDisconnectConfirm');
-      await waitFor(tester, find.text(l10n.kritzelAiNotSetUp), 'not set up');
+      await waitFor(tester, shown(l10n.kritzelAiNotSetUp), 'not set up');
       expect((await SecureKritzelAiVault().read()).key, isNull);
     });
   }

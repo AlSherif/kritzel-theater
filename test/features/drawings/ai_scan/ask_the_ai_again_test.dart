@@ -320,7 +320,7 @@ void main() {
         expect(find.byKey(const ValueKey('askAgainError-0')), findsOneWidget);
         await h.tapKey(tester, 'askAgainShowWhere-0');
         expect(saying(l10n.unsuitablePlaceFigure('Rex')), findsOneWidget);
-        expect(saying(l10n.unsuitableFixFigure), findsOneWidget);
+        expect(actionSaying(l10n.unsuitableFixFigure), findsOneWidget);
         await tester.runAsync(() async {
           await tester.tap(find.byKey(const ValueKey('unsuitableFix-0-0')));
           await Future<void>.delayed(const Duration(milliseconds: 50));

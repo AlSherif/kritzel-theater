@@ -128,7 +128,7 @@ void main() {
           tester
               .getSize(find.byKey(const ValueKey('developerImageCheckRun')))
               .height,
-          greaterThanOrEqualTo(56));
+          greaterThanOrEqualTo(48));
       await _tap(tester, 'developerImageCheckRun');
       expect(catalog.askedForPlates, isTrue);
       expect(_resultText(tester),

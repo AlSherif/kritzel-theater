@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/l10n/app_localizations.dart';
 import '../features/audio/audio.dart'
     show DictationSettingCard, HintSettingCard, VoiceSettingsSection;
+import '../features/themes/themes.dart' show ParentPage;
 
 /// "Sound and speech" in the settings hub (plan screen-hints, Decision 7; review D2): the
 /// composition root puts `audio`'s settings on one page, so no part of `audio` hosts another's:
@@ -19,29 +20,21 @@ class SoundAndSpeechScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsSoundAndSpeech)),
-      body: SafeArea(
-        // A column, not a lazy list: a few dozen voices at most.
-        child: SingleChildScrollView(
-          key: const ValueKey('voiceSettingsScroll'),
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 960),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  voices ?? const VoiceSettingsSection(),
-                  const SizedBox(height: 24),
-                  const DictationSettingCard(),
-                  const SizedBox(height: 16),
-                  const HintSettingCard(),
-                ],
-              ),
-            ),
-          ),
-        ),
+    // A column, not a lazy list: a few dozen voices at most.
+    return ParentPage(
+      title: l10n.settingsSoundAndSpeech,
+      screenId: 'soundAndSpeech',
+      scrollKey: const ValueKey('voiceSettingsScroll'),
+      maxWidth: 960,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          voices ?? const VoiceSettingsSection(),
+          const SizedBox(height: 24),
+          const DictationSettingCard(),
+          const SizedBox(height: 16),
+          const HintSettingCard(),
+        ],
       ),
     );
   }

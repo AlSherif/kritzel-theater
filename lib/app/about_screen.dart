@@ -5,7 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/l10n/app_localizations.dart';
+import '../features/themes/themes.dart'
+    show
+        ActionRank,
+        IconId,
+        KIcons,
+        KritzelButton,
+        PaperSection,
+        ParentPage,
+        WaitingMark,
+        showNote,
+        themedRoute;
 import 'impressum.dart';
+import 'licences_screen.dart';
 import 'store_build.dart';
 
 /// The website's pages the app links to (plan privacy-and-store-texts, `website/`): one per
@@ -61,52 +73,34 @@ class AboutScreen extends ConsumerWidget {
     final email = impressum.value?.email ?? defaultSupportEmail;
 
     Future<void> open(Uri uri) async {
-      final messenger = ScaffoldMessenger.of(context);
       final opened = await ref.read(openExternalProvider)(uri);
-      if (!opened) {
-        messenger.showSnackBar(SnackBar(
-            content: Text(l10n.aboutLinkFailed(
-                uri.scheme == 'mailto' ? uri.path : uri.toString()))));
+      if (!opened && context.mounted) {
+        showNote(
+            context,
+            l10n.aboutLinkFailed(
+                uri.scheme == 'mailto' ? uri.path : uri.toString()));
       }
     }
 
-    Widget link(String key, IconData icon, String label, VoidCallback onTap) =>
+    Widget link(String key, IconId icon, String label, VoidCallback onTap) =>
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: OutlinedButton.icon(
-            key: ValueKey(key),
-            onPressed: onTap,
-            icon: Icon(icon),
-            label: Text(label),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(56),
-              textStyle: textTheme.titleMedium,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: KritzelButton(
+              key: ValueKey(key),
+              label: label,
+              icon: icon,
+              rank: ActionRank.secondary,
+              onPressed: onTap,
             ),
           ),
         );
 
     Widget section(
-            String key, IconData icon, String title, List<Widget> children) =>
-        Card(
-          key: ValueKey(key),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Icon(icon, size: 32),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(title, style: textTheme.titleLarge)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ...children,
-              ],
-            ),
-          ),
-        );
+            String key, IconId icon, String title, List<Widget> children) =>
+        PaperSection(
+            key: ValueKey(key), icon: icon, title: title, children: children);
 
     Widget bullet(String text) => Padding(
           padding: const EdgeInsets.only(top: 6),
@@ -119,84 +113,63 @@ class AboutScreen extends ConsumerWidget {
           ),
         );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.aboutTitle)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 12,
-                children: [
-                  Text(l10n.aboutIntro, style: textTheme.bodyLarge),
-                  section('aboutImpressum', Icons.badge_outlined,
-                      l10n.aboutImpressumHeading, [
-                    switch (impressum) {
-                      AsyncData(:final value) =>
-                        _ImpressumText(impressum: value),
-                      AsyncError() => Text(l10n.aboutImpressumMissing),
-                      _ => const LinearProgressIndicator(),
-                    },
-                  ]),
-                  section('aboutPrivacy', Icons.shield_outlined,
-                      l10n.aboutPrivacyHeading, [
-                    bullet(l10n.aboutPrivacyDevice),
-                    bullet(l10n.aboutPrivacyAi),
-                    if (store) bullet(l10n.aboutPrivacyKritzelAi),
-                    bullet(l10n.aboutPrivacySpeech),
-                    link(
-                        'aboutPrivacyRead',
-                        Icons.open_in_new,
-                        l10n.aboutPrivacyRead,
-                        () => open(LegalPage.privacy.on(website, language))),
-                  ]),
-                  if (store)
-                    section('aboutTerms', Icons.receipt_long_outlined,
-                        l10n.aboutTermsHeading, [
-                      Text(l10n.aboutTermsSummary),
-                      link(
-                          'aboutTermsRead',
-                          Icons.open_in_new,
-                          l10n.aboutTermsRead,
-                          () => open(LegalPage.terms.on(website, language))),
-                    ]),
-                  section('aboutSupport', Icons.support_agent,
-                      l10n.aboutSupportHeading, [
-                    Text(l10n.aboutSupportText(email)),
-                    link(
-                        'aboutSupportWrite',
-                        Icons.mail_outline,
-                        l10n.aboutSupportWrite,
-                        () => open(Uri(scheme: 'mailto', path: email))),
-                    link(
-                        'aboutSupportWebsite',
-                        Icons.open_in_new,
-                        l10n.aboutSupportWebsite,
-                        () => open(LegalPage.support.on(website, language))),
-                  ]),
-                  section('aboutSource', Icons.code, l10n.aboutSourceHeading, [
-                    Text(l10n.aboutSourceText),
-                    link(
-                        'aboutSourceOpen',
-                        Icons.open_in_new,
-                        l10n.aboutSourceOpen,
-                        () => open(Uri.parse(
-                            impressum.value?.source ?? defaultSourceUrl))),
-                    link(
-                        'settingsLicences',
-                        Icons.description_outlined,
-                        l10n.settingsLicences,
-                        () => showLicensePage(
-                            context: context, applicationName: l10n.appTitle)),
-                  ]),
-                ],
-              ),
-            ),
-          ),
-        ),
+    return ParentPage(
+      title: l10n.aboutTitle,
+      screenId: 'about',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(l10n.aboutIntro, style: textTheme.bodyLarge),
+          section('aboutImpressum', KIcons.info, l10n.aboutImpressumHeading, [
+            switch (impressum) {
+              AsyncData(:final value) => _ImpressumText(impressum: value),
+              AsyncError() => Text(l10n.aboutImpressumMissing),
+              _ => const Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: WaitingMark(size: 28)),
+            },
+          ]),
+          section('aboutPrivacy', KIcons.privacy, l10n.aboutPrivacyHeading, [
+            bullet(l10n.aboutPrivacyDevice),
+            bullet(l10n.aboutPrivacyAi),
+            if (store) bullet(l10n.aboutPrivacyKritzelAi),
+            bullet(l10n.aboutPrivacySpeech),
+            link('aboutPrivacyRead', KIcons.forward, l10n.aboutPrivacyRead,
+                () => open(LegalPage.privacy.on(website, language))),
+          ]),
+          if (store)
+            section('aboutTerms', KIcons.wallet, l10n.aboutTermsHeading, [
+              Text(l10n.aboutTermsSummary),
+              link('aboutTermsRead', KIcons.forward, l10n.aboutTermsRead,
+                  () => open(LegalPage.terms.on(website, language))),
+            ]),
+          section('aboutSupport', KIcons.help, l10n.aboutSupportHeading, [
+            Text(l10n.aboutSupportText(email)),
+            link('aboutSupportWrite', KIcons.mail, l10n.aboutSupportWrite,
+                () => open(Uri(scheme: 'mailto', path: email))),
+            link(
+                'aboutSupportWebsite',
+                KIcons.forward,
+                l10n.aboutSupportWebsite,
+                () => open(LegalPage.support.on(website, language))),
+          ]),
+          section('aboutSource', KIcons.developer, l10n.aboutSourceHeading, [
+            Text(l10n.aboutSourceText),
+            link(
+                'aboutSourceOpen',
+                KIcons.forward,
+                l10n.aboutSourceOpen,
+                () => open(
+                    Uri.parse(impressum.value?.source ?? defaultSourceUrl))),
+            link(
+                'settingsLicences',
+                KIcons.licences,
+                l10n.settingsLicences,
+                () => Navigator.of(context)
+                    .push(themedRoute<void>((_) => const LicencesScreen()))),
+          ]),
+        ],
       ),
     );
   }
