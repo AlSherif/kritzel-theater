@@ -603,10 +603,12 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
     with "Details the scan sees become parts" (below) each drawn window becomes a part with the light kind `window`.
     Plan it with the cut-out goal above (owner, 2026-12-31: "sure": planned together with picture zones and "details
     become parts").
-- [ ] **Scenes made without the writer take the drawn sky's time** (follow-up of the sky bodies rule, owner
-  2026-12-31): a scene added in the editor, or a story from the family's own lines, on a picture with a drawn moon or
-  stars and no sun starts by day, since only the writer's mapping uses the hint (`skyTimeHint`); give those scenes
-  the hint through the lights lookup (`LightLookup`) where the editor makes them. Stored stories keep their time.
+- [x] **Scenes made without the writer take the drawn sky's time** (follow-up of the sky bodies rule, owner
+  2026-12-31; no plan): "Try on stage" and "Play through" play a picture with a drawn moon or stars and no sun at
+  night (`showLook` in the theater's `performance`, with the one rule `skyTimeHint`, now in `stories/script`); before,
+  they played by day and hid the drawn moon. The two cases this line named need no change: a story from the family's
+  own lines is written by the writer, whose mapping already uses the hint (now tested), and the story editor can't add
+  a scene ("Add scene" adds a screen to a stage set, which has no time). Stored stories keep their time.
 - [x] **A detail's `strength` in `effects.json` is applied** (found while building the window presets; owner,
   2026-12-31: "definetly"; no plan): a detail's strength is the step's strength (`EffectDetail.strength`, read by
   `resolveEffect`), so `weather:rain` `drizzle`/`niesel`/`nieselregen` play at 0.3, `downpour`/`platzregen` at 0.9,

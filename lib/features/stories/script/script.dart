@@ -91,7 +91,8 @@ export 'domain/lighting.dart'
         WashBlend,
         WashMotion,
         WashRegion,
-        WashSpec;
+        WashSpec,
+        skyTimeHint;
 export 'domain/look_choices.dart'
     show LookChoices, UnknownLookId, unknownLookIds;
 export 'domain/look_id.dart' show LookId, LookIds;

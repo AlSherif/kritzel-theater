@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show VoiceSource;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
-    show figureCatalogProvider;
+    show FigureId, figureCatalogProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/themes/themes.dart'
     show showNote, themedRoute;
@@ -15,6 +15,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../stage/stage.dart';
 import '../domain/stage_preview.dart';
 import '../domain/stage_set_show.dart';
+import 'show_choice.dart';
 import 'stage_theater_images.dart';
 
 /// The lines of the automatic shows, in the app language.
@@ -45,6 +46,23 @@ Future<void> playStageSet(
   final images = await providers
       .read(stageSetCatalogProvider)
       .showImages(set, casting, stored: stored);
+  // Everything the show shows: the screens' light sources, the ways' tiles, the live figures
+  // (those painted still too) and the extras.
+  final library = providers.read(figureCatalogProvider);
+  final lightKinds = [
+    for (final lights in images.lights.values)
+      for (final l in lights) l.light.kind,
+    ...await plateLightKinds([
+      for (final screen in set.screens)
+        for (final tile in screen.way?.loop ?? const <ScreenBase>[])
+          if (tile case PlateScreenBase(:final plate)) FigureId(plate.id),
+    ], library),
+    ...await figureLightKinds([
+      for (final f in [...casting.cast, ...casting.overflow])
+        FigureId(f.figure.id),
+      for (final f in extras) FigureId(f.figure.id),
+    ], library),
+  ];
   if (!context.mounted) return;
   if (images.failed) showNote(context, l10n.actionFailed);
   final script = buildStageSetShow(set,
@@ -53,7 +71,8 @@ Future<void> playStageSet(
       tiles: images.tiles,
       extras: extras,
       texts: showTexts(l10n),
-      onwards: l10n.showOnwards);
+      onwards: l10n.showOnwards,
+      lightKinds: lightKinds);
   final setting = set.setting;
   openShow(context, providers, script,
       previews: images.previews,

@@ -138,6 +138,49 @@ void main() {
     });
   });
 
+  group('the drawn sky suggests the show\'s time (owner, 2026-12-31)', () {
+    /// The looks of a play-through of three screens that shows [lightKinds].
+    List<SceneLook> looksWith(List<String> lightKinds) {
+      final set = wideSet([
+        for (var k = 0; k < 3; k++)
+          wideScreen('s$k', [fig('cat', StageRole.actor)],
+              toward: k == 0 ? null : ScreenDirection.right),
+      ]);
+      final script = buildStageSetShow(set,
+          casting: stageSetCasting(set),
+          flats: const {},
+          texts: texts,
+          onwards: onwards,
+          lightKinds: lightKinds);
+      expect(validateScript(script), isA<ValidScript>());
+      return [for (final scene in script.scenes) scene.look];
+    }
+
+    test('a moon or stars without a sun: every scene at night, nothing else',
+        () {
+      final night = SceneLook(time: LookIds.night);
+      expect(night.weather, SceneLook.plain.weather);
+      for (final kinds in [
+        const ['moon'],
+        const ['lamp', 'star'],
+      ]) {
+        expect(looksWith(kinds), [night, night, night], reason: '$kinds');
+      }
+    });
+
+    test('a sun, both, other lights or none: the plain day', () {
+      for (final kinds in [
+        const ['sun'],
+        const ['star', 'sun'],
+        const ['window'],
+        const <String>[],
+      ]) {
+        expect(looksWith(kinds), everyElement(SceneLook.plain),
+            reason: '$kinds');
+      }
+    });
+  });
+
   group('play-through of a path of screens', () {
     test('screen k is scene k: the curtain, then a pan along each way', () {
       const ways = [
