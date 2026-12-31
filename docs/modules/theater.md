@@ -669,6 +669,15 @@ The drawn lights and the lighting steps of format v5 (plan
     drawn", a window a glow step switched off, outdoors. Unlike an asked shaft they cast no shadow of their own (the
     room's cast shadows stay as they were); like it they keep still under reduced motion (no sway) and play at every
     detail level (ADR-0037).
+  - **Every beam from a window is as wide as the window** (owner, 2026-12-31: "yes, full window width without the
+    dot"): `windowShaft` also gives the width it leaves the window at (the window's, at most
+    `StageLights.maxWindowShaftWidth`, 0.45 of the stage's height, about its patch's width), and the room's shafts
+    and an asked `light:window` shaft pass it as `DirectedLight.originWidth`. With it a `DirectedLight` is a band
+    across the beam, that wide at the origin and the cone's width at the far end when that is wider, blurred like
+    the cone; its alpha follows `bandAlphas` (0.06, 0.4, 0.3, 0.12 of its strength at 0, 0.2, 0.6 and 1 of its
+    length: faint at the window, so the drawing stays clear, and nowhere brighter than the cone at the same
+    distance), thinned when the band is wider than twice the cone's far width; it draws no spot at its origin. A
+    `DirectedLight` without `originWidth` (spotlights, torches, every other beam) paints exactly as before.
   - **A time without a sky** (dark room, pitch black) keeps what it had: a window glows unless the scan marked it
     `optional`.
   - **`optional` no longer keeps a window dark** where the time has a sky: the scan marks nearly every window so.

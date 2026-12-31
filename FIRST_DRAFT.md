@@ -3039,6 +3039,12 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     near-white would not show on white paper; under a moon it is the moon's light. A change of time fades it with
     the patch. No shaft where no light comes in: a moonless night's faint glow, a dark room or pitch black,
     `lightSources: off`, a rig as drawn, a window switched off by a glow step, or outdoors.
+  - **A window's beam is as wide as the window (owner, 2026-12-31, on the pictures, verbatim: "yes, full window width
+    without the dot").** Every beam from a window (the room's own soft one, and the writer's `sunbeam`, `moonbeam`
+    and untinted shaft) now leaves the window across its whole width, as a band that fades in below the pane and
+    runs down to the patch, with no bright dot at the window; the window's own glow stays as it was. A very wide
+    window's beam is capped at about its patch's width. Spotlights, torches and every other beam keep their cone
+    and dot, pixel for pixel.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
   makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row
   of "Made together" can open the filtered tab ("makes sense - add the filter"); the size mark of
