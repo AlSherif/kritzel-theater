@@ -214,7 +214,13 @@ jobs:
           SHARD: ${{ matrix.shard }}
           TOTAL: ${{ strategy.job-total }}
         run: |
-          mapfile -t files < <(.github/scripts/test_shard.sh "$SHARD" "$TOTAL")
+          # Fails the step when the selection fails or is empty (never a plain `flutter test` of everything).
+          list="$(.github/scripts/test_shard.sh "$SHARD" "$TOTAL")"
+          mapfile -t files <<<"$list"
+          if [ -z "$list" ] || [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::shard $SHARD of $TOTAL has no test files"
+            exit 1
+          fi
           echo "shard $SHARD of $TOTAL: ${#files[@]} test files"
           flutter test "${files[@]}"
       - name: Upload segmentation outlines
