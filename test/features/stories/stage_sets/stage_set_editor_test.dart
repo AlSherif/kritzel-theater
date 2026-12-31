@@ -284,6 +284,41 @@ void main() {
     });
   }
 
+  // A phone held sideways keeps so little height above the keyboard that the path under the
+  // canvas overflowed (the copy's name on an iPhone 18 Pro, `stories_test`); a tablet has room.
+  for (final (size, keyboard, hidden, label) in [
+    (const Size(874, 402), 215.0, true, 'iPhone 18 Pro'),
+    (const Size(667, 375), 200.0, true, 'iPhone SE'),
+    (const Size(1376, 1032), 420.0, false, 'iPad Pro'),
+  ]) {
+    testWidgets('the keyboard leaves the wide layout its room ($label)',
+        (tester) async {
+      addTearDown(tester.view.resetViewInsets);
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen());
+      final field = find.byKey(const ValueKey('stageSetTitle'));
+      final path = find.byKey(const ValueKey('stageSetPath'));
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      await tester.showKeyboard(field);
+      final element = field.evaluate().single;
+      // The keyboard slides in: every height on its way.
+      for (final part in [0.1, 0.5, 1.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard * part);
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: 'keyboard at $part');
+      }
+      await tester.pumpAndSettle();
+      expect(field.evaluate().single, same(element));
+      expect(path, hidden ? findsNothing : findsOneWidget);
+      FocusManager.instance.primaryFocus?.unfocus();
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(path, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('discarding a changed title leaves without saving',
       (tester) async {
     await h.fill(tester);
