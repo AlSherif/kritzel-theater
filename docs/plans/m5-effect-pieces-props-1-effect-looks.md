@@ -332,6 +332,12 @@ None open. Revision 1's three questions are answered in "The owner's answers".
     the spot; the new flames start on the other side, behind it.
   - `leaves-day`, fixed: a stream's pieces faded over the last 30 % of their life (about three seconds of pale leaves
     in mid-air; today's stay opaque). They now stay opaque and fade within 0.3 s; a burst still thins out over 30 %.
+  - The breath's light had the same tight disc and is wider now too.
+- `/code-review` at medium effort on the branch (2026-12-31): seven findings, all confirmed. Six fixed, each with a
+  test: still smoke, fireflies and stars faded away for good under reduced motion; the sparks of a breath and a burst
+  only flew upward; a breath's last tongues vanished in mid-air; flames or a trail stopped while loading burned on;
+  a figure as confetti never kept its own colours; the trail's light snapped on and off (as above). Still open: the 18
+  goldens have no PNGs yet, so `flutter test` on Linux fails until `goldens.yml` has written them.
 - **For T5's reading** (taste, not changed):
   - leaves and edge-on slivers: a piece turns evenly, so it shows its narrowest frame (20 % wide) for a quarter of the
     time and its half-wide frame (56 %) for another quarter; a leaf's back is 28 % paler. If leaves should read more

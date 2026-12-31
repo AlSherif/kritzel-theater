@@ -246,7 +246,8 @@ class Fire extends PositionComponent implements LitField {
         return (
           x: mid.dx,
           y: mid.dy,
-          radius: math.max(220, (_to - at.center).distance * 0.7),
+          // Wide enough that its edge doesn't show as a disc against a night sky.
+          radius: math.max(450, (_to - at.center).distance),
           strength: FireBreath.light(_clock),
         );
       case _Form.burst:
