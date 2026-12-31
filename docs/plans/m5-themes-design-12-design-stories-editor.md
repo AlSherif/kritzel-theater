@@ -202,6 +202,13 @@ VCS writes as the batch pipeline describes. Blocking questions: none.
 - Intent (remote writes): push `feat/design-stories-editor` (with the coordinator's two notes commits of plan 11
   under it), run `goldens.yml` on the branch, look at the new and changed goldens and commit them, then open the
   pull request. No merge by this session.
+- Result: pushed `feat/design-stories-editor` at `9515c0c6`. Goldens: `goldens.yml` run 52888786052 on `9515c0c6`
+  wrote 231 pictures: 39 new (this plan's screens) and 16 changed, each looked at. Changed: the eight `comp_steps_*`
+  (the running step shows the waiting mark, which at the picture's first moment has not drawn a stroke yet; a dot
+  stood there before) and `screen_library_stageSets`, `screen_picture_page`, `screen_stage_set_page` and
+  `screen_story_page` (phone and tablet: the role mark on a stage set's figure is drawn, no Material icon). No
+  other picture changed.
+- Intent (remote writes): push the goldens' commit and open the pull request.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.
