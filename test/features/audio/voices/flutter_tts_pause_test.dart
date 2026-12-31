@@ -10,8 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'flutter_tts_voice_test.dart' show channel, line;
 
 /// The flutter_tts channel for the pause (plan player-pause): every `speak` is answered by the
-/// test ([speaks]); `stop` answers the pending `speak` with 0 like Android ([androidLike]) or
-/// leaves it unanswered like iOS; [word] reports the engine's current word.
+/// test ([speaks]); `stop` answers the pending `speak` with 0 like Android ([androidLike]), or
+/// with 1 a moment after its own answer like the iOS simulator ([iosLike]); [word] reports the
+/// engine's current word.
 class PauseChannel {
   PauseChannel() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -21,6 +22,7 @@ class PauseChannel {
   final calls = <MethodCall>[];
   final speaks = <Completer<Object?>>[];
   var androidLike = false;
+  var iosLike = false;
 
   List<String> get methods => [
         for (final c in calls)
@@ -59,8 +61,14 @@ class PauseChannel {
         speaks.add(answer);
         return answer.future;
       case 'stop':
-        if (androidLike && speaks.isNotEmpty && !speaks.last.isCompleted) {
-          speaks.last.complete(0);
+        if (speaks.isNotEmpty && !speaks.last.isCompleted) {
+          final stopped = speaks.last;
+          if (androidLike) stopped.complete(0);
+          if (iosLike) {
+            Future<void>.delayed(const Duration(milliseconds: 1), () {
+              if (!stopped.isCompleted) stopped.complete(1);
+            });
+          }
         }
         return 1;
       default:
@@ -98,7 +106,9 @@ void main() {
         '$platform: a pause stops the engine without ending the line; resume '
         'speaks its rest from the current word, and the line ends on that answer',
         () async {
-      tts.androidLike = android;
+      tts
+        ..androidLike = android
+        ..iosLike = !android;
       final voice = FlutterTtsVoice();
       final (speaking, ended) = await start(voice, 'Once upon a time a fox');
       await tts.word(5); // "upon"
@@ -147,9 +157,8 @@ void main() {
       () async {
     final voice = FlutterTtsVoice();
     final (speaking, ended) = await start(voice);
-    final holding = voice.pause();
     tts.speaks.single.complete(1); // its end, on its way when the pause came
-    await holding;
+    await voice.pause();
     await speaking;
     expect(ended(), isTrue);
     await voice.resume();

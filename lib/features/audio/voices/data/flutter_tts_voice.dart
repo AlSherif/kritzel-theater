@@ -158,11 +158,16 @@ class FlutterTtsVoice implements VoiceSource {
     if (_paused) return;
     _paused = true;
     if (_line == null) return;
+    final ask = _speaks;
     try {
       await _tts.stop();
     } on Object {
       // Nothing to stop or no engine: resume speaks the rest either way.
     }
+    // An answer sent before the stop (the line's real end) has come by now; what comes after
+    // it is the stop's (iOS answers 1 to the stopped speak, Android 0) and is not the end.
+    // Unless resume already asked again.
+    if (ask == _speaks) _speaks++;
   }
 
   @override
