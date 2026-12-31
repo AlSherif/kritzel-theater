@@ -582,7 +582,9 @@ The drawn lights and the lighting steps of format v5 (plan
     everything else (the drawn clouds too), inside the grade, at the light's box widened by `skyCoverMargin`
     (the soft edge lies in the widening; at the drawing's edge the cover ends hard). A view reads its drawing's
     pixels once for all its covers (`drawingPixels`), and a cover stands as the time has it the moment its picture
-    is there, without a fade at a scene's start. Its picture is `skyPatch`
+    is there, without a fade at a scene's start. The cover with its soft edges is baked into one image (144 pixels
+    along its shorter side) the first time it shows; a frame draws that image with `hidden` as its opacity, without a
+    blur. Its picture is `skyPatch`
     (`lighting/domain/sky_patch.dart`): the drawing's colours from a ring around the box, continued across it; a
     ring step far from the ring's median colour (a ray, a neighbouring drawing) takes the median. The lights set the
     cover's `hidden` as they set a layer's opacity, so it fades the same way, and the body's glow goes with it. The
