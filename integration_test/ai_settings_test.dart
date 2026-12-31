@@ -119,6 +119,9 @@ void main() {
       expect(shown(l10n.aiNotConnected), findsOneWidget);
       await binding.takeScreenshot('ai-settings-disconnected-$language');
 
+      // the longer German texts put the paste button below a phone's fold
+      await tester.ensureVisible(find.byKey(const ValueKey('aiPasteKey')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('aiPasteKey')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('aiPasteKeyField')),
