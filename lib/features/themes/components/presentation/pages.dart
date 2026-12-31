@@ -9,6 +9,7 @@ import '../domain/icon_id.dart';
 import 'kritzel_theme_scope.dart';
 import 'parts.dart';
 import 'specs.dart';
+import 'waiting_mark.dart';
 import 'written_text.dart';
 
 /// One thing's page in three zones (design system section 9; usability round 5): what it is
@@ -264,11 +265,9 @@ class StepRow extends StatelessWidget {
       children: [
         SizedBox.square(
           dimension: 36 * k,
-          child: state == StepStatus.running &&
-                  !MediaQuery.disableAnimationsOf(context)
-              ? Padding(
-                  padding: EdgeInsets.all(6 * k),
-                  child: const CircularProgressIndicator(strokeWidth: 3))
+          // a running step's mark is drawn again and again, slowly: no spinner
+          child: state == StepStatus.running
+              ? WaitingMark(icon: markOf(state), size: 36)
               : DrawnIcon(markOf(state), size: 36 * k),
         ),
         SizedBox(width: 12 * k),

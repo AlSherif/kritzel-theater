@@ -208,6 +208,9 @@ void main() {
     final entry = find.byKey(const ValueKey('component-screen-change'));
     await tester.scrollUntilVisible(entry, 200,
         scrollable: find.byType(Scrollable).first);
+    // Whole on screen: the entry may only peek in at the list's lower edge.
+    await tester.ensureVisible(entry);
+    await settle(tester);
     await tester.tap(entry);
     await settle(tester);
     for (final preset in testPresets) {
