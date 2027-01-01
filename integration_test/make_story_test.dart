@@ -308,26 +308,27 @@ void main() {
     expect(find.byKey(const ValueKey('makerOwnLinesEmpty')), findsOneWidget);
     expect(actionEnabled(tester, 'makerWrite'), isFalse);
 
-    // The fox's line: the picker first (the stage set's figure, the narrator, anyone), then
-    // the row.
+    // The lines in the order the story says them, the narrator's first: the picker (the stage
+    // set's figure, the narrator, anyone), then the row.
     await tapKey(tester, 'ownLineAdd');
     await waitFor(tester, find.byKey(const ValueKey('speakerPickerList')));
-    expect(find.byKey(const ValueKey('speakerNarrator')), findsOneWidget);
+    expect(
+        find.byKey(ValueKey('speakerFigure-${fox.id.value}')), findsOneWidget);
     expect(find.byKey(const ValueKey('speakerAnyone')), findsOneWidget);
     // One figure: nobody to choose between.
     expect(find.byKey(const ValueKey('speakerOneOf')), findsNothing);
     await binding.takeScreenshot('make-story-speaker-picker');
-    await tapKey(tester, 'speakerFigure-${fox.id.value}');
+    await tapKey(tester, 'speakerNarrator');
     await waitFor(tester, find.byKey(const ValueKey('ownLineText-0')));
     await typeInto(tester, find.byKey(const ValueKey('ownLineText-0')),
-        'Where is my ball?');
-    // The narrator's line.
+        'Once upon a time.');
+    // The fox's line.
     await tapKey(tester, 'ownLineAdd');
     await waitFor(tester, find.byKey(const ValueKey('speakerPickerList')));
-    await tapKey(tester, 'speakerNarrator');
+    await tapKey(tester, 'speakerFigure-${fox.id.value}');
     await waitFor(tester, find.byKey(const ValueKey('ownLineText-1')));
     await typeInto(tester, find.byKey(const ValueKey('ownLineText-1')),
-        'Once upon a time.');
+        'Where is my ball?');
     await settle(tester);
     await binding.takeScreenshot('make-story-own-lines');
 
@@ -338,8 +339,8 @@ void main() {
     final story = (await stories.story(StoryId(await onlyStory(stories))))!;
     final foxRef = FigureRef(fox.id.value);
     expect(story.brief!.ownLines, [
-      OwnLine(FigureSpeaks('Fox', ref: foxRef), 'Where is my ball?'),
       const OwnLine(NarratorSpeaks(), 'Once upon a time.'),
+      OwnLine(FigureSpeaks('Fox', ref: foxRef), 'Where is my ball?'),
     ]);
     // The story says each line by the speaker picked for it.
     final script = (story.content as ScriptedStory).script;
