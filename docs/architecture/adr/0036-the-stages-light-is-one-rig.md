@@ -132,7 +132,8 @@ L7 is built for the weather: since plan [weather-renderers](../../plans/m5-light
 paper particles (hearts, confetti, leaves, fireflies, rising stars, wind's leaves) and the focus marker, listed in the
 [effects catalog](../../effects-catalog.md). Whether the style is retired for those too (they would play their paper
 look, the setting "Effects look" would go, the story's `style` field would stay and be ignored) is the owner's
-question after the device check (the plan's Decision 6). The clouds the stage drew are gone: a clouds variant
+question after the device check (the plan's Decision 6); he said yes on 2026-12-28, and plan
+[effect-looks](../../plans/m5-effect-pieces-props-1-effect-looks.md) retired it (2027-01-01). The clouds the stage drew are gone: a clouds variant
 darkens the sky's top through the grade.
 
 ## Note (2026-12-26): the picture in stage-set screens

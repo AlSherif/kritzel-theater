@@ -41,12 +41,12 @@ Closed menus hid wishes, so counts of missing things are lower bounds.
 - **Exists:** 13 groups: 51 stage effect ids, 14 figure effect ids, 13 figure actions, 7 lighting steps, 8
   weathers, 14 times of day (with `darkRoom` and `pitchBlack`) and their scene-look words and states, 9 mood looks, 5 seasons, 38 effect variants (9 rows, one per
   renderer), 10 toolkit presets, 7 scene-change kinds and the travel, 6 stage-wide light and sky rules, 5 staging tag
-  groups, 6 prop-like capabilities, 5 stage settings.
+  groups, 6 prop-like capabilities, 4 stage settings.
 - **Built by [effects round 2](plans/m4-single-effects-round-2.md) (2026-12-24):** 42 rows moved from Wanted to
   [What exists](#built-by-effects-round-2-format-v6-writer-llm-format-3); the effect tables above are generated from
   `effects.json` (51 stage effect ids in 5 categories plus the `time`/`dark` states, 14 figure effect ids).
-- **Built by plan [effect-looks](plans/m5-effect-pieces-props-1-effect-looks.md) so far (2026-12-31):** 17 ids in six
-  new categories, not offered to the writer yet; the new looks of paper, fireflies and magic wait behind a lab switch.
+- **Built by plan [effect-looks](plans/m5-effect-pieces-props-1-effect-looks.md) (2027-01-01):** 17 ids in six
+  new categories, not offered to the writer yet; lit paper, fireflies, stars and magic as light replaced the paper and crayon cut-outs.
 - **Wanted:** 15 rows: 8 in plan B (pieces and props; one of them how models use pieces and props), 7 ideas (some
   rows group several ids).
 - **Biggest gaps by demand:** pieces from the family's figures (747 stories, plan B), props (48, plan B); effect
@@ -371,7 +371,7 @@ does at each level here.
 | Practical lights | 6 | 4 | 3 (plan light-sources-and-shapes) |
 | Flames | tongues, embers, bloom | tongues, bloom | tongues (plan effect-looks; asked-for sparks and smoke play at every level, thinned) |
 | Fire breath, fire burst, dust, smoke, sparks, trails | ×1, bloom on fire | ×0.6, bloom on fire | ×0.35 (plan effect-looks) |
-| Lit paper (behind the lab switch) | 8 frames a half turn, glints | 4 frames | 2 frames (plan effect-looks) |
+| Lit paper | 8 frames a half turn, glints | 4 frames | 2 frames (plan effect-looks) |
 | Contour glows (pitch black) | baked at a quarter of the figure's size | an eighth | an eighth |
 | Asked-for stars | on (breathing) | on | on |
 
@@ -399,21 +399,19 @@ does at each level here.
 | --- | --- | --- |
 | Speaker cue (`SpeakerCueStyle`) | none, glow, wiggle, spotlight, breathe, hop | How the speaking figure is marked |
 | Caption (`CaptionStyle`) | band, bubble | Where the line shows |
-| Effects look (`EffectsLook`) | automatic, paper, crayon | How effects are drawn (the story's style, or always one) |
 | Weather looks (`WeatherLooks`) | as the story says, off | Off: no tints for weather, seasons and moods; rain, snow, thunder and night stay |
 | Reduced motion (the system's) | on / off | Still versions of particles, figure effects and changes |
 
-### New looks behind the lab switch (plan effect-looks, T2)
-**Not what the app shows yet.** `EffectLooksLab.newLooks` is off by default; only the comparison rig
-(`test/eval/looks/crayon_comparison_test.dart`), the labs and the tests turn it on. The plan's T5 compares each with
-today's look before it takes its place.
+### Lit paper and light (plan effect-looks)
+What replaced the paper and crayon cut-outs on 2027-01-01 (pictures before and after:
+[comparison](evaluations/effect-looks.md)). A story's `style` stays in the format and changes nothing on the stage.
 
-| What | Today | Behind the switch |
+| What | Before | Now |
 | --- | --- | --- |
-| Hearts, confetti, leaves, wind's scraps, the toolkit's paper shapes and `sprite` | flat or crayon cut-outs (`PaperParticles`) | lit paper: turning pieces with a lit side, a shaded back, a bright edge toward the light and a glint (`LitPaper`) |
+| Hearts, confetti, leaves, wind's scraps, the toolkit's paper shapes and `sprite` | flat or crayon cut-outs | lit paper: turning pieces with a lit side, a shaded back, a bright edge toward the light and a glint (`LitPaper`) |
 | Fireflies, rising stars | cut-out dots and stars | light with a bloom (`LitParticles`) |
 | `ParticlesStep` `magic` | cut-out sparks | a comet of glints along its curve that bursts where it lands (`MagicStream`) |
-| `ParticlesStep` `impact`, `smoke` | hot sparks; paper puffs | lit paper scraps; lit smoke (`materials.dart`) |
+| `ParticlesStep` `impact`, `smoke` | hot sparks; paper puffs | lit paper scraps (`builtInImpact`; the owner's choice between scraps and sparks is open); lit smoke (`materials.dart`) |
 | The focus shimmer | cut-out glitter | glints |
 
 ### Built by effects round 2 (format v6, writer LLM format 3)
@@ -445,14 +443,14 @@ in [effect words](evaluations/effect-words.md).
 | Changes of light within a scene | Lights out / lights on | An indoor change: the room goes dark (to `darkRoom`) or is lit again | `transition:lights-out`, `transition:lights-on`; seconds (0.6) | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
 | Changes of light within a scene | Cover colour day | A scene change through a bright colour (Haiku writes it; today it plays the night colour) | `ChangeColour.day` | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
 | Changes of light within a scene | Cover colour sunset | A scene change through warm orange-red | `ChangeColour.sunset` | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
-| Weather | Storm (gale) | A gale: strong wind with dark fast clouds and things blowing by (a bare "storm", Sturm, Orkan, gale); a strong wind without clouds is `weather:wind` strong | `weather:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Thunderstorm | Storm clouds, downpour, wind and lightning now and then (Gewitter, thunderstorm, lightning storm) | `weather:storm:thunder` (`weather:storm:lightning` is its alias) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Rainstorm | Rain slanting in a strong wind, no lightning (rainstorm, driving rain, Regensturm); a cloudburst / Wolkenbruch / Platzregen is heavy rain without a storm: `weather:rain:downpour` | `weather:storm:rain` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Snowstorm | Thick snow blown sideways, wind, snow clouds (Schneesturm, blizzard) | `weather:storm:snow` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Hailstorm / hail | Small white hailstones bouncing, with dark clouds and wind (hailstorm) or without (Hagel) | `weather:storm:hail`, `weather:hail` (a new `rain.hail` variant) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Weather variants as details | Drizzle, downpour, a snow flurry, storm clouds named in the id | `weather:rain:drizzle`, `weather:rain:downpour`, `weather:snow:flurry`, `weather:clouds:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Falling leaves | Leaves drifting down from the top or around someone | `weather:leaves`; place, strength, colours, side | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Fog as an effect | Fog rolls in within a scene | `weather:fog` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
+| Weather | Storm (gale) | A gale: strong wind with dark fast clouds and things blowing by (a bare "storm", Sturm, Orkan, gale); a strong wind without clouds is `weather:wind` strong | `weather:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `LitPaper`) |
+| Weather | Thunderstorm | Storm clouds, downpour, wind and lightning now and then (Gewitter, thunderstorm, lightning storm) | `weather:storm:thunder` (`weather:storm:lightning` is its alias) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `LitPaper`) |
+| Weather | Rainstorm | Rain slanting in a strong wind, no lightning (rainstorm, driving rain, Regensturm); a cloudburst / Wolkenbruch / Platzregen is heavy rain without a storm: `weather:rain:downpour` | `weather:storm:rain` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `LitPaper`) |
+| Weather | Snowstorm | Thick snow blown sideways, wind, snow clouds (Schneesturm, blizzard) | `weather:storm:snow` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `LitPaper`) |
+| Weather | Hailstorm / hail | Small white hailstones bouncing, with dark clouds and wind (hailstorm) or without (Hagel) | `weather:storm:hail`, `weather:hail` (a new `rain.hail` variant) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `LitPaper`) |
+| Weather | Weather variants as details | Drizzle, downpour, a snow flurry, storm clouds named in the id | `weather:rain:drizzle`, `weather:rain:downpour`, `weather:snow:flurry`, `weather:clouds:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `LitPaper`) |
+| Weather | Falling leaves | Leaves drifting down from the top or around someone | `weather:leaves`; place, strength, colours, side | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `LitPaper`) |
+| Weather | Fog as an effect | Fog rolls in within a scene | `weather:fog` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `LitPaper`) |
 | Magic and particles | Sparkle as an id | Today's sparkle in the new vocabulary | `magic:sparkle`; place around/above, colours | `toolkit.json` particles, `LightingSteps.presetParticles` |
 | Magic and particles | Hearts | Hearts floating up above someone | `magic:hearts` (over `particles.hearts`) | `toolkit.json` particles, `LightingSteps.presetParticles` |
 | Magic and particles | Fireflies | Tiny glowing dots floating | `magic:fireflies` (a new toolkit preset) | `toolkit.json` particles, `LightingSteps.presetParticles` |

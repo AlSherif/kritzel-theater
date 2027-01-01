@@ -359,3 +359,25 @@ None open. Revision 1's three questions are answered in "The owner's answers".
     play other steps. It goes with the lab switch in T5.
   - For T5's reading: at night the light of overlapping fires, glows and lamps burns the sky out to white.
 - Next: T5 on Fable from 2027-01-03, with the owner's question on the built-in impact.
+- **Exception (2027-01-01):** the owner decided that this plan is finished (T5 to T7) on Opus instead of waiting for Fable
+  ("do A and B as recommended"; B: a final comparison, then replacing the old effects, with pictures of the one open
+  choice shown to the owner before merging). The executing session reads the frames itself. He had seen six pictures of
+  the new looks before ("The pictures look good."), so T5 refines and keeps the looks.
+- `main` merged (#324 to #332; `f78f4751`): `WindowLights`, `DrawnSource` and `NightStars` are out of `stage_lights.dart`.
+- **T5 done (2027-01-01).** The comparison with a strip per kind: [effect-looks](../evaluations/effect-looks.md).
+  - Reading: the lit side, the dark side, the bright edge and the glint read well by day; fire, bursts, smoke, fireflies,
+    stars and magic by day and at night. Weak: paper sank into the night, leaves and wind showed their thin edge too
+    often, the impact's scraps were small and close together.
+  - Tuned once: paper takes more of the night sky's light (not in pitch black), pieces linger on their faces
+    (`paperTurn`), the impact's scraps are larger, faster and further apart.
+  - Fixed: fires beside each other share their light (`shareFireLight`). The grade's shader adds its lights up; the
+    tests' fallback clamps them, so it shows only on a device.
+  - Deleted: the lab switch, `PaperParticles`, `PaperShapes`, `DirectedParticles`, the old sparks recipe, `EffectStyle`,
+    `EffectsLook` with its setting and strings. The preference's old key is taken away with the next write of the stage
+    settings. `style` stays in the script and is ignored. The rig stays, for one look.
+- **Open, the owner's choice: the built-in impact**, paper scraps (built) or sparks. To switch: `builtInImpact` in
+  `weather/presentation/materials.dart` and the default id `impact` in `assets/theater/looks/effects.json` to sparks, and
+  the tests and bursts goldens that expect paper. That plays the redrawn sparks; exactly the old ones, which hardly show
+  by day, also need their deleted recipe back.
+- T6 done (2027-01-01): the catalog, the theater page with its sizes, the glossary, the architecture, notes in ADR-0028
+  and ADR-0036, the log. `TASKS.md` is ticked when the pull request merges.
