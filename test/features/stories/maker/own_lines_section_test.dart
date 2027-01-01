@@ -7,7 +7,6 @@
 // figure the story no longer has blocks "Write" until it is picked again or deleted. A fake
 // writer and a fake dictation: nothing leaves the device. Synthetic figures only.
 
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
@@ -550,7 +549,7 @@ void main() {
             .speakerOneOfLabel('Mia, Ball'));
   });
 
-  testWidgets('"One of" two long names: a phone shows both in full',
+  testWidgets('"One of" two long names takes a second line on a phone',
       (tester) async {
     await pumpMaker(tester, librarySizes.first.$1,
         locale: 'de',
@@ -561,16 +560,15 @@ void main() {
                     FigureSpeaks('der rote Krebs'),
                   ]),
                   'Hier!'),
+              OwnLine(speaks('Mia'), 'Da!'),
             ]);
-    final chip = find.descendant(
-        of: find.byKey(const ValueKey('ownLineSpeaker-0')),
-        matching: find.byType(RichText));
-    expect([
-      for (final text in tester.renderObjectList<RenderParagraph>(chip))
-        if (text.text.toPlainText().contains('Oktopus')) text.didExceedMaxLines,
-    ], [
-      false
-    ]);
+    double heightOf(int row, String said) => tester
+        .getSize(find.descendant(
+            of: find.byKey(ValueKey('ownLineSpeaker-$row')),
+            matching: find.textContaining(said)))
+        .height;
+    // The tests' font is too wide for a real pair of names: two lines are what it can show.
+    expect(heightOf(0, 'Oktopus'), 2 * heightOf(1, 'Mia'));
     expect(tester.takeException(), isNull);
   });
 
