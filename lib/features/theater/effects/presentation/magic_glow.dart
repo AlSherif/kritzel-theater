@@ -14,7 +14,7 @@ import 'stage_light.dart' show Fading;
 /// or cycling through several by hue, breathing slowly, with a few twinkling motes circling it
 /// when [MagicGlowLook.sparkles] is above 0. The host mounts it behind a figure (so the halo
 /// doesn't wash out its colours, finding L4 of the lighting spike) or over a light source on
-/// the plate. A smooth halo in every effect style (no ring of crayon dashes since plan
+/// the plate. A smooth halo (no ring of crayon dashes since plan
 /// lights-quick-wins). Under [reduceMotion] it neither cycles nor breathes.
 class MagicGlow extends PositionComponent with Fading {
   MagicGlow({

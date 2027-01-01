@@ -46,7 +46,7 @@ import 'stage_shadows.dart';
 /// time's light and the speaker's light) and the lighting steps of format v5
 /// ([LightingSteps]), with what they read before the show: each scene drawing's light sources
 /// and each figure's light words. `TheaterGame` builds one, mounts its [lights] and [steps] and
-/// passes the look catalog, the style and reduced motion on through it. It also builds the
+/// passes the look catalog and reduced motion on through it. It also builds the
 /// figures' cast shadows ([shadows], plan shadows, Decision 5): they read what the lights and
 /// steps shine ([castLights]); the lights never read the shadows. And it decides whether a
 /// scene plays in a room (review "Lights & stage" H1): [begin] sets the grade's `indoors` from

@@ -14,7 +14,7 @@ import 'stage_light.dart' show Fading;
 /// a cone of [colour] from [origin] (stage units; a point, or a light-source figure's centre)
 /// toward [target] (a figure's box or a point), [spreadDeg] wide, with a soft pool where it
 /// lands. Drawn over the graded stage; the grade keeps the pool lit when the host adds it as a
-/// [LightPool]. A smooth beam with soft edges in every effect style (no crayon strokes since plan
+/// [LightPool]. A smooth beam with soft edges (no crayon strokes since plan
 /// lights-quick-wins). It sways a little unless [reduceMotion].
 class DirectedLight extends PositionComponent with Fading {
   DirectedLight({

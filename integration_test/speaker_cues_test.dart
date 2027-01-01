@@ -23,8 +23,7 @@ import 'support/stage_orientation.dart' show takeStageScreenshot;
 /// settings ("Stage") through the parent gate, pick glow + speech bubble, play the sample show and freeze it
 /// on a role line (screenshot `cue-glow-bubble-en`) and on a narrator line (`cue-narrator-en`);
 /// then pick spotlight + band and freeze the next show on a role line with two figures on stage
-/// (`cue-spotlight-en`), with the effects look "Crayon" over the sample show's paper style (plan
-/// script-author, Decision 14) and "Weather looks: off" (plan scene-looks, Decision 6: the
+/// (`cue-spotlight-en`), with "Weather looks: off" (plan scene-looks, Decision 6: the
 /// stage still plays its scene looks, untinted). The settings are reset to the defaults
 /// afterwards.
 void main() {

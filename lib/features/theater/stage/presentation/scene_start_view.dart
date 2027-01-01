@@ -27,7 +27,7 @@ import 'theater_game.dart';
 /// bodies by time and the time's light, and the weather's streams as their first frame, inside
 /// the stage opening (plan lights-quick-wins: black beside the picture; a dragged role stays in
 /// the picture). It reads the theater's look definitions (`lookCatalogProvider`; unreadable: the
-/// neutral looks, reported) and the family's stage settings "Weather looks" and "Effects look"
+/// neutral looks, reported) and the family's stage setting "Weather looks"
 /// before its first frame, so it never shows the scene without its look first. It plays within
 /// the limits of the story's [audience] ([limitsFor], as the show: a `little` story's scary
 /// variants and an unknown audience's play gentle, the others as written; review G1, ADR-0039). Not shown: the
