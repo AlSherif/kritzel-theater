@@ -118,6 +118,7 @@ class StageEffects {
           double? directionDeg,
           bool fromArea = false,
           double? duration,
+          double pace = 1,
           ({ui.Offset at, ui.Offset carried})? Function()? emitter,
           ui.Rect? bounds,
           int? seed}) =>
@@ -136,6 +137,7 @@ class StageEffects {
         directionDeg: directionDeg,
         fromArea: fromArea,
         duration: duration,
+        pace: pace,
         emitter: emitter,
         seed: seed ?? _seed++,
       );
@@ -149,6 +151,7 @@ class StageEffects {
           List<int> colours = const [],
           ({ui.Image image, ui.Rect source})? sprite,
           double? duration,
+          double pace = 1,
           ui.Rect? bounds,
           int? seed}) =>
       LitPaper(
@@ -168,15 +171,23 @@ class StageEffects {
         intensity: intensity,
         reduceMotion: reduceMotion,
         duration: duration,
+        pace: pace,
         seed: seed ?? _seed++,
       );
 
   /// The magic between two places as light: glints that run along a curve and burst where they
   /// arrive.
   MagicStream magic(ui.Offset from, ui.Offset to,
-          {List<int> tint = const [], double strength = 0.6}) =>
+          {List<int> tint = const [],
+          double strength = 0.6,
+          double pace = 1}) =>
       MagicStream(this,
-          from: from, to: to, tint: tint, strength: strength, seed: _seed++);
+          from: from,
+          to: to,
+          tint: tint,
+          strength: strength,
+          pace: pace,
+          seed: _seed++);
 
   /// Plays [look] (a stage kind, or a sparkle) over [area] (stage units; default the whole
   /// stage, the weather the picture; a sparkle on a figure gets the figure's bounds). Returns the
@@ -271,6 +282,7 @@ class StageEffects {
                 bounds: where,
                 directionDeg: deg,
                 intensity: look.intensity,
+                pace: look.pace,
                 colours: look.palette.isEmpty
                     ? effectPalette(look.kind, const [], mood: look.mood)
                     : look.palette,

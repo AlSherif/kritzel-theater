@@ -133,9 +133,11 @@ void main() {
       List<StageLightSource>? sources,
       List<StageCloud> clouds = const [],
       List<String> setting = const [],
+      StoryMood mood = StoryMood.cheerful,
       bool looks = true}) async {
     final game = await initializeGame(() {
       final game = TheaterGame(
+        mood: mood,
         cast: castWithWand,
         scenes: scenes,
         images: LightImages(png, words: {
@@ -668,6 +670,21 @@ void main() {
       await advance(game, const Duration(milliseconds: 300));
       expect(game.descendants().whereType<DirectedLight>(), hasLength(1));
       game.render(ui.Canvas(ui.PictureRecorder()));
+    });
+
+    test('the built-in impact plays in the story\'s mood', () async {
+      for (final (mood, pace) in [
+        (StoryMood.calm, 0.7),
+        (StoryMood.exciting, 1.4),
+      ]) {
+        final scenes = [lightScene('day', SceneLook())];
+        final game = await stage(scenes, mood: mood);
+        await play(game, 0, scenes[0]);
+        await game.effect(
+            const ParticlesStep(ParticlesKind.impact, from: RoleTarget(fox)));
+        expect(game.lightingSteps.particles.whereType<LitPaper>().single.pace,
+            pace);
+      }
     });
 
     test(

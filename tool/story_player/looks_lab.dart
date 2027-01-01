@@ -671,6 +671,7 @@ class _LooksLabState extends State<LooksLab> {
     final who = (use?.at ?? 1).clamp(0, _figureImages.length - 1);
     final image = _figureImages.isEmpty ? null : _figureImages[who];
     _game.particles.add(customLitLook(resolved, _effects,
+        preset: use?.particles == null ? _particlesPreset : null,
         sprite: image == null
             ? null
             : (

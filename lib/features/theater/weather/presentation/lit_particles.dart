@@ -43,6 +43,7 @@ class LitParticles extends PositionComponent implements LitField {
     this.directionDeg,
     this.fromArea = false,
     this.duration,
+    this.pace = 1,
     this.emitter,
     this.piece,
     ui.Rect? bounds,
@@ -82,6 +83,10 @@ class LitParticles extends PositionComponent implements LitField {
 
   /// How long a stream runs or a burst spawns (seconds; null: until [stop], or the burst's own).
   final double? duration;
+
+  /// How fast it plays (the story's mood: 1.4 an exciting story, 0.7 a calm one; the weather
+  /// keeps 1); [duration] stays in seconds.
+  final double pace;
 
   /// Where a stream's next particle starts and what it is carried along with (stage units, a
   /// second); null: none starts now (a trail behind a figure that stands). It overrides [from]
@@ -134,6 +139,9 @@ class LitParticles extends PositionComponent implements LitField {
   double _stopClock = 0;
 
   static const int _drop = 0, _splash = 1, _bounced = 2;
+
+  /// [duration] on the field's own clock.
+  double? get _ends => duration == null ? null : duration! * pace;
 
   /// The particles alive now (splashes included).
   @override
@@ -384,7 +392,9 @@ class LitParticles extends PositionComponent implements LitField {
   }
 
   @override
-  void update(double dt) {
+  void update(double dt) => _advance(dt * pace);
+
+  void _advance(double dt) {
     _clock += dt;
     final burst = recipe.burst || (reduceMotion && emitter == null);
     if (!_stopping) {
@@ -395,7 +405,7 @@ class LitParticles extends PositionComponent implements LitField {
             if (!_spawn()) break;
           }
         }
-        final ends = duration ?? (recipe.burst ? recipe.life.$2 : null);
+        final ends = _ends ?? (recipe.burst ? recipe.life.$2 : null);
         if (ends != null && _clock >= ends) _stopping = true;
       } else {
         // A steady stream: new drops as fast as they leave, never more than the target.
@@ -423,7 +433,7 @@ class LitParticles extends PositionComponent implements LitField {
           drops++;
         }
         if (_spawnDebt > 1) _spawnDebt = 1;
-        if (duration != null && _clock >= duration!) _stopping = true;
+        if (_ends case final ends? when _clock >= ends) _stopping = true;
       }
     }
     if (_stopping) _stopClock += dt;

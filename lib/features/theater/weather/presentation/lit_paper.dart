@@ -319,6 +319,7 @@ class LitPaper extends PositionComponent implements LitField {
     this.intensity = 1,
     this.reduceMotion = false,
     this.duration,
+    this.pace = 1,
     this.ownsAtlas = false,
     ui.Rect? bounds,
     int seed = 0,
@@ -347,6 +348,10 @@ class LitPaper extends PositionComponent implements LitField {
   final bool reduceMotion;
   final double? duration;
 
+  /// How fast it plays (the story's mood: 1.4 an exciting story, 0.7 a calm one); [duration]
+  /// stays in seconds.
+  final double pace;
+
   /// Whether the atlas is this field's own (a sprite's), to dispose with it.
   final bool ownsAtlas;
   final LitPaperAtlas Function() _atlasOf;
@@ -371,6 +376,9 @@ class LitPaper extends PositionComponent implements LitField {
   int _drawn = 0;
   double _clock = 0, _debt = 0, _stopClock = 0;
   bool _stopping = false, _spawned = false;
+
+  /// [duration] on the field's own clock.
+  double? get _ends => duration == null ? null : duration! * pace;
 
   @override
   int get alive => isLoaded ? _alive.where((a) => a).length : 0;
@@ -468,7 +476,9 @@ class LitPaper extends PositionComponent implements LitField {
   }
 
   @override
-  void update(double dt) {
+  void update(double dt) => _advance(dt * pace);
+
+  void _advance(double dt) {
     _clock += dt;
     if (!_stopping) {
       if (recipe.burst || reduceMotion) {
@@ -476,7 +486,7 @@ class LitPaper extends PositionComponent implements LitField {
           _spawned = true;
           while (_alive.contains(false) && _spawn()) {}
         }
-        final ends = duration ?? (recipe.burst ? recipe.life.$2 : null);
+        final ends = _ends ?? (recipe.burst ? recipe.life.$2 : null);
         if (ends != null && _clock >= ends) _stopping = true;
       } else {
         _debt = math.min(
@@ -485,7 +495,7 @@ class LitPaper extends PositionComponent implements LitField {
           _debt -= 1;
           if (!_spawn()) break;
         }
-        if (duration != null && _clock >= duration!) _stopping = true;
+        if (_ends case final ends? when _clock >= ends) _stopping = true;
       }
     }
     if (_stopping) _stopClock += dt;

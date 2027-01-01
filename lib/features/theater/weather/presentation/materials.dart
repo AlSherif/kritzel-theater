@@ -34,12 +34,13 @@ final ui.Rect _room = ui.Rect.fromLTWH(
 const EffectMaterial builtInImpact = EffectMaterial.paper;
 
 /// A burst of [material] at [at] (stage units) along [directionDeg] (null: upward and to both
-/// sides), [scale] times the normal size.
+/// sides), [scale] times the normal size, [pace] times as fast (the story's mood).
 PositionComponent materialBurst(
     StageEffects effects, EffectMaterial material, ui.Offset at,
     {double? directionDeg,
     double strength = 0.6,
     double scale = 1,
+    double pace = 1,
     List<int> colours = const [],
     int? seed}) {
   ui.Rect about(double size) =>
@@ -51,6 +52,7 @@ PositionComponent materialBurst(
           bounds: _room,
           directionDeg: directionDeg ?? -90,
           colours: colours.isEmpty ? _impactPaper : colours,
+          pace: pace,
           seed: seed);
     case EffectMaterial.dust:
       return effects.lit(
@@ -61,6 +63,7 @@ PositionComponent materialBurst(
           directionDeg: directionDeg,
           intensity: 0.5 + 0.5 * strength,
           tint: colours,
+          pace: pace,
           seed: seed);
     case EffectMaterial.smoke:
       return effects.lit(LitRecipes.smoke(scale: scale, burst: true),
@@ -69,6 +72,7 @@ PositionComponent materialBurst(
           directionDeg: directionDeg,
           intensity: 0.5 + 0.5 * strength,
           tint: colours,
+          pace: pace,
           seed: seed);
     case EffectMaterial.sparks || EffectMaterial.fire:
       return effects.lit(LitRecipes.hotSparks(scale: 0.6 + 0.4 * strength),
@@ -76,18 +80,20 @@ PositionComponent materialBurst(
           bounds: _room,
           from: at,
           directionDeg: directionDeg,
+          pace: pace,
           seed: seed);
   }
 }
 
 /// Smoke rising from [box] (stage units) until it is stopped or for [seconds], drifting toward
-/// [driftDeg]; [scale] times the normal size. With [follow] it rises from the box that gives now
+/// [driftDeg]; [scale] times the normal size, [pace] times as fast. With [follow] it rises from the box that gives now
 /// (a figure's, as it walks), none while it gives null.
 PositionComponent smokeColumn(StageEffects effects, ui.Rect box,
     {double scale = 1,
     double strength = 0.6,
     double? driftDeg,
     double? seconds,
+    double pace = 1,
     List<int> colours = const [],
     ui.Rect? Function()? follow,
     int? seed}) {
@@ -103,6 +109,7 @@ PositionComponent smokeColumn(StageEffects effects, ui.Rect box,
       intensity: 0.4 + 0.6 * strength,
       tint: colours,
       duration: seconds,
+      pace: pace,
       emitter: follow == null
           ? null
           : () {

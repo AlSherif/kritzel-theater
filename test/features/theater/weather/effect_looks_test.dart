@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/lit_paper.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_field.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
@@ -98,7 +99,6 @@ void main() {
         effects,
         sprite: (image: image, source: const ui.Rect.fromLTWH(0, 0, 20, 20)));
     expect((copies as LitPaper).colours, [0xFFFFFFFF, 0xFF97BE99]);
-    image.dispose();
     for (final (preset, kind) in [
       ('particles.fireflies', LitKind.fireflies),
       ('particles.risingStars', LitKind.risingStars),
@@ -107,6 +107,76 @@ void main() {
           const ParticleSpec(shape: ToolkitShape.dot), effects,
           preset: preset);
       expect((p as LitParticles).recipe.kind, kind);
+    }
+    // A figure at hand makes paper only of the shape `sprite`.
+    for (final preset in [null, 'particles.fireflies']) {
+      final p = customLitLook(
+          const ParticleSpec(shape: ToolkitShape.spark), effects,
+          preset: preset,
+          sprite: (image: image, source: const ui.Rect.fromLTWH(0, 0, 20, 20)));
+      expect(p, isA<LitParticles>());
+    }
+    image.dispose();
+    effects.dispose();
+  });
+
+  testWithFlameGame(
+      'the story\'s mood sets the pace of the wind, a magic stream, an impact '
+      'and smoke; a duration stays in seconds', (game) async {
+    final effects = StageEffects();
+    await game.ensureAddAll([effects.back, effects.front]);
+    double pace(EffectMood mood) =>
+        (effects.play(EffectLook(kind: EffectKind.wind, mood: mood)).single
+                as LitPaper)
+            .pace;
+    expect(pace(EffectMood.calm), 0.7);
+    expect(pace(EffectMood.cheerful), 1);
+    expect(pace(EffectMood.exciting), 1.4);
+
+    // The same burst, played twice as fast for half the time, lies where the other lies.
+    List<LitPaper> burst(double pace) => [
+          effects.litPaper(PaperRecipes.impact(0.6),
+              area: const ui.Rect.fromLTWH(800, 400, 10, 10),
+              bounds: const ui.Rect.fromLTWH(0, 0, 1600, 900),
+              pace: pace,
+              duration: 0.4,
+              seed: 7)
+        ];
+    final slow = burst(1).single, fast = burst(2).single;
+    await game.ensureAddAll([slow, fast]);
+    slow.update(0);
+    fast.update(0);
+    for (var i = 0; i < 10; i++) {
+      slow.update(0.02);
+      fast.update(0.01);
+    }
+    expect(fast.debugTransforms, slow.debugTransforms);
+    expect(fast.stopping, isFalse);
+    for (var i = 0; i < 28; i++) {
+      fast.update(0.01);
+    }
+    expect(fast.stopping, isFalse, reason: '0.38 of its 0.4 seconds');
+    for (var i = 0; i < 4; i++) {
+      fast.update(0.01);
+    }
+    expect(fast.stopping, isTrue);
+
+    final magic = effects
+        .magic(const ui.Offset(200, 600), const ui.Offset(900, 500), pace: 1.4);
+    await game.ensureAdd(magic);
+    expect(magic.children.whereType<LitParticles>().single.pace, 1.4);
+    for (final field in [
+      for (final material in EffectMaterial.values)
+        materialBurst(effects, material, const ui.Offset(800, 700), pace: 1.4),
+      smokeColumn(effects, const ui.Rect.fromLTWH(700, 600, 80, 40), pace: 1.4),
+    ]) {
+      expect(
+          switch (field) {
+            final LitPaper p => p.pace,
+            final LitParticles p => p.pace,
+            _ => null,
+          },
+          1.4);
     }
     effects.dispose();
   });

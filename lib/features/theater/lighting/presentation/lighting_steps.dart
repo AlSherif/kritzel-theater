@@ -69,6 +69,8 @@ class LightingSteps extends PositionComponent {
 
   /// The scene drawing's main colours (the built-in particles' palette).
   final List<int> Function() palette;
+
+  /// The story's mood: how fast the built-in magic, impact and smoke play.
   final EffectMood mood;
 
   /// The look definitions (the toolkit's presets, the glow colours); the empty catalog until
@@ -609,13 +611,15 @@ class LightingSteps extends PositionComponent {
                     ui.Offset.fromDirection(
                         (step.directionDeg ?? 0) * math.pi / 180, 500),
             tint: palette(),
-            strength: strength.value),
+            strength: strength.value,
+            pace: mood.speed),
         DirectedKind.impact => _impact(step, at, to, strength),
         DirectedKind.smoke => smokeColumn(
             effects, ui.Rect.fromCenter(center: at, width: 80, height: 40),
             strength: strength.value,
             driftDeg: step.directionDeg,
             seconds: 3,
+            pace: mood.speed,
             seed: _particles.length),
       };
 
@@ -627,6 +631,7 @@ class LightingSteps extends PositionComponent {
         directionDeg:
             step.directionDeg ?? (to == null ? -90 : _degrees(at, to.center)),
         strength: strength.value,
+        pace: mood.speed,
         colours: palette(),
         seed: _particles.length);
   }

@@ -19,6 +19,7 @@ class MagicStream extends PositionComponent implements LitField {
       required this.to,
       this.tint = const [],
       this.strength = 0.6,
+      this.pace = 1,
       this.seed = 0})
       : super(position: Vector2.zero());
 
@@ -29,6 +30,9 @@ class MagicStream extends PositionComponent implements LitField {
 
   /// 0..1: how many glints fly.
   final double strength;
+
+  /// How fast it flies (the story's mood).
+  final double pace;
   final int seed;
 
   /// How long the comet's head takes, and how much later its last glint starts (seconds).
@@ -80,7 +84,8 @@ class MagicStream extends PositionComponent implements LitField {
       area: ui.Rect.fromCenter(center: from, width: 1, height: 1),
       bounds: ui.Rect.fromPoints(from, to).inflate(600),
       tint: tint,
-      duration: flight + tail,
+      duration: (flight + tail) / pace,
+      pace: pace,
       emitter: () {
         // Most glints start at the head, the others along the tail behind it.
         final behind = _random.nextDouble();
@@ -96,7 +101,7 @@ class MagicStream extends PositionComponent implements LitField {
 
   @override
   void update(double dt) {
-    _clock += dt;
+    _clock += dt * pace;
     if (!_burst && !_stopping && (effects.reduceMotion || _clock >= flight)) {
       _burst = true;
       add(_landing = effects.lit(
@@ -111,6 +116,7 @@ class MagicStream extends PositionComponent implements LitField {
         area: ui.Rect.fromCenter(center: to, width: 30, height: 30),
         bounds: ui.Rect.fromCenter(center: to, width: 900, height: 900),
         tint: tint,
+        pace: pace,
         seed: seed + 1,
       ));
     }

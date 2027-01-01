@@ -94,8 +94,8 @@ const _lightPresets = {
 
 /// The toolkit's custom particles (plan effect-looks, T2), from [effects]'
 /// atlases, light and budget: the presets fireflies and rising stars ([preset]) as light, the
-/// lit shapes as [_customLight], every other shape as lit paper; a [sprite]'s copies turn
-/// and are lit like the pieces.
+/// lit shapes as [_customLight], every other shape as lit paper; the shape `sprite`'s
+/// copies of [sprite] turn and are lit like the pieces.
 PositionComponent customLitLook(ParticleSpec spec, StageEffects effects,
     {String? preset, ({ui.Image image, ui.Rect source})? sprite, int? seed}) {
   final s = spec.clamped();
@@ -113,7 +113,7 @@ PositionComponent customLitLook(ParticleSpec spec, StageEffects effects,
     _ => null,
   };
   final bounds = ui.Rect.fromLTWH(-w * 0.1, -h * 0.5, w * 1.2, h * 1.6);
-  if (sprite == null) {
+  if (s.shape != ToolkitShape.sprite) {
     switch (_lightPresets[preset]) {
       case LitKind.fireflies:
         return effects.lit(
