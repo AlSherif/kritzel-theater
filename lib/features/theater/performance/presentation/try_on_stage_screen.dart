@@ -6,7 +6,14 @@ import 'package:kritzel_theater/features/audio/audio.dart'
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/themes/themes.dart'
-    show DrawnTile, KIcons, KritzelButton, PaperScreen, WaitingMark, showNote;
+    show
+        DrawnTile,
+        KIcons,
+        KritzelButton,
+        showNote,
+        PaperScreen,
+        TileWrap,
+        WaitingMark;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -330,28 +337,33 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         else if (castChoices.isEmpty && _stageCast.isEmpty)
           Text(l10n.tryNoFigures, key: const ValueKey('tryNoFigures'))
         else
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            // A stage set's live figures play in any case (the first four by role).
-            for (final (i, placed)
-                in _stageCast.take(ScriptLimits.maxCharacters).indexed)
-              _ChoiceCard(
-                key: ValueKey('tryStageFigure-${placed.id.value}'),
-                label: stageLabels[i],
-                selected: true,
-                onTap: null,
-                width: 120,
-                child: FigureSprite(figure: FigureId(placed.figure.id)),
-              ),
-            for (final figure in castChoices)
-              _ChoiceCard(
+          TileWrap(
+            tileSize: _ChoiceCard.sizeOf(context, 120),
+            itemCount: stageLabels.length + castChoices.length,
+            itemBuilder: (context, i) {
+              // A stage set's live figures play in any case (the first four by role).
+              if (i < stageLabels.length) {
+                final placed = _stageCast[i];
+                return _ChoiceCard(
+                  key: ValueKey('tryStageFigure-${placed.id.value}'),
+                  label: stageLabels[i],
+                  selected: true,
+                  onTap: null,
+                  width: 120,
+                  child: FigureSprite(figure: FigureId(placed.figure.id)),
+                );
+              }
+              final figure = castChoices[i - stageLabels.length];
+              return _ChoiceCard(
                 key: ValueKey('tryFigure-${figure.id.value}'),
                 label: castLabels[figure.id]!,
                 selected: _chosen.contains(figure.id),
                 onTap: () => _toggle(figure.id),
                 width: 120,
                 child: FigureSprite(figure: figure.id),
-              ),
-          ]),
+              );
+            },
+          ),
       ],
     );
   }
@@ -376,12 +388,14 @@ class _ChoiceCard extends StatelessWidget {
   final Widget child;
   final double width;
 
+  /// The card's size at [width]: taller with a larger text.
+  static Size sizeOf(BuildContext context, double width) => Size(width,
+      124 + 16 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4));
+
   @override
   Widget build(BuildContext context) {
-    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4);
-    return SizedBox(
-      width: width,
-      height: 124 + 16 * scale,
+    return SizedBox.fromSize(
+      size: sizeOf(context, width),
       child: DrawnTile(
           label: label, picture: child, selected: selected, onTap: onTap),
     );
