@@ -411,7 +411,7 @@ What replaced the paper and crayon cut-outs on 2027-01-01 (pictures before and a
 | Hearts, confetti, leaves, wind's scraps, the toolkit's paper shapes and `sprite` | flat or crayon cut-outs | lit paper: turning pieces with a lit side, a shaded back, a bright edge toward the light and a glint (`LitPaper`) |
 | Fireflies, rising stars | cut-out dots and stars | light with a bloom (`LitParticles`) |
 | `ParticlesStep` `magic` | cut-out sparks | a comet of glints along its curve that bursts where it lands (`MagicStream`) |
-| `ParticlesStep` `impact`, `smoke` | hot sparks; paper puffs | lit paper scraps (`builtInImpact`; the owner's choice between scraps and sparks is open); lit smoke (`materials.dart`) |
+| `ParticlesStep` `impact`, `smoke` | hot sparks; paper puffs | lit paper scraps (`builtInImpact`; the owner's choice, 2027-01-01); lit smoke (`materials.dart`) |
 | The focus shimmer | cut-out glitter | glints |
 
 ### Built by effects round 2 (format v6, writer LLM format 3)

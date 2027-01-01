@@ -32,9 +32,9 @@ colours); the owner let it run on Opus instead of a Fable subagent (2027-01-01).
 **Left as it is:** a trail draws in front of every figure, so it covers a face for a moment when a figure turns round; a
 leaf's back is paler than its front. At night leaves are still quieter than the old cut-outs, which ignored the light.
 
-## Open: the built-in impact
-Paper scraps (the plan's default, built) or sparks as before: the owner's choice, asked with pictures. The effects
-`impact:paper` and `impact:sparks` exist either way.
+## Decided: the built-in impact is paper
+Paper scraps or sparks as before: the owner saw both, by day and at night, and chose the paper scraps (2027-01-01).
+`impact:sparks` still plays sparks where a story asks for them.
 
 ## Paper
 **Hearts**

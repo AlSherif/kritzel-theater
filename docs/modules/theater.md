@@ -492,8 +492,8 @@ and after are in the [comparison](../evaluations/effect-looks.md).
   goes dark with the rest (`ParticleLight.inTheDark`). `paperTurn` lets a piece linger on its faces.
 - **Light.** Fireflies, rising stars, the magic stream (`MagicStream`) and the focus shimmer are points and glints of
   light: added in the dark, drawn over a pale picture.
-- **The built-in impact** is one word, `builtInImpact` in `materials.dart` (paper; with `sparks` the burst lights the
-  stage for a moment too).
+- **The built-in impact** is one word, `builtInImpact` in `materials.dart` (paper, the owner's choice of 2027-01-01; with
+  `sparks` the burst would light the stage for a moment too).
 - **The new effects.** `StageEffectPlayer._playMaterial` plays the renderers `fire` (by `form`), `dust`, `smoke`,
   `sparks`, `impact` and `trail` (by `material`), as fields of the lighting layer (`LightingSteps.playField`). Fires,
   smokes and trails key by their role or point. `LightingSteps.fireLight` gives a fire's light: one more candidate for

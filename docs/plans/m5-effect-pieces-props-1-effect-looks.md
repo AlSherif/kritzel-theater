@@ -375,9 +375,7 @@ None open. Revision 1's three questions are answered in "The owner's answers".
   - Deleted: the lab switch, `PaperParticles`, `PaperShapes`, `DirectedParticles`, the old sparks recipe, `EffectStyle`,
     `EffectsLook` with its setting and strings. The preference's old key is taken away with the next write of the stage
     settings. `style` stays in the script and is ignored. The rig stays, for one look.
-- **Open, the owner's choice: the built-in impact**, paper scraps (built) or sparks. To switch: `builtInImpact` in
-  `weather/presentation/materials.dart` and the default id `impact` in `assets/theater/looks/effects.json` to sparks, and
-  the tests and bursts goldens that expect paper. That plays the redrawn sparks; exactly the old ones, which hardly show
-  by day, also need their deleted recipe back.
+- **The built-in impact is paper scraps (owner, 2027-01-01):** he saw paper and sparks side by side, by day and at night,
+  and took the plan's default ("very good assessment, implement as proposed"). `builtInImpact` stays one word.
 - T6 done (2027-01-01): the catalog, the theater page with its sizes, the glossary, the architecture, notes in ADR-0028
   and ADR-0036, the log. `TASKS.md` is ticked when the pull request merges.
