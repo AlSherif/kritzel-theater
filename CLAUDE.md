@@ -369,6 +369,9 @@ home's hint adapts it. It runs nightly, on `workflow_dispatch`, and on a pull re
 `pubspec.*`, `platform.yml` or the job's scripts (`release` in `classify_changes.sh`) or carries `device-tests`. Only
 the nightly run (03:00 Berlin) runs the full matrix with iOS; a failed nightly run opens or
 updates the issue "Nightly platform run failed" and can be rerun with `gh run rerun` (it keeps the schedule event).
+When only jobs that never got a runner failed, `nightly-followup.yml` reruns them once by itself instead of reporting
+(owner, 2027-01-01; decided by `.github/scripts/nightly_rerun.py`, self-test in `checks`); any real failure, and a
+rerun that fails again, is reported.
 When a change needs an iOS check, run the integration tests locally on an iPhone and an iPad simulator (see
 "Targets") and list the results in the pull request. `cache-cleanup.yml` deletes a pull request's caches when it closes and, after each Platform run on main and every
 morning, main's outdated caches (all but the newest of each cache family; 10 GB budget). The Android

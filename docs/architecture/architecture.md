@@ -833,8 +833,13 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   the results ("app gone", or "answer lost" when its tests had passed, which never counts as a pass).
 - **macOS runners for the nightly iOS run:** GitHub cancels a macOS job that gets no runner within 15 minutes ("not
   acquired by Runner"; 10 of 25 iOS jobs from 27 to 31 December 2026), and runs at most five at a time. The iOS suites
-  run in four shards per device, at most four at a time beside `ios-build`; a night with a cancelled job still fails
-  and is rerun by hand (`gh run rerun <id> --failed`).
+  run in four shards per device, at most four at a time beside `ios-build`. A night with such a job still fails; when
+  nothing else failed, `.github/workflows/nightly-followup.yml` reruns its failed jobs once (owner, 2027-01-01).
+  `.github/scripts/nightly_rerun.py` decides from the jobs' data: cancelled, no steps, no runner, given up after 14
+  minutes or more; any other failure, a time limit or an unknown result means no rerun. That workflow reports the first
+  attempt in the issue "Nightly platform run failed" unless it started the rerun; `platform.yml` reports a rerun that
+  fails again. In the recorded nights of 24 December to 1 January a real failure stood beside every lost job, so none
+  of them would have been rerun.
 - **Android `flutter drive` hang in CI:** on the emulator the driver sometimes never exits, mostly after the device
   reported "All tests passed!" (plan [ci-hardening](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). The runner counts a
   reported result after a grace period and retries an attempt without a result once after an adb and app restart, also

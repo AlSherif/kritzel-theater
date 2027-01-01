@@ -24,7 +24,8 @@
 #   fresh and catch a broken build at once); the emulator tests run in the nightly run;
 # - workflow_dispatch: the Android APKs, emulator tests and release APK, no iOS;
 # - nightly (schedule): everything, iOS included; a failed nightly run opens or updates an issue and can be rerun
-#   with `gh run rerun` (the rerun keeps the schedule event).
+#   with `gh run rerun` (the rerun keeps the schedule event). When only jobs that never got a runner failed,
+#   nightly-followup.yml reruns it once by itself (owner, 2027-01-01).
 name: Platform
 
 on:
@@ -44,8 +45,10 @@ permissions:
 # Cancel superseded PR runs only; every commit on main keeps its full result. A run started by adding a label other
 # than `device-tests` gets a group of its own, so it cancels nothing (e.g. Dependabot's `dependencies` label right
 # after `opened`, or a triage label in the middle of the emulator tests), and it runs nothing (job `changes`).
+# The nightly run has its own group too: in one group with main's pushes, GitHub drops the waiting run when a further
+# one arrives (push run 51920845295, superseded while the nightly run worked), which could drop a nightly rerun unseen.
 concurrency:
-  group: platform-${{ github.ref }}${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && format('-label-{0}', github.run_id) || '' }}
+  group: platform-${{ github.ref }}${{ github.event_name == 'schedule' && '-nightly' || '' }}${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && format('-label-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -878,27 +881,22 @@ jobs:
           exit "$rc"
 
   # A failed nightly run opens an issue (or comments on the open one), so the next session or the owner fixes it first.
+  # The first attempt is reported by nightly-followup.yml, which knows whether it reruns the night instead; this job
+  # reports every rerun, by hand or by itself, that fails again.
   nightly-report:
     name: nightly-report
     needs: platform-result
-    if: always() && github.event_name == 'schedule' && needs.platform-result.result != 'success'
+    if: always() && github.event_name == 'schedule' && github.run_attempt > 1 && needs.platform-result.result != 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       issues: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Open or update the nightly failure issue
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
           SHA: ${{ github.sha }}
-        run: |
-          title="Nightly platform run failed"
-          body="The nightly platform run on main failed at ${SHA:0:7}: $RUN_URL"
-          number="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
-          if [ -n "$number" ]; then
-            gh issue comment "$number" --body "$body"
-          else
-            gh issue create --title "$title" --body "$body"
-          fi
+        run: .github/scripts/report_nightly_failure.sh
