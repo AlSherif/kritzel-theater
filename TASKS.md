@@ -468,6 +468,7 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
 - [ ] Shared stories include audio snippets once they exist (the bundle from M4 gains a folder; recorded lines are in from M4)
 - [ ] About screen with AGPL source link
 - [ ] F-Droid build: compile SQLite from source in the `sqlite3` package's build hook instead of its hash-checked prebuilt download (found in drawing-library)
+- [ ] F-Droid build: the release build needs Java 21 (found 2027-01-01 by the CI job `android-release`: with Java 17 the lint of a release build fails in `image_picker_android` with `NoSuchMethodError: List.removeLast`); say so in `fdroid/README.md` and F-Droid's build recipe
 - [ ] F-Droid build: pre-fetch the OpenCV and KleidiCV sources that the `dartcv4` build hook downloads during the build (ADR-0008, found in drawing-capture)
 - [ ] F-Droid build: the own voices' ONNX Runtime (`flutter_onnxruntime`) ships prebuilt native libraries; build ONNX Runtime from source for the F-Droid flavour (like OpenCV, ADR-0008) or ship that flavour without the own voices (system voices only) (ADR-0021, found in own-neural-voice)
 - [ ] Voice downloads from the stores: the own voices as store-hosted asset packs (Google Play Asset Delivery, Apple background assets or on-demand resources) behind a second `VoicePacks` adapter, so the base app shrinks; no third-party host (resources and audio spike, decision 7; ADR-0021)
