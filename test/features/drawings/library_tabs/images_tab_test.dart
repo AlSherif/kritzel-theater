@@ -187,6 +187,32 @@ void main() {
     });
   }
 
+  for (final (size, label) in librarySizes) {
+    testWidgets(
+        'picked pictures: one a one-tap run works on is not deleted with the '
+        'others, and the bar says why ($label)', (tester) async {
+      await h.fill(tester);
+      await h.pump(tester, size, ImagesTab(onMakeStageSet: (_, __) {}), extra: [
+        picturesInOneTapProvider.overrideWithValue({h.room.id})
+      ]);
+      final note = find.byKey(const ValueKey('picturesInOneTap'));
+      await h.tapKey(tester, 'imagesSelectSeveral');
+      await h.tapKey(tester, 'openDrawing-${h.sheet.id.value}');
+      expect(actionEnabled(tester, 'imagesPickDelete'), isTrue);
+      expect(note, findsNothing);
+      await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      expect(actionEnabled(tester, 'imagesPickDelete'), isFalse);
+      expect(note, findsOneWidget);
+      expect(actionEnabled(tester, 'imagesMakeStageSet'), isTrue);
+      // Without it the other can go.
+      await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      expect(note, findsNothing);
+      await h.tapKey(tester, 'imagesPickDelete');
+      expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('the scan tile opens the scan flow', (tester) async {
     await h.pump(tester, const Size(390, 844), const ImagesTab());
     await h.tapKey(tester, 'imagesScan');

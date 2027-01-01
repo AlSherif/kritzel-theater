@@ -299,6 +299,11 @@ class _MadeTogetherScreenState extends ConsumerState<MadeTogetherScreen> {
     ActionSpec? action;
     var things = const <ChainThing>[];
     switch (row) {
+      // Cutting beside a one-tap run on the picture waits for it, as on the picture's page.
+      case ChainOpen(action: ChainAction.cut, :final on?)
+          when ref.watch(oneTapPicturesProvider).contains(DrawingId(on.id)):
+        state = StepStatus.waiting;
+        detail = l10n.chainAfterOneTap;
       case ChainOpen(:final ready):
         state = ready ? StepStatus.open : StepStatus.waiting;
         if (ready) {

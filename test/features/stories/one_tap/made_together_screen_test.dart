@@ -22,6 +22,8 @@ import 'package:kritzel_theater/features/drawings/review/review.dart'
     show FigureReviewScreen;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
+import 'package:kritzel_theater/features/stories/one_tap/presentation/one_tap_providers.dart'
+    show oneTapRunsProvider;
 import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
     show playwrightProvider;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
@@ -32,6 +34,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
         stageSetFlatsProvider,
         storiesItemLinksProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -427,6 +430,26 @@ void main() {
     // The parts no longer wait: their step is open now.
     expectState(ChainStep.parts, en.lookStepOpen);
     expect(action(ChainStep.parts, ChainAction.findParts), findsOneWidget);
+  });
+
+  testWidgets(
+      '"Cut figures" waits while a one-tap run works on the picture, and is '
+      'back when it is over', (tester) async {
+    final drawing = await fresh(tester);
+    subject = pictureRef(drawing);
+    await pumpHome(tester, phone);
+    final runs = ProviderScope.containerOf(
+            tester.element(find.byType(MadeTogetherScreen)),
+            listen: false)
+        .read(oneTapRunsProvider.notifier)
+      ..goesOn(1, {drawing.id});
+    await h.settle(tester);
+    expectState(ChainStep.figures, en.lookStepWaiting, en.chainAfterOneTap);
+    expect(action(ChainStep.figures, ChainAction.cut), findsNothing);
+    runs.ended(1);
+    await h.settle(tester);
+    expectState(ChainStep.figures, en.lookStepOpen);
+    expect(action(ChainStep.figures, ChainAction.cut), findsOneWidget);
   });
 
   testWidgets('"Find mouths and parts" opens the find-parts screen; back, done',

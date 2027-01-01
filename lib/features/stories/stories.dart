@@ -153,6 +153,7 @@ export 'one_tap/presentation/one_tap_providers.dart'
     show
         PickForOneTap,
         madeTogetherProvider,
+        oneTapPicturesProvider,
         oneTapRunningProvider,
         pickForOneTapOverrides,
         pickForOneTapProvider;

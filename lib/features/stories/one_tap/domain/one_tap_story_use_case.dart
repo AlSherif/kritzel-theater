@@ -36,6 +36,7 @@ import '../../stage_sets/stage_sets_model.dart'
         DraftHint,
         PlateChoice,
         PlateNotMade,
+        PlateScreenBase,
         StageSet,
         StageSetFromPictures,
         StageSetId,
@@ -114,8 +115,10 @@ final class OneTapMaterial {
       {List<Drawing> pictures = const [],
       List<PictureProgress?> progress = const [],
       this.stageSet,
-      List<Figure> players = const []})
+      List<Figure> players = const [],
+      Set<DrawingId>? worksOn})
       : pictures = List.unmodifiable(pictures),
+        worksOn = Set.unmodifiable(worksOn ?? {for (final p in pictures) p.id}),
         progress = List.unmodifiable(progress),
         players = List.unmodifiable(players);
 
@@ -129,6 +132,10 @@ final class OneTapMaterial {
   final List<PictureProgress?> progress;
   final StageSet? stageSet;
   final List<Figure> players;
+
+  /// The pictures a run on this works on: the ones it starts from, or those the stage set's
+  /// backgrounds and figures were cut from. They must stay as they are until the run is over.
+  final Set<DrawingId> worksOn;
 
   /// What each picture still needs, for the session's rows and the estimate.
   List<OneTapPicture> get needs => [
@@ -405,19 +412,26 @@ final class OneTapStory {
               if (placed.role != StageRole.fixed) placed.figure.id,
         };
         final players = <Figure>[];
+        final worksOn = <DrawingId>{};
         final seen = <String>{};
         for (final screen in stageSet.screens) {
+          if (screen.base case PlateScreenBase(:final plate)) {
+            final picture = await _figures.figure(FigureId(plate.id));
+            if (picture != null) worksOn.add(picture.drawing);
+          }
           for (final placed in screen.figures) {
             if (!seen.add(placed.figure.id)) continue;
             final figure = await _figures.figure(FigureId(placed.figure.id));
             if (figure == null) continue;
+            worksOn.add(figure.drawing);
             if (figure.defaultRole != DefaultRole.fixed ||
                 active.contains(placed.figure.id)) {
               players.add(figure);
             }
           }
         }
-        return OneTapMaterial._(from, stageSet: stageSet, players: players);
+        return OneTapMaterial._(from,
+            stageSet: stageSet, players: players, worksOn: worksOn);
     }
   }
 

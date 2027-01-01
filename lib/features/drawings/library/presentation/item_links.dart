@@ -59,6 +59,12 @@ typedef StoryInOneTap = void Function(
 /// (unwired, or on a trip from the story maker, which starts no other story).
 final storyInOneTapProvider = Provider<StoryInOneTap?>((ref) => null);
 
+/// The pictures a one-tap run works on now: deleting one or cutting more out of it waits until
+/// the run is over (owner, 2026-12-30), and every place that offers either says so. Who runs
+/// what is the stories module's knowledge; the app shell wires it
+/// (`lib/app/one_tap_wiring.dart`). Unwired: none.
+final picturesInOneTapProvider = Provider<Set<DrawingId>>((ref) => const {});
+
 /// The door to "Made together" (ADR-0033, decision 5; plan made-together): the chain from
 /// picture to story of [item], a picture here. The page is the stories module's; the app shell
 /// wires this door (`lib/app/made_together_wiring.dart`). Null: unwired, the pages show no

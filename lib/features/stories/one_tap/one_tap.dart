@@ -58,6 +58,7 @@ export 'presentation/one_tap_providers.dart'
     show
         PickForOneTap,
         madeTogetherProvider,
+        oneTapPicturesProvider,
         oneTapRunningProvider,
         oneTapStoryProvider,
         pickForOneTapOverrides,

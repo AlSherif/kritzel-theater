@@ -1039,6 +1039,11 @@ starts from whatever the family already has, and does only what is missing.
   otherwise ["Made together"](#made-together) takes the screen's place.
   While a run goes on (`oneTapRunningProvider`, counted by the screens), the shell's doors offer no second "Story in
   one tap" on those pages (`lib/app/one_tap_wiring.dart`): two runs on one picture would look and cut twice.
+  The run also says which pictures it works on (`OneTapMaterial.worksOn`: the pictures it starts from; for a stage
+  set the ones its backgrounds and placed figures were cut from), and `oneTapPicturesProvider` is the union over the
+  runs that go on. On those pictures "Delete" and "Cut out more" wait, shown unavailable with a short note (owner,
+  2026-12-30; [drawings](drawings.md), "Pages"), and "Made together"'s "Cut figures" waits too ("When the story in
+  one tap is finished"). They are back when the run ends, fails or is stopped; "Try again" holds them again.
 - **"Everyone plays"** is a switch of every story from pictures or a stage set: on by default there, off in the
   builder (where the family picks), not shown for "One idea, one tap"; remembered per way (`CreateStoryChoices`,
   key `stories.createStory.everyonePlays.<way>`). With more players than a story can cast

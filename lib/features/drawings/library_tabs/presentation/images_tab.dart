@@ -365,42 +365,55 @@ class _ImagesTabState extends ConsumerState<ImagesTab> {
     final oneTap = widget.pickForStory ?? ref.watch(storyInOneTapProvider);
     // One screen per picture, as many as a stage set takes.
     final fits = !none && selection.length <= widget.maxImagesPerStageSet;
+    // A picture a one-tap run works on isn't deleted under it.
+    final inOneTap =
+        !_picker && selection.any(ref.watch(picturesInOneTapProvider).contains);
     return Material(
       key: const ValueKey('imagesPickBar'),
       color: Theme.of(context).colorScheme.surface,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: PickBar(
-          count: selection.length,
-          onAll: () => setState(() => selection.addAll([
-                for (final p in shown)
-                  if (!selection.contains(p.drawing.id)) p.drawing.id,
-              ])),
-          onNone: none ? null : () => setState(selection.clear),
-          onDone: _leavePicking,
-          actions: [
-            if (oneTap != null)
-              ActionSpec(
-                  key: const ValueKey('imagesStoryInOneTap'),
-                  label: l10n.storyInOneTapCount(selection.length),
-                  icon: KIcons.storyFromPicture,
-                  onPressed: fits ? () => _storyInOneTap(oneTap) : null),
-            if (widget.onMakeStageSet != null && !_picker)
-              ActionSpec(
-                  key: const ValueKey('imagesMakeStageSet'),
-                  label: l10n.imagesMakeStageSet(selection.length),
-                  icon: KIcons.stageSets,
-                  // one scene per picture, as many as a stage set takes
-                  onPressed:
-                      none || selection.length > widget.maxImagesPerStageSet
-                          ? null
-                          : _make),
-            if (!_picker)
-              ActionSpec(
-                  key: const ValueKey('imagesPickDelete'),
-                  label: l10n.pickDelete(selection.length),
-                  icon: KIcons.delete,
-                  onPressed: none ? null : _deletePicked),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PickBar(
+              count: selection.length,
+              onAll: () => setState(() => selection.addAll([
+                    for (final p in shown)
+                      if (!selection.contains(p.drawing.id)) p.drawing.id,
+                  ])),
+              onNone: none ? null : () => setState(selection.clear),
+              onDone: _leavePicking,
+              actions: [
+                if (oneTap != null)
+                  ActionSpec(
+                      key: const ValueKey('imagesStoryInOneTap'),
+                      label: l10n.storyInOneTapCount(selection.length),
+                      icon: KIcons.storyFromPicture,
+                      onPressed: fits ? () => _storyInOneTap(oneTap) : null),
+                if (widget.onMakeStageSet != null && !_picker)
+                  ActionSpec(
+                      key: const ValueKey('imagesMakeStageSet'),
+                      label: l10n.imagesMakeStageSet(selection.length),
+                      icon: KIcons.stageSets,
+                      // one scene per picture, as many as a stage set takes
+                      onPressed:
+                          none || selection.length > widget.maxImagesPerStageSet
+                              ? null
+                              : _make),
+                if (!_picker)
+                  ActionSpec(
+                      key: const ValueKey('imagesPickDelete'),
+                      label: l10n.pickDelete(selection.length),
+                      icon: KIcons.delete,
+                      onPressed: none || inOneTap ? null : _deletePicked),
+              ],
+            ),
+            if (inOneTap)
+              Text(l10n.picturesInOneTap,
+                  key: const ValueKey('picturesInOneTap'),
+                  style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
       ),

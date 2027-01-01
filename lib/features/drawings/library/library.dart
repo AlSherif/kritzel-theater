@@ -76,6 +76,7 @@ export 'presentation/item_links.dart'
         StoryInOneTap,
         drawingsItemLinksProvider,
         drawingsMadeTogetherProvider,
+        picturesInOneTapProvider,
         storyInOneTapProvider;
 export 'presentation/library_providers.dart'
     show

@@ -202,6 +202,7 @@ void main() {
             dFigures[1].id,
           ],
           reason: 'who can act or move, in the pictures\' order; no scenery');
+      expect(m.worksOn, {a.id, b.id, c.id, d.id});
     });
 
     test('a picture that is gone is left out; none left fails', () async {
@@ -245,11 +246,40 @@ void main() {
       expect(m.players.map((f) => f.id), [mimi.id, ball.id]);
     });
 
+    test('a stage set: the run works on the pictures it was cut from',
+        () async {
+      final (_, [mimi, ...]) = await cut('Mimi');
+      final (_, [_, _, tree]) = await cut('Rex');
+      await cut('Nobody');
+      final set = await h.stageSets.save(StageSet(
+        id: const StageSetId('garden'),
+        title: 'Garden',
+        screens: [
+          // One picture as the background, a figure of another on it.
+          StageScreen(
+              base: PlateScreenBase(FigureRef(tree.id.value)),
+              figures: [
+                PlacedFigure(
+                    figure: FigureRef(mimi.id.value),
+                    x: 0.5,
+                    y: 0.8,
+                    role: StageRole.fixed,
+                    makesSounds: false),
+              ]),
+        ],
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ));
+      final m = await useCase().material(FromStageSet(set.id));
+      expect(m.worksOn, {mimi.drawing, tree.drawing});
+    });
+
     test('new photos: nothing is there', () async {
       final a = await fresh();
       final m = await useCase().material(FromNewPhotos([a]));
       expect(m.needs, [(look: true, cut: true, parts: true, ref: null)]);
       expect(m.players, isEmpty);
+      expect(m.worksOn, {a.id});
     });
   });
 
