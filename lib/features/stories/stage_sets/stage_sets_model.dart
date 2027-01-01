@@ -33,7 +33,8 @@ export 'domain/screen_lights.dart'
         ScreenLight,
         screenClouds,
         screenLights;
-export 'domain/picture_stage_sets.dart' show stageSetsShowing;
+export 'domain/picture_stage_sets.dart'
+    show picturesOfStageSet, stageSetsShowing;
 export 'domain/screen_refs.dart' show screenOfRef, screenRefOf;
 export 'domain/stage_set_catalog.dart' show StageSetCatalog, StageSetShowImages;
 export 'domain/stage_set_drafts.dart' show DraftHint, draftHintOf;

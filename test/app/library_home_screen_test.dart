@@ -9,7 +9,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show SoundsTab;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
-    show ResourceQuery;
+    show ResourceKind, ResourceQuery;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/themes/themes.dart' show DrawnTabs;
 import 'package:material_ui/material_ui.dart';
@@ -193,6 +193,28 @@ void main() {
     await h.settle(tester);
     expect(find.byKey(const ValueKey('figuresPickBar')), findsNothing);
     expect(holdsBack(), isFalse);
+  });
+
+  testWidgets(
+      'figures picked in the library stay its own: a tab opened above it with '
+      'one picture\'s figures starts without them (code review)',
+      (tester) async {
+    await h.fillForViews(tester);
+    await pump(tester, const Size(390, 844));
+    await h.tapKey(tester, 'libraryTab-figures');
+    await h.tapKey(tester, 'figuresPick');
+    await h.tapKey(tester, 'figure-${h.figures['Fox']!.id.value}');
+    openThingsOfPicture(tester.element(find.byType(LibraryHomeScreen)),
+        ResourceKind.figure, h.room.id);
+    await h.settle(tester);
+    expect(find.byKey(ValueKey('filterMark-picture-${h.room.id.value}')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('figuresPickBar')), findsNothing);
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await h.settle(tester);
+    expect(find.byKey(const ValueKey('figuresPickBar')), findsOneWidget);
+    expect(actionEnabled(tester, 'figuresPickDelete'), isTrue,
+        reason: 'the fox is still picked');
   });
 
   testWidgets(

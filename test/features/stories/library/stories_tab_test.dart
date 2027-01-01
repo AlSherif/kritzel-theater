@@ -4,13 +4,16 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/tile_label.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart'
-    show SystemMark;
+    show ResourceKind, ResourceRef, SystemMark;
 import 'package:kritzel_theater/features/stories/library/data/story_storage_codec.dart';
+import 'package:kritzel_theater/features/stories/library/domain/story_library.dart'
+    show StorySummary, StoryTitle;
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/audio/audio.dart'
     show SpokenLine, VoiceSource;
@@ -59,6 +62,36 @@ Story paperStory(String id, String title, String language,
         ]),
       ])),
     );
+
+/// The stories of [_stories], each read whole only after [release].
+final class _SlowStories implements StoryLibrary {
+  _SlowStories(this._stories);
+
+  final StoryLibrary _stories;
+  final _held = Completer<void>();
+
+  void release() => _held.complete();
+
+  @override
+  Stream<void> get changes => _stories.changes;
+
+  @override
+  Future<List<StorySummary>> stories() => _stories.stories();
+
+  @override
+  Future<Story?> story(StoryId id) async {
+    await _held.future;
+    return _stories.story(id);
+  }
+
+  @override
+  Future<Map<ResourceRef, List<StoryTitle>>> allUses(ResourceKind kind) =>
+      _stories.allUses(kind);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
 
 /// Records the stories it was asked to play.
 final class _Stage implements StoryStage {
@@ -350,6 +383,133 @@ void main() {
       expect(find.byKey(const ValueKey('story-en')), findsOneWidget,
           reason: 'a search finds an older version by itself');
       await searchFor(tester, '', settle: h.settle);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+      'typing while the stories are still read keeps the search field; nothing '
+      'is said to be missing before they are', (tester) async {
+    await seed(tester);
+    final held = _SlowStories(h.stories);
+    await h.pump(
+        tester,
+        librarySizes.first.$1,
+        ProviderScope(
+            overrides: [storyLibraryProvider.overrideWithValue(held)],
+            child: const StoriesTab()),
+        locale: 'en');
+    final field = find.descendant(
+        of: find.byKey(const ValueKey('filterBarSearch')),
+        matching: find.byType(EditableText));
+    await tester.tap(field);
+    await tester.pump();
+    final before = tester.state<EditableTextState>(field);
+    await tester.enterText(field, 'nowhere');
+    await tester.pump();
+    expect(tester.state<EditableTextState>(field), same(before),
+        reason: 'the same field, still focused');
+    expect(before.widget.focusNode.hasFocus, isTrue);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byKey(const ValueKey('nothingFound')), findsNothing);
+    // A title is found without the rest.
+    await tester.enterText(field, 'bedtime');
+    await tester.pump();
+    expect(find.byKey(const ValueKey('story-en')), findsOneWidget);
+    held.release();
+    await h.settle(tester);
+    await searchFor(tester, 'nowhere', settle: h.settle);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byKey(const ValueKey('nothingFound')), findsOneWidget);
+  });
+
+  // "From picture", like the Figures tab's (owner, 2026-12-30).
+  for (final (i, (size, label)) in librarySizes.indexed) {
+    final locale = i.isEven ? 'en' : 'de';
+    testWidgets(
+        'the filter "From picture" finds the stories whose picture, figures or '
+        'stage set come from it ($label, $locale)', (tester) async {
+      await h.fill(tester);
+      final l10n = lookupAppLocalizations(Locale(locale));
+      await tester.runAsync(() async {
+        final plate =
+            await BackgroundPlates(h.library, h.remover).refresh(h.room.id);
+        await h.stageSets.save(StageSet(
+          id: const StageSetId('on-room'),
+          screens: [
+            StageScreen(base: PlateScreenBase(FigureRef(plate!.id.value))),
+          ],
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ));
+        final base = paperStory('x', 'x', 'en');
+        final script = (base.content as ScriptedStory).script;
+        await h.stories.save(
+            paperStory('by-picture', 'Picture', 'en', sources: [h.room.id]));
+        for (final (id, figure) in [('by-figure', 'Mia'), ('other', 'Sun')]) {
+          await h.stories.save(Story(
+            id: StoryId(id),
+            title: id,
+            language: 'en',
+            createdAt: base.createdAt,
+            updatedAt: base.updatedAt,
+            content: ScriptedStory(StoryScript(cast: [
+              CastMember(
+                  id: const RoleId('hero'),
+                  name: 'Hero',
+                  figure: FigureRef(h.figures[figure]!.id.value)),
+            ], scenes: script.scenes)),
+          ));
+        }
+        await h.stories.save(Story(
+          id: const StoryId('by-set'),
+          title: 'by-set',
+          language: 'en',
+          createdAt: base.createdAt,
+          updatedAt: base.updatedAt,
+          content: ScriptedStory(StoryScript(cast: const [], scenes: [
+            Scene(
+                id: 'one',
+                backdrop: ScreenBackdrop(const ScreenRef('on-room/1')),
+                timeline: script.scenes.single.timeline),
+          ])),
+        ));
+        await h.stories.save(paperStory('from-nothing', 'Nothing', 'en'));
+      });
+      await h.pump(tester, size, const StoriesTab(), locale: locale);
+      List<String> shown() => [
+            for (final id in [
+              'by-picture',
+              'by-figure',
+              'by-set',
+              'other',
+              'from-nothing',
+            ])
+              if (find
+                  .byKey(ValueKey('story-$id'), skipOffstage: false)
+                  .evaluate()
+                  .isNotEmpty)
+                id,
+          ];
+      await toggleFilter(tester, 'picture', h.room.id.value, settle: h.settle);
+      expect(shown(), ['by-picture', 'by-figure', 'by-set']);
+      // The mark says what it is, as on the Figures tab; a tap takes the filter away.
+      final mark =
+          find.byKey(ValueKey('filterMark-picture-${h.room.id.value}'));
+      expect(
+          find.descendant(
+              of: mark,
+              matching: find.byWidgetPredicate((w) =>
+                  w is Text && (w.data ?? '').contains(l10n.findPicture))),
+          findsOneWidget);
+      await h.tapKey(tester, 'filterMark-picture-${h.room.id.value}');
+      await toggleFilter(tester, 'picture', h.sheet.id.value, settle: h.settle);
+      expect(shown(), ['other']);
+
+      // The figure's picture is deleted with its figures: no story comes from it any more.
+      await tester.runAsync(() => h.library.deleteDrawing(h.sheet.id));
+      await h.settle(tester);
+      expect(shown(), isEmpty);
       expect(tester.takeException(), isNull);
     });
   }

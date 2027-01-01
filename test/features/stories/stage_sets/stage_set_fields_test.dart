@@ -38,6 +38,8 @@ void main() {
       updatedAt: DateTime.utc(2026, 12, 5),
     ),
     picture: 'd1',
+    // Its second scene comes from another picture.
+    pictures: const {'d1', 'd3'},
     figureNames: const ['Mia'],
     stories: [story('b', 'Bedtime'), story('a', 'Adventure')],
   );
@@ -52,6 +54,7 @@ void main() {
       updatedAt: DateTime.utc(2026, 12, 3),
     ),
     picture: 'd2',
+    pictures: const {'d2'},
     figureNames: const ['Tree'],
     stories: [story('a', 'Adventure')],
   );
@@ -93,6 +96,9 @@ void main() {
     expect(chosen(StageSetFind.actors, StageSetFind.yes), ['garden']);
     expect(chosen(StageSetFind.used, StageSetFind.no), ['paper']);
     expect(chosen(StageSetFind.picture, 'd2'), ['castle']);
+    expect(chosen(StageSetFind.picture, 'd1'), ['garden']);
+    expect(chosen(StageSetFind.picture, 'd3'), ['garden'],
+        reason: 'every scene counts');
   });
 
   test('sorted by last change (first), date, title and scenes', () {

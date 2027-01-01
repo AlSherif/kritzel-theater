@@ -43,7 +43,7 @@ typedef _Contents = ({
 /// deleting them all behind one gate; background plates are not picked (they are a stage set's
 /// base). With [addToStory] (the library opened from the story maker, plan story-types-b-c)
 /// the door and the bar read "Add to my story" and add the picked figures to that story.
-class FiguresTab extends ConsumerWidget {
+class FiguresTab extends ConsumerStatefulWidget {
   const FiguresTab({super.key, this.onMakeStory, this.addToStory = false});
 
   /// Null: no "Make a story".
@@ -53,10 +53,35 @@ class FiguresTab extends ConsumerWidget {
   final bool addToStory;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FiguresTab> createState() => _FiguresTabState();
+}
+
+class _FiguresTabState extends ConsumerState<FiguresTab> {
+  /// The picked figures; null while not picking. The tab's own: a second library opened above
+  /// this one picks for itself.
+  List<FigureId>? _picked;
+
+  /// Starts or changes the picking, or ends it (null); the tab may be gone by then.
+  void _pick(List<FigureId>? picked) {
+    if (mounted) setState(() => _picked = picked);
+  }
+
+  void _toggle(FigureId figure) {
+    final picked = _picked;
+    if (picked == null) return;
+    _pick(picked.contains(figure)
+        ? [
+            for (final f in picked)
+              if (f != figure) f,
+          ]
+        : [...picked, figure]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Watched here, in build, and handed to the body.
     final query = ref.watch(figuresFindProvider);
-    final picked = ref.watch(_pickProvider);
+    final picked = _picked;
     final usage = ref.watch(resourceUsageProvider);
     return LibraryLoader<_Contents>(
       alsoOn: usage.changes,
@@ -84,20 +109,6 @@ class FiguresTab extends ConsumerWidget {
       builder: (context, contents) =>
           _body(context, ref, query, contents, picked),
     );
-  }
-
-  /// Who uses which figure; none if the answer fails (the tab still shows).
-  static Future<Map<String, List<ResourceUse>>> _uses(
-      ResourceUsage usage) async {
-    try {
-      return {
-        for (final MapEntry(:key, :value)
-            in (await usage.allUses(ResourceKind.figure)).entries)
-          key.id: value,
-      };
-    } catch (_) {
-      return const {};
-    }
   }
 
   /// The titles of [drawings] that have one; a failed read shows the date.
@@ -218,7 +229,6 @@ class FiguresTab extends ConsumerWidget {
                 libraryGridOf(context)),
           },
     ];
-    final pick = ref.read(_pickProvider.notifier);
     final scroll = CustomScrollView(
       key: const ValueKey('libraryFigures'),
       slivers: [
@@ -231,19 +241,19 @@ class FiguresTab extends ConsumerWidget {
               query: query,
               onQuery: setQuery,
               labels: labels,
-              door: onMakeStory == null || picking != null
+              door: widget.onMakeStory == null || picking != null
                   ? null
                   : ActionSpec(
                       key: const ValueKey('figuresPickForStory'),
-                      label: addToStory
+                      label: widget.addToStory
                           ? l10n.tripAddToStory
                           : l10n.figuresPickForStory,
                       icon: KIcons.storyCreate,
-                      onPressed: pick.start),
+                      onPressed: () => _pick(const [])),
               extras: [
                 if (picking == null)
                   pickButton(context,
-                      keyName: 'figuresPick', onPressed: pick.start),
+                      keyName: 'figuresPick', onPressed: () => _pick(const [])),
               ],
             ),
           ),
@@ -256,14 +266,13 @@ class FiguresTab extends ConsumerWidget {
     );
     // Back leaves the picking, not the library.
     return PickBack(
-        picking: picking != null, onLeave: pick.stop, child: scroll);
+        picking: picking != null, onLeave: () => _pick(null), child: scroll);
   }
 
   /// The pick bar: how many, all, none, the story door, tags, delete and "Done".
   Widget _pickBar(BuildContext context, WidgetRef ref, List<FigureId> picked,
       _Contents contents, List<FigureListing> shown) {
     final l10n = AppLocalizations.of(context);
-    final pick = ref.read(_pickProvider.notifier);
     final none = picked.isEmpty;
     return Material(
       key: const ValueKey('figuresPickBar'),
@@ -272,25 +281,25 @@ class FiguresTab extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: PickBar(
           count: picked.length,
-          onAll: () => pick.set([
+          onAll: () => _pick([
             for (final f in shown)
               if (!f.figure.isPlate) f.figure.id,
           ]),
-          onNone: none ? null : () => pick.set(const []),
-          onDone: pick.stop,
+          onNone: none ? null : () => _pick(const []),
+          onDone: () => _pick(null),
           actions: [
-            if (onMakeStory != null)
+            if (widget.onMakeStory != null)
               ActionSpec(
                   key: const ValueKey('figuresMakeStory'),
-                  label: addToStory
+                  label: widget.addToStory
                       ? l10n.tripAddFigures(picked.length)
                       : l10n.figuresMakeStory(picked.length),
                   icon: KIcons.storyCreate,
                   onPressed: none
                       ? null
                       : () {
-                          pick.stop();
-                          onMakeStory?.call(context, figures: picked);
+                          _pick(null);
+                          widget.onMakeStory?.call(context, figures: picked);
                         }),
             ActionSpec(
                 key: const ValueKey('figuresPickTag'),
@@ -316,7 +325,6 @@ class FiguresTab extends ConsumerWidget {
   Future<void> _tagPicked(BuildContext context, WidgetRef ref,
       List<FigureId> picked, _Contents contents) async {
     final library = ref.read(drawingLibraryProvider);
-    final pick = ref.read(_pickProvider.notifier);
     final tags = await askTagsToAdd(context,
         count: picked.length, suggestions: contents.tags);
     if (tags == null || tags.isEmpty) return;
@@ -332,7 +340,7 @@ class FiguresTab extends ConsumerWidget {
       }
     }
     if (context.mounted) showTagsNoRoom(context, noRoom);
-    pick.stop();
+    _pick(null);
   }
 
   /// Deletes every picked figure: one question to the parent, which names the users of all of
@@ -342,7 +350,6 @@ class FiguresTab extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     // Read before waiting: the tab may be gone once the gate is passed.
     final deleter = ref.read(figureDeleterProvider);
-    final pick = ref.read(_pickProvider.notifier);
     final figures = [
       for (final f in contents.figures)
         if (picked.contains(f.figure.id)) f.figure,
@@ -371,7 +378,7 @@ class FiguresTab extends ConsumerWidget {
       for (final figure in figures) {
         await deleter.delete(figure);
       }
-      pick.stop();
+      _pick(null);
     }
   }
 
@@ -387,11 +394,10 @@ class FiguresTab extends ConsumerWidget {
           ? () => _figureSheet(context, ref, facts, contents)
           : figure.isPlate
               ? null
-              : () => ref.read(_pickProvider.notifier).toggle(figure.id),
+              : () => _toggle(figure.id),
       // A long press starts picking, with this figure.
-      onLongPress: picking != null || figure.isPlate
-          ? null
-          : () => ref.read(_pickProvider.notifier).set([figure.id]),
+      onLongPress:
+          picking != null || figure.isPlate ? null : () => _pick([figure.id]),
       child: Column(
         children: [
           Expanded(
@@ -487,6 +493,19 @@ class FiguresTab extends ConsumerWidget {
           suggestions: contents.tags, usedIn: facts.uses);
 }
 
+/// Who uses which figure; none if the answer fails (the tab still shows).
+Future<Map<String, List<ResourceUse>>> _uses(ResourceUsage usage) async {
+  try {
+    return {
+      for (final MapEntry(:key, :value)
+          in (await usage.allUses(ResourceKind.figure)).entries)
+        key.id: value,
+    };
+  } catch (_) {
+    return const {};
+  }
+}
+
 /// Deletes [figure] behind the parent gate, after naming who uses it (not at all while that
 /// is unknown, review D6); true when it was deleted. Its users keep working without it (a
 /// placeholder figure, a paper base), and the plates that hid it are painted again
@@ -531,7 +550,7 @@ Future<void> openFigure(BuildContext context, FigureId id) async {
   final figure = await library.figure(id);
   if (figure == null || !context.mounted) return;
   final tags = await library.allTags();
-  final uses = await FiguresTab._uses(container.read(resourceUsageProvider));
+  final uses = await _uses(container.read(resourceUsageProvider));
   if (!context.mounted) return;
   await openFigureSheet(context, container.read, figure,
       suggestions: tags, usedIn: uses[id.value] ?? const []);
@@ -720,34 +739,6 @@ class _ClosesWhenGoneState extends State<_ClosesWhenGone> {
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-/// The figures picked for a story on the Figures tab; null while not picking. Gone with the
-/// library screen.
-final _pickProvider =
-    NotifierProvider.autoDispose<_PickNotifier, List<FigureId>?>(
-        _PickNotifier.new);
-
-class _PickNotifier extends Notifier<List<FigureId>?> {
-  @override
-  List<FigureId>? build() => null;
-
-  void start() => state = const [];
-
-  void set(List<FigureId> picked) => state = picked;
-
-  void stop() => state = null;
-
-  void toggle(FigureId figure) {
-    final picked = state;
-    if (picked == null) return;
-    state = picked.contains(figure)
-        ? [
-            for (final f in picked)
-              if (f != figure) f
-          ]
-        : [...picked, figure];
-  }
 }
 
 /// The names of the plates among [figures] that have none of their own, by figure id: each

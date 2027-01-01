@@ -15,8 +15,13 @@ import '../../../../core/l10n/app_localizations.dart';
 /// 4; the owner's answer 7): never disposed while the app runs, nothing on disk; a restart
 /// starts with nothing set.
 class FindNotifier extends Notifier<ResourceQuery> {
+  /// Starts with [_first] (a library opened with a filter set).
+  FindNotifier([this._first = const ResourceQuery()]);
+
+  final ResourceQuery _first;
+
   @override
-  ResourceQuery build() => const ResourceQuery();
+  ResourceQuery build() => _first;
 
   void set(ResourceQuery query) => state = query;
 }

@@ -175,29 +175,36 @@ class _OneTapScreenState extends ConsumerState<OneTapScreen> {
 
   void _changed() {
     if (!mounted) return;
-    _countRun();
+    _reportRun();
     setState(() {});
     _followRunning();
   }
 
   late final OneTapRuns _runs = ref.read(oneTapRunsProvider.notifier);
-  var _counted = false;
 
-  /// Tells the app that a run goes on here ([oneTapRunningProvider]).
-  void _countRun() {
+  /// This screen's run among [_runs].
+  final _run = Object();
+  var _reported = false;
+
+  /// Tells the app that a run goes on here and on which pictures ([oneTapRunningProvider],
+  /// [oneTapPicturesProvider]), and when it is over.
+  void _reportRun() {
     final busy = _c.phase == OneTapPhase.running ||
         _c.phase == OneTapPhase.straightening;
-    if (busy == _counted) return;
-    _counted = busy;
-    busy ? _runs.began() : _runs.ended();
+    if (busy) {
+      _runs.goesOn(_run, _c.workingOn);
+    } else if (_reported) {
+      _runs.ended(_run);
+    }
+    _reported = busy;
   }
 
   @override
   void dispose() {
-    if (_counted) {
+    if (_reported) {
       // After the frame's build: providers don't change while the tree is torn down.
-      final runs = _runs;
-      scheduleMicrotask(runs.ended);
+      final (runs, run) = (_runs, _run);
+      scheduleMicrotask(() => runs.ended(run));
     }
     _c
       ..removeListener(_changed)

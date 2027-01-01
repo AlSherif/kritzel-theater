@@ -14,6 +14,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
 import '../../../../core/widgets/tile_label.dart';
+import '../domain/picture_stories.dart';
 import '../domain/story.dart';
 import '../domain/story_audience.dart';
 import '../domain/story_fields.dart';
@@ -55,6 +56,7 @@ FindLabels storyFindLabels(AppLocalizations l10n,
       StoryFind.ownVoices => l10n.findOwnVoices,
       StoryFind.stageSet => l10n.findHasStageSet,
       StoryFind.figure => l10n.findFigure,
+      StoryFind.picture => l10n.findPicture,
       StoryFind.versions => l10n.findVersions,
       StoryFind.tags => l10n.findTags,
       _ => id,
@@ -77,6 +79,7 @@ FindLabels storyFindLabels(AppLocalizations l10n,
         yesNo(id, l10n.findOwnVoicesYes, l10n.findOwnVoicesNo),
       StoryFind.stageSet => stageSets[id] ?? l10n.stageSetUnnamed,
       StoryFind.figure => figures[id] ?? l10n.findFigure,
+      StoryFind.picture => pictures[id] ?? l10n.libraryOtherDrawing,
       StoryFind.versions => l10n.findNewestVersion,
       StoryFind.tags => tagSpelling(tags, id),
       _ => id,
@@ -99,6 +102,7 @@ FindLabels storyFindLabels(AppLocalizations l10n,
       StoryFind.audience,
       StoryFind.stageSet,
       StoryFind.figure,
+      StoryFind.picture,
       StoryFind.tags,
     },
     quick: (group: StoryFind.state, choice: StoryFind.draft),
@@ -167,6 +171,7 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     with AutomaticKeepAliveClientMixin {
   late final StoryLibrary _library = ref.read(storyLibraryProvider);
   StreamSubscription<void>? _changes;
+  final _followed = <ResourceKind, StreamSubscription<void>>{};
   // Only the newest load's result is shown.
   var _generation = 0;
   List<StorySummary>? _stories;
@@ -174,6 +179,12 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
   /// The whole stories that could be read, for the search and the filters, by id.
   Map<StoryId, Story> _whole = const {};
   _Names _names = (stageSets: const {}, figures: const {}, pictures: const {});
+
+  /// The ids of the pictures each story comes from.
+  Map<StoryId, Set<String>> _fromPictures = const {};
+
+  /// Whether what the search and the filters read was read once.
+  var _complete = false;
   List<TagCount> _tags = const [];
 
   /// Null: not picking; else the picked stories.
@@ -195,6 +206,9 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
   @override
   void dispose() {
     _changes?.cancel();
+    for (final subscription in _followed.values) {
+      subscription.cancel();
+    }
     super.dispose();
   }
 
@@ -217,11 +231,13 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
         }
         if (!mounted || generation != _generation) return;
       }
-      final names = await _namesOf(stories, whole.values);
+      final (names, fromPictures) = await _thingsOf();
       if (!mounted || generation != _generation) return;
       setState(() {
         _whole = whole;
         _names = names;
+        _fromPictures = fromPictures;
+        _complete = true;
         _tags = countTags([for (final story in whole.values) story.tags]);
       });
     } catch (_) {
@@ -230,56 +246,71 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     }
   }
 
-  /// The names of what the stories use; what can't be read keeps its plain label.
-  Future<_Names> _namesOf(
-      List<StorySummary> stories, Iterable<Story> whole) async {
-    final facts = [
-      for (final story in whole) StoryListing(_rowOf(story), story: story)
-    ];
+  /// What the stories use, as the filters read it: the names, and which pictures each story
+  /// comes from; what can't be read keeps its plain label.
+  Future<(_Names, Map<StoryId, Set<String>>)> _thingsOf() async {
     final stageSets = <String, String>{};
     final figures = <String, String>{};
     final pictures = <String, String>{};
+    final fromPictures = <StoryId, Set<String>>{};
+    final names = (stageSets: stageSets, figures: figures, pictures: pictures);
     try {
+      final users = await usersOfPictureThings(_library);
       // Read only what a story names: a library nothing asks stays closed.
-      if (facts.any((f) => f.figures.isNotEmpty)) {
-        final catalog = ref.read(figureCatalogProvider);
-        for (final figure in await catalog.figures()) {
-          if (figure.name case final name?) figures[figure.id.value] = name;
-        }
+      if (users.isEmpty || !mounted) return (names, fromPictures);
+      final catalog = ref.read(figureCatalogProvider);
+      final stageSetLibrary =
+          users.keys.any((thing) => thing.kind == ResourceKind.stageSet)
+              ? ref.read(stageSetLibraryProvider)
+              : null;
+      _follow(ResourceKind.drawing, catalog.changes);
+      if (stageSetLibrary != null) {
+        _follow(ResourceKind.stageSet, stageSetLibrary.changes);
       }
-      if (stories.any((s) => s.sources.isNotEmpty) && mounted) {
-        final catalog = ref.read(figureCatalogProvider);
-        final drawings = scannedDrawings(await catalog.drawings());
-        final titles = <DrawingId, String>{};
-        for (final drawing in drawings) {
-          final title = (await catalog.drawingMetadata(drawing.id))
-              ?.description
-              ?.title
-              ?.trim();
-          if (title != null && title.isNotEmpty) titles[drawing.id] = title;
-        }
-        if (mounted) {
-          pictures.addAll(pictureLabelsOf(context, drawings, titles));
-        }
+      final cut = {
+        for (final figure in await catalog.figures(withPlates: true))
+          figure.id: figure,
+      };
+      for (final figure in cut.values) {
+        if (figure.name case final name?) figures[figure.id.value] = name;
       }
-      if (mounted && facts.any((f) => f.stageSets.isNotEmpty)) {
-        for (final set in await ref.read(stageSetLibraryProvider).stageSets()) {
-          if (set.title case final title?) stageSets[set.id.value] = title;
-        }
+      final sets = await stageSetLibrary?.stageSets() ?? const [];
+      for (final set in sets) {
+        if (set.title case final title?) stageSets[set.id.value] = title;
       }
+      final drawings = await catalog.drawings();
+      final stored = {for (final drawing in drawings) drawing.id};
+      for (final MapEntry(key: story, value: from)
+          in picturesOfStories(users, stageSets: sets, figures: cut).entries) {
+        // A picture deleted since is no choice.
+        final there = {
+          for (final picture in from)
+            if (stored.contains(picture)) picture.value,
+        };
+        if (there.isNotEmpty) fromPictures[story] = there;
+      }
+      if (fromPictures.isEmpty) return (names, fromPictures);
+      final scanned = scannedDrawings(drawings);
+      final titles = <DrawingId, String>{};
+      for (final drawing in scanned) {
+        final title = (await catalog.drawingMetadata(drawing.id))
+            ?.description
+            ?.title
+            ?.trim();
+        if (title != null && title.isNotEmpty) titles[drawing.id] = title;
+      }
+      if (mounted) pictures.addAll(pictureLabelsOf(context, scanned, titles));
     } on Object {
       // Named as far as read.
     }
-    return (stageSets: stageSets, figures: figures, pictures: pictures);
+    return (names, fromPictures);
   }
 
-  /// A row for [story] where only its uses are read.
-  static StorySummary _rowOf(Story story) => StorySummary(
-      id: story.id,
-      title: story.title,
-      language: story.language,
-      createdAt: story.createdAt,
-      updatedAt: story.updatedAt);
+  /// Reads again when [changes] of a library the stories' things come from says so (a picture
+  /// renamed or deleted, a stage set changed), from the first time it was asked.
+  void _follow(ResourceKind library, Stream<void> changes) {
+    _followed[library] ??= changes.listen((_) => _reload());
+  }
 
   /// A tap on a story's card: its page ([StoryPage], plan item-pages-and-links); a draft's
   /// page is its review ([StoriesTab.onOpenDraft]).
@@ -427,6 +458,9 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
       );
     }
     final query = ref.watch(storiesFindProvider);
+    // "Nothing found" is not said before what the search and the filters read is there (the tab
+    // can open with a filter set); the bar stays in place, so typing goes on.
+    final stillReading = query.isNarrowing && !_complete && !_failed;
     void setQuery(ResourceQuery q) =>
         ref.read(storiesFindProvider.notifier).set(q);
     final chains = storyChains(stories);
@@ -442,7 +476,9 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
     final facts = [
       for (final story in stories)
         StoryListing(story,
-            story: _whole[story.id], newest: newest.contains(story.id)),
+            story: _whole[story.id],
+            pictures: _fromPictures[story.id] ?? const {},
+            newest: newest.contains(story.id)),
     ];
     // Nothing searched or filtered: one card per chain (its newest version); else each story.
     final byChain = !query.isNarrowing;
@@ -546,7 +582,13 @@ class _StoriesTabState extends ConsumerState<StoriesTab>
         ),
         if (picked != null)
           PinnedHeaderSliver(child: _pickBar(context, picked, shown)),
-        if (shown.isEmpty)
+        if (shown.isEmpty && stillReading)
+          const SliverToBoxAdapter(
+              child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          ))
+        else if (shown.isEmpty)
           SliverToBoxAdapter(
               child: nothingFoundOf(context, facts, storyFields, query, labels,
                   onQuery: setQuery))

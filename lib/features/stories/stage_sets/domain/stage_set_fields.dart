@@ -5,16 +5,21 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'stage_set.dart';
 
 /// A stage set with what finding it reads (ADR-0032): the picture of its first scene's plate
-/// ([picture], a drawing's id as `drawings` gives it; null on paper), the names of its placed
+/// ([picture], a drawing's id as `drawings` gives it; null on paper), the pictures of all its
+/// scenes' plates ([pictures], `picturesOfStageSet`), the names of its placed
 /// figures ([figureNames]: the scene's own name for a figure, else the library's) and the
 /// stories that play it ([stories], read through `ResourceUsage` before the fields are
 /// applied).
 final class StageSetListing {
   const StageSetListing(this.set,
-      {this.picture, this.figureNames = const [], this.stories = const []});
+      {this.picture,
+      this.pictures = const {},
+      this.figureNames = const [],
+      this.stories = const []});
 
   final StageSet set;
   final String? picture;
+  final Set<String> pictures;
   final List<String> figureNames;
   final List<ResourceUse> stories;
 }
@@ -95,8 +100,9 @@ ResourceFields<StageSetListing> stageSetFields(
           options: const [StageSetFind.yes, StageSetFind.no]),
       FilterGroup(StageSetFind.used, (s) => {_yesNo(s.stories.isNotEmpty)},
           options: const [StageSetFind.yes, StageSetFind.no]),
-      FilterGroup(
-          StageSetFind.picture, (s) => {if (s.picture case final p?) p}),
+      // Every scene's picture counts, as on "Made together"; a group shows it once, under its
+      // first scene's.
+      FilterGroup(StageSetFind.picture, (s) => s.pictures),
     ],
     sorts: [
       SortKey(StageSetFind.changed,

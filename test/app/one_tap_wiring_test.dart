@@ -27,15 +27,35 @@ void main() {
     addTearDown(container.dispose);
     expect(container.read(storyInOneTapProvider), isNotNull);
     expect(container.read(stageSetOneTapProvider), isNotNull);
-    final runs = container.read(oneTapRunsProvider.notifier)..began();
+    final runs = container.read(oneTapRunsProvider.notifier)
+      ..goesOn('run', const {});
     expect(container.read(storyInOneTapProvider), isNull);
     expect(container.read(stageSetOneTapProvider), isNull);
     runs
-      ..ended()
-      ..ended();
-    expect(container.read(oneTapRunsProvider), 0);
+      ..ended('run')
+      ..ended('run');
+    expect(container.read(oneTapRunsProvider), isEmpty);
     expect(container.read(storyInOneTapProvider), isNotNull);
     expect(container.read(stageSetOneTapProvider), isNotNull);
+  });
+
+  test('the pictures of every run that goes on are known to the pages', () {
+    final container = ProviderContainer(overrides: oneTapOverrides());
+    addTearDown(container.dispose);
+    const a = DrawingId('a'), b = DrawingId('b'), c = DrawingId('c');
+    Set<DrawingId> held() => container.read(picturesInOneTapProvider);
+    expect(held(), isEmpty);
+    final runs = container.read(oneTapRunsProvider.notifier)
+      ..goesOn(1, const {a})
+      ..goesOn(2, const {b});
+    expect(held(), {a, b});
+    // More photos are straightened: the run's pictures grow.
+    runs.goesOn(1, const {a, c});
+    expect(held(), {a, b, c});
+    runs.ended(1);
+    expect(held(), {b});
+    runs.ended(2);
+    expect(held(), isEmpty);
   });
 
   for (final (i, (size, label)) in librarySizes.indexed) {

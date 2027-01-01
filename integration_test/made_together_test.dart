@@ -42,11 +42,12 @@ import 'support/tapping.dart';
 /// cut-out model the build carries and a fake AI (no key, no request leaves the device), on a
 /// made-up test photo. A new install has nothing to carry on with. The family scans a picture
 /// as usual; its page leads to "Made together", which shows the picture and its figures as
-/// done and the stage set and the story as still to do. "Make a stage set" runs the usual
+/// done and the stage set and the story as still to do; the row of its figures opens the
+/// Figures tab with only this picture's. "Make a stage set" runs the usual
 /// flow from this picture and comes back to the page, the stage set now a row that is done.
 /// "Story in one tap" then writes on that stage set and ends on the page again, where the
 /// story's row opens the review. Back home, "Carry on" leads to that draft. Screenshots
-/// `made-together-open-en`, `made-together-done-en` and `home-carry-on-en`.
+/// `made-together-open-en`, `figures-from-picture-en`, `made-together-done-en` and `home-carry-on-en`.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   quietHints();
@@ -215,6 +216,23 @@ void main() {
         findsWidgets);
     await bringIntoReach(tester, chainRow('figures'));
     await binding.takeScreenshot('made-together-open-en');
+
+    // The row of several figures: the Figures tab with only this picture's; back, the page.
+    expect(figures.length, greaterThanOrEqualTo(2),
+        reason: 'the dog and at least one of its things');
+    await tapOn(tester, chainRowOpen('figures'));
+    await waitFor(tester, find.byType(FiguresTab));
+    await settle(tester);
+    expect(find.byKey(ValueKey('filterMark-picture-${picture.id.value}')),
+        findsOneWidget);
+    expect(
+        figures
+            .where((f) => shows(find.byKey(ValueKey('figure-${f.id.value}')))),
+        isNotEmpty);
+    await binding.takeScreenshot('figures-from-picture-en');
+    await leavePage(tester);
+    await settle(tester);
+    expect(find.byType(MadeTogetherScreen), findsOneWidget);
 
     // "Make a stage set": the usual flow from this picture, back on the page.
     await tapOn(tester, chainAction('makeStageSet'));

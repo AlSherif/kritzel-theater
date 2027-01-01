@@ -26,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_analyzer.dart';
 import '../library_tabs/library_tab_harness.dart';
+import '../../../support/finding.dart';
 
 void main() {
   final h = LibraryTabHarness.install();
@@ -392,6 +393,36 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+        'while a one-tap run works on the picture, its figures the AI found '
+        'are not cut beside it: the result and the menu hold it back',
+        (tester) async {
+      await h.fill(tester);
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final analyzer = FakeAnalyzer([
+        analysis([
+          FigureFinding(box: NormRect(0.9, 0.8, 0.95, 0.9), name: 'Cat'),
+        ]),
+      ]);
+      await h.pump(tester, const Size(390, 844), const ImagesTab(),
+          locale: 'en',
+          extra: [
+            drawingAnalyzerProvider.overrideWithValue(analyzer),
+            picturesInOneTapProvider.overrideWithValue({h.room.id}),
+          ]);
+      await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+      await h.tapKey(tester, 'drawingAnalyze');
+      await h.tapKey(tester, 'aiAnalyzeConfirm');
+      expect(actionEnabled(tester, 'aiAnalyzeCutFound'), isFalse);
+      expect(find.byKey(const ValueKey('aiAnalyzeInOneTap')), findsOneWidget);
+      await h.tapKey(tester, 'aiAnalyzeClose');
+      await h.openMore(tester);
+      await tester.tap(find.text(l10n.drawingCutAiFound(1)));
+      await h.settle(tester);
+      expect(find.byType(FigureReviewScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets(
         'without consent the parent gate comes first; closing it '
