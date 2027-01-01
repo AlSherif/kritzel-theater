@@ -265,6 +265,9 @@ speaker rule gets an ADR.
   - At most 20 figures can be ticked and a stored name is cut to 200 characters, the limits the store checks.
   - In the picker a narrow figure and its name stand in the middle of the tile (they stood at its left edge), and a
     row's handle shows the up and the down arrow: rows move up and down, the arrow pointed to the side.
+  - Found on the device screenshots and fixed: the chip of a line for one of several figures cut the second name on a
+    phone (two lines now), and "One of these …" kept the list scrolled down, so its title and the first figures were out
+    of view (it starts at the top now).
 - Checks of 2027-01-01 after the fixes: format, `flutter analyze` and the generated code clean; boundaries 0
   violations; SPDX 0; docs conformant with the 5 known warnings; no dependency changed. Full `flutter test`: 6,750
   passed, 1 failed (`figures_tab_test`, "deleting a figure is behind the parent gate (tablet landscape)", in code this

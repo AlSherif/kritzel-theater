@@ -54,6 +54,19 @@ class _SpeakerPicker extends StatefulWidget {
 class _SpeakerPickerState extends State<_SpeakerPicker> {
   // "One of these …": the figures ticked so far; null while one speaker is picked.
   List<FigureRef>? _several;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Switches between one speaker and [several], from the top: what to do now is in the title.
+  void _switchTo(List<FigureRef>? several) {
+    setState(() => _several = several);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   // A figure's name can be longer than a stored speaker's: the ref says who it is.
   static FigureSpeaks _speakerOf(SpeakerChoice figure) => FigureSpeaks(
@@ -64,11 +77,11 @@ class _SpeakerPickerState extends State<_SpeakerPicker> {
   void _startSeveral() {
     final current = widget.current;
     final present = {for (final f in widget.figures) f.ref};
-    setState(() => _several = [
-          if (current is OneOfSpeaks)
-            for (final f in current.figures)
-              if (f.ref case final ref? when present.contains(ref)) ref,
-        ]);
+    _switchTo([
+      if (current is OneOfSpeaks)
+        for (final f in current.figures)
+          if (f.ref case final ref? when present.contains(ref)) ref,
+    ]);
   }
 
   /// Ticks [figure] or takes its tick away; past the most a line may name nothing is added.
@@ -141,6 +154,7 @@ class _SpeakerPickerState extends State<_SpeakerPicker> {
         Flexible(
           child: CustomScrollView(
               key: const ValueKey('speakerPickerList'),
+              controller: _scroll,
               shrinkWrap: true,
               slivers: [
                 SliverToBoxAdapter(
@@ -175,7 +189,7 @@ class _SpeakerPickerState extends State<_SpeakerPicker> {
                 KritzelButton(
                   key: const ValueKey('speakerOneOfBack'),
                   rank: ActionRank.secondary,
-                  onPressed: () => setState(() => _several = null),
+                  onPressed: () => _switchTo(null),
                   icon: KIcons.back,
                   label: l10n.speakerOneOfBack,
                 ),

@@ -245,6 +245,15 @@ void main() {
       await h.tapKey(tester, 'ownLineSpeaker-0');
       await pick(tester, 'speakerOneOf');
       expect(saying(l10n.speakerOneOfTitle), findsOneWidget);
+      // From the top: the title says what to do now, and the first figures show.
+      expect(
+          tester
+              .state<ScrollableState>(find.descendant(
+                  of: find.byKey(const ValueKey('speakerPickerList')),
+                  matching: find.byType(Scrollable)))
+              .position
+              .pixels,
+          0);
       expect(find.byKey(const ValueKey('speakerNarrator')), findsNothing);
       expect(actionEnabled(tester, 'speakerOneOfDone'), isFalse);
       await pick(tester, 'speakerFigure-${ref('Mia').id}');
