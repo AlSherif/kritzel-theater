@@ -32,6 +32,14 @@ colours); the owner let it run on Opus instead of a Fable subagent (2027-01-01).
 **Left as it is:** a trail draws in front of every figure, so it covers a face for a moment when a figure turns round; a
 leaf's back is paler than its front. At night leaves are still quieter than the old cut-outs, which ignored the light.
 
+## Fires beside each other, on a device
+![Two fires, a lamp and a glow at night: left without, right with shared light](effect-looks/night-fires-shared-light.jpg)
+
+The developer lab's first scene of the effect looks on an Android 14 tablet emulator with the real shader: a lamp and a
+glow with two fires beside them, left without and right with the shared light. Pure white went from 6 to 7 % of the
+picture to 3 to 4 %. It is not gone: the grade still adds lamps and glows up, and sharing those as well would change
+every night scene with a lamp.
+
 ## Decided: the built-in impact is paper
 Paper scraps or sparks as before: the owner saw both, by day and at night, and chose the paper scraps (2027-01-01).
 `impact:sparks` still plays sparks where a story asks for them.

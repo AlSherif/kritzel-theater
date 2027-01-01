@@ -379,3 +379,15 @@ None open. Revision 1's three questions are answered in "The owner's answers".
   and took the plan's default ("very good assessment, implement as proposed"). `builtInImpact` stays one word.
 - T6 done (2027-01-01): the catalog, the theater page with its sizes, the glossary, the architecture, notes in ADR-0028
   and ADR-0036, the log. `TASKS.md` is ticked when the pull request merges.
+- **Device check of the shared fire light (2027-01-02):** the lab's night scene (a lamp, a glow, two fires) on the tablet
+  emulator, with and without the fix: pure white 6 to 7 % of the picture before, 3 to 4 % after. The rest comes from lamps
+  and glows, which the shader adds up as well; sharing those would change every night scene with a lamp, so it stays a
+  proposal to the owner.
+- **Code review (2027-01-01, medium)** on this run's commits: two findings, both fixed (`d9a36e62`). The story's mood no
+  longer set the pace of wind, magic, impact and smoke (lost with the old particles; the fields have a `pace` now). The
+  looks lab showed the light presets as paper when a figure was at hand.
+- A read of docs and comments against the code found 13 places that still described the old looks; corrected.
+- **Device tests (own AVDs, Android 14, play flavour, debug):** phone and tablet passed all eleven files: speaker_cues,
+  effects_round_2, lights_stage, lights_weather, lights_rainbow, lights_samples, shadows, sample_show, sample_stories,
+  stage_preview, player_pause. lights_weather failed first on the phone: it waited for sparks from the built-in impact,
+  which is paper now; it asks for `impact:sparks` by name.
