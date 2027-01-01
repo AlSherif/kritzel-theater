@@ -237,3 +237,29 @@ speaker rule gets an ADR.
     follow-up of plan sample-pack-artefacts (the speakers no longer named a figure).
   - The web stage's run reader (`asCurrentStoryFormat`, eval tooling) rebuilds a run's format 6 or 7 story in v8.
   - Plan 10's file is not edited (its executor adapts it); its `TASKS.md` line says "adds to v8, no migration".
+- 2027-01-01, resumed and finished on **Opus**: the Fable session ran out of quota with nearly everything built (T1 to
+  T4 done, T5 open); the owner decided that Opus finishes it ("do A and B as recommended"; A was "Own lines with
+  speakers"), an exception to the rule that story work runs on Fable. The Fable session's wording of the writer's
+  requests is unchanged.
+- Merged `origin/main` `9ca3eaaa` (176 commits). The decision is **ADR-0044** now: 0043 went to "The stage is dressed
+  through a port". `main` brought no new story document in v7 and no new writer vocabulary that touches the lines. The
+  device test took over `main`'s one way to tap (`tapOnly`).
+- The inputs checked by a script against `main`'s v7 documents: 90 rebuilt story documents, nothing changed but the
+  version and the own lines; every line has the same words in the same order; the speakers of the sample story
+  "our lines" name their figures (the octopus `sample-tanks-0`, the crab `sample-tanks-3`), and the story says each
+  line by that figure's role, in both languages.
+- Added what was missing in the docs: ADR-0022's amendment for v8 and the glossary's "Own line".
+- Decisions while finishing (from the code review; each with its reason):
+  - Words said more than once count for the right speaker where they can (`linesSaidAt`, one rule for the play and the
+    script): "Hooray!" by the dragon first and by the narrator later was reported as a mistake, with a paid repair.
+  - "Anyone" may be the narrator while no role is on stage, which is what the writer is told; before, never in a story
+    with a cast. The play check cannot see who is on stage and accepts him in a scene where no figure speaks.
+  - A change round asks for the lines as the story says them now and spends no repair on who says them: a speaker the
+    family kept was reported again by every later change, and "let the fox say it instead" would have been undone by
+    the repair. The brief keeps the speaker the family picked.
+  - A story the language check flagged stays available to a parent when a line only went to somebody else; the card
+    names the line beside "Show anyway" (only a lost line withholds it, as before this plan).
+  - A line break in a row becomes a blank: a play has one line per spoken text, so such a line could never be found.
+  - A row over the length says so under its field (an emoji can be seven characters to the limit and one to the field).
+  - The chip shows a renamed figure's new name, and the word check no longer reads the old one.
+  - At most 20 figures can be ticked and a stored name is cut to 200 characters, the limits the store checks.

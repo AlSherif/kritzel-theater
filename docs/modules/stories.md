@@ -559,9 +559,14 @@ gives it, a name without a ref by the name itself, an unknown kind as "anyone". 
 word for word and by speaker (`- Name: words`, `- narrator: words`, `- one of A, B (you choose who fits): words`,
 `- any figure (you choose who fits; the narrator only when no figure is on stage): words`); `lostOwnLines` checks
 each appears verbatim and in order, `misgivenOwnLines` that the role that says it shows one of the speaker's figures
-(a name without a ref is matched by the role's name; a line for anyone is the narrator's only in a story without a
-cast). The single-call writer repairs a lost or misgiven line once; `WriteStory` checks the pipeline's staged script
-the same way without a further send; what is left is `AuthorOwnLinesLost` (`lost`, `misgiven`, the story).
+(a name without a ref is matched by the role's name; a line for anyone may be the narrator's only while no role is on
+stage). Words that are said more than once count for the right speaker where they can (`linesSaidAt`, in
+`playwright`). The single-call writer repairs a lost or misgiven line once; `WriteStory` checks the pipeline's staged
+script the same way without a further send; what is left is `AuthorOwnLinesLost` (`lost`, `misgiven`, the story). A
+story the language check flagged carries its misgiven lines too (`AuthorUnsuitableAnswer.misgiven`), named beside
+"Show anyway". **A change round** asks for the lines as the story says them now (`ownLinesAsSaid`), so a speaker the
+family kept is no mistake again, and spends no repair on who says a line (the family may have asked for somebody
+else): it only tells. An own line is one line: a line break becomes a blank (`onOneLine`).
 `parseOwnLines` and `ownLinesOf` (`Name: text`; `Erzähler:` / `Narrator:` or no name = the narrator) are the
 notation of recipes and test matrices only (`library/domain`); no screen reads a line this way.
 

@@ -35,8 +35,8 @@ the words, not at who said them.
      it had when it was picked. The ref survives a rename; the name survives a figure that is gone and serves a line
      known by name only (a recipe's or a test matrix's `Name: words`);
    - `OneOfSpeaks(figures)`: two or more figures; the writer chooses, the check accepts any of them;
-   - `AnyoneSpeaks`: any figure of the story the writer finds fitting; the narrator only when the story has no
-     figure on stage;
+   - `AnyoneSpeaks`: any figure of the story the writer finds fitting; the narrator only while no figure is on
+     stage;
    - `OtherSpeaker(kind, rest)`: a well-formed kind this version does not know (ADR-0026), kept whole and written
      back, and asked of the writer as "anyone".
    There is no default speaker and no reading of a name out of the words: on the maker's screen the picker opens
@@ -66,6 +66,12 @@ the words, not at who said them.
      its one domain repair for a lost or misgiven line; the pipeline's stager gets no extra send. What is left is
      reported with the story (`AuthorOwnLinesLost.misgiven`), which the family may keep as it is; nothing the writer
      wrote is dropped.
+   - Words said more than once count for the right speaker where they can, and "anyone" may be the narrator only
+     while no role is on stage (the play check, which cannot see that, accepts him in a scene where no figure
+     speaks).
+   - A change round asks for the lines as the story says them now (`ownLinesAsSaid`): a speaker the family kept is
+     no mistake again. It spends no repair on who says a line, as the family may have asked for somebody else; it
+     tells the family, who may keep it. The brief keeps the speaker the family picked ("Write again" asks for it).
 5. **A figure that left the story.** A row whose figure is no longer among the story's figures (by ref; by name for a
    name without a ref) keeps its name, is marked on the maker's screen and blocks "Write" until the family picks
    again or deletes the row (`goneSpeakers`, pure, in `library/domain`).
