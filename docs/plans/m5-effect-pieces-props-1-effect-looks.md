@@ -392,7 +392,7 @@ None open. Revision 1's three questions are answered in "The owner's answers".
   stage_preview, player_pause. lights_weather failed first on the phone: it waited for sparks from the built-in impact,
   which is paper now; it asks for `impact:sparks` by name.
 - **T7, local part (2027-01-02):** format, analyze, the web stage's own checks (25 tests), boundaries, SPDX and licences
-  pass. `flutter test` on `c0de` passed: 6,686 passed, 0 failed, 418 skipped (the goldens, compared on Linux only, and the
+  pass. `flutter test` on `c416715d` passed: 6,686 passed, 0 failed, 418 skipped (the goldens, compared on Linux only, and the
   opt-in evaluations). The run before it had one failure in `usage_views_test.dart` (drawings, untouched here): passed
   three times alone and in the last full run. Boundaries report `stories/writing` past its mark, which comes from `main`.
 - Next: push, the golden job (the `effect-*` goldens and the stage settings' change), CI, merge.
