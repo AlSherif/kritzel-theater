@@ -104,15 +104,19 @@ class StageSetFigurePicker extends StatelessWidget {
                 key: const ValueKey('stageSetNoFigures')),
           )
         else
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final figure in offered)
-              FigureTile(
+          TileWrap(
+            tileSize: FigureTile.size,
+            itemCount: offered.length,
+            itemBuilder: (context, i) {
+              final figure = offered[i];
+              return FigureTile(
                 key: ValueKey('stageSetAdd-${figure.id.value}'),
                 figure: figure,
                 chosen: onScreen.contains(figure.id.value),
                 onTap: () => onAdd(figure),
-              ),
-          ]),
+              );
+            },
+          ),
       ],
     );
   }

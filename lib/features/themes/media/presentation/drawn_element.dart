@@ -19,9 +19,11 @@ enum PenTipKind { pencil, marker, finger }
 ///
 /// The look check repainted the whole growing picture into a new image every frame. Here a
 /// frame records only the strokes whose time has come ([advance]) as a small picture and adds
-/// it to the kept one: the kept picture is an image plus the last few frames' strokes, and the
-/// strokes are folded into the image every [foldAfter] frames and at the end. So a stroke is
-/// painted once, and a frame's work is its own new strokes.
+/// it to the kept one, an image: the strokes are folded into it every [foldAfter] frames and at
+/// the end. So a stroke is recorded once, and a frame's work is its own new strokes. Strokes that
+/// wait for their fold are rasterized again in every frame; with the dry media's many passes per
+/// stroke that cost far more than a fold, so each frame folds (plan design-speed-check: every 8
+/// frames the kids' home took 87 ms to raster at p90 on a tablet emulator, every frame 12 ms).
 final class DrawnElement {
   DrawnElement({
     required this.drawable,
@@ -33,7 +35,7 @@ final class DrawnElement {
     required PenFonts fonts,
     Pace? pace,
     double textScale = 1,
-    this.foldAfter = 8,
+    this.foldAfter = 1,
   })  : painter = MediaPainter.of(style.medium),
         _job = PaintJob(width, height, style.seed, tooth) {
     _steps = stepsOf(drawable, style, _job,
