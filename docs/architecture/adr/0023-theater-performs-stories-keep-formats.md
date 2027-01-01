@@ -200,6 +200,7 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
 - **What stays in `stage`:** `CaptionStage`, which the cut had named too. It gathers the facts from the
   `FigureComponent`s, the speaker and the openings, so moving it would need a new port for a figure. `CaptionFacts`,
   the plain values it hands over, moved: `stage` fills them, `captions` reads them.
-- **Marks:** `stage` keeps 9,000 and is at 8,327 lines; `captions` is at 1,286, without a mark until the owner sets one.
+- **Marks:** `stage` keeps 9,000 and is at 8,327 lines; `captions` is at 1,286, with a mark of 2,000 (the owner's
+  decision, 2027-01-01).
 - **Unchanged outside:** `theater.dart` and `theater_stage.dart` export the same names; the stage entry (ADR-0040) now
   exports from seven stage parts. A pure move: no behaviour changed.

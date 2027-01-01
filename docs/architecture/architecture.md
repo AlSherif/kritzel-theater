@@ -962,7 +962,8 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   2,000. Measured after it: `theater` 32,019 (`stage` 9,264, `lighting` 4,785, `scene_look` 1,380). `lighting`'s next
   named cut is the shadows (S7). The same day `stage`, past its mark at 9,564 lines, gave up an eighth enforced part
   `captions` → `effects` (ADR-0023's amendment "The part `captions`"): the caption rules, the overlay and the port
-  `StageDress`. Measured after it: `theater` 32,365 (`stage` 8,327, `captions` 1,286).
+  `StageDress`, with a mark of 2,000 (the owner's decision, 2027-01-01). Measured after it: `theater` 32,365 (`stage`
+  8,327, `captions` 1,286).
 - **`ai_access` holds both ways to the AI** (ADR-0016, ADR-0027): 9,677 hand-written lines in five enforced parts
   (`gateway` 4,755, `kritzel_ai` 1,736, `settings` 1,582, `purchases` 803, `safety` 697; measured 2026-12-26), plus
   the key service client generated from `services/key_service/openapi.json` (`kritzel_ai/data/key_service_api/`, 29
