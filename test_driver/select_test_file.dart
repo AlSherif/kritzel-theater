@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_driver/flutter_driver.dart';
@@ -11,6 +12,10 @@ import 'package:vm_service/vm_service_io.dart';
 /// (`integration_test/support/suite_selection.dart`).
 const _selectExtension = 'ext.kritzel.selectTestFile';
 
+/// The app's VM service extension that hands over the screenshots one by one
+/// (`integration_test/support/screenshot_handover.dart`).
+const _nextScreenshotExtension = 'ext.kritzel.nextScreenshot';
+
 /// Ends the driver's line when the app never answered the selection (no connection, no runnable
 /// isolate or no extension in time): `.github/scripts/run_integration_tests.sh` retries such an
 /// attempt after a device reset, like a hang.
@@ -20,19 +25,28 @@ const noAnswerMarker = '(no answer from the app)';
 /// `.github/scripts/run_integration_tests.sh` retries such an attempt after a device reset.
 const restartMarker = '(app restarted)';
 
+/// Ends the driver's line when the app closed its connection (it ended or crashed) before the
+/// result arrived: retried the same way, and named for what it is.
+const goneMarker = '(app gone)';
+
 /// Selects the integration test file [file] (its name without `.dart`, e.g. `app_test`) in the
 /// app built from `integration_test/suite_entry.dart` (see [TestFileSelection]) and returns a
 /// [FlutterDriver] connected to the isolate that runs it, for `integrationDriver`.
 ///
-/// Ends the driver with one line on stderr and exit code 1 if the selection fails or the app
-/// restarts after it. If the app answered with an error (e.g. an unknown file), the test file
-/// counts as failed; if it never answered, the line ends with [noAnswerMarker]; after a restart
-/// with [restartMarker]. The file can't run again in the process the app restarted in: the
+/// While the file runs, every screenshot goes to [onScreenshot] as soon as it is taken, so the
+/// answer with the result stays small.
+///
+/// Ends the driver with one line on stderr and exit code 1 if the selection fails, a screenshot
+/// can't be saved, or the app restarts or goes away after the selection. If the app answered
+/// with an error (e.g. an unknown file), the test file counts as failed; if it never answered,
+/// the line ends with [noAnswerMarker]; after a restart with [restartMarker], without an app with
+/// [goneMarker]. The file can't run again in the process the app restarted in: the
 /// `integration_test` plugin keeps the old activity's screenshot state (a static "surface
 /// converted to an image" flag), so the new run's first screenshot would wait forever. A new
 /// attempt gets a new process.
-Future<FlutterDriver> selectTestFileOrExit(
-    String vmServiceUrl, String file) async {
+Future<FlutterDriver> selectTestFileOrExit(String vmServiceUrl, String file,
+    {required Future<void> Function(String name, List<int> png)
+        onScreenshot}) async {
   final TestFileSelection selection;
   try {
     selection = await TestFileSelection.start(vmServiceUrl, file);
@@ -47,7 +61,9 @@ Future<FlutterDriver> selectTestFileOrExit(
   unawaited(selection.exitOf(isolate.id!).then((closed) => _exit('The app '
       '${closed ? 'closed its connection' : 'restarted (isolate ${isolate.number} exited)'} '
       'while running the integration test file "$file"; a new attempt runs it in a new process '
-      '$restartMarker')));
+      '${closed ? goneMarker : restartMarker}')));
+  unawaited(selection.saveScreenshots(onScreenshot).onError((error, _) => _exit(
+      'Could not save a screenshot of the integration test file "$file": $error')));
   return FlutterDriver.connect(
       dartVmServiceUrl: vmServiceUrl,
       isolateNumber: int.parse(isolate.number!));
@@ -89,7 +105,12 @@ class TestFileSelection {
   static Future<TestFileSelection> start(String vmServiceUrl, String file,
       {Duration timeout = const Duration(seconds: 120)}) async {
     final deadline = DateTime.now().add(timeout);
-    final service = await vmServiceConnectUri(_webSocketUrl(vmServiceUrl))
+    // Without the client's default ping: it closes a connection that answers no ping for 15 s,
+    // and a slow CI runner can be busy with one big message for longer. This watcher then took
+    // the running app for gone and ended the file (nightly run 53116952966). On one machine a
+    // connection whose app ended closes by itself.
+    final service = await vmServiceConnectUri(_webSocketUrl(vmServiceUrl),
+            pingInterval: null)
         .timeout(timeout, onTimeout: () => throw _noAnswer(timeout));
     final selection = TestFileSelection._(service, file);
     try {
@@ -201,6 +222,29 @@ class TestFileSelection {
       await _changes.stream.first;
     }
     return !_exited.contains(isolateId);
+  }
+
+  /// Fetches every screenshot the running file takes and gives it to [save], until the app is
+  /// gone. Throws what [save] throws.
+  Future<void> saveScreenshots(
+      Future<void> Function(String name, List<int> png) save) async {
+    String? saved;
+    while (true) {
+      final Map<String, dynamic> shot;
+      try {
+        final answer = await _service.callServiceExtension(
+            _nextScreenshotExtension,
+            isolateId: current.id,
+            args: {if (saved != null) 'saved': saved});
+        shot = answer.json!;
+      } on Object {
+        // The app is gone or restarted ([exitOf] reports it). What was not fetched comes with
+        // the answer that carries the result, if that still comes.
+        return;
+      }
+      await save(shot['name'] as String, base64Decode(shot['png'] as String));
+      saved = '${shot['id']}';
+    }
   }
 
   Future<void> _dispose() async {
