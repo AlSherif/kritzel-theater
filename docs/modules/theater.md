@@ -130,7 +130,7 @@ then be split.
 After T1 to T4 of plan [effect-looks](../plans/m5-effect-pieces-props-1-effect-looks.md) (2026-12-31, `wc -l`; the old
 paper looks still there): `weather` 5,615 (3,168 before) with a mark of 7,000 (the owner's decision, 2026-12-30),
 `stage` 8,553, `lighting` 4,880, `effects` 9,756, `looks` 2,159; `theater_game.dart` 1,240, untouched. After T5
-(2027-01-01, the paper and crayon looks deleted, with `main`'s cuts of `stage` and `lighting`): `weather` 5,490, `effects`
+(2027-01-01, the paper and crayon looks deleted, with `main`'s cuts of `stage` and `lighting`): `weather` 5,530, `effects`
 8,630, `stage` 8,375, `lighting` 5,150.
 After the part `captions` (the named cut of plan [design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md), a pure
 move out of `stage`, 2026-12-31, after plan [player-pause](../plans/m5-single-player-pause.md); `wc -l`, `*.g.dart` left out): `theater`
