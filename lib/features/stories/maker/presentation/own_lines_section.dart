@@ -251,7 +251,10 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
                                 child: FigureSprite(
                                     figure: FigureId(speaker.ref!.id)))
                             : DrawnIcon(speakerIconOf(speaker), size: 22),
+                        // "One of: …" with two names needs a second line on a phone.
                         label: Text(speakerLabel(l10n, speaker),
+                            maxLines: 2,
+                            softWrap: true,
                             overflow: TextOverflow.ellipsis),
                         onPressed: () => _repick(row),
                       ),

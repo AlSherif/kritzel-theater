@@ -7,6 +7,7 @@
 // figure the story no longer has blocks "Write" until it is picked again or deleted. A fake
 // writer and a fake dictation: nothing leaves the device. Synthetic figures only.
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
@@ -547,6 +548,30 @@ void main() {
         chipOf(tester, 1),
         lookupAppLocalizations(const Locale('en'))
             .speakerOneOfLabel('Mia, Ball'));
+  });
+
+  testWidgets('"One of" two long names: a phone shows both in full',
+      (tester) async {
+    await pumpMaker(tester, librarySizes.first.$1,
+        locale: 'de',
+        lines: () => [
+              OwnLine(
+                  OneOfSpeaks(const [
+                    FigureSpeaks('der orange Oktopus'),
+                    FigureSpeaks('der rote Krebs'),
+                  ]),
+                  'Hier!'),
+            ]);
+    final chip = find.descendant(
+        of: find.byKey(const ValueKey('ownLineSpeaker-0')),
+        matching: find.byType(RichText));
+    expect([
+      for (final text in tester.renderObjectList<RenderParagraph>(chip))
+        if (text.text.toPlainText().contains('Oktopus')) text.didExceedMaxLines,
+    ], [
+      false
+    ]);
+    expect(tester.takeException(), isNull);
   });
 
   test('how a speaker is called on its chip', () {
