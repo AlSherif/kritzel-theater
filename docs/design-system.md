@@ -358,7 +358,7 @@ sound.
 **"My own lines"** (plan [own-lines-speakers](plans/m5-single-own-lines-speakers.md), ADR-0044; no new component):
 each line is a paper note (`SurfaceKind.note`) with its speaker as a chip in the top row (the figure's cut-out or a
 drawn icon: `stories` for the narrator, `group` for "one of", `surprise` for anyone), then the move handle
-(`KIcons.move`, a 48-point square that takes the finger whole) and delete as an `IconAction`; below, the words in a
+(`KIcons.up` and `down` side by side, a 48-point square that takes the finger whole) and delete as an `IconAction`; below, the words in a
 Material field (step 6) beside the row's dictation sticker. "Add a line" is a secondary `KritzelButton`. The
 speaker picker is a paper sheet (`showPaperSheet`: from below on a phone, at the side on a tablet) with a written
 title and `DrawnTile`s in the library's grid, the title scrolling with the tiles so a low sheet keeps room for

@@ -268,7 +268,13 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
                       behavior: HitTestBehavior.opaque,
                       child: const SizedBox.square(
                         dimension: 48,
-                        child: Center(child: DrawnIcon(KIcons.move, size: 28)),
+                        // Rows move up and down, and so point the arrows.
+                        child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              DrawnIcon(KIcons.up, size: 22),
+                              DrawnIcon(KIcons.down, size: 22),
+                            ]),
                       ),
                     ),
                   ),

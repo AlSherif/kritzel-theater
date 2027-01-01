@@ -97,7 +97,9 @@ class _SpeakerPickerState extends State<_SpeakerPicker> {
           key: ValueKey('speakerFigure-${figure.ref.id}'),
           label: figure.name,
           selected: chosen(figure),
-          picture: FigureSprite(figure: FigureId(figure.ref.id)),
+          // The tile's full width: a narrow figure stands in its middle.
+          picture: SizedBox.expand(
+              child: FigureSprite(figure: FigureId(figure.ref.id))),
           onTap: () => several == null
               ? Navigator.of(context).pop<LineSpeaker>(_speakerOf(figure))
               : _tick(several, figure.ref),
