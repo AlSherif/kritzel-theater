@@ -66,6 +66,7 @@ export 'presentation/overlay_marks.dart'
     show OverlayColours, overlayColoursOf, OverlayMark, StickerPiece;
 export 'presentation/pages.dart' show ItemPage, LinkTile, RelationRow, StepRow;
 export 'presentation/parts.dart' show DrawnLine, Pressable, ReadingLabel;
+export 'presentation/tile_wrap.dart' show TileWrap;
 export 'presentation/waiting_mark.dart' show Redrawing, WaitingMark;
 export 'presentation/shapes/shape_language.dart' show ShapeLanguage;
 export 'presentation/specs.dart'
