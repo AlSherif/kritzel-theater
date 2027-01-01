@@ -635,7 +635,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   models, the device tests, CI or the packages, or carries the label `device-tests` (owner, 2026-12-31;
   `.github/scripts/classify_changes.sh`); a push to `main` builds without them, the nightly run tests everything; the iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
   macOS runner capacity), and a change that needs an iOS check runs the integration tests locally on an iPhone and an
-  iPad simulator and reports them in its pull request; the iOS suites run in three parallel shards per device
+  iPad simulator and reports them in its pull request; the iOS suites run in four parallel shards per device
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Each device job builds the app once, from a generated
   entry that imports every test file, and runs each file of its shard on that binary, the host driver selecting the
   file at run time ([plan](../plans/m4-single-device-tests-build-once.md)); an app restart after the selection (an
@@ -813,13 +813,20 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   waits on a `VoiceSource` port, is tested with a fake, and falls back to timed captions when the voice fails.
 - **iOS simulator launch hang in CI:** the Flutter tool's simulator log reader can start after the app's one-time VM
   service line, so `flutter drive` waits forever (a tool race, not app code; plan
-  [theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)). It hits about one launch of seven, and more of those right
-  after a simulator reboot. The platform runner's guard kills such an attempt after 45 s (a line that is seen comes
-  within 8 s) and retries, first after removing the app only, then after a simulator reboot (a failing test is never
-  retried), and saves evidence in the drive logs.
+  [theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)). It hits about one launch of
+  seven. The platform runner's guard kills such an attempt after 45 s (a line that is seen comes within 13 s), retries
+  it after a simulator reboot (a failing test is never retried), and saves evidence in the drive logs.
+- **Big answers between the app and the host driver:** `integration_test` sends all screenshots of a file in the one
+  answer with its result, each as a JSON list of numbers: over 300 million characters for `library_views_test`, for
+  which the app and the development service between it and the driver need over 4 GB. On a CI runner that took so long
+  that the driver's own watcher, whose connection answered no ping for 15 s, took the running app for gone (nightly run
+  53116952966: `library_views_test` and `ai_scan_test`, whose tests had passed). On the prebuilt app the driver
+  therefore fetches every screenshot as it is taken (`integration_test/support/screenshot_handover.dart`,
+  `test_driver/select_test_file.dart`), and the watcher pings no more. An app that goes away all the same is named in
+  the results ("app gone", or "answer lost" when its tests had passed, which never counts as a pass).
 - **macOS runners for the nightly iOS run:** GitHub cancels a macOS job that gets no runner within 15 minutes ("not
   acquired by Runner"; 10 of 25 iOS jobs from 27 to 31 December 2026), and runs at most five at a time. The iOS suites
-  run in three shards per device, at most four at a time beside `ios-build`; a night with a cancelled job still fails
+  run in four shards per device, at most four at a time beside `ios-build`; a night with a cancelled job still fails
   and is rerun by hand (`gh run rerun <id> --failed`).
 - **Android `flutter drive` hang in CI:** on the emulator the driver sometimes never exits, mostly after the device
   reported "All tests passed!" (plan [ci-hardening](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). The runner counts a

@@ -370,13 +370,14 @@ jobs keep Gradle's cache themselves (`gradle-caches-…`, keyed by the Gradle fi
 (`.github/scripts/android_build.sh`), online only when it lacks something; Gradle retries failed downloads
 (`android/gradle.properties`), and a failed online build is tried once more.
 All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_run_integration_tests.sh`, run in
-`checks`): the iOS phone and tablet suites run in three shards each (`ios-test (phone 1/3)` … `(tablet 3/3)`, at most four at
+`checks`): the iOS phone and tablet suites run in four shards each (`ios-test (phone 1/4)` … `(tablet 4/4)`, at most four at
 a time: with `ios-build` that is GitHub's limit of five macOS jobs), the Android phone and
 tablet suites in three each (`android-test (phone 1/3)` … `(tablet 3/3)`; owner, 2026-12-16); a `flutter drive` that
 doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
 device reset (iOS: simulator reboot; Android: adb and app restart), also when the Android emulator drops off adb in the
-middle of a test; an iOS launch whose "VM Service URL" line `flutter drive` missed is retried up to three times, first after
-removing the app only (`LAUNCH_RESET`); per-file times are in the job summaries. Each
+middle of a test; an iOS launch whose "VM Service URL" line `flutter drive` missed is retried up to three times; per-file
+times are in the job summaries. On the prebuilt app the driver saves each screenshot as it is taken
+(`integration_test/support/screenshot_handover.dart`), so the answer with a file's result stays small. Each
 device job builds the app once: `.github/scripts/write_test_entry.sh` writes `integration_test/suite_entry.dart`
 (gitignored; it imports every test file), the warm step builds it, and every file runs on that binary
 (`APP_BINARY`: `flutter drive --use-application-binary`, the driver selects the file through `KRITZEL_TEST_FILE`) with
