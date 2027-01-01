@@ -46,7 +46,7 @@ flowchart LR
     performance["performance<br/>Play, Try on stage, Play through<br/>TheaterStoryStage, StageTheaterImages<br/>show builders (domain)"]
     stage["stage<br/>TimelineRunner, StagePort, TheaterImages, TheaterClips<br/>TheaterGame, figures, CaptionStage, TheaterScreen<br/>stage settings, StageOpenings"]
     captions["captions<br/>Caption, CaptionStyle, caption rules (domain)<br/>CaptionOverlay, CaptionFacts<br/>port StageDress, PlainStageDress"]
-    lighting["lighting<br/>StageLightSource, PlateLight, LayerLight (domain)<br/>StageLighting, StageLights, LightingSteps<br/>StageShadows, PlateSkyCover<br/>SpriteLight, SpriteArt<br/>ports LitSprite, LitBackdrop"]
+    lighting["lighting<br/>StageLightSource, PlateLight, LayerLight (domain)<br/>StageLighting, StageLights, WindowLights<br/>NightStars, LightingSteps<br/>StageShadows, PlateSkyCover<br/>SpriteLight, SpriteArt<br/>ports LitSprite, LitBackdrop"]
     scene_look["scene_look<br/>StageCloud, CloudWeather (domain)<br/>SceneLookLayer, DrawnClouds"]
     looks["looks<br/>LookCatalog, LookSource, resolveSceneLook (domain)<br/>BundledLookSource, the definitions' codec (data)<br/>lookCatalogProvider, TheaterLookVocabulary"]
     weather["weather<br/>LitRecipes, bolt, rainbow, scene weather (domain)<br/>StageEffects, LitParticles, LightBow, ThunderFlash, WeatherAtlas"]
@@ -81,7 +81,7 @@ flowchart LR
 | `looks` | `domain/`: `look_definition.dart` (`DefinitionAxis`, `LookDefinition` with its whole JSON object, `neutralIds`), `look_values.dart` (a definition's typed values, read from its object), `look_source.dart` (`LookFile`, the `LookSource` port), `look_catalog.dart` (`LookCatalog`: the sources merged, the fallbacks), `resolve_scene_look.dart` (`resolveSceneLook`, `lookAfter`, `stepVariant`); `data/`: `look_codec.dart` (the file envelope, ADR-0026 reading), `bundled_look_source.dart` (`BundledLookSource`, `loadLookCatalog`), `schema/looks.v2.schema.json` (`schema/looks.v1.schema.json` for the files of version 1, still read); `presentation/`: `lookCatalogProvider` (the one way to the catalog), `TheaterLookVocabulary` | `effects` (through `effects_model.dart`) |
 | `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages` (it implements `lighting`'s readers of the light sources and the setting words and `scene_look`'s of the drawn clouds and re-exports the light sources and the clouds, with `effects`' `SpriteBox` and `SpriteView`), `TheaterClips`, sprite turn, stage style (`SpeakerCueStyle` with `shadeCue`, `EffectsLook`, `WeatherLooks`), role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, `stage_readouts.dart` (`StageReadouts`: what the probe and the tests read off the game, review "Lights & stage" H1), `stage_clock.dart` (`StageClock`: the device tests' cap on a frame's stage time), `AfterBuildWriter` (`speaker_head_writer.dart`: a write to a listenable outside the build phase), `CaptionStage` (`caption_stage.dart`: gathers the captions' facts from the figures, the speaker and the openings), `show_pause.dart` (the held show's veil, "Go on" and keys), `StageOpenings` (the stage opening and the rest rule), `stage_image_loading.dart` (which images a scene and the roles need, the decoder), `script_twins.dart` (the mood, the style, the effect kinds), the components (`FigureComponent` implements `LitSprite`, `BackdropComponent` implements `LitBackdrop`), `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather` |
 | `captions` | the named cut of plan design-settings-theater (2026-12-31): the line being spoken on screen ([Captions](#captions)). `domain/`: `caption.dart` (`Caption`), `caption_style.dart` (`CaptionStyle`, `CaptionBackground`, `captionFontOf`), `caption_rules.dart` (tone, places, the tail, pages), the model entry `captions_model.dart` (`Caption` and the two styles, for `stage`'s `StagePort`, runner and preferences); `presentation/`: `CaptionOverlay` with `CaptionLayout`, `CaptionFacts` (what it reads of the stage), `stage_dress.dart` (the port `StageDress` with `stageDressProvider` and `PlainStageDress`, the frame's marks included, [ADR-0043](../architecture/adr/0043-the-stage-is-dressed-through-a-port.md)); nothing in it imports `stage` | `effects` |
-| `lighting` | plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md) (review "Easy AI access & content safety" G2): `domain/`: `stage_light_source.dart` (`StageLightSource`, `PlateLight`, `LayerLight`, `LightWords`, `StageLightReader`, which `TheaterImages` implements), `stage_setting_reader.dart` (`StageSettingReader`, the setting words for the room decision; review "Lights & stage" H1), the model entry `lighting_model.dart`; `presentation/`: the ports `LitSprite` (a figure, 11 read-only members since plan [figure-light-owned-by-lighting](../plans/m6-single-figure-light-owned-by-lighting.md): `role`, `isMounted`, `stageBounds`, `absolutePosition`, `currentWidth`, `currentHeight`, `lift`, `view`, `mirror`, `art` (a `SpriteArt`: the art component, its size at size 1, the mouth as an overlay, `paint` through `renderTree`) and `light` (the hook, a `SpriteLight`)) and `LitBackdrop` (the picture: `backdrop`, `drawingRect`, `items`, `lightItems`, `isMounted`, `absolutePosition`), `StageLighting` (the lighting wiring and the room decision: whether a scene plays indoors), `StageLights`, `LightingSteps` with `light_twins.dart` (the lighting enums' twins, review F8), `StageShadows`, `SpriteLight` (`sprite_light.dart`: everything the lights do to one figure, the key's light map, the glow behind the art (`FigureLightGlow`, its layer `behind`), the contour glow's strength and bake, the night lift on the paints of the art and its overlays, the visibility of a sky body; the figure mounts `behind` and `over` in its turn layer and fades by `visibility`; only this part writes it, guard `test/architecture/sprite_light_writes_test.dart`), `ContourGlows` (draws each figure's `SpriteLight.contour`, plan light-sources-and-shapes), `PlateSkyCover` (the cover over a painted sky body); nothing in it imports `stage` | `scene_look` (the cloud values, through `scene_look_model.dart`), `effects`, `looks`, `weather` |
+| `lighting` | plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md) (review "Easy AI access & content safety" G2): `domain/`: `stage_light_source.dart` (`StageLightSource`, `PlateLight`, `LayerLight`, `LightWords`, `StageLightReader`, which `TheaterImages` implements), `stage_setting_reader.dart` (`StageSettingReader`, the setting words for the room decision; review "Lights & stage" H1), `window_shaft.dart` (where a window's shaft and patch land, how strongly a shaft shows), `sky_claims.dart` (`SkyClaims`, which claim on the sky counts), `one_sun.dart` (`distinctSuns`, which sun is drawn twice), the model entry `lighting_model.dart`; `presentation/`: the ports `LitSprite` (a figure, 11 read-only members since plan [figure-light-owned-by-lighting](../plans/m6-single-figure-light-owned-by-lighting.md): `role`, `isMounted`, `stageBounds`, `absolutePosition`, `currentWidth`, `currentHeight`, `lift`, `view`, `mirror`, `art` (a `SpriteArt`: the art component, its size at size 1, the mouth as an overlay, `paint` through `renderTree`) and `light` (the hook, a `SpriteLight`)) and `LitBackdrop` (the picture: `backdrop`, `drawingRect`, `items`, `lightItems`, `isMounted`, `absolutePosition`), `StageLighting` (the lighting wiring and the room decision: whether a scene plays indoors), `StageLights` with its jobs of their own (review of the lighting code S2, S3): `DrawnSources` and `DrawnSource` (`drawn_source.dart`: the drawn light sources now, each with its glow and whether it shows), `WindowLights` (the windows' light), `NightStars` (the night's stars) and `LightsNow` (`lights_now.dart`: the look, the scene and the claims they all read), `LightingSteps` with `light_twins.dart` (the lighting enums' twins, review F8), `StageShadows`, `SpriteLight` (`sprite_light.dart`: everything the lights do to one figure, the key's light map, the glow behind the art (`FigureLightGlow`, its layer `behind`), the contour glow's strength and bake, the night lift on the paints of the art and its overlays, the visibility of a sky body; the figure mounts `behind` and `over` in its turn layer and fades by `visibility`; only this part writes it, guard `test/architecture/sprite_light_writes_test.dart`), `ContourGlows` (draws each figure's `SpriteLight.contour`, plan light-sources-and-shapes), `PlateSkyCover` (the cover over a painted sky body); nothing in it imports `stage` | `scene_look` (the cloud values, through `scene_look_model.dart`), `effects`, `looks`, `weather` |
 | `scene_look` | [review of the lighting code](../evaluations/architecture-review-lighting-size.md) S1 (2026-12-31): how a scene looks. `domain/`: `stage_cloud.dart` (`StageCloud`, `PlateCloud`, `LayerCloud`, `StageCloudReader`, which `TheaterImages` implements, `CloudHold`, `CloudWeather`, `cloudHoldOfStep`; plan drawn-clouds), the model entry `scene_look_model.dart`; `presentation/`: `SceneLookLayer` (resolves a scene's look and is the rig's one writer, ADR-0036), `DrawnClouds` (plan drawn-clouds); nothing in it imports `lighting` or `stage` | `effects`, `looks`, `weather` |
 | `performance` | `domain/`: `buildPreviewScript` with `ShowTexts` (`stage_preview.dart`), `buildStageSetShow` (`stage_set_show.dart`), `RecordedClips` (`recorded_clips.dart`); `presentation/`: `TryOnStageScreen`, `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`) with `resolveBackdrop`, `playStageSet` and `openShow`, `playStoredStory`, `StageTheaterImages`, `TheaterStoryStage` (implements `stories`' `StoryStage`) | `stage`, `lighting`, `effects`, `looks` |
 
@@ -128,6 +128,10 @@ After the part `scene_look` ([review of the lighting code](../evaluations/archit
 and `scene_look` gets one of 2,000 (the owner's decision, 2026-12-31). **`lighting`'s next named cut** (S7): the shadows
 (`StageShadows`), a part above `lighting`, since they need `LitSprite`; `cast_shadow.dart` in `effects/domain` would
 then be split.
+After S2 to S4 of the same review (2027-01-01, a split inside the part, `wc -l`): `lighting` 5,134 of its 6,000 (4,785
+before); `stage_lights.dart` 948 (1,846 before), `window_lights.dart` 471, `drawn_source.dart` 341,
+`night_stars.dart` 236, `lights_now.dart` 116, `lighting_steps.dart` 801 (873); `stage` 8,270 (8,327), since the
+player only says what a `light:window` asks for.
 After the part `captions` (the named cut of plan [design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md), a pure
 move out of `stage`, 2026-12-31, after plan [player-pause](../plans/m5-single-player-pause.md); `wc -l`, `*.g.dart` left out): `theater`
 32,365; `stage` 8,327 (9,564 before), `captions` 1,286; the other parts unchanged. `stage` keeps its mark of 9,000;
@@ -628,7 +632,9 @@ The drawn lights and the lighting steps of format v5 (plan
     pixels once for all its covers (`drawingPixels`), and a cover stands as the time has it the moment its picture
     is there, without a fade at a scene's start. The cover with its soft edges is baked into one image (144 pixels
     along its shorter side) the first time it shows; a frame draws that image with `hidden` as its opacity, without a
-    blur. Its picture is `skyPatch`
+    blur. When that image can't be made or drawn (no drawing context just then: the web's renderer throws at once,
+    a device's only when it draws), the frame blurs the cover anew instead, so the sun stays covered, and the next
+    frame bakes again. Its picture is `skyPatch`
     (`lighting/domain/sky_patch.dart`): the drawing's colours from a ring around the box, continued across it; a
     ring step far from the ring's median colour (a ray, a neighbouring drawing) takes the median. The lights set the
     cover's `hidden` as they set a layer's opacity, so it fades the same way, and the body's glow goes with it. The
@@ -642,13 +648,16 @@ The drawn lights and the lighting steps of format v5 (plan
     need a cover (`TASKS.md`, "Sky bodies and scenery are cut out as scenery, so nothing has to be covered"). A box with no room around it gets no cover and
     stays as drawn.
   - **`asDrawn` keeps all,** under any time and any added light.
+  - **Whether a body shows** is one question with one answer, `DrawnSource.shows` (at least half visible; a painted
+    one by its cover): the key from a drawn sun or moon, the mild sun and `TheaterProbe.suns` all ask it, so a
+    painted sun under its cover counts for none of them (review of the lighting code S4).
   - **Sunshine and night exclude each other** (owner, 2026-12-31: "if we add sunshine to a scene we should hide moon
     and stars and vice versa"). While a light effect of the sun lasts (`light:sun` and its details, or a light whose
     source is a drawn sun) the drawn sun shows, at night too, with the glow of its day, and the drawn moon and stars,
     the stars a step added and the night's own hide. While one of the moon lasts (`light:moon` and its details, or a
     light on a drawn moon or star) the drawn moon and stars show, by day too, and the drawn sun hides. `light:star`
     and its details do the same, but only while the time shows stars: by day the effect shows none, so it takes no
-    sun away (at sunset it does). The rule is `skyBodyShown`'s `claim` (`skyClaimOf`, `StageLights.claimSky`); the
+    sun away (at sunset it does). The rule is `skyBodyShown`'s `claim` (`skyClaimOf`, `StageLights.claimSky`, kept in `SkyClaims`); the
     claim made last counts, and it ends with its effect and with the scene. Everything fades as with the time. A
     room without a sky shows none whatever is added. A change of time (a `LookStep`'s time, a `time:` state or a
     transition such as `transition:day-to-night`; "daylight" is the time `day`) claims nothing: the new time hides
@@ -698,11 +707,13 @@ The drawn lights and the lighting steps of format v5 (plan
   calls for it"; no plan). The rule is `windowLook` (`effects/domain/window_light.dart`, pure): from the time, whether
   the scene is a room (`StageGrade.indoors`), whether a moon shines and what a story asked, it gives a window's glow
   factor, whether the glow is the cold light from outside, how much light it casts around itself (`spill`) and the
-  patch it lays in a room. `StageLights` applies it to every drawn source of kind `window` (`_windowGlowOf`,
-  `_windowPatches`):
+  patch it lays in a room. `WindowLights` (`lighting/presentation/window_lights.dart`, held as `StageLights.windows`)
+  applies it to every drawn source of kind `window` and is the one owner of their light: the glow (`glowOf`), the
+  practicals and patches (`practicals`), what a story asks (`ask`, `end`) and every shaft, the room's own and the
+  asked ones (`ownShafts`, `askedShafts`), which it draws in `LightingSteps`' layer, where the steps' beams lie:
   - **By itself, a house** (not a room): under a dark sky (`darkSky`: blue hour, dusk 0.7; night 1) a warm glow
     (`windowGlow`: a window's glow as at night, by the mood, the look's glow scale and the weather) and, for the
-    biggest three windows (`StageLights.maxWindowLights`), a practical around and a little below the window
+    biggest three windows (`WindowLights.maxLit`), a practical around and a little below the window
     (`window#n`, 0.2 to 0.3 of what the dark lacks), which takes part in the choice of practicals by the detail
     level (ADR-0037). By day and at the neutral time nothing.
   - **By itself, a room:** by day the patch of the key's light on the floor beside each window (every window, as
@@ -710,14 +721,13 @@ The drawn lights and the lighting steps of format v5 (plan
     the moon's patch as before.
   - **A room's shafts, by themselves** (owner, 2026-12-31: "when inside and light shines in from the window, we
     always want to see the beam"): every room window that lays a patch (by day, under a moon, or as a `light:window`
-    asks) also shows a shaft from the window down to its patch, with no story step. `StageLights` says which and how
-    strong (`windowBeams`: from `_roomWindows`, the same per-window rule as the patches; the two biggest windows,
-    `StageLights.maxWindowShafts`; each with its patch's strength, 0 to 0.7, and `windowShaftColour`, or an asked
-    window light's tint); `LightingSteps` draws them (`_windowShafts`, `windowBeams`): one `DirectedLight` per
-    window at `LightStrength.normal` times `windowShaftGain` (0.6 + 0.6 × the patch, at most
-    `maxWindowShaftGain` 0.8, so always softer than an asked `sunbeam` or `moonbeam` at full), following its window
-    as the picture pans, its patch's strength (eased over `windowShaftSeconds`, 1.2 s) and colour as the time
-    changes; a new one fades in (at once when a scene begins, `StageLights.snapped`), one no longer wanted fades out.
+    asks) also shows a shaft from the window down to its patch, with no story step: the two biggest windows
+    (`WindowLights.maxShafts`), by the same per-window rule as the patches, each with its patch's strength (0 to
+    0.7) and `shaftColour`, or an asked window light's tint. One `DirectedLight` per window at
+    `LightStrength.normal` times `windowShaftGain` (`lighting/domain/window_shaft.dart`: 0.6 + 0.6 × the patch, at
+    most `maxWindowShaftGain` 0.8, so always softer than an asked `sunbeam` or `moonbeam` at full), following its
+    window as the picture pans, its patch's strength (eased over `WindowLights.shaftSeconds`, 1.2 s) and colour as
+    the time changes; a new one fades in (at once when a scene begins), one no longer wanted fades out.
     The daylight's shaft colour leans toward a pale gold (`daylightShaftOf`, seven tenths of the way to
     `daylightShaftColour`) so it shows on white paper; under a moon it is the moon's colour. Windows a `light:window`
     draws its own shafts from have none of these and count toward the two. No shaft where no light comes in: a
@@ -726,8 +736,8 @@ The drawn lights and the lighting steps of format v5 (plan
     room's cast shadows stay as they were); like it they keep still under reduced motion (no sway) and play at every
     detail level (ADR-0037).
   - **Every beam from a window is as wide as the window** (owner, 2026-12-31: "yes, full window width without the
-    dot"): `windowShaft` also gives the width it leaves the window at (the window's, at most
-    `StageLights.maxWindowShaftWidth`, 0.45 of the stage's height, about its patch's width), and the room's shafts
+    dot"): `windowShaftLanding` also gives the width it leaves the window at (the window's, at most
+    `maxWindowShaftWidth`, 0.45 of the stage's height, about its patch's width), and the room's shafts
     and an asked `light:window` shaft pass it as `DirectedLight.originWidth`. With it a `DirectedLight` is a band
     across the beam, that wide at the origin and the cone's width at the far end when that is wider, blurred like
     the cone; its alpha follows `bandAlphas` (0.06, 0.4, 0.3, 0.12 of its strength at 0, 0.2, 0.6 and 1 of its
@@ -740,13 +750,13 @@ The drawn lights and the lighting steps of format v5 (plan
     `lightSources: off`, the rig "as drawn" and a glow step with strength off keep it dark (and without light
     around it); a window whose glow colour is `changing` keeps the magic glow of an ordinary light; a glow step lights it by
     day as before.
-  - **Asked for** (`light:window`; `StageEffectPlayer._windowLight`, `StageLights.askWindows` and `endWindows`; the
-    step asked last counts): on a picture with drawn windows, without a `shape` and not on a role or a point, the
+  - **Asked for** (`light:window`; the player's `_windowLight` passes the strength, the colour,
+    the edge and the target on to `WindowLights.ask`; the step asked last counts): on a picture with drawn windows, without a `shape` and not on a role or a point, the
     windows give light at any time of day: faint, mild or bright by the step's strength (under 0.35, from 0.8;
     `askedWindowLight`), warm from a house, as light coming in for a room (a patch even at night, cold under a dark
     sky), in a tint when named. A light aimed at a role without a visible beam plays on the role, as before. With `beam: visible` a `DirectedLight` falls from each of the two biggest windows
-    (`maxWindowShafts`; from the one the step's source names) to the floor beside it, or onto the step's target
-    (`StageLights.windowShaft`, the one place rule the room's own shafts use too);
+    (from the one the step's source names) to the floor beside it, or onto the step's target
+    (`windowShaftLanding`, the one place rule the room's own shafts use too);
     it follows its window and its target each frame (a pan, a walking role). A step whose source names one window
     (`lightsource:window 2`) lights only that one; a window a glow step switched off gets neither light nor shaft.
     The definition's details are presets: `sunbeam` (visible, golden), `moonbeam` (visible, silver), `moonlight`
@@ -760,17 +770,18 @@ The drawn lights and the lighting steps of format v5 (plan
   glow `StarShine`, whether they light the scene, a brightness level, a colour) drawn by `StarLights`
   (`effects/presentation/star_lights.dart`: a seeded scatter in the picture's upper three tenths, 0.35 for a sky full
   of stars, since the stage knows no sky area of a picture; one `drawRawAtlas` call from a sprite painted once; above
-  the grade like the glows). `StageLights` decides each frame which sky stands (`_wantedStars`):
+  the grade like the glows). `NightStars` (`lighting/presentation/night_stars.dart`, held as
+  `StageLights.stars`) decides each frame which sky stands:
   - **By itself** (`defaultStarSky`): when the time has a dark sky (`darkSky`: a night, or blue hour and dusk, whose
     sun is down; never the neutral time or a dark room) and the picture shows no drawn stars
-    (`StageLights.drawnStars`: a plate light, layer or canvas item of the view or a cast figure on stage of kind
+    (`NightStars.drawn`: a plate light, layer or canvas item of the view or a cast figure on stage of kind
     `star`, an `optional` one too), about 12 faint stars that give no light. The weather's star factor
     (`AirLook.stars`) scales their number (a clear night 19, clouds 4, rain and storm none), the time's `stars` value
     their brightness (dusk 0.8). None in a room, with `lightSources: off` or `skyBodies: asDrawn`.
   - **Asked for** (`askedStarSky`; a `light:star` step or a scene's `stars` variant; the step asked last wins over the variant, being the later, named wish): three
     settings, each by itself: `stars` few, some, many (12, 30, 80; without it the step's strength picks: under 0.45
     few, from 0.8 many), `shine` faint, twinkling, shining, and `starlight` yes or no (a cold, faint lift of the
-    ambient through `StageLights.starlight`, which `LightingSteps` multiplies into the grade's lifts, at most 0.3).
+    ambient through `NightStars.starlight`, which `LightingSteps` multiplies into the grade's lifts, at most 0.3).
     The presets are the definition's details: `faint`, `twinkling`, `starry` (many, twinkling) and `shining` (many,
     shining, starlight yes), with German words beside them; a number named beside a preset holds ("a few shining
     stars"). No alias of the stars holds a time's word: "starry night" turns the scene to night, which brings its own stars. A tint word or the step's colour colours them. They

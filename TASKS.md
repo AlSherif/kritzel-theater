@@ -649,11 +649,14 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
     mark of 2,000 lines; `lighting` keeps 6,000; after plan design-settings-theater, before plan B — done 2026-12-31,
     with S7 (the shadows are `lighting`'s next named cut;
     [ADR-0023](docs/architecture/adr/0023-theater-performs-stories-keep-formats.md), amendment "The part `scene_look`")
-  - [ ] S2 to S4, before the next work on windows: one owner for the windows' light, `stage_lights.dart` split inside
-    the part
-  - [ ] With S2 to S4: harden `PlateSkyCover` (a code review's notes on PR #316, not reproduced): making the cover
+  - [x] S2 to S4, before the next work on windows: one owner for the windows' light, `stage_lights.dart` split inside
+    the part — done 2027-01-01 (`WindowLights`, `NightStars`, `DrawnSource`; no golden changed;
+    [theater, "Lights"](docs/modules/theater.md#lights)); S5 and S6 stay with plan B's fire and the next room `stage`
+    needs
+  - [x] With S2 to S4: harden `PlateSkyCover` (a code review's notes on PR #316, not reproduced): making the cover
     stands outside the `try` that catches a failed bake, so on the web stage a failure could leave `render`; and a
-    cover that can't be drawn leaves the painted sun uncovered for that frame
+    cover that can't be drawn leaves the painted sun uncovered for that frame — done 2027-01-01 (both reproduced in
+    tests; such a frame blurs the cover anew)
 - [ ] Zoom for tall pictures (owner, 2026-12-25, lights round Q5: "agreed, plan zoom for later"): a picture much narrower than the stage may be zoomed, cutting a little, in place of wide black bars → later, its own task
 - [x] Figure balancing (owner, 2026-12-25, lights round Q6: "yep"): figure sizes balanced when a stage set is made and through a "Balance" button in the editor, never during a show; the sample pack rebalanced once → its own task (the lights round's report, section 6) — done 2026-12-28 in plan [figure-balancing](docs/plans/m5-lights-stage-7-figure-balancing.md)
 - [x] Stage set screens reach the theater as 16:9 flats (the plate contained on paper, painted by `drawings`), so the stage opening of plan lights-quick-wins is the whole stage in every stage-set story: the paper beside a tall plate stays and the rest rule doesn't apply. **Decided by the owner 2026-12-26: option (a)** ("Should I add (a) to the start of 'Lights & stage'?": "yes"): the flat image's plate rectangle, computed by `drawings`' contain rule and served to the theater (`StageSetCatalog.flatPicture`, `TheaterImages.picture`; nothing stored) → batch "Lights & stage", plan 1, P1 to P3 ([plan](docs/plans/m5-lights-stage-1-lighting-part.md)) — done with that plan (2026-12-26)
