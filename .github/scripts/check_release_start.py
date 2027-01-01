@@ -193,7 +193,7 @@ class Device:
         return [int(line) for line in listed.split() if line.isdigit()]
 
     def ui(self):
-        # Only a dump that was written now counts: an old one would show a screen that is gone.
+        # Empty when no dump was written now (e.g. "could not get idle state" while something moves).
         path = "/data/local/tmp/release-start-ui.xml"
         return self.shell(f"rm -f {path}; uiautomator dump {path} >/dev/null 2>&1; cat {path} 2>/dev/null")
 
@@ -241,13 +241,15 @@ def watch(device, apk, labels, evidence, clock=time.monotonic, sleep=time.sleep)
         if any(size >= MIN_CLIP for size in device.clips()):
             break
         if first is not None and asked:
-            dump = device.ui() or dump
-            centre = button_centre(dump, labels)
+            # Only what is on the screen now: a tap on an old dump's "Later" would hit the start screen behind it.
+            fresh = device.ui()
+            dump = fresh or dump
+            centre = button_centre(fresh, labels)
             if centre:
                 print(f"{clock() - begin:.0f}s: the first-start question is there, tapping 'Later' at {centre}")
                 device.tap(*centre)
                 answered = True
-            elif answered:
+            elif answered and fresh:
                 asked = False
         sleep(3)
     waited = clock() - begin
@@ -370,12 +372,14 @@ class FakeDevice:
         return [180044] if good else [44] if self.mode == "silent" else []
 
     def ui(self):
-        if self.now - self.started < 6:
-            return "ERROR: could not get idle state."
+        # No dump while the app starts and for a while after the tap, as from a screen that moves.
+        if self.now - self.started < 6 or 0 <= self._since_tap() < 7:
+            return ""
         return question("Later") if self.tapped is None and self.mode != "no question" else question("Library")
 
     def tap(self, x, y):
         assert (x, y) == (540, 2250), (x, y)
+        assert self.tapped is None, "tapped again where the question is gone"
         self.tapped = self.now
 
     def logcat(self):
