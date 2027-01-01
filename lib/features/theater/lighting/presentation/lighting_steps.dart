@@ -470,7 +470,7 @@ class LightingSteps extends PositionComponent {
       if (g == null || g.strength <= 0) return null;
       final r = g.radius / StageGeometry.height;
       return (
-        name: key,
+        name: '$firePracticalPrefix$key',
         practical: Practical(
           x: g.x / StageGeometry.width,
           y: g.y / StageGeometry.height,

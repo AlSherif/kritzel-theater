@@ -33,7 +33,9 @@ import '../../support/stage_sound.dart';
 /// one contact sheet per kind and time (`sheets/<kind>-<time>.png`: today's look above, the new
 /// one below, the same frames). `KRITZEL_CRAYON_ONLY` keeps the clips whose kind starts with one
 /// of its comma-separated prefixes; `KRITZEL_CRAYON_LOOK` (`today` or `new`) one look;
-/// `KRITZEL_CRAYON_DETAIL` the detail level (`full` by default).
+/// `KRITZEL_CRAYON_DETAIL` the detail level (`full` by default). `KRITZEL_CRAYON_WINDOW`
+/// (`left,top,width,height` of the 1280 × 720 stage) and `KRITZEL_CRAYON_SCALE` frame another
+/// part, larger.
 const _fox = RoleId('fox');
 const _owl = RoleId('owl');
 
@@ -105,7 +107,15 @@ final _kinds = <String, _Kind>{
 };
 
 /// The part of the 1280 × 720 stage the frames show, so the pieces are large enough to compare.
-const _window = Rect.fromLTWH(140, 200, 640, 360);
+final Rect _window = switch (Platform.environment['KRITZEL_CRAYON_WINDOW']
+    ?.split(',')
+    .map(double.parse)
+    .toList()) {
+  [final l, final t, final w, final h] => Rect.fromLTWH(l, t, w, h),
+  _ => const Rect.fromLTWH(140, 200, 640, 360),
+};
+final double _scale =
+    double.parse(Platform.environment['KRITZEL_CRAYON_SCALE'] ?? '1');
 
 /// The clips' length (frames, 12 a second).
 const _frames = 72;
@@ -226,13 +236,13 @@ void main() {
             await tester.runAsync(() async {
               final boundary = key.currentContext!.findRenderObject()!
                   as RenderRepaintBoundary;
-              final whole = await boundary.toImage();
+              final whole = await boundary.toImage(pixelRatio: _scale);
               final recorder = ui.PictureRecorder();
-              ui.Canvas(recorder).drawImage(
-                  whole, Offset(-_window.left, -_window.top), ui.Paint());
-              final image = await recorder
-                  .endRecording()
-                  .toImage(_window.width.toInt(), _window.height.toInt());
+              ui.Canvas(recorder)
+                  .drawImage(whole, -_window.topLeft * _scale, ui.Paint());
+              final image = await recorder.endRecording().toImage(
+                  (_window.width * _scale).toInt(),
+                  (_window.height * _scale).toInt());
               whole.dispose();
               final png =
                   await image.toByteData(format: ui.ImageByteFormat.png);

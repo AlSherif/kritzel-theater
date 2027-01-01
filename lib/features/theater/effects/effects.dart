@@ -87,7 +87,13 @@ export 'domain/light_tint.dart'
 export 'domain/look_grade.dart' show LookGrade;
 export 'domain/look_style.dart' show scaledGlow;
 export 'domain/practical_choice.dart'
-    show PracticalCandidate, choosePracticals, contourGlowOf, lightLevelAt;
+    show
+        PracticalCandidate,
+        choosePracticals,
+        contourGlowOf,
+        firePracticalPrefix,
+        lightLevelAt,
+        shareFireLight;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
 export 'domain/stage_detail.dart'
     show
