@@ -2439,23 +2439,44 @@ Decided on a short proposal ("questions as recommended", "Add it to the roadmap 
   the question "Only in this story" or "Everywhere" when other stories use the stage set.
 - The plan is written on Opus, as an exception the owner made for this plan.
 
-### Every effect material in four forms (owner, 2027-01-01): **DECIDED**
+### Every effect material in five forms (owner, 2027-01-01): **DECIDED**
 - The owner asked: "wasn't the impact supposed to have multiple variations too? dust, sparks etc.? also you built the
   fire trail but left the dust and spark trail? i think we have a set of basic particle effects: fire, smoke (maybe fire
   + smoke as well or thats just a combination?), sparks, hearts, stars, dust (you maybe forgot that one?) and possibly
   others? i think we should for each of them have the trail and impact and stationary effects, maybe also the burst that
   we had for fire. please assess that"; on the proposal: "very good assessment, implement as proposed."
-- **Twelve materials, four forms:** fire, smoke, sparks, dust, hearts, stars, sparkles, paper, leaves and, new, water
-  (jumping into a puddle), snow (a snowball hit) and bubbles (under water); each **stays**, **bursts**, is an **impact**
-  or a **trail** behind a moving figure. The dust, smoke and spark trails and impacts existed already; 32 of the 48 pairs
-  are new. Fire with smoke stays a setting of fire.
-- **The writer picks a material and a form** instead of learning 48 effects. It learns the words in plan B's last part.
+- **Twelve materials, five forms:** fire, smoke, sparks, dust, hearts, stars, sparkles, paper, leaves and, new, water
+  (jumping into a puddle), snow (a snowball hit) and bubbles (under water); each **stays**, comes **once**, **bursts**, is
+  an **impact** or a **trail** behind a moving figure. The dust, smoke and spark trails and impacts existed already; 43 of
+  the 60 pairs are new. Fire with smoke stays a setting of fire.
+- **The fifth form, "once",** came the same day, on the hearts that rise one time: "the one time thingy is a bit like
+  impact? or we use an extra form for it "spawn" or whatever so that everything again exists in all forms." One soft lot
+  appears, moves as the material does when it stays, and is gone; an impact is a hit and a burst blows out hard. Today's
+  hearts and sparkles are this form.
+- **The writer picks a material and a form** instead of learning 60 effects. It learns the words in plan B's last part.
 - **An impact without a material** is paper scraps.
 - **Two looks change:** sparks, almost invisible by day on light paper, and dust: "the dust should be a bit more yellow,
   beige, brownish and it should be more like multiple tiny clouds that disperse faster to differentiate it from the
   smoke." The looks he approved (hearts, leaves, stars, the burning figure, the fire burst, the fire trail) stay.
 - A small step of its own, after the effect looks and before the family's own pieces
   (`docs/plans/m5-single-effect-forms.md`), planned and built on Opus, an exception the owner made; no AI cost.
+
+### Actions that set off effects (owner, 2027-01-01): **IDEA, for the figure parts spike and the animation research**
+The owner (verbatim): "what about using actor actions like, jump, run, walk and maybe adding some minimal physics? a figure
+that jumps can cause a small impact based on their size and weight? should we add that to our parts and animation
+research?" It goes into that research (M6). The coordinator's proposal for it, still to be examined:
+- **Actions set off small effects by themselves:** a jump's landing an impact, running a trail, walking hardly anything,
+  falling a bigger impact; also squash on landing and stretch on take-off.
+- **Minimal rules, no physics engine:** the weight comes from the figure's size on stage and a word for its kind (light,
+  normal, heavy, floating; from the scan's tags, changeable by the family); a landing's strength from weight and height.
+  Only a very heavy figure shakes the stage a little; a balloon or a ghost lands without anything.
+- **The material comes from what is under the figure:** the picture zones' ground, water and floor, and words like snow,
+  sand and leaves: dust on earth, a splash in water, powder in snow.
+- **The story's word always wins:** an effect the writer asks for replaces the automatic one; the writer or the family can
+  switch it off; calm and bedtime stories keep it quiet; all within the particle budget and the flash limit.
+- **The spike answers:** how it reads on drawings (the made-up set in the repository), whether it is part of the "basic"
+  animation before the beta, and what it costs on a slow tablet.
+- It needs the effect materials and forms (above), the picture zones and the figure roles' ability tags.
 
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
