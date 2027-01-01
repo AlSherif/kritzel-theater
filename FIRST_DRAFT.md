@@ -2439,6 +2439,24 @@ Decided on a short proposal ("questions as recommended", "Add it to the roadmap 
   the question "Only in this story" or "Everywhere" when other stories use the stage set.
 - The plan is written on Opus, as an exception the owner made for this plan.
 
+### Every effect material in four forms (owner, 2027-01-01): **DECIDED**
+- The owner asked: "wasn't the impact supposed to have multiple variations too? dust, sparks etc.? also you built the
+  fire trail but left the dust and spark trail? i think we have a set of basic particle effects: fire, smoke (maybe fire
+  + smoke as well or thats just a combination?), sparks, hearts, stars, dust (you maybe forgot that one?) and possibly
+  others? i think we should for each of them have the trail and impact and stationary effects, maybe also the burst that
+  we had for fire. please assess that"; on the proposal: "very good assessment, implement as proposed."
+- **Twelve materials, four forms:** fire, smoke, sparks, dust, hearts, stars, sparkles, paper, leaves and, new, water
+  (jumping into a puddle), snow (a snowball hit) and bubbles (under water); each **stays**, **bursts**, is an **impact**
+  or a **trail** behind a moving figure. The dust, smoke and spark trails and impacts existed already; 32 of the 48 pairs
+  are new. Fire with smoke stays a setting of fire.
+- **The writer picks a material and a form** instead of learning 48 effects. It learns the words in plan B's last part.
+- **An impact without a material** is paper scraps.
+- **Two looks change:** sparks, almost invisible by day on light paper, and dust: "the dust should be a bit more yellow,
+  beige, brownish and it should be more like multiple tiny clouds that disperse faster to differentiate it from the
+  smoke." The looks he approved (hearts, leaves, stars, the burning figure, the fire burst, the fire trail) stay.
+- A small step of its own, after the effect looks and before the family's own pieces
+  (`docs/plans/m5-single-effect-forms.md`), planned and built on Opus, an exception the owner made; no AI cost.
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were
