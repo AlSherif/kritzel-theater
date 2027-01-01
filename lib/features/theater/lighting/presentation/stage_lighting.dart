@@ -83,6 +83,8 @@ final class StageLighting {
       mood: mood,
       effects: effects,
     );
+    // The windows' shafts of light lie among the steps' own beams.
+    lights.windows.layer = steps;
     bool castsNone(RoleId role) => castsNoShadow(_lightWords[figureOf(role)]);
     shadows = StageShadows(
       figures: figures,
@@ -116,10 +118,10 @@ final class StageLighting {
     _detail = budget;
     shadows.detail = budget;
     figureLighting.detail = budget;
-    lights
-      ..maxPracticals = budget.practicals
-      ..starFactor = budget.particleFactor
-      ..starHalos = budget.blurredGlow;
+    lights.maxPracticals = budget.practicals;
+    lights.stars
+      ..factor = budget.particleFactor
+      ..halos = budget.blurredGlow;
     contourGlows.detail = budget;
   }
 

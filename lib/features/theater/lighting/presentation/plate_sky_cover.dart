@@ -30,7 +30,9 @@ Future<ByteData?> Function() drawingPixels(ui.Image image) {
 /// can't be read) covers nothing, and the sun stays as drawn.
 ///
 /// The cover with its soft edges is baked into one image the first time it shows, and again
-/// only when its size changes; a frame draws that image with [hidden] as its opacity.
+/// only when its size changes; a frame draws that image with [hidden] as its opacity. A frame
+/// whose bake fails (no drawing context just then) blurs the cover anew instead, so the sun stays
+/// covered, and the next one bakes again.
 class PlateSkyCover extends PositionComponent {
   PlateSkyCover({
     required ui.Image image,
@@ -114,28 +116,50 @@ class PlateSkyCover extends PositionComponent {
       atEdge.right ? size.x : size.x + past,
       atEdge.bottom ? size.y : size.y + past,
     );
-    var baked = _baked;
-    if (baked == null || _bakedWidth != size.x || _bakedHeight != size.y) {
-      baked?.dispose();
-      baked = _baked = _bake(patch, region, feather);
-      _bakedWidth = size.x;
-      _bakedHeight = size.y;
+    final opacity = hidden.clamp(0.0, 1.0);
+    if (_bakedCover(patch, region, feather) case final baked?) {
+      try {
+        canvas.drawImageRect(
+            baked,
+            ui.Rect.fromLTWH(
+                0, 0, baked.width.toDouble(), baked.height.toDouble()),
+            region,
+            ui.Paint()
+              ..filterQuality = ui.FilterQuality.low
+              ..color = ui.Color.fromRGBO(0, 0, 0, opacity));
+        return;
+      } on ui.PictureRasterizationException {
+        // A bake that failed (no GPU context just then, e.g. as the app goes to the background)
+        // says so only here.
+        baked.dispose();
+        _baked = null;
+      }
     }
+    canvas
+      ..save()
+      ..clipRect(region);
+    _paint(canvas, patch, ui.Rect.fromLTWH(0, 0, size.x, size.y), feather,
+        opacity: opacity);
+    canvas.restore();
+  }
+
+  /// The cover baked for the size it has now; null when the bake fails (the web's renderer
+  /// throws at once when it has no drawing context).
+  ui.Image? _bakedCover(ui.Image patch, ui.Rect region, double feather) {
+    if (_baked case final baked?
+        when _bakedWidth == size.x && _bakedHeight == size.y) {
+      return baked;
+    }
+    _baked?.dispose();
+    _baked = null;
     try {
-      canvas.drawImageRect(
-          baked,
-          ui.Rect.fromLTWH(
-              0, 0, baked.width.toDouble(), baked.height.toDouble()),
-          region,
-          ui.Paint()
-            ..filterQuality = ui.FilterQuality.low
-            ..color = ui.Color.fromRGBO(0, 0, 0, hidden.clamp(0.0, 1.0)));
-    } on ui.PictureRasterizationException {
-      // A bake that failed (no GPU context just then, e.g. as the app goes to the background)
-      // says so only here: the next frame bakes again.
-      baked.dispose();
-      _baked = null;
+      _baked = _bake(patch, region, feather);
+    } on Object {
+      return null;
     }
+    _bakedWidth = size.x;
+    _bakedHeight = size.y;
+    return _baked;
   }
 
   /// The pixels a baked cover has along the component's shorter side, and at most along its
@@ -156,38 +180,48 @@ class PlateSkyCover extends PositionComponent {
     // Everything in the image's own pixels, on a canvas without a scale: Impeller lets the
     // paper through at a hard corner when it blurs a shaded rectangle on a scaled-down canvas.
     final sx = width / region.width, sy = height / region.height;
-    final left = -region.left * sx, top = -region.top * sy;
-    final right = left + size.x * sx, bottom = top + size.y * sy;
-    final sigma = feather * scale, soft = sigma * 0.5, past = sigma * 3;
-    final shader = ui.ImageShader(
-        patch,
-        ui.TileMode.clamp,
-        ui.TileMode.clamp,
-        Float64List.fromList([
-          size.x * sx / skyPatchGrid, 0, 0, 0, //
-          0, size.y * sy / skyPatchGrid, 0, 0,
-          0, 0, 1, 0,
-          left, top, 0, 1,
-        ]),
-        filterQuality: ui.FilterQuality.medium);
     final recorder = ui.PictureRecorder();
-    // Past the image at the drawing's edge, so the cover ends hard there.
-    ui.Canvas(recorder).drawRect(
-        ui.Rect.fromLTRB(
-          atEdge.left ? left - past : left + soft,
-          atEdge.top ? top - past : top + soft,
-          atEdge.right ? right + past : right - soft,
-          atEdge.bottom ? bottom + past : bottom - soft,
-        ),
-        ui.Paint()
-          ..shader = shader
-          ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, sigma));
+    _paint(
+        ui.Canvas(recorder),
+        patch,
+        ui.Rect.fromLTWH(
+            -region.left * sx, -region.top * sy, size.x * sx, size.y * sy),
+        feather * scale);
     final picture = recorder.endRecording();
     try {
       return picture.toImageSync(width, height);
     } finally {
       picture.dispose();
-      shader.dispose();
     }
+  }
+
+  /// Paints [patch] over [box] with its soft edges ([sigma]: the blur's), [opacity] strong.
+  void _paint(ui.Canvas canvas, ui.Image patch, ui.Rect box, double sigma,
+      {double opacity = 1}) {
+    final soft = sigma * 0.5, past = sigma * 3;
+    final shader = ui.ImageShader(
+        patch,
+        ui.TileMode.clamp,
+        ui.TileMode.clamp,
+        Float64List.fromList([
+          box.width / skyPatchGrid, 0, 0, 0, //
+          0, box.height / skyPatchGrid, 0, 0,
+          0, 0, 1, 0,
+          box.left, box.top, 0, 1,
+        ]),
+        filterQuality: ui.FilterQuality.medium);
+    // Past the box at the drawing's edge, so the cover ends hard there.
+    canvas.drawRect(
+        ui.Rect.fromLTRB(
+          atEdge.left ? box.left - past : box.left + soft,
+          atEdge.top ? box.top - past : box.top + soft,
+          atEdge.right ? box.right + past : box.right - soft,
+          atEdge.bottom ? box.bottom + past : box.bottom - soft,
+        ),
+        ui.Paint()
+          ..shader = shader
+          ..color = ui.Color.fromRGBO(0, 0, 0, opacity)
+          ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, sigma));
+    shader.dispose();
   }
 }
