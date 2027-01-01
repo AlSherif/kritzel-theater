@@ -2494,6 +2494,23 @@ The coordinator's proposal for it, still to be examined:
   another), hands that reach (figure parts). Without parts, a grabbed thing just sticks to the figure.
 - **The research answers:** which actions stories need most, whether the writer's stories get better and its
   instructions shorter, and which first set ("go to" and "grab and carry") fits before the final writer round.
+- **The owner's answer** (2027-01-02, verbatim): "Important: we also want to cover stages that are shown from the top or
+  like semi isometric. normally that info should come from the backgrund image but probably the stage set has the final
+  say. otherwise good recommendation, go to in different speeds and grab and carry and jump should come first, also things
+  like wobble, spin, fall over etc. could maybe go in already. at least into the research and assessment. face towards is
+  also a very useful one that could be implemented as head movement or figure movement and possibly flipping the figures
+  direction. And "Picture zones" should already identify collision zones, it probably makes sense to make every object
+  with a collision zone into at least a scenery actor, if that would not happen anyway."
+- **The coordinator's assessment of it** (proposal, not yet approved as plans):
+  - a place has a view: from the side, from above, or slanted; the scan suggests it, the stage set decides; it changes the
+    ways, the sizes with distance, who stands in front, jumps and shadows. Figures drawn from the side stay upright
+    puppets on a map; only figures drawn from above rotate (ADR-0012 stores that per figure already);
+  - areas come from the scan (ground, water, wall), obstacles from the cut-outs: a thing blocks with its foot in a side or
+    slanted view and with its whole outline from above, worked out on the device; whatever blocks becomes at least a
+    scenery figure; gates, bridges and tunnels are passable;
+  - a first set that needs no figure parts: go to (slow, normal, fast), face towards, jump over or onto, grab, carry and
+    put down; wobble, spin, fall over and the like exist as steps and effects already and join it;
+  - face towards: flip (side view), rotate (from above), a small lean (front view); the head alone comes with figure parts.
 
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
