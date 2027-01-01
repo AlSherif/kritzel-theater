@@ -2412,9 +2412,15 @@ The owner's answers to three questions:
 - **The time and weather choice goes into one task "Improve the story editor"** ("well, we do have a task to improve the
   editor no? this task could go in there unless you consider it very low effort"): it isn't low effort, since a choice
   per scene has to fit the scene's look, the lights and a drawn sky. There was no such task yet, only single lines; the
-  new one in M5, before the beta, collects them (the choice, renaming a role and, later, a sound's "Used in" opening the
+  new one collects them (the choice, renaming a role and, later, a sound's "Used in" opening the
   editor at its line). Fable writes the plan, and the owner sees it before it is built. The figure editor and the
   editor registry stay tasks of their own.
+- **Later the same day: that task goes after the beta** ("The improve story editor can go after the beta."), with
+  everything it collects, renaming a role included.
+- **The new effect looks are good** ("The pictures look good.", on the pictures of plan B plan 1, 2026-12-31: stars,
+  hearts, leaves, a burning figure, a fire burst and a fire trail): the plan's comparison keeps them and only refines.
+- **The name is searched in the app stores and the web** ("yes, do the trademark research"): no app is called
+  Kritzel-Theater. The trademark registers don't allow automated searches, so the owner searches them by hand.
 
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
