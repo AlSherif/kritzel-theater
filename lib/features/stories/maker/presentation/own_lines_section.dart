@@ -3,12 +3,14 @@
 import 'package:kritzel_theater/features/audio/audio.dart' show DictationButton;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
+import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
 import '../../script/script.dart' show FigureRef;
-import '../../writing/writing.dart' show maxMakerLineLength, maxMakerOwnLines;
+import '../../writing/writing.dart'
+    show maxMakerLineLength, maxMakerOwnLines, onOneLine, ownLineTooLong;
 import 'speaker_picker.dart';
 
 /// "My own lines" (ADR-0044): one row per line, each with its speaker picked first. "Add a
@@ -60,6 +62,9 @@ class _Row {
   final TextEditingController text;
   final focus = FocusNode();
 
+  /// Whether the words are more than a line may have.
+  late bool tooLong = ownLineTooLong(text.text);
+
   OwnLine get value => line.withSpeaker(speaker).withText(text.text);
 
   void dispose() {
@@ -80,6 +85,14 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
       row.dispose();
     }
     super.dispose();
+  }
+
+  void _typed(_Row row) {
+    // The row may have got over its length, or back under it.
+    if (ownLineTooLong(row.text.text) != row.tooLong) {
+      setState(() => row.tooLong = !row.tooLong);
+    }
+    _report(typed: true);
   }
 
   void _report({bool typed = false}) =>
@@ -152,11 +165,12 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
   void _said(_Row row, String said) {
     if (!_rows.contains(row)) return;
     final text = row.text.text.trimRight();
-    var joined = text.isEmpty ? said : '$text $said';
+    var joined = onOneLine(text.isEmpty ? said : '$text $said');
     if (joined.runes.length > maxMakerLineLength) {
       joined = String.fromCharCodes(joined.runes.take(maxMakerLineLength));
     }
     row.text.text = joined;
+    row.tooLong = false;
     row.text.selection = TextSelection.collapsed(offset: joined.length);
     _report();
   }
@@ -215,7 +229,7 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
     final theme = Theme.of(context);
     final row = _rows[i];
     final gone = _goneOf(row);
-    final speaker = row.speaker;
+    final speaker = namedNow(row.speaker, _present);
     return KritzelThemeScope.of(context).shapes.surface(
           SurfaceKind.note,
           Column(
@@ -298,12 +312,29 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
                     keyboardType: TextInputType.text,
                     textInputAction: TextInputAction.done,
                     textCapitalization: TextCapitalization.sentences,
+                    // A pasted line break becomes a blank: a row is one line.
+                    inputFormatters: [
+                      TextInputFormatter.withFunction((_, next) =>
+                          next.text.contains(RegExp(r'[\r\n]'))
+                              ? TextEditingValue(
+                                  text: onOneLine(next.text),
+                                  selection: TextSelection.collapsed(
+                                      offset: onOneLine(next.text).length))
+                              : next),
+                    ],
                     decoration: InputDecoration(
                       hintText: l10n.makerLineHint,
                       counterText: '',
+                      // The field counts what is seen, the limit what is sent (an emoji can be
+                      // seven characters): a row over it says why "Write" waits.
+                      errorText: row.tooLong
+                          ? l10n.makerOwnLinesTooMuch(
+                              maxMakerOwnLines, maxMakerLineLength)
+                          : null,
+                      errorMaxLines: 3,
                       border: const OutlineInputBorder(),
                     ),
-                    onChanged: (_) => _report(typed: true),
+                    onChanged: (_) => _typed(row),
                   ),
                 ),
                 const SizedBox(width: 12),

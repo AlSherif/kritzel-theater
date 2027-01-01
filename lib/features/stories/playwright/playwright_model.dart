@@ -29,6 +29,7 @@ export 'domain/play_checks.dart'
     show
         leastLength,
         lengthTolerance,
+        linesSaidAt,
         lostOwnLines,
         misgivenOwnLines,
         misgivenProblem,

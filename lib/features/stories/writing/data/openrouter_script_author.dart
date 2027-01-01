@@ -250,12 +250,14 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       final kept = failure.result;
       final checked = _check(request, kept.json, map, current, lines: lines);
       // Offered only when it keeps the family's own lines: "Show anyway" would otherwise store a
-      // story without them and nobody would be told (the answer stays in the failure).
+      // story without them and nobody would be told (the answer stays in the failure). Lines
+      // said by somebody else are all there: the family is told with the offer.
       final valid = checked.issues.isEmpty &&
           checked.mapped.problems.isEmpty &&
-          !checked.missed;
+          checked.lost.isEmpty;
       throw AuthorUnsuitableAnswer(failure.words,
           audience: kept.audience.id,
+          misgiven: valid ? checked.misgiven : const [],
           story: valid
               ? _authored(request, checked, kept,
                   title: title,
@@ -319,8 +321,9 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
           answer: answer, costUsd: cost, sends: sends);
     }
     // The writer's own repair: the family's lines lost or said by somebody else; taken only
-    // when it breaks no rule.
-    if (checked.missed) {
+    // when it breaks no rule. Who says a line costs no repair in a change round: the family may
+    // have asked for it, and is told below.
+    if (current == null ? checked.missed : checked.lost.isNotEmpty) {
       try {
         final again = await _gateway.complete(repair(answer, checked.problems));
         sends += again.sends;
@@ -448,17 +451,23 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     List<String> problems({required bool own}) => [
           ...describeProblems(
               issues, mapped.problems, script, own ? lost : const []),
-          if (own)
-            for (final line in asked)
-              if (misgiven.contains(line.line))
-                misgivenProblem(
-                    line.text, saidByOf(line.names, line.anyone, 'narrator')),
+          if (own && current == null)
+            for (final line in misgiven)
+              misgivenProblem(
+                  line.text, saidByOf(line.names, line.anyone, 'narrator')),
           ...?resolved?.problems,
           ...mapped.hints,
           for (final u in unknownLooks) describeUnknownLook(u),
         ];
-    return _Checked(script, mapped, issues, lost, misgiven, unknownLooks,
-        problems(own: true), problems(own: false));
+    return _Checked(
+        script,
+        mapped,
+        issues,
+        lost,
+        [for (final line in misgiven) line.line],
+        unknownLooks,
+        problems(own: true),
+        problems(own: false));
   }
 }
 

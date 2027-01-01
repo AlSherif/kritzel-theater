@@ -59,15 +59,17 @@ final class MakerUnsuitableRequest extends MakerProblem {
 
 /// The AI's answer still held words not suitable for the [audience] after its second try
 /// ([words]); [story] (a written story or a change round's answer) or [texts] (a translation)
-/// is kept for a parent who chooses to see it (paid for, never dropped).
+/// is kept for a parent who chooses to see it (paid for, never dropped); [misgiven] are the
+/// family's own lines the story gives to somebody else.
 final class MakerUnsuitableAnswer extends MakerProblem {
   const MakerUnsuitableAnswer(this.words, this.audience,
-      {this.story, this.texts});
+      {this.story, this.texts, this.misgiven = const []});
 
   final List<String> words;
   final String audience;
   final AuthoredStory? story;
   final TranslatedTexts? texts;
+  final List<OwnLine> misgiven;
 }
 
 /// The draft couldn't be stored (it stays in this session).
@@ -636,6 +638,12 @@ MakerProblem makerProblemOf(AuthorProblem problem) => switch (problem) {
         MakerOwnLinesLost(lost, story, misgiven: misgiven),
       AuthorUnsuitableRequest(:final findings, :final audience) =>
         MakerUnsuitableRequest(findings, audience),
-      AuthorUnsuitableAnswer(:final words, :final audience, :final story) =>
-        MakerUnsuitableAnswer(words, audience, story: story),
+      AuthorUnsuitableAnswer(
+        :final words,
+        :final audience,
+        :final story,
+        :final misgiven
+      ) =>
+        MakerUnsuitableAnswer(words, audience,
+            story: story, misgiven: misgiven),
     };

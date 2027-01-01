@@ -55,8 +55,11 @@ class _SpeakerPickerState extends State<_SpeakerPicker> {
   // "One of these …": the figures ticked so far; null while one speaker is picked.
   List<FigureRef>? _several;
 
-  static FigureSpeaks _speakerOf(SpeakerChoice figure) =>
-      FigureSpeaks(figure.name, ref: figure.ref);
+  // A figure's name can be longer than a stored speaker's: the ref says who it is.
+  static FigureSpeaks _speakerOf(SpeakerChoice figure) => FigureSpeaks(
+      String.fromCharCodes(
+          figure.name.runes.take(StoryBriefLimits.maxSpeakerNameLength)),
+      ref: figure.ref);
 
   void _startSeveral() {
     final current = widget.current;
@@ -66,6 +69,17 @@ class _SpeakerPickerState extends State<_SpeakerPicker> {
             for (final f in current.figures)
               if (f.ref case final ref? when present.contains(ref)) ref,
         ]);
+  }
+
+  /// Ticks [figure] or takes its tick away; past the most a line may name nothing is added.
+  void _tick(List<FigureRef> several, FigureRef figure) {
+    if (!several.contains(figure) &&
+        several.length >= StoryBriefLimits.maxLineSpeakers) {
+      return;
+    }
+    setState(() => several.contains(figure)
+        ? several.remove(figure)
+        : several.add(figure));
   }
 
   @override
@@ -86,9 +100,7 @@ class _SpeakerPickerState extends State<_SpeakerPicker> {
           picture: FigureSprite(figure: FigureId(figure.ref.id)),
           onTap: () => several == null
               ? Navigator.of(context).pop<LineSpeaker>(_speakerOf(figure))
-              : setState(() => several.contains(figure.ref)
-                  ? several.remove(figure.ref)
-                  : several.add(figure.ref)),
+              : _tick(several, figure.ref),
         ),
       if (several == null) ...[
         DrawnTile(

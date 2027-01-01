@@ -81,7 +81,9 @@ export 'domain/story_session.dart'
         speakerName,
         storyWith,
         takenOutOfBackground,
-        withinMakerLimits;
+        withinMakerLimits,
+        onOneLine,
+        ownLineTooLong;
 export 'domain/story_request_source.dart' show StoryRequestSource;
 export 'domain/story_translator.dart'
     show

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../library/library.dart' show OwnLine;
 import 'speaker_picker.dart';
 import 'story_maker_controller.dart';
 
@@ -126,6 +127,12 @@ class WritingProblemCard extends StatelessWidget {
   /// the parent gate).
   final VoidCallback? onShowAnyway;
 
+  /// Own [lines], each with who was to say it.
+  static String _linesOf(AppLocalizations l10n, List<OwnLine> lines) => [
+        for (final line in lines)
+          '${speakerLabel(l10n, line.speaker)}: ${line.text}',
+      ].join(' / ');
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -140,23 +147,25 @@ class WritingProblemCard extends StatelessWidget {
                 allowance: aiUsesAllowance(context)),
           MakerInvalid() => l10n.makerInvalid,
           MakerOwnLinesLost(:final lost, :final misgiven) => [
-              for (final (lines, message) in [
-                (lost, l10n.makerOwnLinesLost),
-                (misgiven, l10n.makerOwnLinesMisgiven),
-              ])
-                if (lines.isNotEmpty)
-                  message([
-                    for (final line in lines)
-                      '${speakerLabel(l10n, line.speaker)}: ${line.text}',
-                  ].join(' / ')),
+              if (lost.isNotEmpty) l10n.makerOwnLinesLost(_linesOf(l10n, lost)),
+              if (misgiven.isNotEmpty)
+                l10n.makerOwnLinesMisgiven(_linesOf(l10n, misgiven)),
             ].join(' '),
           MakerNotSaved() => l10n.makerNotSaved,
           MakerFailed() => l10n.actionFailed,
           MakerUnsuitableRequest(:final audience) =>
             l10n.unsuitableInputSummary(unsuitableAudienceName(l10n, audience)),
-          MakerUnsuitableAnswer(:final audience, :final words) =>
-            '${l10n.unsuitableAnswerTitle(unsuitableAudienceName(l10n, audience))}. '
-                '${l10n.unsuitableAnswerText(words.join(', '))}',
+          MakerUnsuitableAnswer(
+            :final audience,
+            :final words,
+            :final misgiven
+          ) =>
+            [
+              '${l10n.unsuitableAnswerTitle(unsuitableAudienceName(l10n, audience))}.',
+              l10n.unsuitableAnswerText(words.join(', ')),
+              if (misgiven.isNotEmpty)
+                l10n.makerOwnLinesMisgiven(_linesOf(l10n, misgiven)),
+            ].join(' '),
         };
     final retry = switch (problem) {
       MakerTooMuch() || MakerUnsuitableRequest() => false,

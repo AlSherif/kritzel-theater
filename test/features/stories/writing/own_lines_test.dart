@@ -2,6 +2,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/stories/writing/domain/own_lines.dart'
+    show ownLinesAsSaid;
 import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart'
     show askedLines, commissionOf;
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
@@ -139,12 +141,34 @@ void main() {
               .where((t) => t.kind == SentTextKind.ownLine)
               .map((t) => (t.ref, t.text)),
           [
-            ('0', 'Hoppel: Wo ist mein Ball?'),
-            ('1', 'Hoppel: Mimi: Ich!'),
+            ('0', 'Wo ist mein Ball?'),
+            ('1', 'Ich!'),
             ('2', 'Hurra!'),
             ('3', 'Ende.'),
           ]);
     });
+  });
+
+  test('a picked figure renamed since: its old name is sent nowhere', () {
+    final request = meadowRequest(
+        brief: StoryBrief(ownLines: const [
+      OwnLine(FigureSpeaks('Zonk', ref: FigureRef('rabbit')), 'Hallo'),
+      OwnLine(FigureSpeaks('Oma'), 'Na so was'),
+    ], stageSets: const [
+      StageSetId('set1')
+    ], figures: const [
+      FigureRef('cat')
+    ]));
+    // Its figure's facts carry the name it has now; a name without a figure is the line's own.
+    expect(request.familyTexts, isNot(contains('Zonk')));
+    expect(request.familyTexts, containsAll(['Hallo', 'Oma', 'Na so was']));
+    expect([
+      for (final t in request.sentTexts)
+        if (t.kind == SentTextKind.ownLine) t.text,
+    ], [
+      'Hallo',
+      'Oma: Na so was'
+    ]);
   });
 
   group('misgivenOwnLines: said by whom it was given to (ADR-0044)', () {
@@ -202,12 +226,43 @@ void main() {
       expect(misgiven(s, [line('B')]), isEmpty);
     });
 
-    test('anyone: any role; the narrator only when the story has no cast', () {
-      final s = script(['A', 'B']);
-      expect(misgiven(s, [line('A', anyone: true)]), isEmpty);
-      expect(misgiven(s, [line('B', anyone: true)]), ['B']);
-      final told = script(['B'], cast: const [], speakers: const [Narrator()]);
-      expect(misgiven(told, [line('B', anyone: true)]), isEmpty);
+    /// [timeline] as a scene with Hoppel standing on stage, or ([empty]) with nobody.
+    StoryScript scene(List<TimelineStep> timeline, {bool empty = false}) =>
+        StoryScript(cast: const [
+          CastMember(
+              id: RoleId('hoppel'),
+              name: 'Hoppel',
+              figure: FigureRef('rabbit')),
+        ], scenes: [
+          Scene(
+              id: 's1',
+              onStage: [
+                if (!empty)
+                  const Placement(
+                      role: RoleId('hoppel'), at: StagePoint(0.4, 0.9)),
+              ],
+              timeline: timeline),
+        ]);
+
+    test('anyone: any role; the narrator only while nobody is on stage', () {
+      expect(misgiven(script(['A', 'B']), [line('A', anyone: true)]), isEmpty);
+      const told = SayStep(Narrator(), 'B');
+      const enters = EnterStep(RoleId('hoppel'), StagePoint(0.4, 0.9));
+      final asked = [line('B', anyone: true)];
+      expect(misgiven(scene(const [told]), asked), ['B']);
+      expect(
+          misgiven(scene(const [told, enters], empty: true), asked), isEmpty);
+      expect(misgiven(scene(const [enters, told], empty: true), asked), ['B']);
+      expect(
+          misgiven(
+              scene([
+                TogetherStep(const [ExitStep(RoleId('hoppel'))]),
+                told,
+              ]),
+              asked),
+          isEmpty);
+      final bare = script(['B'], cast: const [], speakers: const [Narrator()]);
+      expect(misgiven(bare, asked), isEmpty);
     });
 
     test('a speaker without a figure: by the role\'s name, else any role', () {
@@ -227,6 +282,43 @@ void main() {
       const oma = [(name: 'Oma', figure: null)];
       expect(misgiven(s, [line('A', speakers: oma)]), isEmpty);
       expect(misgiven(script(['x', 'B']), [line('B', speakers: oma)]), ['B']);
+    });
+
+    test('words said more than once: the right speaker\'s place counts', () {
+      // Roles say the even lines, the narrator the odd ones: "Hello" first by Hoppel, then
+      // by the narrator.
+      final s = script(['Hello', 'Hello', 'B']);
+      expect(misgiven(s, [line('Hello')]), isEmpty);
+      expect(
+          misgiven(s, [
+            line('Hello', speakers: [rabbit]),
+            line('Hello'),
+          ]),
+          isEmpty);
+      // The narrator's is the last "Hello" left for the line after it, and that one is the
+      // narrator's too: only what cannot be met is named, and nothing is lost by it.
+      expect(misgiven(s, [line('Hello'), line('Hello')]), ['Hello']);
+      expect(
+          misgiven(s, [
+            line('Hello', speakers: [cat])
+          ]),
+          ['Hello']);
+    });
+
+    test('as the story says them: a line is theirs who say it now', () {
+      final s = script(['A', 'B', 'C']);
+      final asked = [
+        line('A', speakers: [cat]),
+        line('B', speakers: [rabbit]),
+        line('C', speakers: [rabbit]),
+        line('Gone', speakers: [cat]),
+      ];
+      final now = ownLinesAsSaid(s, asked);
+      expect(now[0], const OwnLine(hoppel, 'A'));
+      expect(now[1], const OwnLine(narrator, 'B'));
+      // Said by its speaker, or lost: as the family wrote it.
+      expect(now[2], asked[2].line);
+      expect(now[3], asked[3].line);
     });
 
     test('a lost line is lost, not misgiven; the order counts as for lost', () {

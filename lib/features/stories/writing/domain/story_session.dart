@@ -161,11 +161,21 @@ final class MakerInputs {
       );
 }
 
-/// The [rows] that hold a line, their words trimmed; rows without words left out.
+/// The [rows] that hold a line, their words on one line ([onOneLine]) and trimmed; rows without
+/// words left out.
 List<OwnLine> ownLineRows(List<OwnLine> rows) => [
       for (final row in rows)
-        if (row.text.trim().isNotEmpty) row.withText(row.text.trim()),
+        if (onOneLine(row.text).trim() case final words when words.isNotEmpty)
+          row.withText(words),
     ];
+
+/// [text] with a blank for each line break: a play has one line per spoken text, so words with
+/// a break in them could never be found in it again.
+String onOneLine(String text) => text.replaceAll(RegExp(r'\s*[\r\n]\s*'), ' ');
+
+/// Whether own line [text] has more characters than a line may have.
+bool ownLineTooLong(String text) =>
+    onOneLine(text).trim().runes.length > maxMakerLineLength;
 
 /// The brief [inputs] make (what the writer is asked and the story keeps): the prompt in the
 /// idea mode, the own lines in the own lines mode (each word for word), a seed only where it
@@ -198,7 +208,7 @@ bool withinMakerLimits(MakerInputs inputs) {
   if (inputs.ownLinesMode) {
     final rows = ownLineRows(inputs.ownLines);
     return rows.length <= maxMakerOwnLines &&
-        rows.every((r) => r.text.runes.length <= maxMakerLineLength);
+        !rows.any((r) => ownLineTooLong(r.text));
   }
   return inputs.prompt.trim().runes.length <= maxMakerPromptLength;
 }

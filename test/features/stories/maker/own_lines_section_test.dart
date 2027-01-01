@@ -507,6 +507,48 @@ void main() {
     });
   }
 
+  testWidgets(
+      'a pasted line break becomes a blank; a row with too many characters '
+      'says why "Write" waits', (tester) async {
+    await pumpMaker(tester, librarySizes.first.$1,
+        lines: () => [OwnLine(speaks('Mia'), '')]);
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    final tooMuch =
+        l10n.makerOwnLinesTooMuch(maxMakerOwnLines, maxMakerLineLength);
+    await type(tester, 0, 'Hello!\r\n  Who are you?\n');
+    expect(textOf(tester, 0), 'Hello! Who are you? ');
+    expect(find.text(tooMuch), findsNothing);
+    // 60 characters to see, 420 code points.
+    const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}';
+    await type(tester, 0, family * 60);
+    expect(find.text(tooMuch), findsOneWidget);
+    expect(actionEnabled(tester, 'makerWrite'), isFalse);
+    await type(tester, 0, 'Hello!\nWho are you?');
+    expect(find.text(tooMuch), findsNothing);
+    await write(tester);
+    expect(author.requests.single.brief.ownLines,
+        [OwnLine(speaks('Mia'), 'Hello! Who are you?')]);
+  });
+
+  testWidgets('a figure renamed after it was picked goes by its new name',
+      (tester) async {
+    await pumpMaker(tester, librarySizes.first.$1,
+        lines: () => [
+              OwnLine(FigureSpeaks('Mimi', ref: ref('Mia')), 'Hi!'),
+              OwnLine(
+                  OneOfSpeaks([
+                    FigureSpeaks('Mimi', ref: ref('Mia')),
+                    speaks('Ball'),
+                  ]),
+                  'Ho!'),
+            ]);
+    expect(chipOf(tester, 0), 'Mia');
+    expect(
+        chipOf(tester, 1),
+        lookupAppLocalizations(const Locale('en'))
+            .speakerOneOfLabel('Mia, Ball'));
+  });
+
   test('how a speaker is called on its chip', () {
     expect(
         speakerLabel(lookupAppLocalizations(const Locale('en')),

@@ -18,6 +18,7 @@ export 'domain/own_line.dart'
         OtherSpeaker,
         OwnLine,
         goneSpeakers,
+        namedNow,
         narratorWords,
         ownLinesOf,
         parseOwnLines;

@@ -340,6 +340,17 @@ void main() {
           misgiven(CommissionLine('Once upon a time.', anyone: true),
               figures: const []),
           isEmpty);
+      // And in a scene where no figure speaks: nobody may be on stage there.
+      final quiet = readPlay('TITLE: T\nNarrator: Once upon a time.\n---\n'
+          'Mimi: Where is my ball?\nNarrator: The end.')!;
+      expect(
+          misgivenOwnLines(
+              quiet,
+              commission(own: [
+                CommissionLine('Once upon a time.', anyone: true),
+                CommissionLine('The end.', anyone: true),
+              ])).map((l) => l.text),
+          ['The end.']);
       // A speaker the commission doesn't list may be the figure in the story's language.
       expect(
           misgiven(CommissionLine(ball, speakers: const ['Katze']),
@@ -356,6 +367,33 @@ void main() {
               ])).single,
           'the family\'s line "Where is my ball?" is said by the wrong '
           'speaker: it is said by one of Bello, Rex (you choose who fits)');
+      // A change round may give it to somebody else: the family may have asked for that.
+      expect(
+          playProblems(
+              play,
+              commission(own: [
+                CommissionLine(ball, speakers: const ['Bello'])
+              ]),
+              revising: true),
+          isEmpty);
+    });
+
+    test('where the lines are said: a fitting place first, never losing a line',
+        () {
+      const spoken = ['Hi', ' Hi ', 'Bye', 'Hi'];
+      expect(linesSaidAt(const ['Hi', 'Bye'], spoken), [0, 2]);
+      expect(linesSaidAt(const ['Bye', 'No', 'Hi'], spoken), [2, null, 3]);
+      expect(
+          linesSaidAt(const ['Hi', 'Bye'], spoken, fits: (line, at) => at != 0),
+          [1, 2]);
+      // The last "Hi" would fit, but "Bye" would be lost: the first one is kept.
+      expect(
+          linesSaidAt(const ['Hi', 'Bye'], spoken,
+              fits: (line, at) => line == 1 || at == 3),
+          [0, 2]);
+      expect(linesSaidAt(const [], spoken, fits: (line, at) => false), isEmpty);
+      expect(linesSaidAt(const ['Hi'], const [], fits: (line, at) => true),
+          [null]);
     });
 
     test('who says an own line, as a request names it', () {

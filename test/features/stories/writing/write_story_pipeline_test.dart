@@ -405,6 +405,61 @@ void main() {
     expect((said.speaker as RoleSpeaker).role, rabbit.id);
   });
 
+  test(
+      'a flagged story a parent may still see says which own lines somebody '
+      'else says', () async {
+    author.everyLineByNarrator = true;
+    final w = writer();
+    final lost =
+        (await w.write(onMeadow(ownLines: 'Hoppel: Juhu!')) as WriteFailed)
+            .problem! as AuthorOwnLinesLost;
+    author.failNext = AuthorUnsuitableAnswer(const ['zonk'],
+        audience: 'child', story: lost.story, sends: 2);
+    final end =
+        await w.write(onMeadow(ownLines: 'Hoppel: Juhu!')) as WriteFailed;
+    final flagged = end.problem! as AuthorUnsuitableAnswer;
+    expect(flagged.words, ['zonk']);
+    expect(flagged.story, same(lost.story));
+    expect(flagged.misgiven.single.text, 'Juhu!');
+    expect(end.sends, 3);
+  });
+
+  test(
+      'a speaker the family accepted is no mistake in a later change round; '
+      'a new one is told', () async {
+    author.everyLineByNarrator = true;
+    final w = writer();
+    final asked = onMeadow(ownLines: 'Hoppel: Juhu!');
+    final lost =
+        (await w.write(asked) as WriteFailed).problem! as AuthorOwnLinesLost;
+    final kept = (await w.keep(lost.story!, asked, null) as Written).story;
+    Future<StoryRequestBuild> request(Story story) => w.request(story.brief!,
+        language: story.language,
+        script: (story.content as ScriptedStory).script);
+    // "Keep it as it is": the narrator's line from now on.
+    for (final change in const ['Mach es lustiger', 'Es soll Nacht sein.']) {
+      expect(
+          await w.change(kept, [ChangeRequest(null, change)],
+              request: request(kept)),
+          isA<Changed>(),
+          reason: change);
+    }
+    expect(playwright.commissions.last.ownLines.single.narrator, isTrue);
+    // The family's own wish stays as it was picked.
+    expect(kept.brief!.ownLines.single.speaker.kind, 'figure');
+
+    // A story that says it by Hoppel, changed so that the narrator does: told, and kept.
+    author.everyLineByNarrator = false;
+    final right = (await w.write(asked) as Written).story;
+    author.everyLineByNarrator = true;
+    final end = await w.change(
+        right, const [ChangeRequest(null, 'Mach es lustiger')],
+        request: request(right)) as ChangeFailed;
+    final problem = end.problem! as AuthorOwnLinesLost;
+    expect(problem.misgiven.single.text, 'Juhu!');
+    expect(problem.story, isNotNull);
+  });
+
   test('a problem left in the play is counted in the story\'s needs', () async {
     playwright.problems = const ['too long'];
     final end = await writer().write(onMeadow()) as Written;

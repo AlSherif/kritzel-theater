@@ -172,6 +172,22 @@ List<FigureSpeaks> goneSpeakers(
   ];
 }
 
+/// [speaker] with its figures called as they are called now: by the names of [present], where
+/// they are there by ref (a figure renamed after it was picked).
+LineSpeaker namedNow(LineSpeaker speaker, Map<FigureRef, String?> present) {
+  FigureSpeaks now(FigureSpeaks figure) => switch (present[figure.ref]) {
+        final name? =>
+          FigureSpeaks(name, ref: figure.ref, extras: figure.extras),
+        null => figure,
+      };
+  return switch (speaker) {
+    final FigureSpeaks figure => now(figure),
+    OneOfSpeaks(:final figures) =>
+      OneOfSpeaks([for (final figure in figures) now(figure)]),
+    _ => speaker,
+  };
+}
+
 /// The names that mean the narrator before a line's colon, lower case (German and English).
 const narratorWords = {'erzähler', 'erzählerin', 'narrator', 'erzähler*in'};
 

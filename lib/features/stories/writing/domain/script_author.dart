@@ -245,19 +245,23 @@ final class AuthorUnsuitableRequest extends AuthorProblem {
 
 /// The answer still held words not suitable for the [audience] after the gateway's one word
 /// retry ([words]); [story] is the story it makes when it is valid, kept so a parent may still
-/// choose to see it (paid for, never dropped).
+/// choose to see it (paid for, never dropped); [misgiven] are the family's own lines it gives
+/// to somebody else.
 final class AuthorUnsuitableAnswer extends AuthorProblem {
   AuthorUnsuitableAnswer(List<String> words,
       {required this.audience,
       this.story,
+      List<OwnLine> misgiven = const [],
       super.answer,
       super.costUsd,
       super.sends})
-      : words = List.unmodifiable(words);
+      : words = List.unmodifiable(words),
+        misgiven = List.unmodifiable(misgiven);
 
   final List<String> words;
   final String audience;
   final AuthoredStory? story;
+  final List<OwnLine> misgiven;
 
   @override
   String toString() => 'AuthorUnsuitableAnswer($words)';

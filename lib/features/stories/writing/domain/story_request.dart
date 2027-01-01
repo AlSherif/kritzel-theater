@@ -253,6 +253,25 @@ final class StoryRequest {
     return told.inputText.length <= limit ? told : this;
   }
 
+  /// This request with [ownLines] instead of the brief's (a change round's, as the story says
+  /// them now).
+  StoryRequest withOwnLines(List<OwnLine> ownLines) => StoryRequest._(
+        brief: brief,
+        language: language,
+        ownLines: ownLines,
+        tone: tone,
+        genre: genre,
+        seed: seed,
+        places: places,
+        figures: figures,
+        plates: _plates,
+        looks: looks,
+        effects: effects,
+        deck: _deck,
+        factDeck: factDeck,
+        factSeed: factSeed,
+      );
+
   final StoryBrief brief;
 
   /// The story's language (`de` or `en`, Decision 12): every text is written in it.
@@ -319,10 +338,8 @@ final class StoryRequest {
           ...facts.glow,
         ].nonNulls;
     if (brief.prompt case final prompt?) yield prompt;
-    for (final line in ownLines) {
-      for (final figure in line.speaker.figures) {
-        yield figure.name;
-      }
+    for (final line in askedLines(this)) {
+      yield* line.writtenNames;
       yield line.text;
     }
     for (final figure in figures) {
@@ -364,14 +381,11 @@ final class StoryRequest {
     if (brief.prompt case final prompt?) {
       yield (kind: SentTextKind.prompt, ref: null, text: prompt);
     }
-    for (final (i, line) in ownLines.indexed) {
+    for (final (i, line) in askedLines(this).indexed) {
       yield (
         kind: SentTextKind.ownLine,
         ref: '$i',
-        text: [
-          for (final figure in line.speaker.figures) figure.name,
-          line.text,
-        ].join(': '),
+        text: [...line.writtenNames, line.text].join(': '),
       );
     }
     for (final figure in figures) {
