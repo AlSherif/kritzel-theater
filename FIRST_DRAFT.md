@@ -2402,6 +2402,20 @@ can implement the playing part already? 8.ok 9. sounds good".
 - **The names check's 28 optional pairs are dropped** ("yes"): its numbers decided the names fix, and the final round
   reads the writers again.
 
+### The nightly rerun, the captions' mark and the story editor (owner, 2027-01-01): **DECIDED**
+The owner's answers to three questions:
+- **A nightly run that only lacked runners is rerun once by itself** ("ok. do these mac runs run only at night? if not
+  consider making them nightly too, to reduce the load."): only when every failed job never got a runner, so it can't
+  hide a real failure; `actions: write` is the only new permission. The iOS jobs already run on GitHub only at night
+  (since 2026-12-14).
+- **The theater's part `captions` gets a size mark of 2,000 lines** ("ok").
+- **The time and weather choice goes into one task "Improve the story editor"** ("well, we do have a task to improve the
+  editor no? this task could go in there unless you consider it very low effort"): it isn't low effort, since a choice
+  per scene has to fit the scene's look, the lights and a drawn sky. There was no such task yet, only single lines; the
+  new one in M5, before the beta, collects them (the choice, renaming a role and, later, a sound's "Used in" opening the
+  editor at its line). Fable writes the plan, and the owner sees it before it is built. The figure editor and the
+  editor registry stay tasks of their own.
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were
