@@ -487,7 +487,8 @@ flowchart LR
   builds: nothing ships (no test asset), nothing is reachable without the define (a compile-time constant), and no
   tracked file sets the define outside the developer scripts (`test/architecture/developer_build_guard_test.dart`);
   `scripts/check_release_bundle.py <apk|aab|ipa|Runner.app>` proves it on a built app (and that a store build bundles
-  the owner's Impressum details from the git-ignored `assets/legal/impressum.local.json`; `--fdroid` skips that). Store builds come only from
+  the owner's Impressum details from the git-ignored `assets/legal/impressum.local.json`; `--fdroid` skips that, and so
+  does `--without-impressum` for CI's release APK, which the job `android-release` checks this way). Store builds come only from
   `flutter build appbundle --flavor play` (F-Droid: `fdroid/README.md`) / `flutter build ipa` without the define,
   each checked; never an Xcode archive after a developer run (`Generated.xcconfig` keeps the last `DART_DEFINES`). Its "Load demo pack" installs a sample pack kept
   outside the repository (the owner's pack 1 on the real drawings, `scripts/push_test_pack.py --demo`) through the same
@@ -633,7 +634,13 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   docs-only pull requests skip them ([plan](../plans/m2-capture-extract-3-theater-hardening.md)). A pull request
   runs Android only: the APK builds always, the emulator tests only when it changes native code, shaders, the on-device
   models, the device tests, CI or the packages, or carries the label `device-tests` (owner, 2026-12-31;
-  `.github/scripts/classify_changes.sh`); a push to `main` builds without them, the nightly run tests everything; the iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
+  `.github/scripts/classify_changes.sh`); a push to `main` builds without them, the nightly run tests everything. A release
+  build differs from the tested debug builds (R8 renames and removes classes), so the job `android-release (play)` builds
+  a release APK without secrets and starts it on an emulator, nightly and on a pull request that changes Android's native
+  code, Gradle files, R8 rules, the packages or the job itself: `.github/scripts/check_release_start.py` passes only when
+  the own voice rendered the home's hint (so the ONNX Runtime loaded and ran a model), the process lives on and logcat
+  shows no crash and no plugin that failed to register. It covers neither the other ABIs, the cut-out model nor the
+  F-Droid flavour. The iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
   macOS runner capacity), and a change that needs an iOS check runs the integration tests locally on an iPhone and an
   iPad simulator and reports them in its pull request; the iOS suites run in four parallel shards per device
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Each device job builds the app once, from a generated

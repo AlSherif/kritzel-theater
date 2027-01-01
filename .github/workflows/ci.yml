@@ -129,6 +129,12 @@ jobs:
         run: |
           python3 scripts/fdroid_prepare.py --self-test
           python3 scripts/check_fdroid_apk.py --self-test
+      # The release APK's two checks (platform.yml, `android-release`): its content, and its start on an emulator judged
+      # from recorded and made-up logs.
+      - name: Release APK checks self-test
+        run: |
+          python3 scripts/check_release_bundle.py --self-test
+          python3 .github/scripts/check_release_start.py --self-test
       # Published texts (plan privacy-and-store-texts): the website (built from website/ and the Impressum, no outside
       # requests), the store texts' limits and wording, and the placeholders the owner fills before a release (a warning
       # now, an error on a release tag).

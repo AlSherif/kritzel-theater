@@ -359,7 +359,14 @@ APK builds always, the emulator tests (`android-test`) on a pull request only wh
 `.github/scripts/classify_changes.sh`: `android/`, `ios/`, `shaders/`, `assets/*/*.lock.json`,
 `scripts/fetch_assets.py`, `integration_test/`, `test_driver/`, `.github/workflows/`, `.github/scripts/`, `pubspec.*`;
 or the label `device-tests`, also added to an open pull request; a run started by any other label cancels and tests
-nothing), on `workflow_dispatch`, never on a push to `main`; `platform` passes when they were skipped by design. Only
+nothing), on `workflow_dispatch`, never on a push to `main`; `platform` passes when they were skipped by design.
+The job `android-release (play)` builds a release APK (`--release --flavor play`, x86_64, the debug key, no secrets,
+no store), because R8 breaks things only there: `scripts/check_release_bundle.py --without-impressum` checks it for
+developer code and test material, and `.github/scripts/check_release_start.py` (self-test in `checks`) starts it on an
+emulator, answers the first-start question with "Later" and passes only when the home's spoken hint was rendered by the
+own voice (the ONNX Runtime ran), the process lives on and logcat shows no crash; a change to the first start or the
+home's hint adapts it. It runs nightly, on `workflow_dispatch`, and on a pull request that changes `android/`,
+`pubspec.*`, `platform.yml` or the job's scripts (`release` in `classify_changes.sh`) or carries `device-tests`. Only
 the nightly run (03:00 Berlin) runs the full matrix with iOS; a failed nightly run opens or
 updates the issue "Nightly platform run failed" and can be rerun with `gh run rerun` (it keeps the schedule event).
 When a change needs an iOS check, run the integration tests locally on an iPhone and an iPad simulator (see

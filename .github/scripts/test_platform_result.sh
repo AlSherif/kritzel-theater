@@ -4,7 +4,8 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 failures=0
-# check <pass|fail> <changes> <code> <device> <event> <ios-test> <android-test> <ios-build> <android-build>
+# check <pass|fail> <changes> <code> <device> <release> <event> <ios-test> <android-test> <ios-build> <android-build> \
+#   <android-release>
 check() {
   local expected="$1" got line
   shift
@@ -18,27 +19,36 @@ check() {
 }
 S=success K=skipped F=failure C=cancelled
 # Docs only: everything skipped.
-check pass $S false false pull_request $K $K $K $K
-check fail $S false false pull_request $K $K $K $S
+check pass $S false false false pull_request $K $K $K $K $K
+check fail $S false false false pull_request $K $K $K $S $K
 # Code, no emulator tests due (a lib/-only pull request, a push to main): the build ran, the emulator tests skipped.
-check pass $S true false pull_request $K $K $K $S
-check pass $S true false push $K $K $K $S
-check fail $S true false pull_request $K $K $K $F
-check fail $S true false pull_request $K $S $K $S
+check pass $S true false false pull_request $K $K $K $S $K
+check pass $S true false false push $K $K $K $S $K
+check fail $S true false false pull_request $K $K $K $F $K
+check fail $S true false false pull_request $K $S $K $S $K
 # Code, emulator tests due (device paths, the label, workflow_dispatch): both ran and passed.
-check pass $S true true pull_request $K $S $K $S
-check pass $S true true workflow_dispatch $K $S $K $S
-check fail $S true true pull_request $K $F $K $S
-check fail $S true true pull_request $K $C $K $S
-check fail $S true true pull_request $K $K $K $S
+check pass $S true true true pull_request $K $S $K $S $S
+check pass $S true true true workflow_dispatch $K $S $K $S $S
+check fail $S true true true pull_request $K $F $K $S $S
+check fail $S true true true pull_request $K $C $K $S $S
+check fail $S true true true pull_request $K $K $K $S $S
 # Nightly: everything, iOS included.
-check pass $S true true schedule $S $S $S $S
-check fail $S true true schedule $F $S $S $S
-check fail $S true true schedule $K $S $K $S
+check pass $S true true true schedule $S $S $S $S $S
+check fail $S true true true schedule $F $S $S $S $S
+check fail $S true true true schedule $K $S $K $S $S
 # iOS outside the nightly run is a mix.
-check fail $S true true pull_request $S $S $S $S
+check fail $S true true true pull_request $S $S $S $S $S
+# The release build: due alone (scripts/check_release_bundle.py), due but failed, cancelled or missing, not due but run.
+check pass $S true false true pull_request $K $K $K $S $S
+check pass $S true true false pull_request $K $S $K $S $K
+check fail $S true true true pull_request $K $S $K $S $F
+check fail $S true true true pull_request $K $S $K $S $C
+check fail $S true true true pull_request $K $S $K $S $K
+check fail $S true true true schedule $S $S $S $S $F
+check fail $S true false false pull_request $K $K $K $S $S
+check fail $S false false false pull_request $K $K $K $K $S
 # The changes job itself failed.
-check fail $F '' '' pull_request $K $K $K $K
+check fail $F '' '' '' pull_request $K $K $K $K $K
 if [ "$failures" -gt 0 ]; then
   echo "$failures case(s) failed"
   exit 1

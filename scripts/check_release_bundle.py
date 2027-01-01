@@ -6,6 +6,7 @@ ADR-0029): the third layer of the store-build guard.
     python3 scripts/check_release_bundle.py build/app/outputs/flutter-apk/app-play-release.apk
     python3 scripts/check_release_bundle.py build/app/outputs/bundle/playRelease/app-play-release.aab
     python3 scripts/check_release_bundle.py --fdroid build/app/outputs/flutter-apk/app-fdroid-release.apk
+    python3 scripts/check_release_bundle.py --without-impressum build/app/outputs/flutter-apk/app-play-release.apk
     python3 scripts/check_release_bundle.py build/ios/ipa/kritzel_theater.ipa
     python3 scripts/check_release_bundle.py build/ios/iphoneos/Runner.app
     python3 scripts/check_release_bundle.py --self-test
@@ -18,7 +19,8 @@ It reads an APK, an AAB or an IPA (ZIP files) or a built Runner.app folder and f
 - a store build lacks the owner's private Impressum details: the git-ignored `assets/legal/impressum.local.json`
   must be bundled and, merged over `impressum.json`, leave no `<<…>>` placeholder (owner, 2026-12-26: option B; write
   it with scripts/write_impressum_local.py before building). An F-Droid build, made from the public tree without it,
-  passes `--fdroid` to skip this.
+  passes `--fdroid` to skip this; CI's release APK (platform.yml, `android-release`), which never goes to a store and
+  gets no secrets, the same as `--without-impressum`.
 A build without an AOT binary (a debug build) is "not a release or profile build" (exit 2): its kernel file keeps
 unreached code, so it can't be checked this way. Python 3, standard library only.
 """
@@ -141,7 +143,7 @@ def run(bundle, fixtures=FIXTURES, marker=None, quiet=False, store=True):
         for finding in findings:
             say(f"FAIL {finding}")
         return 1
-    say("OK: no developer code, no test material" + (", the Impressum filled" if store else " (F-Droid: the Impressum not checked)"))
+    say("OK: no developer code, no test material" + (", the Impressum filled" if store else " (the Impressum not checked)"))
     return 0
 
 
@@ -209,8 +211,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("bundle", nargs="?", help="an .apk, .aab, .ipa or a Runner.app folder")
     parser.add_argument("--self-test", action="store_true", help="check the checker on synthetic bundles")
-    parser.add_argument("--fdroid", action="store_true",
-                        help="an F-Droid build (from the public tree): don't require the owner's Impressum details")
+    parser.add_argument("--fdroid", "--without-impressum", dest="public_tree", action="store_true",
+                        help="a build from the public tree (F-Droid's, or CI's, which goes to no store): don't require "
+                             "the owner's Impressum details")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
@@ -218,7 +221,7 @@ def main():
         parser.error("name a bundle or use --self-test")
     if not Path(args.bundle).exists():
         parser.error(f"{args.bundle}: no such file or folder")
-    return run(args.bundle, store=not args.fdroid)
+    return run(args.bundle, store=not args.public_tree)
 
 
 if __name__ == "__main__":
