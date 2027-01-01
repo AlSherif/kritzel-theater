@@ -29,7 +29,8 @@ Finder chainRow(String step) => find.descendant(
     of: find.byType(MadeTogetherScreen),
     matching: find.byKey(ValueKey('chainRow-$step')));
 
-/// The tappable row of [step], there when the step has made exactly one thing.
+/// The tappable row of [step], there when the step has made something that it opens: the one
+/// thing, or for several things of a picture their library tab filtered by it.
 Finder chainRowOpen(String step) => find.descendant(
     of: chainRow(step), matching: find.byKey(const ValueKey('stepRowOpen')));
 

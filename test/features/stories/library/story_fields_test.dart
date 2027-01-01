@@ -71,8 +71,8 @@ void main() {
       newest: false);
   final rows = [
     StoryListing(rowOf(every), story: every),
-    StoryListing(rowOf(dragon), story: dragon),
-    StoryListing(rowOf(picture), story: picture),
+    StoryListing(rowOf(dragon), story: dragon, pictures: const {'d-1', 'd-9'}),
+    StoryListing(rowOf(picture), story: picture, pictures: const {'d-9'}),
     StoryListing(rowOf(built), story: built),
     broken,
   ];
@@ -118,6 +118,9 @@ void main() {
     expect(chosen(StoryFind.ownVoices, StoryFind.no),
         unorderedEquals(['dragon', 'picture', 'built']));
     expect(chosen(StoryFind.figure, 'f-cat'), ['s-every']);
+    expect(chosen(StoryFind.picture, 'd-9'),
+        unorderedEquals(['dragon', 'picture']));
+    expect(chosen(StoryFind.picture, 'd-1'), ['dragon']);
     expect(chosen(StoryFind.versions, StoryFind.newest),
         isNot(contains('broken')));
     expect(chosen(StoryFind.tags, tagKey('Bedtime')), ['dragon']);

@@ -43,7 +43,9 @@ Future<void> openMadeTogether(BuildContext context, ResourceRef subject) =>
 /// "Made together" (ADR-0033, decision 5; plan made-together): for one picture or one story
 /// the chain picture → figures → mouths and parts → stage set → story → own voices, one
 /// [StepRow] each. A done step shows what it made as small pictures, each opening its page
-/// through `stories`' door (one thing: the row opens it too); an open step has one action
+/// through `stories`' door. The row itself opens the one thing, or with several things of a
+/// picture's chain their library tab with the filter "From picture" set
+/// ([thingsOfPictureProvider]); an open step has one action
 /// that starts the flow that does it and comes back here: "Cut figures" (the review), "Find
 /// mouths and parts" (which asks for the AI consent itself), "Make a stage set", "Story in
 /// one tap" (only where the app offers it: not on a trip from the story maker, not while a
@@ -332,7 +334,16 @@ class _MadeTogetherScreenState extends ConsumerState<MadeTogetherScreen> {
             if (thing.ref.kind != ResourceKind.recording) thing,
         ];
     }
-    final single = things.length == 1 ? things.single : null;
+    final ofPicture = _ofPicture ? ref.watch(thingsOfPictureProvider) : null;
+    // One thing: the row opens it. Several that come from the page's picture: the row opens
+    // their library tab with only those; each tile still opens its own thing.
+    final VoidCallback? onOpen = switch (things) {
+      [final only] when open != null => () =>
+          _do(() => open(context, only.ref)),
+      [final first, _, ...] when ofPicture != null => () => _do(() =>
+          ofPicture(context, first.ref.kind, DrawingId(widget.subject.id))),
+      _ => null,
+    };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -343,9 +354,7 @@ class _MadeTogetherScreenState extends ConsumerState<MadeTogetherScreen> {
             label: _labelOf(l10n, row.step),
             state: state,
             detail: detail,
-            onOpen: single != null && open != null
-                ? () => _do(() => open(context, single.ref))
-                : null,
+            onOpen: onOpen,
             action: action,
           ),
           // The page's own picture or story shows in the heading.

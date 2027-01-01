@@ -60,6 +60,7 @@ export 'library/domain/story.dart'
 export 'library/domain/story_audience.dart' show StoryAudience;
 export 'library/domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StoryUnreadable;
+export 'library/domain/story_fields.dart' show StoryFind;
 export 'library/presentation/stories_tab.dart'
     show StoriesTab, storiesFindProvider;
 export 'library/presentation/story_page.dart'
@@ -142,6 +143,7 @@ export 'stage_sets/presentation/stage_set_from_images.dart'
     show makeStageSetDrafts, makeStageSetFromImages;
 export 'stage_sets/presentation/stage_sets_providers.dart'
     show stageSetCatalogProvider;
+export 'stage_sets/domain/stage_set_fields.dart' show StageSetFind;
 export 'stage_sets/presentation/stage_sets_tab.dart'
     show StageSetsTab, stageSetsFindProvider;
 export 'one_tap/presentation/create_story_screen.dart' show openCreateStory;
@@ -151,12 +153,14 @@ export 'one_tap/presentation/made_together_screen.dart'
     show MadeTogetherScreen, madeTogetherRouteName, openMadeTogether;
 export 'one_tap/presentation/one_tap_providers.dart'
     show
+        OpenThingsOfPicture,
         PickForOneTap,
         madeTogetherProvider,
         oneTapPicturesProvider,
         oneTapRunningProvider,
         pickForOneTapOverrides,
-        pickForOneTapProvider;
+        pickForOneTapProvider,
+        thingsOfPictureProvider;
 export 'maker/presentation/library_trip.dart'
     show
         LibraryTrip,

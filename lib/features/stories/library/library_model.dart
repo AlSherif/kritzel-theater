@@ -23,6 +23,8 @@ export 'domain/story_audience.dart' show StoryAudience;
 export 'domain/story_marks.dart' show StoryMarks;
 export 'domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StorySummary, StoryUnreadable;
+export 'domain/picture_stories.dart'
+    show picturesOfStories, usersOfPictureThings;
 export 'domain/story_fields.dart' show StoryListing;
 export 'domain/story_versions.dart'
     show StoryChain, StoryVersion, rebaseAfterDelete, storyChains, versionOf;

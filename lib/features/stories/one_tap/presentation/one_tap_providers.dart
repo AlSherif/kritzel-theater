@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
     show DrawingId, figureCatalogProvider, findFiguresProvider;
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show ResourceKind;
 import 'package:material_ui/material_ui.dart' show BuildContext;
 
 import '../../library/library.dart' show storyLibraryProvider;
@@ -68,6 +70,17 @@ final oneTapRunningProvider =
 final oneTapPicturesProvider = Provider<Set<DrawingId>>((ref) => {
       for (final pictures in ref.watch(oneTapRunsProvider).values) ...pictures,
     });
+
+/// Opens the library's tab of [kind] (figures, stage sets or stories) with the filter "From
+/// picture" set to [picture].
+typedef OpenThingsOfPicture = Future<void> Function(
+    BuildContext context, ResourceKind kind, DrawingId picture);
+
+/// The door from a done row of "Made together" to everything of its kind that comes from the
+/// picture; the app shell wires it (`lib/app/made_together_wiring.dart`). Null: unwired, on a
+/// trip from the story maker, or while a one-tap run goes on (the library would offer to start
+/// a second one).
+final thingsOfPictureProvider = Provider<OpenThingsOfPicture?>((ref) => null);
 
 /// The doors from the one-tap screen and the chooser into the library to pick what a story
 /// starts from (plan one-tap-from-anywhere, Decision 9: the library's own tabs in pick mode,

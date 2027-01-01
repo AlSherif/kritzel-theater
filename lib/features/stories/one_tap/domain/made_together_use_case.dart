@@ -21,7 +21,9 @@ import '../../library/library_model.dart'
         StoryId,
         StoryLibrary,
         StoryListing,
-        StorySummary;
+        StorySummary,
+        picturesOfStories,
+        usersOfPictureThings;
 import '../../script/script.dart'
     show SayStep, StoryScript, TimelineStep, TogetherStep;
 import '../../stage_sets/stage_sets_model.dart'
@@ -106,7 +108,7 @@ final class ChainOpen extends ChainRow {
 ///
 /// What it reads: a picture's figures and what it has ([FigureCatalog.progress]), the stage
 /// sets that show it ([stageSetsShowing]), the stories that use it, something cut from it or
-/// one of those stage sets ([StoryLibrary.allUses]), and a story's recorded lines (a line's
+/// one of those stage sets ([picturesOfStories]), and a story's recorded lines (a line's
 /// `recording` in its script; no recording is read).
 final class MadeTogether {
   MadeTogether(
@@ -205,22 +207,13 @@ final class MadeTogether {
       for (final figure in await _figures.figures(withPlates: true))
         figure.id: figure,
     };
-    final users = <ResourceRef, Set<StoryId>>{};
-    for (final kind in const [
-      ResourceKind.drawing,
-      ResourceKind.figure,
-      ResourceKind.stageSet,
-    ]) {
-      for (final MapEntry(:key, :value)
-          in (await _stories.allUses(kind)).entries) {
-        users[key] = {for (final user in value) user.id};
-      }
-    }
+    final stageSets = await _stageSets.stageSets();
     return _Library(
         figures: figures,
-        stageSets: await _stageSets.stageSets(),
+        stageSets: stageSets,
         stories: summaries ?? await _stories.stories(),
-        users: users);
+        picturesOf: picturesOfStories(await usersOfPictureThings(_stories),
+            stageSets: stageSets, figures: figures));
   }
 
   Future<List<ChainRow>> _ofPicture(DrawingId id, _Library library,
@@ -228,25 +221,14 @@ final class MadeTogether {
     final drawing = await _figures.drawing(id);
     if (drawing == null) return const [];
     final picture = ResourceRef(ResourceKind.drawing, id.value);
-    final mine = [
-      for (final figure in library.figures.values)
-        if (figure.drawing == id) figure,
-    ];
     final cutOuts = [
-      for (final figure in mine)
-        if (!figure.isPlate) figure,
+      for (final figure in library.figures.values)
+        if (figure.drawing == id && !figure.isPlate) figure,
     ];
     final sets = stageSetsShowing(id, library.stageSets, library.figures);
-    final storyIds = <StoryId>{
-      ...?library.users[picture],
-      for (final figure in mine)
-        ...?library.users[ResourceRef(ResourceKind.figure, figure.id.value)],
-      for (final set in sets)
-        ...?library.users[ResourceRef(ResourceKind.stageSet, set.id.value)],
-    };
     final stories = [
       for (final story in library.stories)
-        if (storyIds.contains(story.id)) story,
+        if (library.picturesOf[story.id]?.contains(id) ?? false) story,
     ];
     return [
       ChainDone(ChainStep.picture, made: [await _pictureThing(drawing)]),
@@ -455,7 +437,7 @@ final class _Library {
       {required this.figures,
       required this.stageSets,
       required this.stories,
-      required this.users});
+      required this.picturesOf});
 
   /// Every figure, the background plates included, in the order they were saved.
   final Map<FigureId, Figure> figures;
@@ -466,6 +448,6 @@ final class _Library {
   /// Newest first.
   final List<StorySummary> stories;
 
-  /// The stories that use a picture, a figure or a stage set.
-  final Map<ResourceRef, Set<StoryId>> users;
+  /// The pictures each story comes from ([picturesOfStories]).
+  final Map<StoryId, Set<DrawingId>> picturesOf;
 }
