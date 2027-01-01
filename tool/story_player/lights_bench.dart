@@ -47,6 +47,7 @@ class LightsBench extends StatefulWidget {
       this.shadows = false,
       this.sources = false,
       this.materials = false,
+      this.newLooks = true,
       this.detail = StageDetail.full});
 
   /// The detail level the stage plays at.
@@ -68,6 +69,10 @@ class LightsBench extends StatefulWidget {
 
   /// Whether it measures the effect looks of plan effect-looks, in the new looks.
   final bool materials;
+
+  /// Whether [materials] plays the new looks; false plays the same scenes in today's (the lab
+  /// `materials today`), the comparison on the same inputs until the new looks replace them.
+  final bool newLooks;
 
   @override
   State<LightsBench> createState() => _LightsBenchState();
@@ -661,7 +666,7 @@ class _LightsBenchState extends State<LightsBench> {
     super.initState();
     // Before the stage is built: its effects read the switch once. Set by every bench, since
     // "Measure all" opens the next one before the last is disposed.
-    EffectLooksLab.newLooks = widget.materials;
+    EffectLooksLab.newLooks = widget.materials && widget.newLooks;
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
     _poll = Timer.periodic(const Duration(milliseconds: 100), (_) => _tick());
   }
@@ -731,7 +736,7 @@ class _LightsBenchState extends State<LightsBench> {
           t.timing,
     ];
     final lab = widget.materials
-        ? 'materials'
+        ? (widget.newLooks ? 'materials' : 'materials today')
         : widget.sources
             ? 'sources'
             : widget.shadows
@@ -750,6 +755,7 @@ class _LightsBenchState extends State<LightsBench> {
             double.parse(v.toStringAsFixed(1))
         ];
     debugPrint('$_tag ${jsonEncode({
+          'lab': lab,
           'case': _cases[scene].$1,
           'detail': widget.detail.name,
           'frames': measured.length,

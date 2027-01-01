@@ -316,8 +316,7 @@ None open. Revision 1's three questions are answered in "The owner's answers".
 - T4's code done (2026-12-31): `LightsBench(materials: true)` with a case per new renderer and the cap case (fire with
   sparks and smoke, a fire trail, rain, confetti), in "Measure all" at full, lean and minimal, in the new looks; the
   switch "New looks" in the effects lab and the effect ids lab. The cases are on the built stage rather than in the
-  effects lab, whose own stage doesn't follow the detail level. **Open: the "Measure all" run on the tablet emulator**
-  (another agent used the machine's simulators); `docs/evaluations/effects.md` has no numbers for it yet.
+  effects lab, whose own stage doesn't follow the detail level. "Measure all" itself ran on 2027-01-01, see below.
 - T6 prepared for what is built (2026-12-31): the mark of 7,000 for `weather`, the effects catalog, the theater page,
   ADR-0030's and ADR-0023's amendments, the log. Left for after T5: "Stage settings" without the effects look, ADR-0028's
   note, `TASKS.md`'s tick.
@@ -350,5 +349,13 @@ None open. Revision 1's three questions are answered in "The owner's answers".
   weather-renderers? `impact:paper` and `impact:sparks` exist either way. Recommendation: decide on the pictures.
 - Full `flutter test` on `56b046e9`, with no edits during the run (2026-12-31): 6,653 passed, 0 failed, 466 skipped (on
   macOS the goldens aren't compared). Format, analyze, boundaries, SPDX and the docs validator pass.
-- Next: the draft PR and the 18 goldens from CI, "Measure all" (T4), then T5 on Fable from 2027-01-03.
-- 2026-12-31 (goldens): draft PR #321 opened; the 18 goldens written by its golden job (run 53050247313), looked at as one sheet (day and night at the three detail levels) and committed; the other stage goldens are unchanged. Open: "Measure all", T5 to T7.
+- 2026-12-31 (goldens): draft PR #321 opened; the 18 goldens written by its golden job (run 53050247313), looked at as one sheet (day and night at the three detail levels) and committed; the other stage goldens are unchanged. Open: T5 to T7.
+- **T4 done (2027-01-01): "Measure all" on an Android tablet emulator**, profile build, two runs, 154 cases each; numbers
+  and reading in [effects](../evaluations/effects.md), "The new effect looks on the Android tablet emulator".
+  - The stop condition is not met: the cap case at `minimal` delivers 240.5 frames in 4 s (60 a second; limit 30).
+  - The slowest new case is lit paper at `full`, 231.5 frames against 242.5 in today's look; at `lean` and `minimal`
+    the looks are level. Small cost or noise: two runs can't tell. To watch on the owner's low-end tablet.
+  - Added to the bench: the same six scenes in today's looks (lab `materials today`), because the other labs' cases
+    play other steps. It goes with the lab switch in T5.
+  - For T5's reading: at night the light of overlapping fires, glows and lamps burns the sky out to white.
+- Next: T5 on Fable from 2027-01-03, with the owner's question on the built-in impact.
