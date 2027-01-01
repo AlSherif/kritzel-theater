@@ -269,14 +269,20 @@ EffectPart _part(Map<String, Object?> part,
       _ => 'all',
     }}';
   }
-  // Fires, smokes and trails key by where they are: two figures may burn at once.
-  if (renderer == 'fire' || renderer == 'smoke' || renderer == 'trail') {
+  // Fires and materials key by where they are: two figures may burn at once, and sparkles around
+  // one and bubbles around another play together. A figure has one trail.
+  if (renderer == 'fire' || renderer == 'material') {
+    if (renderer == 'material') {
+      key = part['form'] == 'trail' ? 'trail' : '${part['material']}';
+    }
     key = '$key@${switch (where) {
       RoleTarget(:final role) => 'role:${role.value}',
       PointTarget(:final at) => 'point:${at.x},${at.y}',
       _ => 'stage',
     }}';
   }
+  // Each particle preset has its own stream: a throw of confetti doesn't end the stars.
+  if (renderer == 'particles') key = '$key@${part['preset']}';
   // A shadow area keys by where it lies, so up to three lie at once (isaqb H3).
   if (renderer == 'wash') {
     key = '$key@${switch (where) {

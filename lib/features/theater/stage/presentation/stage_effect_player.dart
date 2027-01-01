@@ -203,7 +203,7 @@ final class StageEffectPlayer {
     if (part.renderer == 'float' && part.params['away'] == true) {
       return leave(step.role, step.duration);
     }
-    if (part.renderer == 'trail') {
+    if (part.renderer == 'material' && part.word('form') == 'trail') {
       _stopKey(part.key);
       _keepLasting(part.key, plan!.id, step.effect, _trail(part, step.role));
       return wait(step.duration);
@@ -344,7 +344,7 @@ final class StageEffectPlayer {
         if (particles != null) {
           keep(() => lighting.steps.stopParticles(particles));
         }
-      case 'fire' || 'dust' || 'smoke' || 'sparks' || 'impact' || 'trail':
+      case 'fire' || 'material':
         final stop = _playMaterial(part, plan, step);
         if (stop != null) keep(stop);
     }
@@ -411,7 +411,8 @@ final class StageEffectPlayer {
         // The burst is over: its light goes with it.
         fire.removed.then((_) => steps.endEffectWash(light));
         return null;
-      case 'smoke':
+      case 'material' when part.word('form') == 'lasting':
+        if (part.word('material') != 'smoke') return null;
         final field = smokeColumn(effects, box == null ? place : _middleOf(box),
             scale: size.scale,
             strength: part.strength,
@@ -426,16 +427,14 @@ final class StageEffectPlayer {
             seed: seed);
         steps.playField(field);
         return stopping(field);
-      case 'trail':
+      case 'material' when part.word('form') == 'trail':
         return role == null ? null : _trail(part, role);
       default:
-        final material = part.renderer == 'impact'
-            ? _materialOf(part.word('material'))
-            : _materialOf(part.renderer);
+        final material = _materialOf(part.word('material'));
         // Dust rises from the floor; an impact and sparks from the middle of who was hit.
         final from = box == null
             ? place.center
-            : part.renderer == 'dust'
+            : material == EffectMaterial.dust && part.word('form') == 'burst'
                 ? ui.Offset(box.center.dx, box.bottom - box.height * 0.04)
                 : material == EffectMaterial.dust
                     ? ui.Offset(box.center.dx, box.bottom - box.height * 0.1)

@@ -109,6 +109,10 @@ abstract final class TimingDefaults {
   static const Duration sparks = Duration(milliseconds: 1000);
   static const Duration impact = Duration(milliseconds: 800);
 
+  /// A material that bursts, and one soft lot that comes and goes (plan effect-forms).
+  static const Duration materialBurst = Duration(milliseconds: 1200);
+  static const Duration materialOnce = Duration(seconds: 1);
+
   /// How long a lasting stage effect takes to fade in (its step's length).
   static const Duration effectFade = Duration(seconds: 1);
 

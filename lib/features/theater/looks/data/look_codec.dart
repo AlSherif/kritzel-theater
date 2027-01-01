@@ -6,6 +6,7 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
     show EffectId;
 
 import '../domain/effect_definitions.dart';
+import '../domain/effect_materials.dart';
 import '../domain/look_definition.dart';
 import '../domain/look_source.dart';
 import '../domain/look_values.dart';
@@ -104,6 +105,10 @@ LookFile? decodeLookFile(String name, String text, {List<String>? notes}) {
       categories.add(c);
     }
   }
+  final forms = _declared(decoded['forms'], EffectFormDefinition.from,
+      (f) => f.id, '$name: form', fileNotes);
+  final materials = _declared(decoded['materials'],
+      EffectMaterialDefinition.from, (m) => m.id, '$name: material', fileNotes);
   // The light sources and the indoor words (toolkit.json; plan light-sources-and-shapes): a
   // broken source is left out with a note (the built-in one plays).
   final sources = <String, Map<String, Object?>>{};
@@ -132,7 +137,27 @@ LookFile? decodeLookFile(String name, String text, {List<String>? notes}) {
       notes: fileNotes,
       categories: categories,
       sources: sources,
-      indoorWords: indoorWords);
+      indoorWords: indoorWords,
+      forms: forms,
+      materials: materials);
+}
+
+/// The entries of the list [raw] that [read] understands; a broken or second one is left out
+/// with a note ([what] names the list).
+List<T> _declared<T extends Object>(Object? raw, T? Function(Object?) read,
+    String Function(T) idOf, String what, List<String> notes) {
+  final out = <String, T>{};
+  for (final (i, entry) in (raw is List ? raw : const []).indexed) {
+    final d = read(entry);
+    if (d == null) {
+      notes.add('$what $i is broken, skipped');
+    } else if (out.containsKey(idOf(d))) {
+      notes.add('$what ${idOf(d)} declared twice, the first kept');
+    } else {
+      out[idOf(d)] = d;
+    }
+  }
+  return [...out.values];
 }
 
 /// A look file of [definitions] as JSON (the envelope of this version; the definitions' own

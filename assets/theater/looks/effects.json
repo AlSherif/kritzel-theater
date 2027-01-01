@@ -1,7 +1,7 @@
 {
  "format": "kritzel-theater.looks",
  "version": 2,
- "description": "The effects (plan effects-round-2, ADR-0030): open hierarchical ids 'category[:word…]' (general to specific) with labels, a writer hint, German and English aliases, named settings, details (a tail word's setting values or variant), where it plays ('on'), whether it lasts, its step time ('seconds'), what a new one replaces ('replaces', default its renderer) and 'plays', the renderer parts it plays (a child inherits settings, details and plays unless it gives its own). The categories list their aliases and default id; 'time' and 'dark' are state categories whose entries come from times.json ('tags'). The light category's 'tints' are the tint rules, first match wins. Adjusted by the structure rounds 1 and 2 (docs/evaluations/effect-words.md).",
+ "description": "The effects (plan effects-round-2, ADR-0030): open hierarchical ids 'category[:word…]' (general to specific) with labels, a writer hint, German and English aliases, named settings, details (a tail word's setting values or variant), where it plays ('on'), whether it lasts, its step time ('seconds'), what a new one replaces ('replaces', default its renderer) and 'plays', the renderer parts it plays (a child inherits settings, details and plays unless it gives its own). The categories list their aliases and default id; 'time' and 'dark' are state categories whose entries come from times.json ('tags'). The light category's 'tints' are the tint rules, first match wins. Adjusted by the structure rounds 1 and 2 (docs/evaluations/effect-words.md). 'forms' and 'materials' (plan effect-forms) are two short lists the catalog crosses into one definition per pair, '<form>:<material>': a pair that has a definition already names it with 'is' in the material's 'cells' and only gains words; 'phrases' and 'pattern' are filled with the material's 'words' ({one}, {many}, {of}; capitals capitalise), and a material's 'settings' name the definition that declares each; 'few': false: 'a few …' is not its one-time form.",
  "categories": [
   {
    "id": "weather",
@@ -365,6 +365,773 @@
     ]
    },
    "default": "trail"
+  },
+  {
+   "id": "lasting",
+   "labels": {
+    "de": "Bleibend",
+    "en": "Lasting"
+   },
+   "aliases": {
+    "en": [],
+    "de": []
+   },
+   "default": "lasting"
+  },
+  {
+   "id": "once",
+   "labels": {
+    "de": "Einmal",
+    "en": "Once"
+   },
+   "aliases": {
+    "en": [],
+    "de": []
+   },
+   "default": "once"
+  },
+  {
+   "id": "burst",
+   "labels": {
+    "de": "Schwall",
+    "en": "Burst"
+   },
+   "aliases": {
+    "en": [],
+    "de": []
+   },
+   "default": "burst"
+  }
+ ],
+ "forms": [
+  {
+   "id": "lasting",
+   "labels": {
+    "de": "Bleibend",
+    "en": "Lasting"
+   },
+   "writerHint": "goes on until it is ended",
+   "default": "sparkles",
+   "lasting": true,
+   "pattern": {
+    "de": "{Many} (bleibend)",
+    "en": "{Many} (lasting)"
+   },
+   "phrases": {
+    "en": [
+     "lasting {many}"
+    ],
+    "de": [
+     "anhaltend {many}"
+    ]
+   }
+  },
+  {
+   "id": "once",
+   "labels": {
+    "de": "Einmal",
+    "en": "Once"
+   },
+   "writerHint": "one soft lot comes and goes",
+   "default": "stars",
+   "lasting": false,
+   "seconds": 1.0,
+   "pattern": {
+    "de": "{Many} (einmal)",
+    "en": "{Many} (once)"
+   },
+   "phrases": {
+    "en": [
+     "{many} once"
+    ],
+    "de": [
+     "einmal {many}"
+    ]
+   },
+   "few": {
+    "en": [
+     "a few {many}"
+    ],
+    "de": [
+     "ein paar {many}"
+    ]
+   }
+  },
+  {
+   "id": "burst",
+   "labels": {
+    "de": "Schwall",
+    "en": "Burst"
+   },
+   "writerHint": "blows outward once",
+   "default": "stars",
+   "lasting": false,
+   "seconds": 1.2,
+   "pattern": {
+    "de": "Schwall {Many}",
+    "en": "Burst of {many}"
+   },
+   "phrases": {
+    "en": [
+     "burst of {many}",
+     "{one} burst"
+    ],
+    "de": [
+     "schwall {many}",
+     "ausbruch von {of}"
+    ]
+   }
+  },
+  {
+   "id": "impact",
+   "labels": {
+    "de": "Aufprall",
+    "en": "Impact"
+   },
+   "writerHint": "a hit, along its direction",
+   "default": "paper",
+   "lasting": false,
+   "seconds": 0.8,
+   "pattern": {
+    "de": "Aufprall mit {Of}",
+    "en": "Impact with {many}"
+   },
+   "phrases": {
+    "en": [
+     "impact with {many}",
+     "{one} impact"
+    ],
+    "de": [
+     "aufprall mit {of}",
+     "{one}aufprall"
+    ]
+   }
+  },
+  {
+   "id": "trail",
+   "labels": {
+    "de": "Spur",
+    "en": "Trail"
+   },
+   "writerHint": "left behind by who moves",
+   "default": "dust",
+   "on": "figure",
+   "lasting": true,
+   "pattern": {
+    "de": "Spur aus {Of}",
+    "en": "Trail of {many}"
+   },
+   "phrases": {
+    "en": [
+     "trail of {many}",
+     "{one} trail"
+    ],
+    "de": [
+     "spur aus {of}",
+     "{one}spur"
+    ]
+   }
+  }
+ ],
+ "materials": [
+  {
+   "id": "fire",
+   "labels": {
+    "de": "Feuer",
+    "en": "Fire"
+   },
+   "writerHint": "heat, danger",
+   "words": {
+    "en": {
+     "one": "fire",
+     "many": "fire"
+    },
+    "de": {
+     "one": "feuer",
+     "many": "feuer"
+    }
+   },
+   "few": false,
+   "settings": {
+    "size": "dust"
+   },
+   "cells": {
+    "lasting": {
+     "is": "fire"
+    },
+    "once": {
+     "aliases": {
+      "en": [
+       "flares up",
+       "flare of fire"
+      ],
+      "de": [
+       "lodert auf",
+       "kurzes auflodern"
+      ]
+     }
+    },
+    "burst": {
+     "is": "fire:burst"
+    },
+    "impact": {
+     "aliases": {
+      "en": [
+       "fiery crash"
+      ],
+      "de": [
+       "feuriger aufprall"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "smoke",
+   "labels": {
+    "de": "Rauch",
+    "en": "Smoke"
+   },
+   "writerHint": "a chimney, a crash, a trick",
+   "words": {
+    "en": {
+     "one": "smoke",
+     "many": "smoke"
+    },
+    "de": {
+     "one": "rauch",
+     "many": "rauch"
+    }
+   },
+   "few": false,
+   "settings": {
+    "size": "dust"
+   },
+   "cells": {
+    "lasting": {
+     "is": "smoke"
+    },
+    "once": {
+     "aliases": {
+      "en": [
+       "wisp of smoke"
+      ],
+      "de": [
+       "rauchfaden"
+      ]
+     }
+    },
+    "burst": {
+     "aliases": {
+      "en": [
+       "vanishes in smoke"
+      ],
+      "de": [
+       "verpufft"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "sparks",
+   "labels": {
+    "de": "Funken",
+    "en": "Sparks"
+   },
+   "writerHint": "metal, electricity",
+   "words": {
+    "en": {
+     "one": "spark",
+     "many": "sparks"
+    },
+    "de": {
+     "one": "funken",
+     "many": "funken"
+    }
+   },
+   "settings": {
+    "size": "dust"
+   },
+   "cells": {
+    "burst": {
+     "is": "sparks"
+    },
+    "lasting": {
+     "aliases": {
+      "en": [
+       "sparkler"
+      ],
+      "de": [
+       "wunderkerze"
+      ]
+     }
+    },
+    "once": {
+     "aliases": {
+      "en": [
+       "sparks crackle"
+      ],
+      "de": [
+       "funken knistern"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "dust",
+   "labels": {
+    "de": "Staub",
+    "en": "Dust"
+   },
+   "writerHint": "dry ground, a fall, a sprint",
+   "words": {
+    "en": {
+     "one": "dust",
+     "many": "dust"
+    },
+    "de": {
+     "one": "staub",
+     "many": "staub"
+    }
+   },
+   "few": false,
+   "settings": {
+    "size": "dust"
+   },
+   "cells": {
+    "burst": {
+     "is": "dust"
+    },
+    "lasting": {
+     "aliases": {
+      "en": [
+       "swirling dust"
+      ],
+      "de": [
+       "staubwirbel"
+      ]
+     }
+    },
+    "once": {
+     "aliases": {
+      "en": [
+       "a little dust"
+      ],
+      "de": [
+       "etwas staub"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "hearts",
+   "labels": {
+    "de": "Herzen",
+    "en": "Hearts"
+   },
+   "writerHint": "love, joy",
+   "words": {
+    "en": {
+     "one": "heart",
+     "many": "hearts"
+    },
+    "de": {
+     "one": "herz",
+     "many": "herzen"
+    }
+   },
+   "few": false,
+   "settings": {
+    "size": "dust",
+    "tint": "magic"
+   },
+   "cells": {
+    "once": {
+     "is": "magic:hearts"
+    },
+    "lasting": {
+     "aliases": {
+      "en": [
+       "hearts keep rising"
+      ],
+      "de": [
+       "immer neue herzen"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "stars",
+   "labels": {
+    "de": "Sterne",
+    "en": "Stars"
+   },
+   "writerHint": "wonder, a bump on the head",
+   "words": {
+    "en": {
+     "one": "star",
+     "many": "stars"
+    },
+    "de": {
+     "one": "sternen",
+     "many": "sterne",
+     "of": "sternen"
+    }
+   },
+   "few": false,
+   "settings": {
+    "size": "dust",
+    "tint": "magic"
+   },
+   "cells": {
+    "lasting": {
+     "is": "magic:rising-stars"
+    },
+    "burst": {
+     "aliases": {
+      "en": [
+       "starburst"
+      ],
+      "de": [
+       "sternenexplosion"
+      ]
+     }
+    },
+    "impact": {
+     "aliases": {
+      "en": [
+       "sees stars",
+       "seeing stars"
+      ],
+      "de": [
+       "sieht sterne"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "sparkles",
+   "labels": {
+    "de": "Glitzer",
+    "en": "Sparkles"
+   },
+   "writerHint": "magic, something precious",
+   "words": {
+    "en": {
+     "one": "sparkle",
+     "many": "sparkles"
+    },
+    "de": {
+     "one": "glitzer",
+     "many": "glitzer"
+    }
+   },
+   "few": false,
+   "settings": {
+    "size": "dust",
+    "tint": "magic"
+   },
+   "cells": {
+    "once": {
+     "is": "magic:sparkle"
+    },
+    "lasting": {
+     "aliases": {
+      "en": [
+       "keeps sparkling"
+      ],
+      "de": [
+       "glitzert weiter"
+      ]
+     }
+    },
+    "trail": {
+     "aliases": {
+      "en": [
+       "fairy dust",
+       "trail of fairy dust"
+      ],
+      "de": [
+       "feenstaub",
+       "spur aus feenstaub"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "paper",
+   "labels": {
+    "de": "Papierschnipsel",
+    "en": "Paper scraps"
+   },
+   "writerHint": "a party, a comic hit",
+   "words": {
+    "en": {
+     "one": "paper",
+     "many": "paper scraps"
+    },
+    "de": {
+     "one": "papier",
+     "many": "papierschnipsel",
+     "of": "papierschnipseln"
+    }
+   },
+   "few": false,
+   "settings": {
+    "size": "dust",
+    "tint": "magic"
+   },
+   "cells": {
+    "burst": {
+     "is": "magic:confetti"
+    },
+    "lasting": {
+     "aliases": {
+      "en": [
+       "confetti rain",
+       "raining confetti"
+      ],
+      "de": [
+       "konfettiregen"
+      ]
+     }
+    },
+    "trail": {
+     "aliases": {
+      "en": [
+       "confetti trail",
+       "trail of confetti"
+      ],
+      "de": [
+       "konfettispur"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "leaves",
+   "labels": {
+    "de": "Blätter",
+    "en": "Leaves"
+   },
+   "writerHint": "autumn, wind",
+   "words": {
+    "en": {
+     "one": "leaf",
+     "many": "leaves"
+    },
+    "de": {
+     "one": "laub",
+     "many": "blätter",
+     "of": "blättern"
+    }
+   },
+   "settings": {
+    "size": "dust",
+    "tint": "magic"
+   },
+   "cells": {
+    "lasting": {
+     "aliases": {
+      "en": [
+       "swirling leaves"
+      ],
+      "de": [
+       "wirbelnde blätter"
+      ]
+     }
+    },
+    "burst": {
+     "aliases": {
+      "en": [
+       "pile of leaves"
+      ],
+      "de": [
+       "laubhaufen"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "water",
+   "labels": {
+    "de": "Wasser",
+    "en": "Water"
+   },
+   "writerHint": "a puddle, rain, a bath",
+   "words": {
+    "en": {
+     "one": "water",
+     "many": "water"
+    },
+    "de": {
+     "one": "wasser",
+     "many": "wasser"
+    }
+   },
+   "few": false,
+   "settings": {
+    "size": "dust"
+   },
+   "cells": {
+    "lasting": {
+     "aliases": {
+      "en": [
+       "fountain"
+      ],
+      "de": [
+       "springbrunnen",
+       "fontäne"
+      ]
+     }
+    },
+    "once": {
+     "aliases": {
+      "en": [
+       "a few drops"
+      ],
+      "de": [
+       "ein paar tropfen"
+      ]
+     }
+    },
+    "impact": {
+     "aliases": {
+      "en": [
+       "splash",
+       "splashes",
+       "jumps into a puddle"
+      ],
+      "de": [
+       "platsch",
+       "platscht",
+       "springt in die pfütze"
+      ]
+     }
+    },
+    "trail": {
+     "aliases": {
+      "en": [
+       "trail of drops"
+      ],
+      "de": [
+       "tropfspur"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "snow",
+   "labels": {
+    "de": "Schnee",
+    "en": "Snow"
+   },
+   "writerHint": "winter, a snowball",
+   "words": {
+    "en": {
+     "one": "snow",
+     "many": "snow"
+    },
+    "de": {
+     "one": "schnee",
+     "many": "schnee"
+    }
+   },
+   "few": false,
+   "settings": {
+    "size": "dust"
+   },
+   "cells": {
+    "lasting": {
+     "aliases": {
+      "en": [
+       "swirling snow"
+      ],
+      "de": [
+       "schneewirbel"
+      ]
+     }
+    },
+    "once": {
+     "aliases": {
+      "en": [
+       "a few snowflakes"
+      ],
+      "de": [
+       "ein paar schneeflocken"
+      ]
+     }
+    },
+    "burst": {
+     "aliases": {
+      "en": [
+       "cloud of snow"
+      ],
+      "de": [
+       "schneewolke"
+      ]
+     }
+    },
+    "impact": {
+     "aliases": {
+      "en": [
+       "snowball",
+       "snowball hit"
+      ],
+      "de": [
+       "schneeball",
+       "schneeballtreffer"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "bubbles",
+   "labels": {
+    "de": "Seifenblasen",
+    "en": "Bubbles"
+   },
+   "writerHint": "under water, a bath, play",
+   "words": {
+    "en": {
+     "one": "bubble",
+     "many": "bubbles"
+    },
+    "de": {
+     "one": "seifenblasen",
+     "many": "seifenblasen"
+    }
+   },
+   "settings": {
+    "size": "dust",
+    "tint": "magic"
+   },
+   "cells": {
+    "lasting": {
+     "aliases": {
+      "en": [
+       "bubbles",
+       "soap bubbles",
+       "bubbles rise"
+      ],
+      "de": [
+       "seifenblasen",
+       "blubberblasen",
+       "es blubbert"
+      ]
+     }
+    }
+   }
   }
  ],
  "definitions": [
@@ -3238,7 +4005,9 @@
    },
    "plays": [
     {
-     "renderer": "dust"
+     "renderer": "material",
+     "material": "dust",
+     "form": "burst"
     }
    ],
    "seconds": 1.6,
@@ -3301,7 +4070,9 @@
    },
    "plays": [
     {
-     "renderer": "smoke"
+     "renderer": "material",
+     "material": "smoke",
+     "form": "lasting"
     }
    ],
    "lasting": true
@@ -3327,9 +4098,44 @@
      "funkenflug"
     ]
    },
+   "settings": {
+    "size": {
+     "values": [
+      "small",
+      "normal",
+      "big"
+     ],
+     "words": {
+      "small": "small",
+      "little": "small",
+      "tiny": "small",
+      "klein": "small",
+      "kleine": "small",
+      "kleiner": "small",
+      "kleines": "small",
+      "winzig": "small",
+      "normal": "normal",
+      "medium": "normal",
+      "mittel": "normal",
+      "big": "big",
+      "large": "big",
+      "huge": "big",
+      "groß": "big",
+      "große": "big",
+      "großer": "big",
+      "großes": "big",
+      "riesig": "big",
+      "riesige": "big"
+     },
+     "default": "normal",
+     "hint": "small, normal or big"
+    }
+   },
    "plays": [
     {
-     "renderer": "sparks"
+     "renderer": "material",
+     "material": "sparks",
+     "form": "burst"
     }
    ],
    "seconds": 1,
@@ -3360,10 +4166,44 @@
      "zusammenstoß"
     ]
    },
+   "settings": {
+    "size": {
+     "values": [
+      "small",
+      "normal",
+      "big"
+     ],
+     "words": {
+      "small": "small",
+      "little": "small",
+      "tiny": "small",
+      "klein": "small",
+      "kleine": "small",
+      "kleiner": "small",
+      "kleines": "small",
+      "winzig": "small",
+      "normal": "normal",
+      "medium": "normal",
+      "mittel": "normal",
+      "big": "big",
+      "large": "big",
+      "huge": "big",
+      "groß": "big",
+      "große": "big",
+      "großer": "big",
+      "großes": "big",
+      "riesig": "big",
+      "riesige": "big"
+     },
+     "default": "normal",
+     "hint": "small, normal or big"
+    }
+   },
    "plays": [
     {
-     "renderer": "impact",
-     "material": "paper"
+     "renderer": "material",
+     "material": "paper",
+     "form": "impact"
     }
    ],
    "seconds": 0.8,
@@ -3380,7 +4220,8 @@
    "offered": false,
    "aliases": {
     "en": [
-     "paper impact"
+     "paper impact",
+     "paper"
     ],
     "de": [
      "papieraufprall"
@@ -3388,8 +4229,9 @@
    },
    "plays": [
     {
-     "renderer": "impact",
-     "material": "paper"
+     "renderer": "material",
+     "material": "paper",
+     "form": "impact"
     }
    ],
    "seconds": 0.8,
@@ -3416,8 +4258,9 @@
    },
    "plays": [
     {
-     "renderer": "impact",
-     "material": "dust"
+     "renderer": "material",
+     "material": "dust",
+     "form": "impact"
     }
    ],
    "seconds": 0.8,
@@ -3444,8 +4287,9 @@
    },
    "plays": [
     {
-     "renderer": "impact",
-     "material": "smoke"
+     "renderer": "material",
+     "material": "smoke",
+     "form": "impact"
     }
    ],
    "seconds": 0.8,
@@ -3472,8 +4316,9 @@
    },
    "plays": [
     {
-     "renderer": "impact",
-     "material": "sparks"
+     "renderer": "material",
+     "material": "sparks",
+     "form": "impact"
     }
    ],
    "seconds": 0.8,
@@ -3497,10 +4342,44 @@
     ]
    },
    "on": "figure",
+   "settings": {
+    "size": {
+     "values": [
+      "small",
+      "normal",
+      "big"
+     ],
+     "words": {
+      "small": "small",
+      "little": "small",
+      "tiny": "small",
+      "klein": "small",
+      "kleine": "small",
+      "kleiner": "small",
+      "kleines": "small",
+      "winzig": "small",
+      "normal": "normal",
+      "medium": "normal",
+      "mittel": "normal",
+      "big": "big",
+      "large": "big",
+      "huge": "big",
+      "groß": "big",
+      "große": "big",
+      "großer": "big",
+      "großes": "big",
+      "riesig": "big",
+      "riesige": "big"
+     },
+     "default": "normal",
+     "hint": "small, normal or big"
+    }
+   },
    "plays": [
     {
-     "renderer": "trail",
-     "material": "dust"
+     "renderer": "material",
+     "material": "dust",
+     "form": "trail"
     }
    ],
    "lasting": true
@@ -3527,8 +4406,9 @@
    "on": "figure",
    "plays": [
     {
-     "renderer": "trail",
-     "material": "dust"
+     "renderer": "material",
+     "material": "dust",
+     "form": "trail"
     }
    ],
    "lasting": true
@@ -3555,8 +4435,9 @@
    "on": "figure",
    "plays": [
     {
-     "renderer": "trail",
-     "material": "sparks"
+     "renderer": "material",
+     "material": "sparks",
+     "form": "trail"
     }
    ],
    "lasting": true
@@ -3584,8 +4465,9 @@
    "on": "figure",
    "plays": [
     {
-     "renderer": "trail",
-     "material": "smoke"
+     "renderer": "material",
+     "material": "smoke",
+     "form": "trail"
     }
    ],
    "lasting": true
@@ -3614,8 +4496,9 @@
    "on": "figure",
    "plays": [
     {
-     "renderer": "trail",
-     "material": "fire"
+     "renderer": "material",
+     "material": "fire",
+     "form": "trail"
     }
    ],
    "lasting": true

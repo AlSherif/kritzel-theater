@@ -67,7 +67,7 @@ void main() {
       expect(_idOf('$id:zzz'), anyOf(id, parent), reason: '$id:zzz');
     }
     expect(_idOf('fire:purple'), 'fire');
-    expect(_idOf('trail:bubbles'), 'trail');
+    expect(_idOf('trail:slime'), 'trail');
     // The lights keep their words.
     expect(_idOf('light:fire'), 'light:fire');
     expect(_idOf('light:campfire'), 'light:fire');

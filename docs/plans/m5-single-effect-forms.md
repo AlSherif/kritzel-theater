@@ -471,3 +471,17 @@ plan's materials and forms and on the seam under "The stage".
 - Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- 2027-01-02: started on `08f94ad9` (the finished PR #321, `336182bc`, merged into this branch; no rebase, the
+  coordinator moves the branch). `weather` has 5,488 lines there.
+- T1 done: `forms` and `materials` in `effects.json`, `crossMaterials`, the renderer `material`, keys, `EffectIds.burst`
+  and `once`. Recorded first: 836 words of the stage and 710 of the writer with what they name, and the writer's menu
+  (`test/fixtures/looks/effect_words.json`); all the same afterwards. Decisions:
+  - a pair's words at a written definition are the stage's only (`pairAliases`), so the writer's mapper knows nothing new;
+  - „rauchwölkchen" and "puff of smoke" stay with `impact:smoke`; `once:smoke` is "wisp of smoke" / „rauchfaden";
+    "flurry" / „schneegestöber" stay with `weather:snow`;
+  - "a few stars" stays the night sky's few stars (`light:star`), so stars have no "a few" either;
+  - the bare word "burst" named `fire:burst` before and still does; the definition `burst` plays for an unknown
+    material (`burst:goo`);
+  - `dust`'s shorter step comes with its new look (T3), so T2 can compare frames.
+  - An id written without its category whose word is now a material as well (`hearts:slow`, `snow:heavy`) no longer
+    finds one owner on the stage. No story holds one: the mapper stores whole ids, and its words are unchanged.

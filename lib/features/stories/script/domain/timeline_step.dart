@@ -308,7 +308,8 @@ final class StageEffectStep extends TimelineStep {
   final EffectSettings settings;
 
   /// Whether the script knows it as a burst ([burstLengths]: a sparkle, thunder, a passing
-  /// shadow, fire's breath and burst, dust, sparks, an impact, and their deeper ids): it takes
+  /// shadow, fire's breath and burst, dust, sparks, an impact, a material that bursts or comes
+  /// once, and their deeper ids): it takes
   /// its own length in the timeline and can't be ended.
   bool get isBurst => isBurstEffect(effect);
 
@@ -327,6 +328,8 @@ final class StageEffectStep extends TimelineStep {
     (EffectIds.dustCloud, TimingDefaults.dust),
     (EffectIds.flungSparks, TimingDefaults.sparks),
     (EffectIds.anImpact, TimingDefaults.impact),
+    (EffectIds.aBurst, TimingDefaults.materialBurst),
+    (EffectIds.comesOnce, TimingDefaults.materialOnce),
   ];
 
   static Duration? _burstLength(EffectId effect) {

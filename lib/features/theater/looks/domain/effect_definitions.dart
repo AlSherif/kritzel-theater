@@ -11,6 +11,7 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
         EffectVocabulary,
         LookId;
 
+import 'effect_materials.dart' show pairAliasesKey;
 import 'look_definition.dart';
 
 // The effect definitions (plan effects-round-2, T7; ADR-0030): `assets/theater/looks/effects.json`
@@ -58,14 +59,10 @@ const Map<String, Set<String>> effectRenderers = {
   'castShadow': {'source', 'length', 'edge', 'off'},
   'loomingShadow': {'size', 'shape'},
   'passingShadow': {'shape', 'height'},
-  // Fire and the materials (plan effect-looks): fire by its `form` (flames, breath, burst),
-  // an impact and a trail by their `material`.
+  // Fire by its `form` (flames, breath, burst; plan effect-looks), and every material in every
+  // form by its `material` and `form` (plan effect-forms).
   'fire': {'size', 'sparks', 'smoke', 'to'},
-  'dust': {'size'},
-  'smoke': {'size'},
-  'sparks': {},
-  'impact': {},
-  'trail': {},
+  'material': {'size', 'tint'},
   // The figure moves (`FigureEffectLayer`).
   'bow': {},
   'stretch': {},
@@ -271,6 +268,7 @@ EffectEntry _entry(LookDefinition d,
           for (final word in [
             ...?_aliases(j['aliases'])[key],
             ...?moreAliases?[key],
+            if (!offeredOnly) ...?_aliases(j[pairAliasesKey])[key],
           ])
             if (!taken.contains(word)) word
         ],
