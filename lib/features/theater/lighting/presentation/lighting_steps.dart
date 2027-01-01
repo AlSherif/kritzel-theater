@@ -690,12 +690,7 @@ class LightingSteps extends PositionComponent {
                         (step.directionDeg ?? 0) * math.pi / 180, 500),
             tint: palette(),
             strength: strength.value),
-        DirectedKind.impact => materialBurst(effects, EffectMaterial.paper, at,
-            directionDeg: step.directionDeg ??
-                (to == null ? -90 : _degrees(at, to.center)),
-            strength: strength.value,
-            colours: palette(),
-            seed: _particles.length),
+        DirectedKind.impact => _impact(step, at, to, strength),
         DirectedKind.smoke => smokeColumn(
             effects, ui.Rect.fromCenter(center: at, width: 80, height: 40),
             strength: strength.value,
@@ -703,6 +698,18 @@ class LightingSteps extends PositionComponent {
             seconds: 3,
             seed: _particles.length),
       };
+
+  /// The built-in impact in [builtInImpact]'s material; sparks light the stage for a moment.
+  Component _impact(ParticlesStep step, ui.Offset at, ui.Rect? to,
+      LightStrength strength) {
+    if (builtInImpact == EffectMaterial.sparks) burstLight(at);
+    return materialBurst(effects, builtInImpact, at,
+        directionDeg:
+            step.directionDeg ?? (to == null ? -90 : _degrees(at, to.center)),
+        strength: strength.value,
+        colours: palette(),
+        seed: _particles.length);
+  }
 
   static double _degrees(ui.Offset from, ui.Offset to) =>
       math.atan2(to.dy - from.dy, to.dx - from.dx) * 180 / math.pi;

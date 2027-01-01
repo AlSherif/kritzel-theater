@@ -30,7 +30,7 @@ export 'presentation/light_bow.dart' show LightBow;
 export 'presentation/lit_field.dart' show LitField;
 export 'presentation/lit_particles.dart' show LitParticles;
 export 'presentation/materials.dart'
-    show EffectMaterial, materialBurst, smokeColumn;
+    show EffectMaterial, builtInImpact, materialBurst, smokeColumn;
 export 'presentation/stage_effects.dart' show StageEffects;
 export 'presentation/trail.dart' show Trail;
 export 'presentation/variant_recipes.dart'
