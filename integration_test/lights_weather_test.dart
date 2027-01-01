@@ -150,7 +150,7 @@ StoryScript _stormShow(StoryScript sample) {
               variants: const {'lightning': LookId('lightning.forked')}),
           [
             const WaitStep(Duration(seconds: 4)),
-            const ParticlesStep(ParticlesKind.impact, from: RoleTarget(_child)),
+            const StageEffectStep(EffectId('impact:sparks'), target: _child),
             const WaitStep(Duration(seconds: 6)),
             const WaitStep(Duration(seconds: 6)),
           ]),
