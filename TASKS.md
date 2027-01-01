@@ -557,6 +557,9 @@ Features that work without OpenRouter, bundled in one batch once stories can be 
     - The order of the last two (owner, 2026-12-31, "as recommended"): the speed check's measuring and fixing (T1, T2)
       runs on Opus before the icons, once plan design-settings-theater is merged; after the icons they are measured
       again, and the close-out follows
+    - [x] T1 and T2, measured and fixed (2027-01-01) → [design speed](docs/evaluations/design-speed.md)
+    - [ ] After the icons: measure the screens they change again, and the two misses left: the parents' question in the
+      kids' look (first time, one frame of 19 ms) and the stage set editor in the grown-ups' look (later visits, 8.3 ms)
     - [ ] With the icons: the drawn icon of "Disconnect" (AI settings) reads as "¿?" instead of a broken chain; redraw
       it (found on plan design-settings-theater's pictures)
   - Not in the batch: the "Cover the name" step and turning sideways photos (their own lines below; plan 7 leaves their slot in the scan's steps), the paper-puppet guide, the final logo, store graphics and screenshots, the website's look, more media (watercolour, chalk, oil, acrylic, wax crayon, coloured pencil lines), a story's own text style.
