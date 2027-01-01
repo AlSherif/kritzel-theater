@@ -7,6 +7,8 @@ import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart'
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
     show startingRole;
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/background_figures.dart'
+    show FigureTile;
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
@@ -284,6 +286,41 @@ void main() {
     });
   }
 
+  // A phone held sideways keeps so little height above the keyboard that the path under the
+  // canvas overflowed (the copy's name on an iPhone 18 Pro, `stories_test`); a tablet has room.
+  for (final (size, keyboard, hidden, label) in [
+    (const Size(874, 402), 215.0, true, 'iPhone 18 Pro'),
+    (const Size(667, 375), 200.0, true, 'iPhone SE'),
+    (const Size(1376, 1032), 420.0, false, 'iPad Pro'),
+  ]) {
+    testWidgets('the keyboard leaves the wide layout its room ($label)',
+        (tester) async {
+      addTearDown(tester.view.resetViewInsets);
+      await h.fill(tester);
+      await open(tester, size, const StageSetEditorScreen());
+      final field = find.byKey(const ValueKey('stageSetTitle'));
+      final path = find.byKey(const ValueKey('stageSetPath'));
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      await tester.showKeyboard(field);
+      final element = field.evaluate().single;
+      // The keyboard slides in: every height on its way.
+      for (final part in [0.1, 0.5, 1.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard * part);
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: 'keyboard at $part');
+      }
+      await tester.pumpAndSettle();
+      expect(field.evaluate().single, same(element));
+      expect(path, hidden ? findsNothing : findsOneWidget);
+      FocusManager.instance.primaryFocus?.unfocus();
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(path, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('discarding a changed title leaves without saving',
       (tester) async {
     await h.fill(tester);
@@ -335,6 +372,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+      'dragging a figure leaves the choosers as they are; adding one marks it '
+      '(design speed check)', (tester) async {
+    await h.fill(tester);
+    await open(tester, const Size(1366, 1024), const StageSetEditorScreen());
+    final ball = h.figures['Ball']!.id.value,
+        tree = h.figures['Tree']!.id.value;
+    FigureTile tile(String key) =>
+        tester.widget<FigureTile>(find.byKey(ValueKey(key)));
+    await h.tapKey(tester, 'stageSetAdd-$ball');
+    expect(tile('stageSetAdd-$ball').chosen, isTrue);
+    final (adding, standing) =
+        (tile('stageSetAdd-$tree'), tile('stageSetBase-$tree'));
+
+    final figure = find.byKey(const ValueKey('stageSetFigure-0'));
+    final before = tester.getCenter(figure);
+    await tester.drag(figure, const Offset(80, 30));
+    await tester.pump();
+    expect(tester.getCenter(figure), isNot(before));
+    expect(identical(tile('stageSetAdd-$tree'), adding), isTrue);
+    expect(identical(tile('stageSetBase-$tree'), standing), isTrue);
+
+    await h.tapKey(tester, 'stageSetAdd-$tree');
+    expect(tile('stageSetAdd-$tree').chosen, isTrue);
+    await h.tapKey(tester, 'stageSetBase-$tree');
+    expect(tile('stageSetBase-$tree').chosen, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a plate base starts fixed and silent; going live keeps the size',
       (tester) async {

@@ -7,6 +7,8 @@ import 'dart:developer';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'screenshot_handover.dart';
+
 /// The VM service extension the host driver calls to pick the test file
 /// (`test_driver/select_test_file.dart`).
 const selectTestFileExtension = 'ext.kritzel.selectTestFile';
@@ -63,7 +65,9 @@ void runSelectedTestFile(
     }
     selected = true;
     fallback.cancel();
-    // Synchronously, in this event-loop turn (see above).
+    // Synchronously, in this event-loop turn (see above). The file's own `ensureInitialized`
+    // then finds this binding, which hands the screenshots over one by one.
+    ScreenshotHandoverBinding();
     run();
     return ServiceExtensionResponse.result(jsonEncode({'file': name}));
   });

@@ -95,6 +95,7 @@
       "lib/features/theater/stage": 9000,
       "lib/features/theater/lighting": 6000,
       "lib/features/theater/scene_look": 2000,
+      "lib/features/theater/captions": 2000,
       "lib/features/theater/effects": 13000,
       "lib/features/theater/weather": 7000,
       "lib/features/stories/writing": 9000,

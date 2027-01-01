@@ -82,6 +82,10 @@ case "$name" in
   select_error_test) # the app answered: an unknown file
     echo 'Could not select the integration test file "select_error_test" (KRITZEL_TEST_FILE) in the app: Invalid params: Unknown test file' >&2
     exit 1 ;;
+  gone_test | lost_answer_test | lost_failure_test) # the app went away: in its tests, or after them
+    if [ "$name" = lost_failure_test ]; then echo "[  +18 ms] I/flutter ( 7952): 03:10 +2 -1: Some tests failed."; fi
+    echo "The app closed its connection while running the integration test file \"$name\"; a new attempt runs it in a new process (app gone)" >&2
+    exit 1 ;;
   restart_once_test | restart_test) # the app restarted after the selection (restart_once_test: only the first time)
     if [ "$name" = restart_test ] || [ "$n" -eq 1 ]; then
       echo "The app restarted (isolate 1 exited) while running the integration test file \"$name\"; a new attempt runs it in a new process (app restarted)" >&2
@@ -90,6 +94,53 @@ case "$name" in
     shot
     echo "[  +70 ms] All tests passed."
     exit 0 ;;
+  lost_once_test | lost_test) # the emulator dropped off adb in the middle of the test (lost_once_test: only once)
+    if [ "$name" = lost_test ] || [ "$n" -eq 1 ]; then
+      echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+      echo "[  +22 ms] adb: device offline"
+      exit 1
+    fi
+    shot
+    echo "[  +70 ms] All tests passed."
+    exit 0 ;;
+  die_once_test | die_test | die_quietly_once_test | die_passed_once_test | die_failed_test)
+    # The emulator's process ends in the middle of the test ($FAKE_STATE/dead: the hooks below find no device):
+    # before the app's service was up (quietly), after the tests had passed, or after one had failed.
+    if [ "$name" != die_test ] && [ "$name" != die_failed_test ] && [ "$n" -gt 1 ]; then
+      shot
+      echo "[  +70 ms] All tests passed."
+      exit 0
+    fi
+    : > "$FAKE_STATE/dead"
+    case "$name" in
+      die_quietly_once_test) echo "[  +22 ms] adb: device 'emulator-5554' not found"; exit 1 ;;
+      die_passed_once_test) echo "[  +18 ms] I/flutter ( 4630): 00:09 +3: All tests passed!" ;;
+      die_failed_test) echo "[ +293 ms] I/flutter ( 7952): 00:20 +1 -1: the second test" ;;
+    esac
+    echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+    echo "[  +22 ms] adb: device offline"
+    exit 1 ;;
+  ends_then_dies_test) # passes, and the emulator ends after it
+    shot
+    : > "$FAKE_STATE/dead"
+    echo "[  +70 ms] All tests passed."
+    exit 0 ;;
+  crash_test) # the app's service went away, the device is still there
+    echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+    exit 1 ;;
+  offline_only_test) # the device was gone, but no test was cut off
+    echo "[  +22 ms] adb: device offline"
+    exit 1 ;;
+  fail_then_lost_test) # a failure was reported before the device went away
+    echo "[ +293 ms] I/flutter ( 7952): 00:59 +1 -1: Some tests failed."
+    echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+    echo "[  +22 ms] adb: device offline"
+    exit 1 ;;
+  failing_when_lost_test) # one test had failed, the next was running when the device went away: no final result
+    echo "[ +293 ms] I/flutter ( 7952): 00:20 +1 -1: the second test"
+    echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+    echo "[  +22 ms] adb: device offline"
+    exit 1 ;;
   rebuild_test) # with --use-application-binary flutter drive should never build
     echo "[ +100 ms] Running Gradle task 'assembleDebug'..."
     shot
@@ -127,7 +178,7 @@ run_case() {
     cd "$dir"
     export PATH="$work/bin:$PATH" FAKE_STATE="$dir/state" ATTEMPT_TIMEOUT=4 RESULT_GRACE=2 RESULT_POLL=1 \
       LAUNCH_POLL=1
-    unset FLAVOR CAPTURE_HOOK DEVICE_RESET DEVICE_SETTLE LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
+    unset FLAVOR CAPTURE_HOOK DEVICE_RESET DEVICE_CHECK DEVICE_START START_TIMEOUT DEVICE_STARTS DEVICE_SETTLE LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
     for assignment in "$@"; do export "${assignment?}"; done
     "$BASH" "$runner" fake-device "$dir/shots" # the same bash as this test (3.2 on macOS)
   ) > "$dir/out.txt" 2>&1 || rc=$?
@@ -184,6 +235,75 @@ expect_line hang_no_reset '^not retrying integration_test/hang_test\.dart: no de
 run_case launch_hang 1 1 launch_hang_test -- "$reset" LAUNCH_TIMEOUT=2 LAUNCH_RETRIES=1
 expect_line launch_hang '^launch hang \(no VM Service URL 2s after the app launch\): integration_test/launch_hang_test\.dart \(attempt 2, [0-9]+s\)$'
 expect_line launch_hang '^not retrying integration_test/launch_hang_test\.dart: retries for this kind of hang used up$'
+
+# The emulator dropped off adb without a result: one retry after a device reset. One sign alone or a reported result
+# is a failure.
+run_case lost 1 2 lost_once_test lost_test -- "$reset"
+expect_line lost '^device lost \(it went away before the tests. result arrived\): integration_test/lost_once_test\.dart \(attempt 1, [0-9]+s\)$'
+expect_line lost '^passed integration_test/lost_once_test\.dart \(attempt 2, [0-9]+s\)$'
+expect_line lost '^not retrying integration_test/lost_test\.dart: retries for this kind of hang used up$'
+run_case not_lost 1 0 crash_test offline_only_test fail_then_lost_test failing_when_lost_test -- "$reset"
+expect_line not_lost '^failed integration_test/crash_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+expect_line not_lost '^failed integration_test/offline_only_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+expect_line not_lost '^failed integration_test/fail_then_lost_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+expect_line not_lost '^failed integration_test/failing_when_lost_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+
+# The emulator's process ended: the reset finds no device, $DEVICE_START boots it again, the file is retried once.
+# Another file's end, a start that fails, one that doesn't fit the budget, and no more starts than $DEVICE_STARTS.
+check="DEVICE_CHECK=[ ! -e \"\$FAKE_STATE/dead\" ]"
+dead_reset="DEVICE_RESET=echo 'no process'; [ ! -e \"\$FAKE_STATE/dead\" ]"
+start="DEVICE_START=echo start >> \"\$FAKE_STATE/starts\"; rm -f \"\$FAKE_STATE/dead\"; echo booted"
+evidence="HANG_EVIDENCE=echo seen"
+# expect_starts <case> <number>: how often the fake $DEVICE_START ran in the last case.
+expect_starts() {
+  local starts
+  starts="$(grep -c start "$work/$1/state/starts" 2>/dev/null || true)"
+  if [ "${starts:-0}" != "$2" ]; then fail "$1: $starts device starts, expected $2"; fi
+}
+run_case died 0 0 die_once_test pass_test -- "$check" "$dead_reset" "$start" "$evidence"
+expect_starts died 1
+expect_line died '^device lost \(it went away before the tests. result arrived\): integration_test/die_once_test\.dart \(attempt 1, [0-9]+s\)$'
+expect_line died '^device reset failed \(exit 1\), device started again \(booted\), retrying integration_test/die_once_test\.dart \(attempt 2\)$'
+expect_line died '^passed integration_test/die_once_test\.dart \(attempt 2, [0-9]+s\)$'
+expect_line died '^passed integration_test/pass_test\.dart \(attempt 1, '
+if [ "$(cat "$work/died/shots/logs/die_once_test-attempt1.device-evidence.txt" 2>/dev/null)" != seen ]; then
+  fail "died: no evidence of the lost device"
+fi
+# Without adb's or the app's words for it, and after the tests had passed: lost all the same, and never a pass.
+run_case died_quietly 0 0 die_passed_once_test die_quietly_once_test -- "$check" "$dead_reset" "$start"
+expect_starts died_quietly 2
+expect_line died_quietly '^passed integration_test/die_passed_once_test\.dart \(attempt 2, '
+expect_line died_quietly '^passed integration_test/die_quietly_once_test\.dart \(attempt 2, '
+# A failure stays one and is not retried; the next file gets a device.
+run_case died_failed 1 0 die_failed_test pass_test -- "$check" "$dead_reset" "$start"
+expect_starts died_failed 1
+expect_line died_failed '^failed integration_test/die_failed_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+expect_line died_failed '^the device did not answer before integration_test/pass_test\.dart: device reset failed \(exit 1\), device started again \(booted\)$'
+expect_line died_failed '^passed integration_test/pass_test\.dart \(attempt 1, '
+run_case died_between 0 0 ends_then_dies_test pass_test -- "$check" "$dead_reset" "$start" "$evidence"
+expect_starts died_between 1
+expect_line died_between '^passed integration_test/pass_test\.dart \(attempt 1, '
+if [ ! -s "$work/died_between/shots/logs/pass_test-before.device-evidence.txt" ]; then fail "died_between: no evidence"; fi
+# It can't be brought back: said once, the files after it are not run, not failed.
+run_case gone_for_good 1 0 die_once_test pass_a_test pass_b_test -- "$check" "$dead_reset" "DEVICE_START=exit 3"
+expect_line gone_for_good '^device reset failed \(exit 1\); starting it again failed \(exit 3\), not retrying integration_test/die_once_test\.dart$'
+expect_line gone_for_good '^not run integration_test/pass_a_test\.dart: the device is gone$'
+expect_line gone_for_good '^not run integration_test/pass_b_test\.dart: the device is gone$'
+expect_line gone_for_good '^device gone: 2 file\(s\) not run$'
+expect_no_line gone_for_good '^(failed|passed) '
+if [ "$(grep -c '^::error' "$work/gone_for_good/out.txt")" != 1 ]; then fail "gone_for_good: not exactly one error"; fi
+run_case gone_between 1 0 ends_then_dies_test pass_a_test pass_b_test -- "$check" "$dead_reset" "DEVICE_START=exit 3"
+expect_line gone_between '^device gone: 2 file\(s\) not run$'
+if [ "$(grep -c '^::error' "$work/gone_between/out.txt")" != 1 ]; then fail "gone_between: not exactly one error"; fi
+run_case no_time_to_start 1 0 die_once_test pass_test -- "$check" "$dead_reset" "$start" TIME_BUDGET=400 START_TIMEOUT=600
+expect_starts no_time_to_start 0
+expect_line no_time_to_start 'starting it again would not fit into the time budget \([0-9]+s of 400s used\), not retrying integration_test/die_once_test\.dart$'
+expect_line no_time_to_start '^device gone: 1 file\(s\) not run$'
+run_case dies_again 1 0 die_test die_once_test pass_test -- "$check" "$dead_reset" "$start"
+expect_starts dies_again 2
+expect_line dies_again '^not retrying integration_test/die_test\.dart: retries for this kind of hang used up$'
+expect_line dies_again 'already started again 2 times$'
+expect_line dies_again '^not run integration_test/pass_test\.dart: the device is gone$'
 
 run_case shard_2of3 0 0 pass_a_test pass_b_test pass_c_test pass_d_test pass_e_test -- SHARD=2/3
 expect_line shard_2of3 '^shard 2/3: 2 of 5 files$'
@@ -244,6 +364,29 @@ expect_line prebuilt_restart '^app restart \(the app restarted after the test fi
 expect_line prebuilt_restart '^passed integration_test/restart_once_test\.dart \(attempt 2, [0-9]+s\)$'
 expect_line prebuilt_restart '^device reset, retrying integration_test/restart_test\.dart \(attempt 3\)$'
 expect_line prebuilt_restart '^not retrying integration_test/restart_test\.dart: retries for this kind of hang used up$'
+
+# An app that went away: before its tests' first line (the device's log still shows the file before), after them (the
+# result is in the drive log on Android, in the evidence on iOS), or after a failure. Its own "All tests passed!" never
+# makes the file a pass, and a failure is not retried.
+passed_report='Df Runner[71139:2d0c1] (Flutter) flutter: 03:10 +3: All tests passed!'
+now="\$(date '+%Y-%m-%d %H:%M:%S').412"
+run_case gone 1 2 gone_test pass_test -- "$reset" "$prebuilt" \
+  "HANG_EVIDENCE=echo '2027-01-01 09:48:57.412 $passed_report'; echo '2027-01-01 09:48:58.001 Df launchd[1:2] exited'"
+expect_line gone '^app gone \(the app closed its connection before its tests ended\): integration_test/gone_test\.dart \(attempt 3, [0-9]+s\)$'
+expect_line gone '^not retrying integration_test/gone_test\.dart: retries for this kind of hang used up$'
+run_case answer_lost 1 1 lost_answer_test pass_test -- "$reset" "$prebuilt" "HANG_EVIDENCE=echo \"$now $passed_report\""
+expect_line answer_lost '^answer lost \(the app closed its connection after its tests had ended: 03:10 \+3: All tests passed!\): integration_test/lost_answer_test\.dart \(attempt 1, [0-9]+s\)$'
+expect_line answer_lost '^device reset, retrying integration_test/lost_answer_test\.dart \(attempt 2\)$'
+expect_line answer_lost '^not retrying integration_test/lost_answer_test\.dart: retries for this kind of hang used up$'
+run_case failure_lost 1 0 lost_failure_test pass_test -- "$reset" "$prebuilt"
+expect_line failure_lost '^failed integration_test/lost_failure_test\.dart \(attempt 1, [0-9]+s; a test had failed when the app closed its connection: 03:10 \+2 -1: Some tests failed\.\)$'
+
+# The evidence of a restarted or crashed app and of a launch hang lies beside the attempt's log.
+run_case evidence 1 1 restart_once_test launch_hang_test pass_test -- "$reset" "$prebuilt" LAUNCH_TIMEOUT=2 LAUNCH_RETRIES=0 "HANG_EVIDENCE=echo seen"
+for file in restart_once_test-attempt1.log.crash-evidence.txt launch_hang_test-attempt1.log.hang-evidence.txt; do
+  if [ "$(cat "$work/evidence/shots/logs/$file" 2>/dev/null)" != seen ]; then fail "evidence: no $file"; fi
+done
+if [ "$(ls "$work"/evidence/shots/logs/*evidence.txt | wc -l | tr -d ' ')" != 2 ]; then fail "evidence: not exactly two files"; fi
 
 # The settle command runs once, before the first file; its last line goes to results.txt.
 settle="DEVICE_SETTLE=echo settling; echo settle >> \"\$FAKE_STATE/settles\"; ls \"\$FAKE_STATE\" | grep -c calls | sed 's/^/files run before: /'"

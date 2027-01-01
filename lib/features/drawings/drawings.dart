@@ -144,6 +144,7 @@ export 'library/presentation/item_links.dart'
         StoryInOneTap,
         drawingsItemLinksProvider,
         drawingsMadeTogetherProvider,
+        picturesInOneTapProvider,
         storyInOneTapProvider;
 export 'library_tabs/presentation/figures_tab.dart' show FiguresTab, openFigure;
 export 'library_tabs/presentation/images_tab.dart' show ImagesTab;

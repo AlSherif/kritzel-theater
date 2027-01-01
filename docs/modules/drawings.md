@@ -1070,7 +1070,11 @@ Plan [item-pages-and-links](../plans/m5-themes-design-7-item-pages-and-links.md)
   only by `openPicture`): the picture with its cut-outs outlined (a tap on one offers "Open" and "Not a figure"), its
   name and facts; the rows "Figures", "Stage sets" and "Stories" (read through `ResourceUsage`); first action "Make
   a stage set" (else "Cut more"), the rarer ones (edit cut-outs, the AI's actions, rename, try on stage, make a
-  story, delete behind the parent gate) under "more". The figure's page (`figure_sheet.dart`, opened by
+  story, delete behind the parent gate) under "more". While a one-tap run works on the picture
+  (`picturesInOneTapProvider` in `library/presentation/item_links.dart`, empty until the shell fills it from
+  `stories`' `oneTapPicturesProvider`), "Cut out more", "Cut out the figures the AI found" (also in the analysis
+  result) and "Delete" are unavailable and a line on the page says why; the Pictures tab's pick bar holds its
+  "Delete" back the same way while such a picture is picked. The figure's page (`figure_sheet.dart`, opened by
   `openFigureSheet`; its key stays `figureSheet`) has "From this picture" and "Used in" as links, "Not a figure" and
   "Delete". A flow started from a page returns to that page.
 - **Doors.** A link to a thing is a `ResourceRef`; `ItemLinks` (`library/presentation/item_links.dart`,

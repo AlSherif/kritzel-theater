@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
@@ -119,7 +120,7 @@ class _AnalyzeQuestion extends StatelessWidget {
 
 /// Runs [run] (one picture) and shows its progress, then its result or failure; closes once
 /// it isn't running.
-class _AnalyzeProgress extends StatefulWidget {
+class _AnalyzeProgress extends ConsumerStatefulWidget {
   const _AnalyzeProgress(
       {required this.run, required this.drawing, required this.library});
 
@@ -128,10 +129,10 @@ class _AnalyzeProgress extends StatefulWidget {
   final DrawingLibrary library;
 
   @override
-  State<_AnalyzeProgress> createState() => _AnalyzeProgressState();
+  ConsumerState<_AnalyzeProgress> createState() => _AnalyzeProgressState();
 }
 
-class _AnalyzeProgressState extends State<_AnalyzeProgress> {
+class _AnalyzeProgressState extends ConsumerState<_AnalyzeProgress> {
   /// The number of findings to cut for [_toCutOf] (another result after "Try again").
   Future<int>? _toCut;
   StoredAnalysis? _toCutOf;
@@ -145,6 +146,9 @@ class _AnalyzeProgressState extends State<_AnalyzeProgress> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Cutting more waits while a one-tap run works on the picture, as on its page.
+    final inOneTap = ref.watch(picturesInOneTapProvider
+        .select((busy) => busy.contains(widget.drawing.id)));
     return ListenableBuilder(
       listenable: widget.run,
       builder: (context, _) {
@@ -159,36 +163,52 @@ class _AnalyzeProgressState extends State<_AnalyzeProgress> {
           // How many findings are still to cut decides whether "Cut out" is offered.
           child: FutureBuilder<int>(
             future: result == null ? null : _toCut,
-            builder: (context, toCut) => PaperDialog(
-              key: const ValueKey('aiAnalyzeProgress'),
-              title: l10n.drawingAnalyze,
-              body: AiScanProgress(run: widget.run),
-              actions: [
-                if (result != null && (toCut.data ?? 0) > 0)
-                  ActionSpec(
-                    key: const ValueKey('aiAnalyzeCutFound'),
-                    label: l10n.drawingCutAiFound(toCut.data!),
-                    icon: KIcons.refine,
-                    rank: ActionRank.secondary,
-                    onPressed: () =>
-                        Navigator.of(context).pop(_AfterAnalysis.cut),
-                  ),
-                ActionSpec(
-                  key: const ValueKey('aiAnalyzeClose'),
-                  label: l10n.scanDone,
-                  rank: ActionRank.secondary,
-                  onPressed: running ? null : () => Navigator.of(context).pop(),
+            builder: (context, toCut) {
+              final canCut = result != null && (toCut.data ?? 0) > 0;
+              return PaperDialog(
+                key: const ValueKey('aiAnalyzeProgress'),
+                title: l10n.drawingAnalyze,
+                body: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AiScanProgress(run: widget.run),
+                    if (canCut && inOneTap) ...[
+                      const SizedBox(height: 12),
+                      Text(l10n.pictureInOneTap,
+                          key: const ValueKey('aiAnalyzeInOneTap')),
+                    ],
+                  ],
                 ),
-                if (result != null)
+                actions: [
+                  if (canCut)
+                    ActionSpec(
+                      key: const ValueKey('aiAnalyzeCutFound'),
+                      label: l10n.drawingCutAiFound(toCut.data!),
+                      icon: KIcons.refine,
+                      rank: ActionRank.secondary,
+                      onPressed: inOneTap
+                          ? null
+                          : () => Navigator.of(context).pop(_AfterAnalysis.cut),
+                    ),
                   ActionSpec(
-                    key: const ValueKey('aiAnalyzeCheck'),
-                    label: l10n.aiAnalyzeCheckResults,
-                    icon: KIcons.checked,
-                    onPressed: () =>
-                        Navigator.of(context).pop(_AfterAnalysis.check),
+                    key: const ValueKey('aiAnalyzeClose'),
+                    label: l10n.scanDone,
+                    rank: ActionRank.secondary,
+                    onPressed:
+                        running ? null : () => Navigator.of(context).pop(),
                   ),
-              ],
-            ),
+                  if (result != null)
+                    ActionSpec(
+                      key: const ValueKey('aiAnalyzeCheck'),
+                      label: l10n.aiAnalyzeCheckResults,
+                      icon: KIcons.checked,
+                      onPressed: () =>
+                          Navigator.of(context).pop(_AfterAnalysis.check),
+                    ),
+                ],
+              );
+            },
           ),
         );
       },

@@ -7,7 +7,8 @@ import 'package:integration_test/integration_test_driver_extended.dart';
 import 'select_test_file.dart';
 
 /// Host side of `flutter drive`: saves every screenshot an integration test takes as
-/// `$SCREENSHOT_DIR/<name>.png` (default `build/screenshots`), so CI can upload them, and appends
+/// `$SCREENSHOT_DIR/<name>.png` (default `build/screenshots`), so CI can upload them (with
+/// `KRITZEL_TEST_FILE` as soon as it is taken, otherwise with the file's result), and appends
 /// the lines a test reports under `summary` in its report data to `$SCREENSHOT_DIR/results.txt`
 /// (shown in the job summary).
 ///
@@ -20,16 +21,21 @@ import 'select_test_file.dart';
 Future<void> main() async {
   final dir = Platform.environment['SCREENSHOT_DIR'] ?? 'build/screenshots';
   final testFile = Platform.environment['KRITZEL_TEST_FILE'] ?? '';
+  Future<void> save(String name, List<int> png) async {
+    final file = File('$dir/$name.png');
+    await file.create(recursive: true);
+    await file.writeAsBytes(png);
+  }
+
   final driver = testFile.isEmpty
       ? null
       : await selectTestFileOrExit(
-          Platform.environment['VM_SERVICE_URL'] ?? '', testFile);
+          Platform.environment['VM_SERVICE_URL'] ?? '', testFile,
+          onScreenshot: save);
   await integrationDriver(
     driver: driver,
     onScreenshot: (name, bytes, [args]) async {
-      final file = File('$dir/$name.png');
-      await file.create(recursive: true);
-      await file.writeAsBytes(bytes);
+      await save(name, bytes);
       return true;
     },
     responseDataCallback: (data) async {

@@ -115,6 +115,9 @@ jobs:
       # `flutter`), and the test entry generator.
       - name: Integration test runner self-test
         run: bash .github/scripts/test_run_integration_tests.sh
+      # Finding, resetting and starting the Android emulator again (fake `adb` and `emulator`).
+      - name: Android emulator helper self-test
+        run: bash .github/scripts/test_android_emulator.sh
       - name: Change classifier self-test
         run: bash .github/scripts/test_classify_changes.sh
       - name: Platform result self-test
@@ -124,11 +127,20 @@ jobs:
         run: bash .github/scripts/test_checks_result.sh
       - name: Cache pruning self-test
         run: python3 .github/scripts/prune_caches.py --self-test
+      # When a failed nightly platform run is rerun by itself (nightly-followup.yml), on recorded job data.
+      - name: Nightly rerun self-test
+        run: python3 .github/scripts/nightly_rerun.py --self-test
       # The F-Droid build's tools (plan build-flavours, fdroid/README.md): preparing a tree, and the APK's class check.
       - name: F-Droid tools self-test
         run: |
           python3 scripts/fdroid_prepare.py --self-test
           python3 scripts/check_fdroid_apk.py --self-test
+      # The release APK's two checks (platform.yml, `android-release`): its content, and its start on an emulator judged
+      # from recorded and made-up logs.
+      - name: Release APK checks self-test
+        run: |
+          python3 scripts/check_release_bundle.py --self-test
+          python3 .github/scripts/check_release_start.py --self-test
       # Published texts (plan privacy-and-store-texts): the website (built from website/ and the Impressum, no outside
       # requests), the store texts' limits and wording, and the placeholders the owner fills before a release (a warning
       # now, an error on a release tag).

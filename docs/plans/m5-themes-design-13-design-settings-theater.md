@@ -382,6 +382,8 @@ format change, no new dependency, no AI spend. VCS writes as the batch pipeline 
   unchanged). PR #311 https://github.com/AlSherif/kritzel-theater/pull/311 opened at `3f95992e`, head now
   `349da6a4` (after the second merge); CI 53001967555, Platform 53001967589, Goldens 53001967541. Not merged by this
   session. My AVDs `plan13_phone` and `plan13_tablet` deleted.
+- 2026-12-31: the owner confirmed the look decisions as built ("1-6 as recommended").
+- Done: PR #311 merged on 2026-12-31 (`44dcfe36`), with the branch of PR #306 (drawn windows give light) in it. Not to be resumed.
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

@@ -25,6 +25,8 @@ a port with a real adapter and a fake; the real ones have never been called. The
 TypeScript (strict) on Cloudflare Workers, routes with Hono and `@hono/zod-openapi`, storage in D1, tests with Vitest
 and `@cloudflare/vitest-plugin` (Miniflare, a local D1), wrangler for local runs and the deploy. Node 24 (`.nvmrc`).
 Shipped npm packages are MIT or ISC; `scripts/check_licenses.mjs` keeps them in the allowlist.
+`package.json` overrides Miniflare's `ws` with 8.23.4 (two denial-of-service advisories; development only, never shipped);
+remove the override once Miniflare brings that version or a newer one itself.
 
 ```
 services/key_service/

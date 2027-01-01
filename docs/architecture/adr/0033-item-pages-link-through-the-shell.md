@@ -77,8 +77,9 @@ Plan [made-together](../../plans/m5-themes-design-9-made-together.md), 2026-12-3
   filled in `lib/app/made_together_wiring.dart` with the one `openMadeTogetherPage`.
 - **The recordings are counted from the story's script** (`SayStep.recording`), not from the recordings' usage: a
   story the page reads already holds every line's clip, and `stories/one_tap` needs no call into `audio`.
-- A done step leads to its things' pages (tiles and the row itself), not to a library tab filtered by the picture:
-  only the Figures tab has such a view.
+- A done step leads to its things' pages (tiles and, for one thing, the row itself). Since 2027-01-01 (owner,
+  2026-12-30: "makes sense - add the filter") the row of several things of a picture opens their library tab with the
+  filter "From picture" set, through one more door the shell fills (`thingsOfPictureProvider`).
 - Decision 6 stands: nothing is stored; the outline of the session records is a "Later" line in `TASKS.md`.
 
 ## Consequences

@@ -618,7 +618,7 @@ final class StageEffectPlayer {
     final settings = plan.settings;
     final key = part.key;
     final tinted = settings.word('tint') != null || step.colour != null;
-    lighting.lights.addStars(
+    lighting.lights.stars.ask(
         key,
         askedStarSky(
           number: settings.word('stars'),
@@ -632,7 +632,7 @@ final class StageEffectPlayer {
         ));
     lighting.lights.claimSky(key, SkyClaim.night, whileStars: true);
     return () {
-      lighting.lights.endStars(key);
+      lighting.lights.stars.end(key);
       lighting.lights.endSkyClaim(key);
     };
   }
@@ -670,113 +670,55 @@ final class StageEffectPlayer {
     };
   }
 
-  /// The most shafts of light a `light:window` draws (from the biggest windows).
-  static const int maxWindowShafts = StageLights.maxWindowShafts;
-
   /// A `light:window` on the scene's drawn windows (owner, 2026-12-31): they give light as the
   /// step asks, at any time of day: by its strength faint (under 0.35), mild or bright (from
   /// 0.8), in its tint (else warm from a house, the daylight or the moon's in a room), and with
-  /// `beam: visible` a shaft of light from each of the biggest [maxWindowShafts] windows down
-  /// to the floor beside it (onto the step's target, when it has one). The details `sunbeam`
-  /// (golden) and `moonbeam` (silver) are presets of these; `faint` and `bright` are the
-  /// writer's strength words. Null (the light plays as any
-  /// other, [_lightOf]) for a light with a shape, on a role, a point or another source, and in
-  /// a picture without drawn windows. A step that names one window (`lightsource:window 2`)
-  /// lights only that one.
+  /// `beam: visible` a shaft of light from each of the biggest windows down to the floor beside
+  /// it (onto the step's target, when it has one). This says what the story asks for; the light
+  /// itself is the windows' (`WindowLights`). The details `sunbeam` (golden) and `moonbeam`
+  /// (silver) are presets of these; `faint` and `bright` are the writer's strength words. Null
+  /// (the light plays as any other, [_lightOf]) for a light with a shape, on a role, a point or
+  /// another source, and in a picture without drawn windows. A step that names one window
+  /// (`lightsource:window 2`) lights only that one.
   void Function()? _windowLight(
       EffectPart part, EffectPlan plan, StageEffectStep step) {
     if (!plan.id.startsWith(const EffectId('light:window'))) return null;
     final settings = plan.settings;
     if (settings.word('shape') != null) return null;
     final source = step.source;
-    final lights = lighting.lights;
+    final target = step.target;
+    final windows = lighting.lights.windows;
     final shaft = settings.word('beam') == 'visible';
     // A light on a role or at a point plays there as any other; a shaft may aim at a role.
     final onWindows = switch (source) {
-      null => _pointArea(step) == null && (step.target == null || shaft),
+      null => _pointArea(step) == null && (target == null || shaft),
       AmbientSource() => true,
       LightSourceTarget(:final kind) => kind.id == 'window',
       _ => false,
     };
     final named = source is LightSourceTarget ? source : null;
-    if (!onWindows ||
-        (named == null
-            ? lights.windowBoxes.isEmpty
-            : lights.windowBoxOf(named) == null)) {
-      return null;
-    }
-    final key = part.key;
-    final steps = lighting.steps;
+    if (!onWindows || !windows.has(named)) return null;
     final tinted = settings.word('tint') != null ||
         settings.number('kelvin') != null ||
         step.colour != null;
-    final look = catalog.lightSource('window');
-    final colour = tinted
-        ? _lightColourOf(
-            plan, step, source ?? const AmbientSource(LookId('scene')), look)
-        : null;
-    lights.askWindows(key,
-        askedWindowLight(strength: part.strength, shaft: shaft, colour: colour),
-        only: named);
-    final beams = <String>[];
-    if (shaft) {
-      final count = named != null
-          ? 1
-          : math.min(maxWindowShafts, lights.windowBoxes.length);
-      final hard = settings.word('edge') == 'hard';
-      // Where the shaft [i] comes from and lands now: its window (the picture may pan), by
-      // the windows' one rule ([StageLights.windowShaft]), or onto the step's target. Its
-      // window gives no shaft of its own meanwhile (StageLights.windowBeams).
-      ({ui.Offset origin, ui.Rect target, double width})? place(int i) {
-        final ui.Rect? box;
-        if (named != null) {
-          box = lights.windowBoxOf(named);
-        } else {
-          final boxes = lights.windowBoxes;
-          box = i < boxes.length ? boxes[i] : null;
-        }
-        if (box == null) return null;
-        final aimed =
-            step.target == null ? null : onStage()[step.target!]?.stageBounds;
-        return StageLights.windowShaft(box, onto: aimed);
-      }
-
-      for (var i = 0; i < count; i++) {
-        final at = place(i);
-        if (at == null) continue;
-        final beam = DirectedLight(
-          origin: at.origin,
-          target: at.target,
-          colour: colour ?? lights.windowShaftColour,
-          spreadDeg: 18,
-          strength: _lightStrength(part.strength),
-          reduceMotion: effects.reduceMotion,
-          hardEdge: hard,
-          originWidth: at.width,
-          seed: i,
-          priority: -1,
-        );
-        final beamKey = '$key#shaft$i';
-        beams.add(beamKey);
-        // It gives no practical of its own (the windows' patches do): the callback only
-        // keeps the shaft on its window.
-        steps.effectLight(beamKey, at: () {
-          if (place(i) case final now?) {
-            beam
-              ..origin = now.origin
-              ..target = now.target
-              ..originWidth = now.width;
-          }
-          return null;
-        }, beam: beam);
-      }
-    }
-    return () {
-      lights.endWindows(key);
-      for (final k in beams) {
-        steps.endEffectWash(k);
-      }
-    };
+    windows.ask(
+      part.key,
+      askedWindowLight(
+          strength: part.strength,
+          shaft: shaft,
+          colour: tinted
+              ? _lightColourOf(
+                  plan,
+                  step,
+                  source ?? const AmbientSource(LookId('scene')),
+                  catalog.lightSource('window'))
+              : null),
+      only: named,
+      strength: _lightStrength(part.strength),
+      hardEdge: settings.word('edge') == 'hard',
+      onto: target == null ? null : () => onStage()[target]?.stageBounds,
+    );
+    return () => windows.end(part.key);
   }
 
   void Function() _lightOf(

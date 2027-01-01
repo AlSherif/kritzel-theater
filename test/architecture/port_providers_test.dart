@@ -37,6 +37,8 @@ const providerExceptions = {
       'a screen port (ShowEndDoors opens what follows a show)',
   'pickForOneTapProvider':
       'a screen port (PickForOneTap opens the one-tap story)',
+  'thingsOfPictureProvider':
+      'a screen port (OpenThingsOfPicture opens a library tab)',
   'stageSetOneTapProvider':
       'a screen port (StoryOnStageSetInOneTap opens the one-tap story)',
   'storyInOneTapProvider':

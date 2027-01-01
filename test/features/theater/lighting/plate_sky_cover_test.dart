@@ -32,6 +32,10 @@ class FailedBake implements ui.PictureRasterizationException {
 
 /// A canvas on which every image turns out not to have been rasterized.
 class FailingCanvas implements ui.Canvas {
+  FailingCanvas([this.behind]);
+
+  /// What draws everything but the images; null: nothing else may be drawn.
+  final ui.Canvas? behind;
   ui.Image? image;
 
   @override
@@ -39,6 +43,20 @@ class FailingCanvas implements ui.Canvas {
     this.image = image;
     throw FailedBake();
   }
+
+  @override
+  void save() => behind!.save();
+
+  @override
+  void restore() => behind!.restore();
+
+  @override
+  void clipRect(ui.Rect rect,
+          {ui.ClipOp clipOp = ui.ClipOp.intersect, bool doAntiAlias = true}) =>
+      behind!.clipRect(rect, clipOp: clipOp, doAntiAlias: doAntiAlias);
+
+  @override
+  void drawRect(ui.Rect rect, ui.Paint paint) => behind!.drawRect(rect, paint);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -197,7 +215,7 @@ void main() {
       () async {
     final cover = await coverOf(Vector2(120, 90))
       ..hidden = 1;
-    final failing = FailingCanvas();
+    final failing = FailingCanvas(RecordingCanvas());
     cover.render(failing);
     expect(failing.image!.debugDisposed, isTrue);
     final canvas = RecordingCanvas();
@@ -205,6 +223,63 @@ void main() {
     final again = canvas.calls.single.positionalArguments[0] as ui.Image;
     expect(again, isNot(same(failing.image)));
     expect(again.debugDisposed, isFalse);
+  });
+
+  // A frame without its baked cover shows the same as one with it.
+  Future<void> expectCovered(
+      PlateSkyCover cover, void Function(ui.Canvas canvas) draw) async {
+    final without = await shot(cover.size, 2, draw);
+    final baked = await shot(cover.size, 2, cover.render);
+    var most = 0;
+    for (var i = 0; i < baked.rgba.length; i++) {
+      most = math.max(most, (without.rgba[i] - baked.rgba[i]).abs());
+    }
+    expect(most, lessThanOrEqualTo(4), reason: 'of 255');
+  }
+
+  test('a frame whose baked cover can\'t be drawn is covered all the same',
+      () async {
+    for (final atEdge in [
+      noEdges,
+      (left: true, top: true, right: false, bottom: false)
+    ]) {
+      final cover = await coverOf(Vector2(144, 144), atEdge: atEdge)
+        ..hidden = 0.7;
+      await expectCovered(
+          cover, (canvas) => cover.render(FailingCanvas(canvas)));
+    }
+  });
+
+  test(
+      'a bake that throws (the web, without a drawing context) never leaves '
+      'render; the frame is covered, and the next one bakes again', () async {
+    final cover = await coverOf(Vector2(144, 144))
+      ..hidden = 1;
+    // Baked for another size first: the failure must not leave that image behind, disposed.
+    cover
+      ..size = Vector2(72, 72)
+      ..render(RecordingCanvas())
+      ..size = Vector2(144, 144);
+    // What CanvasKit's Picture.toImageSync throws when it can't read its surface back.
+    final before = ui.Image.onCreate;
+    addTearDown(() => ui.Image.onCreate = before);
+    void failing(ui.Canvas canvas) {
+      ui.Image.onCreate = (_) =>
+          throw StateError('Unable to convert read pixels from SkImage.');
+      try {
+        cover.render(canvas);
+      } finally {
+        ui.Image.onCreate = before;
+      }
+    }
+
+    await expectCovered(cover, failing);
+    cover.size = Vector2(72, 72);
+    failing(RecordingCanvas());
+    failing(RecordingCanvas());
+    final canvas = RecordingCanvas();
+    cover.render(canvas);
+    expect(canvas.calls.single.memberName, #drawImageRect);
   });
 
   test('nothing is drawn while the sun shows, or without a patch', () async {

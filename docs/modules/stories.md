@@ -10,7 +10,7 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T06:00:00Z }
 # stories
 **Responsibility:** writes, keeps and shares the family's stories and keeps their formats: the script model and its validation (the part `script`, [ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)), `Story` with metadata for every kind (title, dates, language, cast figures, tags for search) plus a sealed `StoryContent`, in v1 only `ScriptedStory` ([ADR-0003](../architecture/adr/0003-story-model-first.md)), and the storage and LLM formats; keeps the stage sets the stories play in ([ADR-0015](../architecture/adr/0015-role-free-figures-and-stage-sets.md)). Playing belongs to the theater, which reads what it needs from here; this module's screens open it through the `StoryStage` port.
 **Owns data:** `stories.sqlite` (drift, schema v4 since plan prompt-screen: stage sets, their tags, their flat images' index and the AI's descriptions of them; the stories in the storage format with what each uses, their system marks and "based on" as columns) and `<app documents>/stories/` (the stage sets' flat images under `flats/`; later attachments such as recorded lines) ([ADR-0004](../architecture/adr/0004-data-ownership.md)).
-**Public interface:** `lib/features/stories/stories.dart`: the script model whole ([Script (part)](#script-part)); the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory`; the stage set model the theater plays (`StageSet`, `StageSetId`, `StageScreen`, `ScreenId`, `PlacedFigure`, `StageRole`, `ScreenWay`, `ScreenDirection`, the screen bases, `StageSetLimits`); the library's tab bodies `StageSetsTab` (with `TryStageSet` and `MakeStoryOnStageSet` callbacks) and `StoriesTab` (the stored stories: make, filter, list, play, open a draft, make a new story from one, delete; `OpenStory` callbacks), the things' pages (`StageSetPage` with `StageSetDoors` and `openStageSet`, `StoryPage` with `StoryDoors`, `openStory` and `StoryMadeFrom`, the previews `StageSetPreview` and `StoryPreview`, and `storiesItemLinksProvider`; plan item-pages-and-links; the doors of "Story in one tap" the shell fills: `stageSetOneTapProvider` (`StoryOnStageSetInOneTap`) and the library pickers' `pickForOneTapProvider` (`PickForOneTap`, `pickForOneTapOverrides`), plan one-tap-from-anywhere; "Made together": the page `MadeTogetherScreen` with `openMadeTogether`, `madeTogetherRoute` and `madeTogetherRouteName`, the chain's reader `MadeTogether` with `madeTogetherProvider` (the shell's "Carry on" asks it), and the door of the row on a stage set's and a story's page, `storiesMadeTogetherProvider`; [Made together](#made-together), plan made-together), hosted by the shell's `LibraryHomeScreen`; the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` with `StoryMakerScreen` and `scriptAuthorProvider` ([Make a story](#make-a-story-and-the-review)), which the shell passes to the tabs; `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts`; the port its screens open shows on (`StoryStage` with `ShowStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`; [Playing through the theater](#playing-through-the-theater)); what the theater reads (`playableStoriesProvider` with `PlayableStories` and `PlayableStory`, `stageSetCatalogProvider` with `StageSetCatalog` and `StageSetShowImages`, `stageSetCasting` with `StageSetCasting` and `ShowFigure`, `StageSetCanvas` and `ScreenCountBadge` for the Try on stage chooser); the editor's background chooser `showScreenChooser`; "where is this used" for the composition root (`storiesResourceUsageProvider`, `storiesUsageOverrides`; [Story store](#story-store)); the story store (`StoryLibrary`, `storyLibraryProvider`, `StoryNotSaved`, `StoryUnreadable`) and the port that opens the story editor (`StoryEditing`, `UnwiredStoryEditing`, `storyEditingProvider`, `storyEditingOverrides`; [Editing](#editing-through-the-editor)); the sample install's ports (`SampleStories`, `sampleStoriesProvider`, `SampleStageSets`, `sampleStageSetsProvider`; [Samples](#story-store)), with the developer entry's two narrow operations on `SampleStories` (`removeMarked`, `castOnDevice`; ADR-0029; the stage set write port `StageSetLibrary` stays inside the module since review "Lighting & looks" F4); "What the AI asked for" for the settings hub (`AiWishesScreen`, [AI wishes](#ai-wishes-part)); the looks the writer may name (`LookVocabulary` with `lookVocabularyProvider`, `UnwiredLookVocabulary` and `lookVocabularyOverrides` with `lookVocabularyOverridesFrom` in `writing/presentation/look_vocabulary_provider.dart`; the theater's `TheaterLookVocabulary.of` behind it, on the theater's look catalog provider, wired by the shell in `appOverrides()`; plan scene-looks, review "Lighting & looks" F5). The storage codecs and the database in the parts' `data/` are private.
+**Public interface:** `lib/features/stories/stories.dart`: the script model whole ([Script (part)](#script-part)); the Story model `Story`, `StoryId`, `StoryContent`, `ScriptedStory`; the stage set model the theater plays (`StageSet`, `StageSetId`, `StageScreen`, `ScreenId`, `PlacedFigure`, `StageRole`, `ScreenWay`, `ScreenDirection`, the screen bases, `StageSetLimits`); the library's tab bodies `StageSetsTab` (with `TryStageSet` and `MakeStoryOnStageSet` callbacks) and `StoriesTab` (the stored stories: make, filter, list, play, open a draft, make a new story from one, delete; `OpenStory` callbacks), the things' pages (`StageSetPage` with `StageSetDoors` and `openStageSet`, `StoryPage` with `StoryDoors`, `openStory` and `StoryMadeFrom`, the previews `StageSetPreview` and `StoryPreview`, and `storiesItemLinksProvider`; plan item-pages-and-links; the doors of "Story in one tap" the shell fills: `stageSetOneTapProvider` (`StoryOnStageSetInOneTap`) and the library pickers' `pickForOneTapProvider` (`PickForOneTap`, `pickForOneTapOverrides`), plan one-tap-from-anywhere; "Made together": the page `MadeTogetherScreen` with `openMadeTogether`, `madeTogetherRoute` and `madeTogetherRouteName`, the chain's reader `MadeTogether` with `madeTogetherProvider` (the shell's "Carry on" asks it), the door `thingsOfPictureProvider` (`OpenThingsOfPicture`) from its rows to a library tab filtered by the picture, with the filters' ids `StoryFind` and `StageSetFind`, and the door of the row on a stage set's and a story's page, `storiesMadeTogetherProvider`; [Made together](#made-together), plan made-together), hosted by the shell's `LibraryHomeScreen`; the writer's doors `openStoryMaker`, `openStoryDraft`, `makeNewStoryFrom` with `StoryMakerScreen` and `scriptAuthorProvider` ([Make a story](#make-a-story-and-the-review)), which the shell passes to the tabs; `StageSetFromImageScreen`, `makeStageSetFromImages`, `makeStageSetDrafts`; the port its screens open shows on (`StoryStage` with `ShowStage`, `UnwiredStoryStage`, `storyStageProvider`, `storyStageOverrides`; [Playing through the theater](#playing-through-the-theater)); what the theater reads (`playableStoriesProvider` with `PlayableStories` and `PlayableStory`, `stageSetCatalogProvider` with `StageSetCatalog` and `StageSetShowImages`, `stageSetCasting` with `StageSetCasting` and `ShowFigure`, `StageSetCanvas` and `ScreenCountBadge` for the Try on stage chooser); the editor's background chooser `showScreenChooser`; "where is this used" for the composition root (`storiesResourceUsageProvider`, `storiesUsageOverrides`; [Story store](#story-store)); the story store (`StoryLibrary`, `storyLibraryProvider`, `StoryNotSaved`, `StoryUnreadable`) and the port that opens the story editor (`StoryEditing`, `UnwiredStoryEditing`, `storyEditingProvider`, `storyEditingOverrides`; [Editing](#editing-through-the-editor)); the sample install's ports (`SampleStories`, `sampleStoriesProvider`, `SampleStageSets`, `sampleStageSetsProvider`; [Samples](#story-store)), with the developer entry's two narrow operations on `SampleStories` (`removeMarked`, `castOnDevice`; ADR-0029; the stage set write port `StageSetLibrary` stays inside the module since review "Lighting & looks" F4); "What the AI asked for" for the settings hub (`AiWishesScreen`, [AI wishes](#ai-wishes-part)); the looks the writer may name (`LookVocabulary` with `lookVocabularyProvider`, `UnwiredLookVocabulary` and `lookVocabularyOverrides` with `lookVocabularyOverridesFrom` in `writing/presentation/look_vocabulary_provider.dart`; the theater's `TheaterLookVocabulary.of` behind it, on the theater's look catalog provider, wired by the shell in `appOverrides()`; plan scene-looks, review "Lighting & looks" F5). The storage codecs and the database in the parts' `data/` are private.
 **Model entry (ADR-0040):** `lib/features/stories/stories_model.dart`, for code that needs the model but not the
 module's screens (the theater's stage parts, the web stage): the script model whole, the Story model (`Story`,
 `StoryId`, `StoryContent`, `ScriptedStory`, `StoryBrief`, `StoryAudience`, `PlayableStory`, `StoryLibrary`, …; through
@@ -777,7 +777,9 @@ The review has "Report this" (`reviewReport`).
 **The look** (plan [design-stories-editor](../plans/m5-themes-design-12-design-stories-editor.md), 2026-12-31): the maker, the review, the translation and the
 library trip's bar are `PaperScreen`s with `KritzelButton`s, `DrawnTile`s in the choosers (sheets of
 `showPaperSheet` with a close mark; title and find bar scroll with the things, the figure chooser's "Done" stays
-in view under them), `PaperDialog`s
+in view under them; a tile per figure of the library fills in over the first frames through `themes`' `TileWrap`, and
+the stage set editor keeps its choosers while a figure is dragged, `KeptWidget`, plan
+[design-speed-check](../plans/m5-themes-design-15-design-speed-check.md)), `PaperDialog`s
 and `showNote`; the wait (`WritingBusy`, the playbill) shows `themes`' `WaitingMark` over a written message; fields,
 chips, switches and the language choice stay Material. The review's "Send changes" is a secondary button; "Play
 the story" is the screen's primary action.
@@ -1039,6 +1041,11 @@ starts from whatever the family already has, and does only what is missing.
   otherwise ["Made together"](#made-together) takes the screen's place.
   While a run goes on (`oneTapRunningProvider`, counted by the screens), the shell's doors offer no second "Story in
   one tap" on those pages (`lib/app/one_tap_wiring.dart`): two runs on one picture would look and cut twice.
+  The run also says which pictures it works on (`OneTapMaterial.worksOn`: the pictures it starts from; for a stage
+  set the ones its backgrounds and placed figures were cut from), and `oneTapPicturesProvider` is the union over the
+  runs that go on. On those pictures "Delete" and "Cut out more" wait, shown unavailable with a short note (owner,
+  2026-12-30; [drawings](drawings.md), "Pages"), and "Made together"'s "Cut figures" waits too ("When the story in
+  one tap is finished"). They are back when the run ends, fails or is stopped; "Try again" holds them again.
 - **"Everyone plays"** is a switch of every story from pictures or a stage set: on by default there, off in the
   builder (where the family picks), not shown for "One idea, one tap"; remembered per way (`CreateStoryChoices`,
   key `stories.createStory.everyonePlays.<way>`). With more players than a story can cast
@@ -1078,7 +1085,9 @@ the look's card and "Try again" as a `KritzelButton`.
     parts (how many of its actors have them, `drawings`' `PictureProgress.actorsWithoutParts` and `isPartsActor`;
     partly or open: "Find mouths and parts"; a picture without an actor is done with nothing to find); the stage sets
     that show it (`stageSetsShowing`; open: "Make a stage set"); the stories that use it, something cut from it or
-    one of those stage sets (`StoryLibrary.allUses`; open: "Story in one tap", on its stage set when it has one, so
+    one of those stage sets (`picturesOfStories` in `library/domain/picture_stories.dart`, from
+    `StoryLibrary.allUses`: the one rule the Stories tab's filter "From picture" uses too; open: "Story in one tap",
+    on its stage set when it has one, so
     no second stage set is made, else on the picture); recorded voices (how many of those stories' spoken lines
     carry a recording, counted from the scripts' `SayStep.recording`, so `audio` is not asked; "Record voices" opens
     the first of those stories that has a line without one).
@@ -1092,7 +1101,11 @@ the look's card and "Try again" as a `KritzelButton`.
   a thing's page so the shell returns to one that is open): the subject's small picture and name, then one `StepRow`
   per row (`chainRow-<step>`: done, partly, open, waiting). A done row shows its things as small tiles
   (`chainThing-<kind>-<id>`), each opening its page through the item links; a row with one thing opens it by a tap on
-  the row. An open or partly done row carries its action (`chainAction-<action>`), which runs the existing flow and
+  the row. With several figures, stage sets or stories of a picture, a tap on the row opens their library tab with
+  the filter "From picture" set (owner, 2026-12-30; `thingsOfPictureProvider`, filled by the shell with
+  `openThingsOfPicture` in `lib/app/library_home_screen.dart`): a library with its own tab and filters, as on a trip,
+  so what the family set in the library stays; its route `item/library/<tab>/<picture>` is named like a thing's page.
+  No such door on a trip from the story maker or while a one-tap run goes on. An open or partly done row carries its action (`chainAction-<action>`), which runs the existing flow and
   comes back here: the figure review and the find-parts screen (`drawings`' `cutFiguresOf`, `findPartsOf`), "Make a
   stage set" (`makeStageSetFromImages(showPage: false)`), "Story in one tap" (`openOneTap(returnsToChain: true)`,
   only where the shell's one-tap doors offer it: not on a trip from the story maker, not while a run goes on),
@@ -1313,7 +1326,8 @@ parent gate) or a screen (the editor's own confirmation) names the stories that 
 
 **Stories tab** (the library's first tab): the find bar (plan [library-filter-sort](../plans/m5-themes-design-6-library-filter-sort.md); `storiesFindProvider`,
 `storyFields` in `library/domain/story_fields.dart` over `StoryListing`: targets title, role names, the idea, the
-lines; filters state (draft, finished, sample), language, made how, audience, own voices, stage set, figure, newest
+lines; filters state (draft, finished, sample), language, made how, audience, own voices, stage set, figure, from
+picture (owner, 2026-12-30; the pictures a story uses, its figures were cut from or its stage sets come from), newest
 version only; sort last changed, newest, title, length; groups by stage set, picture and tag) with the door "Make a
 story" (also in the empty state), the quick mark "Drafts" and pick mode (delete for all picked behind one parent
 gate, which says how many other stories were made from them). What needs the whole story (lines, roles, stage sets,
@@ -1477,8 +1491,8 @@ figure height (`StageFrame.figureHeightShare`), clamped to its role's range; wit
   (`ScreenCountBadge`, also in "try on stage") when there are several, and title. The tab starts with the find bar (plan [library-filter-sort](../plans/m5-themes-design-6-library-filter-sort.md),
   [ADR-0032](../architecture/adr/0032-one-query-shape-for-the-library.md); `stageSetsFindProvider`, `stageSetFields` in
   `stage_sets/domain/stage_set_fields.dart` over `StageSetListing`: targets title, setting, description, tags, its
-  figures' names; filters scenes (one, several), base (a picture, paper), actors, tags, used, from picture; sort last
-  changed, name, scenes; groups by picture (the drawing of a screen's plate, paper sets under "Empty paper"), tag and
+  figures' names; filters scenes (one, several), base (a picture, paper), actors, tags, used, from picture (every
+  scene's plate counts, `picturesOfStageSet`); sort last changed, name, scenes; groups by picture (the drawing of a screen's plate, paper sets under "Empty paper"), tag and
   story), with the door "New stage set" and pick mode (tags for all picked, delete behind one parent gate naming the
   stories once; not while the users are unknown). The screen chooser (`ScreenChooser`) has the bar with search and
   sort over the stage sets. A tap opens the stage set's page
@@ -1628,7 +1642,8 @@ scrolls sideways between the canvas and the panel; tablet portrait likewise; lan
 beside them. The open keyboard doesn't count: a phone in portrait keeps its layout while typing (turning to the wide
 layout rebuilt the field being typed into, which lost its focus and closed the keyboard on an iPhone), and only the panel
 shows until the keyboard closes (the canvas and the strip are kept, not rebuilt), so a small phone or a large text size
-still leaves the field room.
+still leaves the field room. A phone held sideways hides the strip while the keyboard is open, which leaves no height
+for it; a tablet keeps it.
 
 How the flows reuse one screen (plan add-scene-dialog):
 

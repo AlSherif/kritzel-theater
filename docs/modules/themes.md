@@ -170,9 +170,11 @@ frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/p
   - One seed gives one picture: the same drawable, style, size and pixel ratio paint the same pixels, on every run.
   - The paper's grain is in screen points: a tile of 320 texels covers 320 points at a tablet's size and less on a
     phone (`PaperTooth.pointsPerTile`), whatever the device's pixel ratio.
-  - Drawing in adds only the new strokes: an element keeps an image and the strokes of its last frames; a frame
-    records what its time allows at the pace, and the recent strokes are folded into the image every 8 frames and
-    at the end. No frame repaints the whole picture stroke by stroke.
+  - Drawing in adds only the new strokes: an element keeps an image; a frame records what its time allows at the
+    pace, and the next frame that draws folds it into the image, so each stroke is rasterized once. No frame repaints
+    the whole picture stroke by stroke. Until plan design-speed-check the strokes of eight frames waited for a fold
+    and were rasterized again in each of them, which cost the dry media most of their frames on Android
+    ([design speed](../evaluations/design-speed.md)).
   - Drawing in keeps the design system's limits (section 6): the pace rises and the pen lifts shorten until a
     heading takes at most 5 s (2.5 s on a later visit), an icon 3 s (1.5 s) and a logo 5 s (2 s); an element also
     ends at its limit whatever its strokes cost.
@@ -274,6 +276,10 @@ frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/p
     most 88 % of the height). `Pressable` and `DrawnTile` take `autofocus` (the way used last in "Create a
     story"). The entry also exports `DrawnLine` and `Pressable`. Tests find a wait with
     `isBusyMark` (`test/support/real_io.dart`), device tests with `busyMarks()` (`integration_test/support/busy.dart`).
+  - Since plan [design-speed-check](../plans/m5-themes-design-15-design-speed-check.md): `TileWrap` (a wrapping grid
+    of equal tiles for a chooser with a tile per figure: every tile has its place from the start, 16 are there in the
+    first frame, then one more a frame while the page draws in and four when it does not; each tile is a layer of its
+    own). Every tile ends up in the tree, unlike a lazy grid's.
   - The shared widgets of `lib/core/widgets` draw their marks as `Glyph`s: `themes` puts a `GlyphLook` (a
     `ThemeExtension`) into its `ThemeData` that draws each `GlyphId` as a `DrawnIcon`; without it a Material glyph
     shows. `lib/core` imports no module.
@@ -358,7 +364,9 @@ frame in `run_kritzel_theater.dart`); `stories`' playbill (`maker/presentation/p
   icons are the look check's own drawings), and since plan theme-components "Components": a page per component
   (`component_pages.dart`, `component_demos.dart`) with switches for the preset, the text scale and the pace
   (finished, first visit, later visit) and a list of the icon ids without a drawing; its figures are made up
-  (`made_up.dart`); built as the flavour `lab` on Android. Numbers:
+  (`made_up.dart`); built as the flavour `lab` on Android. The screens bench `tool/screens_bench_main.dart` with
+  `tool/screens_bench/` (plan design-speed-check) opens every screen of the list `tool/themes_gallery/bench_screens.dart`
+  in the real app, with 200 made-up figures, and prints one line of frame times per look and visit. Numbers:
   [design speed](../evaluations/design-speed.md).
 
 ## Choosing the look
@@ -450,7 +458,7 @@ drawing in, reduced motion, the contrast of every bundled preset; the finding an
 files, their reader and the fallbacks, every `KIcons` id with a common form or a glyph; the captions, the bubble's
 outline kept while the tail moves; the cut-out frame: source unchanged, edge made once; golden boards per component
 group, preset and device, with made-up figures only; helpers in `test/support/look.dart`), `test/tool/themes_gallery_test.dart` (the gallery, the
-home-like board, the bench and its numbers); the golden harness `test/support/golden.dart` (bundled fonts loaded, a tolerant comparator, the phone
+home-like board, the bench and its numbers); `test/tool/screens_bench_test.dart` (every screen with a heading is in the bench's list); the golden harness `test/support/golden.dart` (bundled fonts loaded, a tolerant comparator, the phone
 and tablet sizes). The golden files are Linux's (plan Decision 10: macOS differed on about 9 % of a board's pixels):
 only a Linux run compares them, elsewhere the comparison is skipped with a note; `.github/workflows/goldens.yml` writes
 them on Linux and uploads them as the artifact `look-goldens`, by hand or on a pull request that changes them. To look

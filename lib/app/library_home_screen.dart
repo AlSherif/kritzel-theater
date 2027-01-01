@@ -13,6 +13,7 @@ import '../features/audio/audio.dart'
         SoundsTab,
         soundsFindProvider;
 import '../features/drawings/drawings.dart';
+import '../features/resources/resources.dart';
 import '../features/stories/stories.dart';
 import '../features/themes/themes.dart'
     show DrawnTabs, KIcons, PaperGround, ScreenHeading, TabSpec, themedRoute;
@@ -95,25 +96,68 @@ Future<LibraryTrip> visitLibrary(BuildContext context) async {
   final before = container.read(libraryDoorsProvider);
   current.use(doors);
   try {
-    await Navigator.of(context).push(themedRoute<void>((_) => ProviderScope(
-          overrides: [
-            libraryTabProvider
-                .overrideWith(() => LibraryTabNotifier(LibraryTab.figures)),
-            for (final find in [
-              storiesFindProvider,
-              picturesFindProvider,
-              figuresFindProvider,
-              stageSetsFindProvider,
-            ])
-              find.overrideWith(FindNotifier.new),
-            soundsFindProvider.overrideWith(SoundsFindNotifier.new),
-          ],
-          child: LibraryHomeScreen(doors: doors),
-        )));
+    await Navigator.of(context).push(themedRoute<void>((_) => _libraryOfItsOwn(
+        LibraryHomeScreen(doors: doors),
+        tab: LibraryTab.figures)));
   } finally {
     current.use(before);
   }
   return trip.collected;
+}
+
+/// [library] with its own tab and its own search, filters and sorting: it starts on [tab], with
+/// [queries] set in their tabs, and changes nothing of what the family set in the library.
+Widget _libraryOfItsOwn(LibraryHomeScreen library,
+        {required LibraryTab tab,
+        Map<FindProvider, ResourceQuery> queries = const {}}) =>
+    ProviderScope(
+      overrides: [
+        libraryTabProvider.overrideWith(() => LibraryTabNotifier(tab)),
+        for (final find in [
+          storiesFindProvider,
+          picturesFindProvider,
+          figuresFindProvider,
+          stageSetsFindProvider,
+        ])
+          find.overrideWith(
+              () => FindNotifier(queries[find] ?? const ResourceQuery())),
+        soundsFindProvider.overrideWith(SoundsFindNotifier.new),
+      ],
+      child: library,
+    );
+
+/// Opens the library on the tab of [kind] (figures, stage sets or stories) with its filter
+/// "From picture" set to [picture]: the door of a done row of "Made together"
+/// ([thingsOfPictureProvider]). The filter shows as the tab's mark and is taken away like any
+/// other; what the family set in the library stays as it is ([_libraryOfItsOwn]). Its route is
+/// named like a thing's page ([ItemLinks.isItemRoute]), so a link from a page above it returns
+/// to a page that is open below instead of opening it again.
+Future<void> openThingsOfPicture(
+    BuildContext context, ResourceKind kind, DrawingId picture) async {
+  final (tab, find, group) = switch (kind) {
+    ResourceKind.figure => (
+        LibraryTab.figures,
+        figuresFindProvider,
+        FigureFind.picture
+      ),
+    ResourceKind.stageSet => (
+        LibraryTab.stageSets,
+        stageSetsFindProvider,
+        StageSetFind.picture
+      ),
+    ResourceKind.story => (
+        LibraryTab.stories,
+        storiesFindProvider,
+        StoryFind.picture
+      ),
+    _ => throw ArgumentError('No library tab shows a ${kind.name} by picture'),
+  };
+  await Navigator.of(context).push(themedRoute<void>(
+      settings:
+          RouteSettings(name: 'item/library/${tab.name}/${picture.value}'),
+      (_) => _libraryOfItsOwn(const LibraryHomeScreen(), tab: tab, queries: {
+            find: const ResourceQuery().withChosen(group, {picture.value}),
+          })));
 }
 
 class _LibraryHomeScreenState extends ConsumerState<LibraryHomeScreen>

@@ -11,7 +11,10 @@ import 'package:kritzel_theater/app/app.dart';
 import 'package:kritzel_theater/app/app_overrides.dart';
 import 'package:kritzel_theater/app/store_build.dart';
 import 'package:kritzel_theater/app/store_wiring.dart';
-import 'package:kritzel_theater/features/stories/stories.dart' show StoryStage;
+import 'package:kritzel_theater/features/drawings/drawings.dart'
+    show figureCatalogProvider;
+import 'package:kritzel_theater/features/stories/stories.dart'
+    show StoryStage, storyLibraryProvider;
 import 'package:kritzel_theater/features/theater/theater.dart'
     show TheaterStoryStage;
 
@@ -48,6 +51,21 @@ Future<void> pumpKritzelAppIn(
   await upright(tester);
   await tester.pumpWidget(UncontrolledProviderScope(
       container: container, child: const KritzelTheaterApp()));
+}
+
+/// Waits until the device's own databases have opened under the running app, for a test that ends
+/// right after the start and doesn't bring libraries of its own. The test's end closes them; a
+/// database closed while it still opens (a slow CI iPad, nightly run 52934459937) answers its
+/// readers with an error, and one that waits outside the test's zone (a widget built in a frame
+/// of the engine) can't catch it there: it fails the test after its end.
+Future<void> librariesOpened(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(
+      tester.element(find.byType(KritzelTheaterApp)),
+      listen: false);
+  await Future.wait([
+    container.read(figureCatalogProvider).drawings(),
+    container.read(storyLibraryProvider).stories(),
+  ]).timeout(const Duration(seconds: 60));
 }
 
 /// Turns an iOS device that a theater left in landscape upright again, so every test starts as

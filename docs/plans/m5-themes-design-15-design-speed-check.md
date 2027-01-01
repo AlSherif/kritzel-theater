@@ -103,6 +103,35 @@ Repository edits in `lib/features/themes/**`, presentation code of any module fo
 runner. VCS writes as the batch pipeline describes. Blocking questions: none.
 
 ## Execution notes (nonbinding)
+- **Order (owner, 2026-12-31, FIRST_DRAFT.md "Windows, lighting, the order and look sounds"):** T1 and T2 ran on Opus
+  before plan 14 (icons and logos). After plan 14 the affected screens are measured again, and T3, T4 and the close-out
+  follow then. So this run has no close-out, and the look check's leftovers stay.
+- **The bench did not exist:** the plan expected a list that runs unattended; there was the list (36 screens) and a
+  bench of one board. Built: `tool/screens_bench_main.dart`, `tool/screens_bench/`, `test/tool/screens_bench_test.dart`
+  (a screen with a heading that is missing in the list fails). Added to the list: the first start's look choice and the
+  licence texts (missing), the five library tabs, the writing story maker, "Add scene", the parents' question and the
+  show (parts worth a case of their own). `tool/screens_bench/` is beside the folder the Authority names, because the
+  bench imports the whole app and the gallery does not.
+- **T1 done (2027-01-01):** full list on a tablet emulator of my own (deleted afterwards) and the iPhone simulator, two
+  runs each; memory, sizes and the theater's bench against `920dabae`. Results in `docs/evaluations/design-speed.md`
+  and `design-speed-screens.md`.
+  - The theater's bench ran on the iPhone simulator, both versions: on the Android emulator its first lab hung the
+    system until Android's watchdog restarted it. The bench's earlier numbers come from iOS simulators too.
+- **T2 done (2027-01-01):** three fixes, with numbers before and after on the page; two misses listed with cause and
+  proposal. Deviations:
+  - fixes outside `themes` (Authority: "presentation code of any module for a measured fix"): the stage set editor and
+    its choosers (`stories`), "Try on stage" (`theater`);
+  - `DrawnElement.foldAfter` 8 → 1: plan media-painter folded every eight frames and left the question to this plan;
+    the raster times decided it. Finished pictures stay the same to the byte (the media
+    boards rendered both ways on macOS). Two of the five half-drawn boards pass the golden tolerance of 0.5 % and need
+    new pictures from `goldens.yml` (Linux): `media_colouredPencil_drawing.png` (2.6 % of the pixels) and
+    `media_graphiteShaded_drawing.png` (1.5 %). Reason: the strokes are rounded to the image's colours in more steps,
+    at most 3 of 255 levels per pixel, which no eye sees.
+- **Gates (2027-01-01):** format, analyze, boundaries (0 violations; the mark of `stories/writing` was already past),
+  SPDX, the docs validator; the full `flutter test` (6620 passed, 304 skipped, mostly Linux-only goldens; one failure in
+  the new `tile_wrap_test.dart`, a wrong expectation, fixed and rerun with the affected folders: 787 passed);
+  `/code-review` at medium, two findings, both fixed (the bench refuses to start as the family's app; formatting).
+- **Not run:** real devices (T3); the device tests in `integration_test/`; the iPhone list before the fixes; `--flavor lab`'s new check on iOS (built and run on Android).
 
 ## Review
 Revision 1: self-review. Submitted with the batch for the owner's approval.

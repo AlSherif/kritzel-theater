@@ -56,9 +56,12 @@ export 'presentation/made_together_screen.dart'
 export 'presentation/one_tap_screen.dart' show OneTapScreen;
 export 'presentation/one_tap_providers.dart'
     show
+        OpenThingsOfPicture,
         PickForOneTap,
         madeTogetherProvider,
+        oneTapPicturesProvider,
         oneTapRunningProvider,
         oneTapStoryProvider,
         pickForOneTapOverrides,
-        pickForOneTapProvider;
+        pickForOneTapProvider,
+        thingsOfPictureProvider;

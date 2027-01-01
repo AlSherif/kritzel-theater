@@ -2402,6 +2402,43 @@ can implement the playing part already? 8.ok 9. sounds good".
 - **The names check's 28 optional pairs are dropped** ("yes"): its numbers decided the names fix, and the final round
   reads the writers again.
 
+### The nightly rerun, the captions' mark and the story editor (owner, 2027-01-01): **DECIDED**
+The owner's answers to three questions:
+- **A nightly run that only lacked runners is rerun once by itself** ("ok. do these mac runs run only at night? if not
+  consider making them nightly too, to reduce the load."): only when every failed job never got a runner, so it can't
+  hide a real failure; `actions: write` is the only new permission. The iOS jobs already run on GitHub only at night
+  (since 2026-12-14).
+- **The theater's part `captions` gets a size mark of 2,000 lines** ("ok").
+- **The time and weather choice goes into one task "Improve the story editor"** ("well, we do have a task to improve the
+  editor no? this task could go in there unless you consider it very low effort"): it isn't low effort, since a choice
+  per scene has to fit the scene's look, the lights and a drawn sky. There was no such task yet, only single lines; the
+  new one collects them (the choice, renaming a role and, later, a sound's "Used in" opening the
+  editor at its line). Fable writes the plan, and the owner sees it before it is built. The figure editor and the
+  editor registry stay tasks of their own.
+- **Later the same day: that task goes after the beta** ("The improve story editor can go after the beta."), with
+  everything it collects, renaming a role included. (Changed the same day, see the next section.)
+- **The new effect looks are good** ("The pictures look good.", on the pictures of plan B plan 1, 2026-12-31: stars,
+  hearts, leaves, a burning figure, a fire burst and a fire trail): the plan's comparison keeps them and only refines.
+- **The name is searched in the app stores and the web** ("yes, do the trademark research"): no app is called
+  Kritzel-Theater. The trademark registers don't allow automated searches, so the owner searches them by hand.
+
+### The stage set editor first, the story editor on top of it (owner, 2027-01-01): **DECIDED**
+The owner's words: "maybe lets just improve the stage editor for now? we can set the weather there maybe? and also the
+rolename and id per scene? so that we can already set up multiple figures playing the same character?", and for the
+story editor "maybe an editor above the stage set that allows you to jump into editing the stage sets per scene?".
+Decided on a short proposal ("questions as recommended", "Add it to the roadmap and write the plan"):
+- **Before the beta, the stage set editor:** a time of day and weather per scene, several figures that play one
+  character, one name per character; and a role of a finished story can be renamed (moved back before the beta).
+- "Let the story decide" stays the default, and the story may change the weather within a scene: the family's choice is
+  the scene's start, never a limit for the writer.
+- **The character link lives between figures in `drawings`**, as decided on 2026-12-18, so it works in every stage set.
+  Families see names and pictures, never an id. The app suggests a link for equal names and never links by itself.
+- **Two figures of one character in the same scene:** only one is on stage at a time, and the editor explains it. Twins
+  stay two characters.
+- **After the beta, the story editor as an overview:** the scenes in a row, each opening the same stage set editor, with
+  the question "Only in this story" or "Everywhere" when other stories use the stage set.
+- The plan is written on Opus, as an exception the owner made for this plan.
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were

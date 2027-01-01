@@ -8,7 +8,9 @@ generated: { by: claude-code/claude-opus-5-6, at: 2026-12-31T18:00:00Z }
 
 # Architecture review of the lighting code's size and structure
 Status: review done 2026-12-31. It reports only; what goes into `TASKS.md` or a plan, and every size mark, is the
-owner's decision.
+owner's decision. Carried out since (owner, 2026-12-31: "as recommended"): S1, S7 and S8 on 2026-12-31, S2 to S4 on
+2027-01-01 ([theater, "Lights"](../modules/theater.md#lights)). Open: S5 (with plan B's fire) and S6 (when `stage`
+needs room).
 
 **Question** (owner, 2026-12-31): "make an architecure review to see how to optimize the lighting code and if we should
 raise the limit or sensibly extract parts."
