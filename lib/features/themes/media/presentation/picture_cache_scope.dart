@@ -32,6 +32,9 @@ final class MediaHost extends ChangeNotifier {
   /// app's run.
   bool get slowDevice => _rule.finishedOnly;
 
+  /// Whether anything is drawing in at the moment.
+  bool get drawing => _drawing > 0;
+
   /// Everything is simply there: no drawing in.
   bool get finishedOnly => _lessMotion || slowDevice;
 

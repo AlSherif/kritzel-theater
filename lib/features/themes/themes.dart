@@ -165,6 +165,7 @@ export 'components/components.dart'
         ActionSpec,
         ActionsRowOrColumn,
         DrawnTile,
+        TileWrap,
         DrawnTabs,
         TabSpec,
         SurfaceKind,

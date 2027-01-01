@@ -212,9 +212,11 @@ void main() {
       expect(most(perFrame.skip(frames ~/ 2)),
           lessThanOrEqualTo(most(perFrame.take(frames ~/ 2)) + 2),
           reason: preset);
-      // the kept picture is folded every few frames, not on every frame
-      expect(e.folds, lessThanOrEqualTo(frames ~/ 8 + 2), reason: preset);
-      expect(e.folds, greaterThan(1), reason: preset);
+      // a frame's strokes go into the kept picture in that frame: none waits and is rasterized
+      // again in the next ones; a frame without strokes makes no new picture
+      final painting = perFrame.where((n) => n > 0).length;
+      expect(e.folds, inInclusiveRange(painting, painting + 1), reason: preset);
+      expect(painting, lessThan(frames), reason: preset);
       e.dispose();
     }
   });

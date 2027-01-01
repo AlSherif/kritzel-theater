@@ -31,6 +31,7 @@ import 'editor/editor_toolbar.dart';
 import 'editor/editor_tools.dart';
 import 'editor/figure_panel.dart';
 import 'editor/figure_picker.dart';
+import 'editor/kept_widget.dart';
 import 'editor/paper_preset.dart';
 import 'editor/stage_set_fields.dart';
 import 'stage_set_ai.dart';
@@ -167,6 +168,10 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   bool _playing = false;
   _Data? _data;
 
+  /// The choosers under the stage: a drag on the stage doesn't rebuild their tiles.
+  final _figurePicker = KeptWidget();
+  final _basePicker = KeptWidget();
+
   StageScreen get _screen => _screens[_current];
   set _screen(StageScreen screen) => _screens[_current] = screen;
 
@@ -269,6 +274,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     final first = _data == null;
     setState(() {
       _data = data;
+      _figures = {for (final f in figures) f.id: f};
       _stored = stored;
     });
     if (first && widget.showDescription) {
@@ -340,8 +346,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
   /// The first described field (the title), scrolled to with [StageSetEditorScreen.showDescription].
   final _describedFields = GlobalKey();
 
-  Map<FigureId, Figure> get _figures =>
-      {for (final f in _data?.figures ?? const <Figure>[]) f.id: f};
+  Map<FigureId, Figure> _figures = const {};
 
   /// Placed figures whose library figure is gone, on every screen (dropped on save).
   int get _missing => _data == null
@@ -878,6 +883,7 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
     // Distinct live figures over all screens (the same figure on two screens is one role).
     final roles = stageSetCasting(_draft(),
         available: (f) => _figures.containsKey(FigureId(f.id))).roles;
+    final onScreen = {for (final f in _screen.figures) f.figure.id};
     // A column (not a lazy list): every element stays reachable.
     return SingleChildScrollView(
       key: const ValueKey('stageSetPanel'),
@@ -925,29 +931,35 @@ class _StageSetEditorScreenState extends ConsumerState<StageSetEditorScreen> {
           ],
           WrittenText(l10n.stageSetAddFigures, size: WrittenSize.small),
           const SizedBox(height: 8),
-          StageSetFigurePicker(
-            drawings: _figureDrawings(data.drawings, data.figures),
-            figures: data.figures,
-            tags: data.tags,
-            titles: data.titles,
-            onScreen: {for (final f in _screen.figures) f.figure.id},
-            filter: _filter,
-            onFilter: (filter) => setState(() => _filter = filter),
-            onAdd: _add,
+          _figurePicker.of(
+            (data, _filter, onScreen.join(' ')),
+            () => StageSetFigurePicker(
+              drawings: _figureDrawings(data.drawings, data.figures),
+              figures: data.figures,
+              tags: data.tags,
+              titles: data.titles,
+              onScreen: onScreen,
+              filter: _filter,
+              onFilter: (filter) => setState(() => _filter = filter),
+              onAdd: _add,
+            ),
           ),
           const SizedBox(height: 16),
           WrittenText(l10n.stageSetBase, size: WrittenSize.small),
           const SizedBox(height: 8),
-          StageSetBasePicker(
-            base: _screen.base,
-            plates: data.figures,
-            changeable: _changeablePlate(data),
-            busy: _changingPlate || _saving,
-            onPaper: (fill) => setState(
-                () => _screen = _screen.withChanges(base: fill.toBase())),
-            onPlate: (figure) => setState(() => _screen = _screen.withChanges(
-                base: PlateScreenBase(FigureRef(figure.id.value)))),
-            onChangeWhatStays: _changeWhatStays,
+          _basePicker.of(
+            (data, _screen.base, _changingPlate || _saving),
+            () => StageSetBasePicker(
+              base: _screen.base,
+              plates: data.figures,
+              changeable: _changeablePlate(data),
+              busy: _changingPlate || _saving,
+              onPaper: (fill) => setState(
+                  () => _screen = _screen.withChanges(base: fill.toBase())),
+              onPlate: (figure) => setState(() => _screen = _screen.withChanges(
+                  base: PlateScreenBase(FigureRef(figure.id.value)))),
+              onChangeWhatStays: _changeWhatStays,
+            ),
           ),
           const SizedBox(height: 16),
           if (_screens.length > 1) ...[

@@ -777,7 +777,9 @@ The review has "Report this" (`reviewReport`).
 **The look** (plan [design-stories-editor](../plans/m5-themes-design-12-design-stories-editor.md), 2026-12-31): the maker, the review, the translation and the
 library trip's bar are `PaperScreen`s with `KritzelButton`s, `DrawnTile`s in the choosers (sheets of
 `showPaperSheet` with a close mark; title and find bar scroll with the things, the figure chooser's "Done" stays
-in view under them), `PaperDialog`s
+in view under them; a tile per figure of the library fills in over the first frames through `themes`' `TileWrap`, and
+the stage set editor keeps its choosers while a figure is dragged, `KeptWidget`, plan
+[design-speed-check](../plans/m5-themes-design-15-design-speed-check.md)), `PaperDialog`s
 and `showNote`; the wait (`WritingBusy`, the playbill) shows `themes`' `WaitingMark` over a written message; fields,
 chips, switches and the language choice stay Material. The review's "Send changes" is a secondary button; "Play
 the story" is the screen's primary action.
