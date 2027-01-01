@@ -2,6 +2,8 @@
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../captions/captions_model.dart'
+    show CaptionBackground, CaptionStyle;
 import '../../effects/effects_model.dart' show StageDetail;
 import '../domain/stage_style.dart';
 

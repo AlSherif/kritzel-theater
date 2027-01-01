@@ -3036,9 +3036,12 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     moon, stars, clouds) and other scenery are to be recognised by the scan and cut out as scenery, played as
     layers; the stage can then hide and show them cleanly, and the cover is only the fallback for pictures without
     such cut-outs.
-  - **Still open, as follow-ups in `TASKS.md`:** scenes made without the writer (the editor's "Add scene", a story
-    from the family's own lines) do not take the drawn sky's time yet; and the cover of a painted body also covers
-    what crosses its box (in the boats sample a part of a wind swirl beside the sun).
+  - **"Try on stage" and "Play through" take the drawn sky's time too** (built 2026-12-31): nobody sets a time there,
+    so a picture with a drawn moon or stars and no sun plays at night. The figures that play count too, and the time is
+    one for the whole show: a sun anywhere in it keeps the day, so no sun figure is hidden. Stories from the family's
+    own lines have the hint through the writer.
+  - **Still open, as a follow-up in `TASKS.md`:** the cover of a painted body also covers what crosses its box (in the
+    boats sample a part of a wind swirl beside the sun).
   - **Stars use the freed sky:** where a hidden sun was painted, stars may stand.
 - **Windows are light sources (owner, 2026-12-31, verbatim: "windows can be considered a light source too, by default
   the should have a mild glow and light shining out of them based on thr time of day. And stronger variants avsilable

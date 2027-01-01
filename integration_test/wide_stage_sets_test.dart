@@ -36,6 +36,8 @@ import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/stage_clock.dart';
 import 'support/start_app.dart';
+import 'support/tapping.dart';
+import 'support/stage_orientation.dart' show takeStageScreenshot;
 
 /// A wide stage set on a real device with the real OpenCV (plan wide-stage-sets): a made-up
 /// test photo `boy-in-the-kitchen.jpg` and a synthetic sheet are scanned, so each drawing gets its
@@ -81,10 +83,7 @@ void main() {
     await reach(tester, key);
     // The library tabs stay alive offscreen: the first match is the one on screen.
     await waitFor(tester, find.byKey(ValueKey(key)));
-    final finder = find.byKey(ValueKey(key)).first;
-    await bringIntoReach(tester, finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 
@@ -249,9 +248,7 @@ void main() {
       // The theater's game ticks on, so no settling once it opens: tap and pump.
       final play = find.byKey(const ValueKey('stageSetPlayThrough'));
       await waitFor(tester, play);
-      await tester.ensureVisible(play);
-      await tester.pumpAndSettle();
-      await tester.tap(play);
+      await tapWhenFree(tester, play);
       await tester.pump();
       final clock = Stopwatch()..start();
       while (!shows(find.byType(GameWidget<TheaterGame>))) {
@@ -367,7 +364,7 @@ void main() {
       expectSize(fromView, kitchen, 'the kitchen\'s plate in the pan');
       expectSize(
           toView, plateRect(secondPlate), 'the sheet\'s plate in the pan');
-      await binding.takeScreenshot('wide-stage-set-pan-$lang');
+      await takeStageScreenshot(binding, tester, 'wide-stage-set-pan-$lang');
       // Then the travel into the third screen.
       await pauseAt('no travel', const Duration(minutes: 4),
           (p) => p.activity == StageActivity.travel,
@@ -392,7 +389,8 @@ void main() {
         if (clock.elapsed > const Duration(minutes: 5)) fail('show not ended');
         await tester.pump(const Duration(milliseconds: 200));
       }
-      await tester.tap(find.byKey(const ValueKey('close')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+          settles: false);
       await tester.pumpAndSettle();
       binding.reportData = {
         ...?binding.reportData,

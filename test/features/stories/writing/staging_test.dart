@@ -24,7 +24,7 @@ import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_
 import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart'
     show commissionOf;
 import 'package:kritzel_theater/features/stories/writing/domain/story_request.dart'
-    show describeLights, lightKindWord, skyNightNote, skyTimeHint;
+    show describeLights, lightKindWord, skyNightNote;
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import 'look_vocabulary_fixture.dart';
@@ -72,8 +72,8 @@ const _mimi = RoleTarget(RoleId('mimi'));
 void main() {
   group('a scene without a time takes its picture\'s sky (owner, 2026-12-31)',
       () {
-    StoryRequest requestWith(List<String> kinds) =>
-        switch (buildStoryRequest(meadowBrief(),
+    StoryRequest requestWith(List<String> kinds, {StoryBrief? brief}) =>
+        switch (buildStoryRequest(brief ?? meadowBrief(),
             deck: shippedCraftDeck,
             language: 'de',
             stageSets: [meadowSet()],
@@ -88,7 +88,7 @@ void main() {
           StoryRequestReady(:final request) => request,
           StoryRequestTooMuch() => throw StateError('too much'),
         };
-    LookId timeOf(List<String> kinds, Object? look) {
+    LookId timeOf(List<String> kinds, Object? look, {StoryBrief? brief}) {
       final answer = answerOf('write_staged');
       final scene = (answer['scenes']! as List).first as Map<String, Object?>;
       if (look == null) {
@@ -97,7 +97,7 @@ void main() {
         scene['look'] = look;
       }
       final (:script, mapped: _) =
-          mapWrittenStory(readStory(answer), requestWith(kinds));
+          mapWrittenStory(readStory(answer), requestWith(kinds, brief: brief));
       expect(validateScript(script), isA<ValidScript>());
       return script.scenes.first.look.time;
     }
@@ -117,6 +117,21 @@ void main() {
       expect(
           timeOf(const ['moon', 'star'], 'clear clouds.fluffy'), LookIds.night);
       expect(timeOf(const ['moon'], null), LookIds.night);
+    });
+
+    test('a story from the family\'s own lines takes it the same way', () {
+      // Two of the lines the recorded answer says, and no wish.
+      final own = meadowBrief(prompt: null, ownLines: const [
+        'Hoppel sucht seinen Ball.',
+        'Hoppel: Wo ist nur mein Ball?',
+      ]);
+      expect(requestWith(const ['moon'], brief: own).ownLines, hasLength(2));
+      expect(timeOf(const ['moon'], null, brief: own), LookIds.night);
+      expect(timeOf(const ['star'], 'clear', brief: own), LookIds.night);
+      expect(timeOf(const ['moon', 'sun'], null, brief: own), LookIds.day);
+      expect(timeOf(const [], null, brief: own), LookIds.day);
+      expect(timeOf(const ['moon'], 'clear sunset', brief: own),
+          const LookId('sunset'));
     });
 
     test('the writer\'s time always wins; a sun, both or none give the day',

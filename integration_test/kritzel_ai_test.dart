@@ -23,6 +23,7 @@ import 'support/quiet_hints.dart';
 import 'support/look_finders.dart';
 import 'support/start_app.dart';
 import 'support/typing.dart';
+import 'support/tapping.dart';
 
 /// Kritzel AI on a real device (iOS simulator, Android emulator; plan kritzel-ai-provider) with
 /// the real secure storage and preferences, a fake key service and a fake OpenRouter (no
@@ -61,9 +62,7 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key) async {
     final finder = find.byKey(ValueKey(key));
     await waitFor(tester, finder, key);
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, finder, what: key);
     await tester.pumpAndSettle();
   }
 

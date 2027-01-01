@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_style.dart';
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
     show StageDetail;
 import 'package:kritzel_theater/features/theater/stage/data/stage_preferences.dart';

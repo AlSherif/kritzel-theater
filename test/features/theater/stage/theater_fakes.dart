@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 
 import '../../audio/voices/voice_fakes.dart';

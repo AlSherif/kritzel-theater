@@ -32,6 +32,8 @@ import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
+import 'support/tapping.dart';
+import 'support/stage_orientation.dart' show takeStageScreenshot;
 
 /// The whole M2 loop on a real device with the real OpenCV, in English: the made-up test
 /// photo `boy-in-the-kitchen.jpg` and a synthetic sheet (fox, owl, tree) are scanned; in the
@@ -103,8 +105,7 @@ void main() {
       await tester.pumpAndSettle();
       await waitFor(tester, finder);
     }
-    await bringIntoReach(tester, finder);
-    await tester.tap(finder);
+    await tapWhenFree(tester, finder, what: key);
     await settle(tester);
   }
 
@@ -121,7 +122,7 @@ void main() {
   Future<void> playToEnd(WidgetTester tester,
       {void Function(StoryScript script)? check,
       Future<void> Function(TheaterProbe probe)? whileRunning}) async {
-    await tester.tap(find.byKey(const ValueKey('tryPlay')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('tryPlay')));
     final clock = Stopwatch()..start();
     if (check != null) {
       while (!shows(find.byType(TheaterScreen))) {
@@ -150,7 +151,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(find.byType(TheaterScreen), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await tester.pumpAndSettle();
   }
 
@@ -391,7 +393,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 20));
       }
       await tester.pump();
-      await binding.takeScreenshot('top-view-turn-en');
+      await takeStageScreenshot(binding, tester, 'top-view-turn-en');
       probe.resume();
     }
 
@@ -440,7 +442,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 20));
       }
       await tester.pump();
-      await binding.takeScreenshot('stage-set-stage-en');
+      await takeStageScreenshot(binding, tester, 'stage-set-stage-en');
       probe.resume();
     }
 

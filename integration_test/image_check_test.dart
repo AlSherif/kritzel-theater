@@ -15,6 +15,7 @@ import 'fixtures/test_photos.dart';
 import 'support/parent_gate.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/tapping.dart';
 
 /// The image check on a real device (plan image-check, T4 and T5): the bundled model through
 /// the app's own `CheckPictures` on made-up pictures only (the six device photos and the sample
@@ -157,7 +158,8 @@ void main() {
       await waitFor(
           'share button', find.byKey(const ValueKey('imageCheckTryShare')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('imageCheckTryShare')));
+      await tapWhenFree(
+          tester, find.byKey(const ValueKey('imageCheckTryShare')));
       await waitFor(
           'the warning', find.byKey(const ValueKey('imageCheckWarning')),
           limit: const Duration(minutes: 1));
@@ -165,7 +167,8 @@ void main() {
       expect(find.byType(Image), findsNothing,
           reason: 'the warning shows no picture');
 
-      await tester.tap(find.byKey(const ValueKey('imageCheckGrownUpLooks')));
+      await tapWhenFree(
+          tester, find.byKey(const ValueKey('imageCheckGrownUpLooks')));
       await passParentGate(tester);
       await waitFor(
           'the grown-ups\' page', find.byKey(const ValueKey('imageCheckPage')));
@@ -176,7 +179,8 @@ void main() {
       }
       switch (way) {
         case ShareWay.export:
-          await tester.tap(find.byKey(const ValueKey('imageCheckShareAnyway')));
+          await tapWhenFree(
+              tester, find.byKey(const ValueKey('imageCheckShareAnyway')));
           await tester.pumpAndSettle();
           expect(result?.after, ShareAfterCheck.allowedByParent);
         case ShareWay.upload:
@@ -184,7 +188,8 @@ void main() {
               findsNothing);
           expect(find.byKey(const ValueKey('imageCheckUploadBlocked')),
               findsOneWidget);
-          await tester.tap(find.byKey(const ValueKey('imageCheckClose')));
+          await tapWhenFree(
+              tester, find.byKey(const ValueKey('imageCheckClose')));
           await tester.pumpAndSettle();
           expect(result?.after, ShareAfterCheck.stopped);
       }

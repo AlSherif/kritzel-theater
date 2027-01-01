@@ -17,6 +17,8 @@ import 'support/parent_gate.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
+import 'support/stage_orientation.dart' show takeStageScreenshot;
 
 /// "Who are the stories for?" on a real device with the real preferences (plan story-audiences):
 /// start screen → settings (parent gate) → AI → four choices with the looks' names, kids chosen →
@@ -61,9 +63,7 @@ void main() {
 
       Future<void> openAiSettings() async {
         // below the fold of a tablet held sideways: the hub scrolls
-        await tester.ensureVisible(find.byKey(const ValueKey('settingsAi')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('settingsAi')));
+        await tapWhenFree(tester, find.byKey(const ValueKey('settingsAi')));
         await tester.pumpAndSettle();
         await waitFor(tester, find.byKey(const ValueKey('aiAudience-little')),
             'the audience card');
@@ -76,7 +76,7 @@ void main() {
               of: card, matching: find.byType(RadioGroup<String>)))
           .groupValue;
 
-      await tester.tap(find.byKey(const ValueKey('settings')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('settings')));
       await tester.pumpAndSettle();
       await passParentGate(tester);
       await tester.pumpAndSettle();
@@ -111,9 +111,7 @@ void main() {
             reason: name);
       }
 
-      await tester.ensureVisible(little);
-      await tester.pumpAndSettle();
-      await tester.tap(little);
+      await tapWhenFree(tester, little);
       await tester.pumpAndSettle();
       // Stored at once: the gateway reads it for the next request.
       final clock = Stopwatch()..start();
@@ -169,9 +167,7 @@ void main() {
     await pumpKritzelApp(tester);
     await tester.pumpAndSettle();
     final start = find.byKey(const ValueKey('playSampleShow'));
-    await tester.ensureVisible(start);
-    await tester.pumpAndSettle();
-    await tester.tap(start);
+    await tapWhenFree(tester, start);
 
     // A show without a story: it has no audience of its own and follows the setting.
     TheaterProbe? probe;
@@ -194,8 +190,10 @@ void main() {
     while (settle.elapsed < const Duration(seconds: 6)) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    await binding.takeScreenshot('story-audience-sample-show-little');
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await takeStageScreenshot(
+        binding, tester, 'story-audience-sample-show-little');
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     final closing = Stopwatch()..start();
     while (find.byType(TheaterScreen).evaluate().isNotEmpty &&
         closing.elapsed < const Duration(seconds: 20)) {
@@ -247,7 +245,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
       }
       final variants = probe!.look.variants;
-      await binding.takeScreenshot('story-audience-stage-${audience.id}');
+      await takeStageScreenshot(
+          binding, tester, 'story-audience-stage-${audience.id}');
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(milliseconds: 300));
       return (lightning: variants['lightning'], clouds: variants['clouds']);

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/caption_rules.dart';
-import '../domain/stage_style.dart';
+import '../domain/caption_style.dart';
 
 /// The marks the frame around the stage shows.
 enum StageMark { close, replay, turnDevice, pause, play }

@@ -8,9 +8,10 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The arrangement follows the screen's shape, so the keyboard doesn't change it (turning to
 /// the wide layout would rebuild the field being typed into, which loses its focus and closes
-/// the keyboard again). While the keyboard ([keyboard]: its height) is open on a phone in portrait only the panel shows (the
-/// canvas and the path kept, so nothing is rebuilt): above the keyboard of a small phone or at
-/// a large text size they would leave the field no room.
+/// the keyboard again). While the keyboard ([keyboard]: its height) is open on a phone in
+/// portrait only the panel shows (the canvas and the path kept, so nothing is rebuilt): above
+/// the keyboard of a small phone or at a large text size they would leave the field no room. On
+/// a phone held sideways the path goes while the keyboard is open: it has no room there.
 class StageSetEditorLayout extends StatelessWidget {
   const StageSetEditorLayout({
     super.key,
@@ -30,6 +31,7 @@ class StageSetEditorLayout extends StatelessWidget {
         // By the screen's shape, not the room left: neither the keyboard nor the heading's
         // height flips the arrangement.
         final size = MediaQuery.sizeOf(context);
+        final typing = keyboard > 0;
         if (size.width > size.height) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,15 +42,18 @@ class StageSetEditorLayout extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     child: Column(children: [
                       Expanded(child: Center(child: canvas)),
-                      const SizedBox(height: 8),
-                      path,
+                      Visibility(
+                          visible: !typing || size.shortestSide >= 600,
+                          maintainState: true,
+                          child: Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: path)),
                     ]),
                   )),
               Expanded(flex: 2, child: panel),
             ],
           );
         }
-        final typing = keyboard > 0;
         return Column(children: [
           Visibility(
               visible: !typing,

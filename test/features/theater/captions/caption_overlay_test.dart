@@ -4,13 +4,13 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_style.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/caption_rules.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/caption_overlay.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/caption_stage.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/stage_dress.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_rules.dart';
+import 'package:kritzel_theater/features/theater/captions/presentation/caption_overlay.dart';
+import 'package:kritzel_theater/features/theater/captions/presentation/caption_facts.dart';
+import 'package:kritzel_theater/features/theater/captions/presentation/stage_dress.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The caption overlay in the stage's plain dress (plan design-settings-theater, T4): size,

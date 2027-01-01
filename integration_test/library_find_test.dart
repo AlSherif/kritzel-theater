@@ -28,6 +28,7 @@ import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/typing.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// Finding things in the library on a real device (plan library-filter-sort): four figures
 /// from two pictures are in the library. On Figures a word narrows the list, the search
@@ -56,10 +57,7 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
-    final finder = find.byKey(ValueKey(key)).first;
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 

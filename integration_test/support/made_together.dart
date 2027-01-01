@@ -5,7 +5,7 @@ import 'package:kritzel_theater/features/stories/stories.dart'
     show MadeTogetherScreen;
 import 'package:material_ui/material_ui.dart';
 
-import 'item_pages.dart';
+import 'tapping.dart';
 
 /// Helpers for "Made together" (plan made-together): a one-tap run ends on the page of its
 /// first picture (without one, of the story it wrote), where the story's row leads to the
@@ -52,9 +52,7 @@ Future<void> waitForChainStory(WidgetTester tester,
 Future<void> reviewFromChain(WidgetTester tester,
     {Duration limit = const Duration(seconds: 240)}) async {
   await waitForChainStory(tester, limit: limit);
-  final row = chainRowOpen('story');
-  await bringIntoReach(tester, row.first);
-  await tester.tap(row.first);
+  await tapWhenFree(tester, chainRowOpen('story').first);
   await _waitFor(tester, find.byKey(const ValueKey('storyReview')),
       const Duration(seconds: 60));
 }

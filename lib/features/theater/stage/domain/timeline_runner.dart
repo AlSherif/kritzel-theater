@@ -42,6 +42,7 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
         WaitStep,
         WashStep;
 
+import '../../captions/captions_model.dart' show Caption;
 import 'role_voices.dart';
 import 'stage_port.dart';
 import 'theater_clips.dart';

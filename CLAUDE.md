@@ -370,10 +370,13 @@ jobs keep Gradle's cache themselves (`gradle-caches-…`, keyed by the Gradle fi
 (`.github/scripts/android_build.sh`), online only when it lacks something; Gradle retries failed downloads
 (`android/gradle.properties`), and a failed online build is tried once more.
 All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_run_integration_tests.sh`, run in
-`checks`): the iOS phone and tablet suites run in two shards each (`ios-test (phone 1/2)` … `(tablet 2/2)`), the Android phone and
+`checks`): the iOS phone and tablet suites run in three shards each (`ios-test (phone 1/3)` … `(tablet 3/3)`, at most four at
+a time: with `ios-build` that is GitHub's limit of five macOS jobs), the Android phone and
 tablet suites in three each (`android-test (phone 1/3)` … `(tablet 3/3)`; owner, 2026-12-16); a `flutter drive` that
 doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
-device reset (iOS: simulator reboot; Android: adb and app restart); per-file times are in the job summaries. Each
+device reset (iOS: simulator reboot; Android: adb and app restart), also when the Android emulator drops off adb in the
+middle of a test; an iOS launch whose "VM Service URL" line `flutter drive` missed is retried up to three times, first after
+removing the app only (`LAUNCH_RESET`); per-file times are in the job summaries. Each
 device job builds the app once: `.github/scripts/write_test_entry.sh` writes `integration_test/suite_entry.dart`
 (gitignored; it imports every test file), the warm step builds it, and every file runs on that binary
 (`APP_BINARY`: `flutter drive --use-application-binary`, the driver selects the file through `KRITZEL_TEST_FILE`) with
@@ -390,7 +393,7 @@ Locally (on an Android emulator add `--flavor play` to `flutter test` / `flutter
 before: `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/<file> -d <udid>`
 (`python3 .github/scripts/pick_simulator.py phone|tablet` prints the simulator CI picks), or the whole suite the way
 CI runs it now: `.github/scripts/write_test_entry.sh && flutter build ios --simulator --debug --target
-integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/Runner.app LAUNCH_TIMEOUT=120
+integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/Runner.app LAUNCH_TIMEOUT=45
 .github/scripts/run_integration_tests.sh <udid> build/screenshots/local` (`SHARD=k/n` for a part).
 
 ## Project specifics
@@ -407,7 +410,7 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   follow-up 3). Parts have `<part>.dart`, `<part>_model.dart` and `<part>_data.dart`. Other modules' `domain/` code
   imports a model entry, their `presentation/` code the barrel; a model entry is pure by its compile closure (every
   import and export, whatever `show` names; only the reader named in `modelEntryReaders` may be a `data/` file) and
-  shows only names its barrel shows, checked by the boundary check and `test/architecture/model_entries_test.dart`. The theater's stage parts (`stage`, `lighting`, `scene_look`, `effects`, `looks`, `weather`) import other
+  shows only names its barrel shows, checked by the boundary check and `test/architecture/model_entries_test.dart`. The theater's stage parts (`stage`, `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`) import other
   modules only through model entries; what the stage needs from the device to make sound comes through its port
   `StageSound` (`stageSoundProvider`, unwired it throws), filled by `stageSoundOverrides()` in
   `lib/app/stage_wiring.dart` (tests that build a stage themselves: `test/support/stage_sound.dart`). The stage entry
@@ -430,7 +433,8 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   stage effects player, review "Lights & stage" H3; `looks` → `effects`; `scene_look` → `effects`, `looks`,
   `weather`: the scene look layer and the drawn clouds, review of the lighting code S1; `lighting` → `scene_look` (the
   cloud values only), `effects`, `looks`, `weather`: the lights, the lighting steps and the shadows behind the ports
-  `LitSprite` and `LitBackdrop`; `stage` → `lighting`, `scene_look`, `effects`, `looks`, `weather`; `performance` → `stage`, `lighting`, `effects`, `looks`) along
+  `LitSprite` and `LitBackdrop`; `captions` → `effects`: the caption rules, the overlay and the port `StageDress`
+  (ADR-0043); `stage` → `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`; `performance` → `stage`, `lighting`, `effects`, `looks`) along
   `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
   `ai_access` has enforced parts too (`safety`, the bottom part, pure domain: the audiences and their preambles;
   `gateway` → `safety`: the gateway, the provider port and its definitions, consent, cost gate, the audience setting's

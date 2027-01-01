@@ -36,6 +36,7 @@ import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// "Made together" and "Carry on" on a device (plan made-together), with the real OpenCV, the
 /// cut-out model the build carries and a fake AI (no key, no request leaves the device), on a
@@ -80,9 +81,7 @@ void main() {
   Future<void> tapOn(WidgetTester tester, Finder finder,
       {bool settled = true}) async {
     await waitFor(tester, finder);
-    await bringIntoReach(tester, finder.first);
-    await waitFor(tester, finder.hitTestable());
-    await tester.tap(finder.hitTestable().first);
+    await tapWhenFree(tester, finder);
     if (settled) {
       await settle(tester);
     } else {

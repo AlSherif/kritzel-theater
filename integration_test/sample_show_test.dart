@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
+import 'support/stage_orientation.dart' show takeStageScreenshot;
 
 /// The sample show on a real device (iOS simulator, Android emulator), in English: open it from
 /// the start screen, watch it to the end with the device voice (or timed captions when the
@@ -42,7 +44,8 @@ void main() {
     await binding.convertFlutterSurfaceToImage();
     Future<void> screenshot(String name, {String flow = 'sample'}) async {
       await tester.pump();
-      await binding.takeScreenshot('$flow-$name-${locale.languageCode}');
+      await takeStageScreenshot(
+          binding, tester, '$flow-$name-${locale.languageCode}');
     }
 
     /// Pumps live frames until [found] is true; fails after [limit].
@@ -68,9 +71,7 @@ void main() {
     await screenshot('start');
 
     // At the bottom of the home (plan one-tap-story).
-    await tester.ensureVisible(start);
-    await tester.pumpAndSettle();
-    await tester.tap(start);
+    await tapWhenFree(tester, start);
     await waitFor('theater', () => shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     TheaterProbe? probe;
@@ -194,7 +195,8 @@ void main() {
         limit: const Duration(seconds: 30));
     report('replay started');
 
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await waitFor('start screen', () => !shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
