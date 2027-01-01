@@ -399,20 +399,27 @@ String describeLights(List<LightTags> lights) {
         final kind = lightKindWord(l.kind);
         final n = seen.update(kind, (n) => n + 1, ifAbsent: () => 1);
         final name = counts[kind]! > 1 ? '$kind $n' : kind;
-        return _lightText(l, name: name);
+        return _lightText(l, name: name, ofPlace: true);
       }(),
   ].join('; ');
 }
 
 /// [light] as text: its kind as a lighting step names it ([name] when given), whether it is
-/// optional and its colour words (every glow word but `optional`).
-String _lightText(LightTags light, {String? name}) {
+/// optional and its colour words (every glow word but `optional`). An optional window of a
+/// place ([ofPlace]) glows by itself at dusk and at night (owner, 2026-12-31), so its note
+/// says that; a figure's window keeps the note of every optional light.
+String _lightText(LightTags light, {String? name, bool ofPlace = false}) {
   final colour = [
     for (final g in light.glow)
       if (g != LightTags.optionalWord) g
   ];
+  final optional = !light.optional
+      ? ''
+      : ofPlace && lightKindWord(light.kind) == 'window'
+          ? ' (glows at night)'
+          : ' (optional: glows only with a glow step)';
   return '${name ?? lightKindWord(light.kind)}'
-      '${light.optional ? ' (optional: glows only with a glow step)' : ''}'
+      '$optional'
       '${colour.isEmpty ? '' : ' (${colour.join(', ')})'}';
 }
 

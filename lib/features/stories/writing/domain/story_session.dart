@@ -64,7 +64,7 @@ final class MakerInputs {
   final List<DrawingRef> pictures;
   final String prompt;
 
-  /// The family's own lines as rows (ADR-0043): each with the speaker picked for it and its
+  /// The family's own lines as rows (ADR-0044): each with the speaker picked for it and its
   /// words as typed; a row's words may still be empty.
   final List<OwnLine> ownLines;
 

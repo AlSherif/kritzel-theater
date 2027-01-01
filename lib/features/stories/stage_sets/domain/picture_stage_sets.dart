@@ -5,16 +5,20 @@ import 'package:kritzel_theater/features/drawings/drawings_model.dart'
 
 import 'stage_set.dart';
 
-/// Which of [stageSets] show [picture]: those with a screen whose base is a background plate
-/// cut from it ([figures]: the library's figures with the plates, by id). Kept in order.
+/// The pictures [stageSet] comes from: those the background plates of its screens were cut from
+/// ([figures]: the library's figures with the plates, by id), in the screens' order.
+Set<DrawingId> picturesOfStageSet(
+        StageSet stageSet, Map<FigureId, Figure> figures) =>
+    {
+      for (final screen in stageSet.screens)
+        if (screen.base case PlateScreenBase(:final plate))
+          if (figures[FigureId(plate.id)]?.drawing case final picture?) picture,
+    };
+
+/// Which of [stageSets] show [picture] ([picturesOfStageSet]). Kept in order.
 List<StageSet> stageSetsShowing(DrawingId picture, Iterable<StageSet> stageSets,
         Map<FigureId, Figure> figures) =>
     [
       for (final set in stageSets)
-        if (set.screens.any((screen) => switch (screen.base) {
-              PlateScreenBase(:final plate) =>
-                figures[FigureId(plate.id)]?.drawing == picture,
-              _ => false,
-            }))
-          set,
+        if (picturesOfStageSet(set, figures).contains(picture)) set,
     ];

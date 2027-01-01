@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// Spoken screen hints on a real device (plan screen-hints), with a fresh hint memory and a fake
 /// voice that records the lines (the real voices are checked by the owner by ear):
@@ -57,9 +58,7 @@ void main() {
       }
 
       Future<void> tap(String value) async {
-        await tester.ensureVisible(key(value));
-        await tester.pumpAndSettle();
-        await tester.tap(key(value));
+        await tapWhenFree(tester, key(value));
         await settle();
       }
 
@@ -200,6 +199,12 @@ class _HintVoice implements VoiceSource {
     stops++;
     finishAll();
   }
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 /// Listens on the device; hears nothing until stopped.

@@ -161,7 +161,7 @@ class StoryFormatReader extends JsonReading {
     );
   }
 
-  /// One of the family's own lines with its speaker (format v8, ADR-0043).
+  /// One of the family's own lines with its speaker (format v8, ADR-0044).
   OwnLine ownLine(Object? json, String path) {
     final o = object(json, path, const ['speaker', 'text']);
     return OwnLine(

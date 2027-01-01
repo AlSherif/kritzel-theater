@@ -37,7 +37,7 @@ final class MakerInvalid extends MakerProblem {
 }
 
 /// The family's own [lost] lines are not in the story, or its [misgiven] ones are said by
-/// somebody they were not given to (ADR-0043); [story] is the valid story as it is, which the
+/// somebody they were not given to (ADR-0044); [story] is the valid story as it is, which the
 /// family may keep (never dropped: it was paid for).
 final class MakerOwnLinesLost extends MakerProblem {
   const MakerOwnLinesLost(this.lost, this.story, {this.misgiven = const []});

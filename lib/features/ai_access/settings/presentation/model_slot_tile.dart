@@ -2,6 +2,8 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show ActionRank, KIcons, KritzelButton, PaperCard, themedRoute;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
@@ -76,7 +78,7 @@ class SlotTile extends ConsumerWidget {
         list.where((model) => model.id == current.model).firstOrNull,
       _ => null,
     };
-    return Card(
+    return PaperCard(
       key: ValueKey('aiSlot-${slot.name}'),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -108,15 +110,16 @@ class SlotTile extends ConsumerWidget {
             const SizedBox(height: 12),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
+              child: KritzelButton(
                 key: ValueKey('aiChooseModel-${slot.name}'),
-                style: bigOutlinedStyle,
+                label: l10n.aiChooseModel,
+                icon: KIcons.tune,
+                rank: ActionRank.secondary,
                 onPressed: current == null
                     ? null
-                    : () => Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => ModelPicker(slot))),
-                icon: const Icon(Icons.tune),
-                label: Text(l10n.aiChooseModel),
+                    : () => Navigator.of(context).push(themedRoute<void>(
+                          (_) => ModelPicker(slot),
+                        )),
               ),
             ),
           ],

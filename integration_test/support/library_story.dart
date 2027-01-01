@@ -28,6 +28,7 @@ import 'item_pages.dart';
 import 'own_ai_account.dart';
 import 'pipeline_answers.dart';
 import 'start_app.dart';
+import 'tapping.dart';
 
 /// A library for the story types that take from it (plan story-types-b-c) on a device: the
 /// drawing "room" with the fox, its background plate and the stage set "Meadow" with the fox on
@@ -147,29 +148,16 @@ class LibraryStoryWorld {
       {bool settled = true}) async {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
-    final finder = find.byKey(ValueKey(key));
-    final clock = Stopwatch()..start();
-    while (!shows(finder)) {
-      expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
-          reason: '$key never showed');
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key,
+        whileMissing: () async {
+      // Not built yet, or no longer: a keyboard that opens late shrinks the screen, and its
+      // lazy list drops what is then far below the fold.
       final lists = find.byWidgetPredicate(
           (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-      if (shows(lists)) {
-        await tester.drag(lists.last, const Offset(0, -200));
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      if (!shows(lists)) return;
+      await tester.drag(lists.last, const Offset(0, -200));
       await tester.pumpAndSettle();
-    }
-    final free = finder.hitTestable();
-    while (true) {
-      await bringIntoReach(tester, finder.first);
-      if (shows(free)) break;
-      expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
-          reason: '$key never took a tap');
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      await tester.pump();
-    }
-    await tester.tap(free.first);
+    });
     if (settled) {
       await settle(tester);
     } else {

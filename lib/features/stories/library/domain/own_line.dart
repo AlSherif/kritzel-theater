@@ -2,7 +2,7 @@
 
 import '../../script/script.dart' show FigureRef, JsonExtras;
 
-/// Who says one of the family's own lines (ADR-0043, format v8): always somebody. Sealed; a
+/// Who says one of the family's own lines (ADR-0044, format v8): always somebody. Sealed; a
 /// kind a later version adds is kept as an [OtherSpeaker] (ADR-0026).
 sealed class LineSpeaker {
   const LineSpeaker();
@@ -125,7 +125,7 @@ final class OtherSpeaker extends LineSpeaker {
   String toString() => kind;
 }
 
-/// One of the family's own lines (ADR-0043): who says it ([speaker], never nobody) and its
+/// One of the family's own lines (ADR-0044): who says it ([speaker], never nobody) and its
 /// [text], kept word for word.
 final class OwnLine {
   const OwnLine(this.speaker, this.text, {this.extras = JsonExtras.empty});
@@ -181,7 +181,7 @@ final _named = RegExp(r'^([^:]{1,40}):\s*(.+)$');
 /// that figure's line (by name, without a ref), `Erzähler:` or `Narrator:` and a row without a
 /// name the narrator's. The words are kept as written (only the blanks around them and a pair
 /// of quotes around all of them are taken off). The notation of recipes and test matrices; the
-/// app's screens never read a line this way (ADR-0043: a row has its speaker picked).
+/// app's screens never read a line this way (ADR-0044: a row has its speaker picked).
 List<OwnLine> parseOwnLines(String text) => [
       for (final raw in text.split('\n'))
         if (raw.trim() case final line when line.isNotEmpty) _parse(line),

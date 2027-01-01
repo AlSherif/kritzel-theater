@@ -22,6 +22,8 @@ import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
+import 'support/typing.dart';
 
 /// Records with the device's microphone instead of the stand-in (locally, after granting the
 /// simulator the microphone: `xcrun simctl privacy <udid> grant microphone <bundle id>`).
@@ -63,6 +65,12 @@ class _Playback implements AudioPlayback {
 
   @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 /// Logs the lines it speaks; each is spoken at once.
@@ -77,6 +85,12 @@ class _Voice implements VoiceSource {
 
   @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 const _line1 = 'Once upon a time a fox lived in the woods.';
@@ -112,10 +126,7 @@ void main() {
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
-    final finder = find.byKey(ValueKey(key)).first;
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 
@@ -139,7 +150,8 @@ void main() {
   Future<void> closeTheater(WidgetTester tester) async {
     await waitUntil(tester, () => shows(find.byKey(const ValueKey('close'))),
         reason: 'close');
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await settle(tester);
     expect(find.byType(TheaterScreen), findsNothing);
   }
@@ -241,7 +253,8 @@ void main() {
     expect(recording.name, _line3);
 
     // Play from scene 2: the recording plays at its line, the other line speaks.
-    await tester.tap(find.byKey(const ValueKey('editorPlayFromScene')));
+    await tapWhenFree(
+        tester, find.byKey(const ValueKey('editorPlayFromScene')));
     await waitUntil(tester, () => voice.spoken.contains(_line4),
         reason: 'the show reaches the last line');
     expect(playback.played.map((c) => c.path).single,
@@ -254,11 +267,8 @@ void main() {
     // Undo and redo a text change; leaving with it unsaved asks.
     await tapKey(tester, 'editorScene-0');
     await tapKey(tester, 'editorLine-1');
-    await tester.enterText(
-        find.byKey(const ValueKey('editorLineField')), 'It ran to the river.');
-    // The keyboard closes first (on a phone it covers the sheet's buttons).
-    FocusManager.instance.primaryFocus?.unfocus();
-    await settle(tester);
+    await typeInto(tester, find.byKey(const ValueKey('editorLineField')),
+        'It ran to the river.');
     await tapKey(tester, 'editorLineDone');
     expect(shown('It ran to the river.'), findsOneWidget);
     await tapKey(tester, 'editorUndo');
@@ -280,8 +290,8 @@ void main() {
         'Used in “Fox story”.');
     await binding.takeScreenshot('sounds-tab');
     await tapKey(tester, 'soundRename-$id');
-    await tester.enterText(
-        find.byKey(const ValueKey('soundRenameField')), 'The shiny stone');
+    await typeInto(tester, find.byKey(const ValueKey('soundRenameField')),
+        'The shiny stone');
     await tapKey(tester, 'soundRenameSave');
     expect(shown('The shiny stone'), findsOneWidget);
     await tapKey(tester, 'soundPlay-$id');
@@ -305,7 +315,8 @@ void main() {
     playback.played.clear();
     await tapKey(tester, 'libraryTab-stories');
     // The round button plays; the card opens the story's page.
-    await tester.tap(find.byKey(const ValueKey('playStoryButton-fox')));
+    await tapWhenFree(
+        tester, find.byKey(const ValueKey('playStoryButton-fox')));
     await waitUntil(tester, () => voice.spoken.contains(_line4),
         reason: 'the show reaches the last line');
     expect(voice.spoken, contains(_line3));

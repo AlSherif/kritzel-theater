@@ -199,6 +199,12 @@ class ListenLog implements AudioPlayback {
     final p = _playing;
     if (p != null && !p.isCompleted) p.complete();
   }
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 /// The overrides that put [library], a fake recorder and [playback] behind `audio`'s

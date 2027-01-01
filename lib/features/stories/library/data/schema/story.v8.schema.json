@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:kritzel-theater:story-format:v8",
   "title": "Kritzel-Theater story, storage format v8",
-  "description": "A saved story (ADR-0006, ADR-0022 with its amendments v3 to v8, ADR-0026, ADR-0028, ADR-0030, ADR-0035, ADR-0043). Every known key is required, nullable ones are written as null. Unknown keys are allowed in every object: the app keeps them beside its model and writes them back unchanged (ADR-0026). A step of a type this version doesn't know is kept as it is (the last branch of `step`). System marks are open words. An unknown mood or style plays as cheerful or paper and is written back as read; so does a closed value of a look or a change (it plays as its documented fallback). Look ids are open words (ADR-0028); effects are open hierarchical ids with named settings (ADR-0030): a malformed id or setting is broken, a well-formed unknown one is kept. A scene change is written as a fade with a `change` object. Structural only: script rules (such as an entering scale of 0.1-3 or the toolkit's ranges) are checked by validateScript, the brief's text limits when it is saved. Until the public release an older version is not read and has no schema (owner, 2026-12-30).",
+  "description": "A saved story (ADR-0006, ADR-0022 with its amendments v3 to v8, ADR-0026, ADR-0028, ADR-0030, ADR-0035, ADR-0044). Every known key is required, nullable ones are written as null. Unknown keys are allowed in every object: the app keeps them beside its model and writes them back unchanged (ADR-0026). A step of a type this version doesn't know is kept as it is (the last branch of `step`). System marks are open words. An unknown mood or style plays as cheerful or paper and is written back as read; so does a closed value of a look or a change (it plays as its documented fallback). Look ids are open words (ADR-0028); effects are open hierarchical ids with named settings (ADR-0030): a malformed id or setting is broken, a well-formed unknown one is kept. A scene change is written as a fade with a `change` object. Structural only: script rules (such as an entering scale of 0.1-3 or the toolkit's ranges) are checked by validateScript, the brief's text limits when it is saved. Until the public release an older version is not read and has no schema (owner, 2026-12-30).",
   "type": "object",
   "required": [
     "format",
@@ -116,7 +116,7 @@
       "maxLength": 40
     },
     "brief": {
-      "description": "What the family asked the writer for; kept on the device. Tone, genre and seed are ids of the writer's list as plain strings (an unknown id is kept). Format v7 (ADR-0035): whether every figure that can act or move had to be on stage at least once (\"Everyone plays\"), and the figures the family left out of it. Format v8 (ADR-0043): every own line is an object with its speaker and its words; a line without a speaker does not exist.",
+      "description": "What the family asked the writer for; kept on the device. Tone, genre and seed are ids of the writer's list as plain strings (an unknown id is kept). Format v7 (ADR-0035): whether every figure that can act or move had to be on stage at least once (\"Everyone plays\"), and the figures the family left out of it. Format v8 (ADR-0044): every own line is an object with its speaker and its words; a line without a speaker does not exist.",
       "type": "object",
       "required": [
         "prompt",
@@ -186,7 +186,7 @@
       }
     },
     "ownLine": {
-      "description": "One of the family's own lines (ADR-0043): who says it and its words, kept word for word.",
+      "description": "One of the family's own lines (ADR-0044): who says it and its words, kept word for word.",
       "type": "object",
       "required": [
         "speaker",

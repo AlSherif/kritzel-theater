@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_style.dart';
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
     show StageDetail;
 import 'package:kritzel_theater/features/theater/stage/data/stage_preferences.dart';
@@ -95,5 +96,50 @@ void main() {
             .detail();
     expect(none.level, isNull);
     expect(none.goodShows, 0);
+  });
+
+  test(
+      'the caption font: as the look by default, a family under '
+      'theater.captionFont; a missing or unreadable value is the look\'s',
+      () async {
+    expect(await StagePreferences().captionFont(), isNull);
+    await StagePreferences().setCaptionFont('Schoolbell');
+    expect(await StagePreferences().captionFont(), 'Schoolbell');
+    final store = await SharedPreferences.getInstance();
+    expect(store.getString('theater.captionFont'), 'Schoolbell');
+    await StagePreferences().setCaptionFont(null);
+    expect(await StagePreferences().captionFont(), isNull);
+    expect(store.getString('theater.captionFont'),
+        StagePreferences.captionFontAsLook);
+    SharedPreferences.setMockInitialValues({'theater.captionFont': ''});
+    expect(await StagePreferences().captionFont(), isNull);
+    // not a string: as the look
+    SharedPreferences.setMockInitialValues({'theater.captionFont': 7});
+    expect(await StagePreferences().captionFont(), isNull);
+    expect(
+        await StagePreferences(() => Future.error(StateError('no store')))
+            .captionFont(),
+        isNull);
+  });
+
+  test(
+      'the caption background: soft by default, stored under '
+      'theater.captionBackground; an unknown value is soft', () async {
+    expect(
+        await StagePreferences().captionBackground(), CaptionBackground.soft);
+    for (final background in CaptionBackground.values) {
+      await StagePreferences().setCaptionBackground(background);
+      expect(await StagePreferences().captionBackground(), background);
+      final store = await SharedPreferences.getInstance();
+      expect(store.getString('theater.captionBackground'), background.name);
+    }
+    SharedPreferences.setMockInitialValues(
+        {'theater.captionBackground': 'glass'});
+    expect(
+        await StagePreferences().captionBackground(), CaptionBackground.soft);
+    expect(
+        await StagePreferences(() => Future.error(StateError('no store')))
+            .captionBackground(),
+        CaptionBackground.soft);
   });
 }

@@ -12,18 +12,24 @@ import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dar
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/actor_free.dart';
+import 'package:kritzel_theater/features/drawings/library/library_model.dart'
+    show DescriptionSource, FigureDescription;
 import 'package:kritzel_theater/features/drawings/rendering/domain/flat_images.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
 import 'package:kritzel_theater/features/drawings/rendering/presentation/rendering_providers.dart';
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show TagCategory, TagSet;
 import 'package:kritzel_theater/features/stories/stage_sets/data/drift_stage_set_library.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_sets_providers.dart'
     show stageSetLibraryProvider;
 import 'package:kritzel_theater/features/theater/theater.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show KritzelButton;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../support/finding.dart';
 import '../../../support/real_io.dart';
 import '../../../support/stage_sound.dart';
 import '../../../support/look_app.dart';
@@ -191,8 +197,8 @@ void main() {
       expect(find.byKey(const ValueKey('hint-tryOnStage')), findsOneWidget);
       expect(find.text('Background'), findsOneWidget);
       expect(find.text('Backdrop'), findsNothing);
-      FloatingActionButton play() => tester
-          .widget<FloatingActionButton>(find.byKey(const ValueKey('tryPlay')));
+      KritzelButton play() =>
+          tester.widget<KritzelButton>(find.byKey(const ValueKey('tryPlay')));
       expect(play().onPressed, isNull);
       expect(find.byKey(const ValueKey('tryPickSomeone')), findsOneWidget);
       expect(find.text('Figure 1'), findsOneWidget);
@@ -351,6 +357,66 @@ void main() {
     await closeTheater(tester);
   });
 
+  for (final (size, label) in _sizes) {
+    testWidgets(
+        'a stage set with a drawn moon plays at night, one with a sun too by '
+        'day ($label; owner, 2026-12-31)', (tester) async {
+      mockTts(tester);
+      await fill(tester);
+      // Two sky bodies cut out of a drawing, with the scan's light words.
+      await tester.runAsync(() async {
+        final sky = await library.addDrawing(_jpeg);
+        for (final f in await library.saveFigures(sky.id, [
+          draft(DefaultRole.fixed, 'Moon'),
+          draft(DefaultRole.fixed, 'Sun'),
+        ])) {
+          figures[f.name!] = f;
+          await library.setFigureDescription(
+              f.id,
+              FigureDescription(
+                  tags: TagSet({
+                    TagCategory.lightsource: [f.name!.toLowerCase()],
+                  }),
+                  source: DescriptionSource.ai),
+              byFamily: false);
+        }
+      });
+      final moon = placed('Moon', StageRole.fixed);
+      final mia = placed('Mia', StageRole.actor);
+      final night = await saveStageSet(tester, [moon, mia], id: 'night');
+      final both = await saveStageSet(
+          tester, [moon, placed('Sun', StageRole.fixed), mia],
+          id: 'both');
+      await pump(tester, size);
+      for (final (set, look) in [
+        (night, SceneLook(time: LookIds.night)),
+        (both, SceneLook.plain),
+      ]) {
+        await tapKey(tester, 'tryBackdrop-stageSet-${set.id.value}');
+        final script = await playAndRead(tester);
+        expect(script.scenes.single.look, look, reason: set.id.value);
+        await closeTheater(tester);
+      }
+      // A sun that joins the night set keeps the day: at night it would be hidden.
+      await tapKey(tester, 'tryBackdrop-stageSet-${night.id.value}');
+      await tapKey(tester, 'tryFigure-${figures['Sun']!.id.value}');
+      expect((await playAndRead(tester)).scenes.single.look, SceneLook.plain);
+      await closeTheater(tester);
+      // The whole drawing shows both; paper with only the moon picked is a night.
+      await tapKey(
+          tester, 'tryBackdrop-drawing-${figures['Moon']!.drawing.value}');
+      await tapKey(tester, 'tryFigure-${figures['Mia']!.id.value}');
+      expect((await playAndRead(tester)).scenes.single.look, SceneLook.plain);
+      await closeTheater(tester);
+      await tapKey(tester, 'tryBackdrop-paper');
+      await tapKey(tester, 'tryFigure-${figures['Moon']!.id.value}');
+      expect((await playAndRead(tester)).scenes.single.look,
+          SceneLook(time: LookIds.night));
+      await closeTheater(tester);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('more than six live figures: the rest is painted still',
       (tester) async {
     mockTts(tester);
@@ -462,7 +528,7 @@ void main() {
         .setMockMethodCallHandler(tts, null));
     await fill(tester);
     await pump(tester, const Size(1366, 1024), choice: ImageShow(room.id));
-    expect(find.text('Auf der Bühne ausprobieren'), findsOneWidget);
+    expect(saying('Auf der Bühne ausprobieren'), findsOneWidget);
     await tapKey(tester, 'tryFigure-${figures['Fox']!.id.value}');
     await tester.tap(find.byKey(const ValueKey('tryPlay')));
     await tester.pump();

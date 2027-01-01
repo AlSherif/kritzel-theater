@@ -57,8 +57,10 @@
       "effects": [],
       "weather": ["effects"],
       "looks": ["effects"],
-      "lighting": ["effects", "looks", "weather"],
-      "stage": ["lighting", "effects", "looks", "weather"],
+      "scene_look": ["effects", "looks", "weather"],
+      "lighting": ["scene_look", "effects", "looks", "weather"],
+      "captions": ["effects"],
+      "stage": ["captions", "lighting", "scene_look", "effects", "looks", "weather"],
       "performance": ["stage", "lighting", "effects", "looks"]
     },
     "themes": {
@@ -92,6 +94,8 @@
       "lib/features/theater/stage/presentation/theater_game.dart": 1250,
       "lib/features/theater/stage": 9000,
       "lib/features/theater/lighting": 6000,
+      "lib/features/theater/scene_look": 2000,
+      "lib/features/theater/captions": 2000,
       "lib/features/theater/effects": 13000,
       "lib/features/stories/writing": 9000,
       "lib/features/stories/writing/domain/story_request.dart": 750,

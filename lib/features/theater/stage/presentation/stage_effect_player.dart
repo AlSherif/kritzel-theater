@@ -25,6 +25,7 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
 import '../../effects/effects.dart';
 import '../../lighting/lighting.dart';
 import '../../looks/looks.dart' show LookCatalog;
+import '../../scene_look/scene_look.dart' show SceneLookLayer;
 import '../../weather/weather.dart';
 import 'effect_plays.dart';
 import 'figure_component.dart';
@@ -404,7 +405,7 @@ final class StageEffectPlayer {
     final settings = plan.settings;
     final key = part.key;
     final tinted = settings.word('tint') != null || step.colour != null;
-    lighting.lights.addStars(
+    lighting.lights.stars.ask(
         key,
         askedStarSky(
           number: settings.word('stars'),
@@ -418,7 +419,7 @@ final class StageEffectPlayer {
         ));
     lighting.lights.claimSky(key, SkyClaim.night, whileStars: true);
     return () {
-      lighting.lights.endStars(key);
+      lighting.lights.stars.end(key);
       lighting.lights.endSkyClaim(key);
     };
   }
@@ -442,6 +443,7 @@ final class StageEffectPlayer {
   /// the moon or the stars lasts the sun does ([skyClaimOf]).
   void Function() _light(
       EffectPart part, EffectPlan plan, StageEffectStep step) {
+    if (_windowLight(part, plan, step) case final stop?) return stop;
     final stop = _lightOf(part, plan, step);
     final source = step.source;
     final claim = skyClaimOf(
@@ -453,6 +455,57 @@ final class StageEffectPlayer {
       stop();
       lighting.lights.endSkyClaim(key);
     };
+  }
+
+  /// A `light:window` on the scene's drawn windows (owner, 2026-12-31): they give light as the
+  /// step asks, at any time of day: by its strength faint (under 0.35), mild or bright (from
+  /// 0.8), in its tint (else warm from a house, the daylight or the moon's in a room), and with
+  /// `beam: visible` a shaft of light from each of the biggest windows down to the floor beside
+  /// it (onto the step's target, when it has one). This says what the story asks for; the light
+  /// itself is the windows' (`WindowLights`). The details `sunbeam` (golden) and `moonbeam`
+  /// (silver) are presets of these; `faint` and `bright` are the writer's strength words. Null
+  /// (the light plays as any other, [_lightOf]) for a light with a shape, on a role, a point or
+  /// another source, and in a picture without drawn windows. A step that names one window
+  /// (`lightsource:window 2`) lights only that one.
+  void Function()? _windowLight(
+      EffectPart part, EffectPlan plan, StageEffectStep step) {
+    if (!plan.id.startsWith(const EffectId('light:window'))) return null;
+    final settings = plan.settings;
+    if (settings.word('shape') != null) return null;
+    final source = step.source;
+    final target = step.target;
+    final windows = lighting.lights.windows;
+    final shaft = settings.word('beam') == 'visible';
+    // A light on a role or at a point plays there as any other; a shaft may aim at a role.
+    final onWindows = switch (source) {
+      null => _pointArea(step) == null && (target == null || shaft),
+      AmbientSource() => true,
+      LightSourceTarget(:final kind) => kind.id == 'window',
+      _ => false,
+    };
+    final named = source is LightSourceTarget ? source : null;
+    if (!onWindows || !windows.has(named)) return null;
+    final tinted = settings.word('tint') != null ||
+        settings.number('kelvin') != null ||
+        step.colour != null;
+    windows.ask(
+      part.key,
+      askedWindowLight(
+          strength: part.strength,
+          shaft: shaft,
+          colour: tinted
+              ? _lightColourOf(
+                  plan,
+                  step,
+                  source ?? const AmbientSource(LookId('scene')),
+                  catalog.lightSource('window'))
+              : null),
+      only: named,
+      strength: _lightStrength(part.strength),
+      hardEdge: settings.word('edge') == 'hard',
+      onto: target == null ? null : () => onStage()[target]?.stageBounds,
+    );
+    return () => windows.end(part.key);
   }
 
   void Function() _lightOf(

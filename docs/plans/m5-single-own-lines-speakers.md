@@ -215,7 +215,8 @@ speaker rule gets an ADR.
     the components and the conversion rules exist now and leave little to choose; a change he asks for is a
     follow-up on built code. No new component, no new icon (`stories` for the narrator, `group` for "one of",
     `surprise` for anyone, `move` for the handle).
-  - ADR number: **ADR-0043** (0042 was the last on `main`; no open branch claims it).
+  - ADR number: **ADR-0043** (0042 was the last on `main`; no open branch claims it); ADR-0044 since the merge of
+    2027-01-01 (see below).
 - Decisions (best judgement, each with its reason):
   - v8 writes `figures` for every known kind (empty for the narrator and anyone) and a figure's `ref` as `null`
     when unknown, where the plan said "absent" and "optional": the codec's rule since v4 is that every known key is

@@ -337,12 +337,14 @@ class LightingSteps extends PositionComponent {
       (ThunderRules.flashSeconds + ThunderRules.flashGapSeconds);
 
   /// The lights the steps shine that cast shadows now (plan shadows): the directed light of a
-  /// light step and each light effect's beam (onto what they light), each light effect with a
+  /// light step, each light effect's beam and the shafts a `light:window` asks for (onto what
+  /// they light; [StageLights.windows] draws them in this layer), each light effect with a
   /// placed source, and a `light:sun` from `scene` or `sky` (the mild level's sun).
   List<CastLight> get castLights => [
         if (_light case final light? when !light.stopping) _beamCast(light),
         for (final MapEntry(:key, value: beam) in _effectBeams.entries)
           if (!beam.stopping && !_effectCasts.containsKey(key)) _beamCast(beam),
+        for (final shaft in lights.windows.askedShafts) _beamCast(shaft),
         for (final MapEntry(:key, value: cast) in _effectCasts.entries)
           if (_effectWashes[key]?.stopping == false ||
               _effectPracticals.containsKey(key))
@@ -738,7 +740,7 @@ class LightingSteps extends PositionComponent {
       }
     }
     // The stars' light on the scene (`light:star` with `starlight yes`): a cold, faint lift.
-    final starlight = lights.starlight;
+    final starlight = lights.stars.starlight;
     if (starlight != null) {
       final c = ui.Color(starlight.colour);
       final f = (

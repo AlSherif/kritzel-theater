@@ -60,4 +60,10 @@ final class BrowserVoice implements VoiceSource {
 
   @override
   Future<void> stop() async => _engine.cancel();
+
+  @override
+  Future<void> pause() async => _engine.pause();
+
+  @override
+  Future<void> resume() async => _engine.resume();
 }

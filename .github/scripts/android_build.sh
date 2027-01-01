@@ -11,6 +11,9 @@
 # - If the offline build fails (the cache lacks a dependency: a cold cache or changed plugins), it builds online;
 #   a failed online build is tried once more after 30 s (a download that fails even after Gradle's own retries in
 #   android/gradle.properties shouldn't fail the job; a real build error fails twice).
+# - OFFLINE_FIRST=false builds online at once: for a build whose dependencies are never in the restored cache
+#   (android-release: the cache holds the debug builds'), where the offline try could only fail. Gradle still uses what
+#   the cache has.
 # Writes offline=true|false to $GITHUB_OUTPUT (true: the restored cache was complete, nothing to save) and prints
 # how many files Gradle added to its dependency cache. With KEEP_OFFLINE=true the init script stays after an offline
 # success, so the job's later Gradle builds of the same app stay offline too (android-test: none since it runs every
@@ -62,7 +65,7 @@ install_sdk_packages() {
 }
 
 before="$(count_files)"
-if [ "$before" -gt 0 ] && install_sdk_packages; then
+if [ "${OFFLINE_FIRST:-true}" = true ] && [ "$before" -gt 0 ] && install_sdk_packages; then
   mkdir -p "$(dirname "$init_script")"
   printf '%s\n' '// Written by .github/scripts/android_build.sh for one offline build; removed afterwards.' \
     'gradle.startParameter.offline = true' > "$init_script"

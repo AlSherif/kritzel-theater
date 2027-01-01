@@ -46,6 +46,7 @@ export 'domain/light_rules.dart'
         TransitionPace;
 export 'domain/light_source_look.dart'
     show LightSourceLook, SourceFlicker, builtInLightSources, lightSourceOf;
+export 'domain/light_sources.dart' show SkyClaim;
 export 'domain/look_grade.dart' show GlowScale, LookGrade, lerpArgb;
 export 'domain/look_style.dart' show LookStyle, variantFor;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;

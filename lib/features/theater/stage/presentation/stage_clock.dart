@@ -32,4 +32,32 @@ mixin StageClock on FlameGame {
     _played += step;
     super.update(step);
   }
+
+  /// Whether the family holds the show ([pause], plan player-pause); the engine stays paused
+  /// meanwhile, whatever a test's [resumeEngine] asks.
+  bool get showPaused => _showPaused;
+  var _showPaused = false;
+
+  /// Holds the stage (the stage port's pause): the engine stops, so this clock, every visual
+  /// and every wait stop.
+  void pause() {
+    if (_showPaused) return;
+    _showPaused = true;
+    pauseEngine();
+  }
+
+  /// Goes on after [pause]; a test's own pause (`pauseWhen`) is not undone by it.
+  void resume() {
+    if (!_showPaused) return;
+    _showPaused = false;
+    super.resumeEngine();
+  }
+
+  /// Keeps the engine paused while the show is held ([pause]): a test's resume (through the
+  /// probe) then only ends its own pause.
+  @override
+  void resumeEngine() {
+    if (_showPaused) return;
+    super.resumeEngine();
+  }
 }

@@ -12,6 +12,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations_de.dart';
@@ -24,7 +25,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/maker/data/create_story_choices.dart';
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
 import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
-    show playwrightProvider;
+    show PlaywrightAiFailed, PlaywrightAiProblem, playwrightProvider;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show ItemLinks, stageSetFlatsProvider, storiesItemLinksProvider;
@@ -78,6 +79,7 @@ void main() {
   final h = LibraryTabHarness.install();
   late FakeFindFigures chain;
   late FakeScriptAuthor author;
+  late FakePlaywright playwright;
   late OneTapStart from;
   final opened = <ResourceRef>[];
 
@@ -87,6 +89,7 @@ void main() {
     chain = FakeFindFigures(h)..parts = true;
     // The repair of "Everyone plays" brings everyone on stage.
     author = FakeScriptAuthor(title: 'Mimi im Garten')..repairBrings = 99;
+    playwright = FakePlaywright(title: 'Mimi im Garten');
     opened.clear();
   });
 
@@ -122,8 +125,7 @@ void main() {
         extra: [
           findFiguresProvider.overrideWithValue(chain),
           scriptAuthorProvider.overrideWithValue(author),
-          playwrightProvider
-              .overrideWithValue(FakePlaywright(title: 'Mimi im Garten')),
+          playwrightProvider.overrideWithValue(playwright),
           ...lookVocabularyOverrides(shippedVocabulary),
           ...craftDeckOverrides(),
           storyStageProvider.overrideWithValue(_Stage()),
@@ -468,6 +470,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(opened.single, ResourceRef(ResourceKind.drawing, a.id.value));
     expect(find.byKey(const ValueKey('page-drawing')), findsOneWidget);
+    // Meanwhile the app knows which pictures are worked on, for their pages.
+    final container = ProviderScope.containerOf(
+        tester.element(find.byKey(const ValueKey('page-drawing'))),
+        listen: false);
+    expect(container.read(oneTapPicturesProvider), {a.id, b.id});
 
     // The run goes on while the family looks at the picture.
     hold.complete();
@@ -476,6 +483,8 @@ void main() {
         what: 'the writer\'s last round', frame: Duration.zero);
     await h.settle(tester);
     expect((await tester.runAsync(h.stories.stories))!, hasLength(1));
+    expect(container.read(oneTapPicturesProvider), isEmpty,
+        reason: 'the run is over');
     expect(find.byKey(const ValueKey('page-drawing')), findsOneWidget,
         reason: 'nothing moves under the page');
     expect(find.byKey(const ValueKey('storyReview')), findsNothing);
@@ -565,6 +574,42 @@ void main() {
     expect(saying(AppLocalizationsEn().oneTapNothingToStart), findsOneWidget);
     expect(find.byKey(const ValueKey('oneTapGo')), findsNothing);
   });
+
+  for (final stops in [true, false]) {
+    testWidgets(
+        'a run that ${stops ? 'is stopped' : 'fails at the writing'} lets go of '
+        'its pictures', (tester) async {
+      final (a, _) = await cut(tester, ['Mimi'], withParts: true);
+      from = FromPictures([a.id]);
+      playwright.hold();
+      if (!stops) {
+        playwright.failNext =
+            const PlaywrightAiFailed(PlaywrightAiProblem.offline);
+      }
+      await pumpHome(tester, librarySizes.first.$1);
+      await h.tapKey(tester, 'openFrom');
+      await h.settle(tester);
+      final container = ProviderScope.containerOf(
+          tester.element(find.byType(OneTapScreen)),
+          listen: false);
+      expect(container.read(oneTapPicturesProvider), isEmpty,
+          reason: 'not started yet');
+      await scrollTo(tester, 'oneTapGo');
+      await tester.tap(find.byKey(const ValueKey('oneTapGo')));
+      await pumpUntilRealIo(tester,
+          () => find.byKey(const ValueKey('oneTapStop')).evaluate().isNotEmpty,
+          what: 'the run', frame: Duration.zero);
+      expect(container.read(oneTapPicturesProvider), {a.id});
+      if (stops) {
+        await pumpUntilRealIo(tester, () => playwright.calls.isNotEmpty,
+            what: 'the writing', frame: Duration.zero);
+        await tester.tap(find.byKey(const ValueKey('oneTapStop')));
+      }
+      playwright.release();
+      await h.settle(tester);
+      expect(container.read(oneTapPicturesProvider), isEmpty);
+    });
+  }
 
   testWidgets('what the run should start from is gone: the screen says so',
       (tester) async {

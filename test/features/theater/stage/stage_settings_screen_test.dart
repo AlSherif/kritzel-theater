@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/rendering.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_style.dart';
 import 'package:kritzel_theater/features/theater/stage/data/stage_preferences.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:flame/game.dart';
@@ -17,6 +17,8 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/finding.dart';
+import '../../../support/look_app.dart';
 import 'scene_looks_test.dart' show catalog;
 
 const sizes = [
@@ -31,18 +33,23 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<void> pumpScreen(WidgetTester tester,
-      {required Size size, Locale locale = const Locale('en')}) async {
+      {required Size size,
+      Locale locale = const Locale('en'),
+      String preset = 'kids',
+      double textScale = 1,
+      StageDress? dress}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [lookCatalogProvider.overrideWith((ref) async => catalog)],
-      child: MaterialApp(
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const StageSettingsScreen(livePreview: false),
-      ),
+    await tester.pumpWidget(scopedLookApp(
+      locale: locale,
+      preset: preset,
+      textScale: textScale,
+      overrides: [
+        lookCatalogProvider.overrideWith((ref) async => catalog),
+        if (dress != null) stageDressProvider.overrideWithValue(dress),
+      ],
+      home: const StageSettingsScreen(livePreview: false),
     ));
     await tester.pumpAndSettle();
   }
@@ -54,8 +61,9 @@ void main() {
           '$label (${locale.languageCode})', (tester) async {
         await pumpScreen(tester, size: size, locale: locale);
         final l10n = lookupAppLocalizations(locale);
-        expect(find.text(l10n.settingsStage), findsOneWidget);
+        expect(saying(l10n.settingsStage), findsOneWidget);
         expect(find.text(l10n.speakerCueTitle), findsOneWidget);
+        expect(find.byType(AppBar), findsNothing);
         // Stage only: no voice settings here.
         expect(find.byKey(const ValueKey('tempo')), findsNothing);
         StagePreview preview() =>
@@ -81,8 +89,11 @@ void main() {
           final paragraph = tester.renderObject<RenderParagraph>(label);
           final text = paragraph.text.toPlainText();
           if (!text.contains(' ')) {
-            expect(paragraph.maxLines, 1, reason: text);
             expect(paragraph.didExceedMaxLines, isFalse, reason: text);
+            final style = paragraph.text.style!;
+            expect(paragraph.size.height,
+                lessThan(style.fontSize! * style.height! * 1.5),
+                reason: '$text is one line');
             final shown = tester.getRect(label);
             final room = tester.getRect(tile);
             expect(shown.left >= room.left && shown.right <= room.right, isTrue,
@@ -229,12 +240,14 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(find.text('Hello! Who are you?'), findsOneWidget);
+    expect(
+        find.text('Hello! Who are you?', findRichText: true), findsOneWidget);
     expect(find.byKey(const ValueKey('speechBubble')), findsOneWidget);
     for (var i = 0; i < 60; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(find.text("I'm the owl. Nice to meet you!"), findsOneWidget);
+    expect(find.textContaining("I'm the owl.", findRichText: true),
+        findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

@@ -37,6 +37,8 @@ const providerExceptions = {
       'a screen port (ShowEndDoors opens what follows a show)',
   'pickForOneTapProvider':
       'a screen port (PickForOneTap opens the one-tap story)',
+  'thingsOfPictureProvider':
+      'a screen port (OpenThingsOfPicture opens a library tab)',
   'stageSetOneTapProvider':
       'a screen port (StoryOnStageSetInOneTap opens the one-tap story)',
   'storyInOneTapProvider':
@@ -48,6 +50,8 @@ const providerExceptions = {
       'a screen port (OpenItem opens "Made together")',
   'storiesMadeTogetherProvider':
       'a screen port (OpenItem opens "Made together")',
+  'stageDressProvider':
+      'the stage\'s dress port (StageDress, ADR-0043, filled by the composition root)',
   'stageSoundProvider':
       'the stage\'s sound port (StageSound, ADR-0040, filled by the composition root)',
 };

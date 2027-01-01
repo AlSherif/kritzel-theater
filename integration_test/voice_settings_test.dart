@@ -20,7 +20,8 @@ import 'package:material_ui/material_ui.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/parent_gate.dart';
-import 'support/item_pages.dart';
+import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// The voice settings ("Voices") on a real device (iOS simulator, Android emulator), in
 /// English: open them from the start screen through the settings hub, switch the app language to
@@ -92,7 +93,7 @@ void main() {
 
     await pumpKritzelApp(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('settings')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('settings')));
     await tester.pumpAndSettle();
     // The parent gate: answer its question.
     await passParentGate(tester);
@@ -103,25 +104,24 @@ void main() {
     await tester.pumpAndSettle();
     // The app language switches the app at once and back.
     final german = lookupAppLocalizations(const Locale('de'));
-    await tester.tap(find.byKey(const ValueKey('appLanguage-de')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('appLanguage-de')));
     await tester.pumpAndSettle();
-    expect(find.text(german.settingsLanguage), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('appLanguage-device')));
+    expect(shown(german.settingsLanguage), findsOneWidget);
+    await tapWhenFree(tester, find.byKey(const ValueKey('appLanguage-device')));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.settingsLanguage), findsOneWidget);
+    expect(shown(l10n.settingsLanguage), findsOneWidget);
     report('app language: German and back to the device language');
     expect(find.byKey(const ValueKey('settingsStage')), findsOneWidget);
-    await tester
-        .ensureVisible(find.byKey(const ValueKey('settingsSoundAndSpeech')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('settingsSoundAndSpeech')));
+    // below the fold of a tablet held sideways: the hub scrolls
+    await tapWhenFree(
+        tester, find.byKey(const ValueKey('settingsSoundAndSpeech')));
     await waitFor('voice settings',
         () => shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 30));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text(l10n.settingsSoundAndSpeech), findsOneWidget);
-    expect(find.text(l10n.settingsVoices), findsOneWidget);
-    expect(find.text(l10n.voiceAutomatic), findsNWidgets(2));
+    expect(shown(l10n.settingsSoundAndSpeech), findsOneWidget);
+    expect(shown(l10n.settingsVoices), findsOneWidget);
+    expect(shown(l10n.voiceAutomatic), findsNWidgets(2));
 
     final access = await devicePersonalVoice().access();
     report('personal voice: ${access.name}');
@@ -155,9 +155,7 @@ void main() {
     report('app voices listed');
 
     final slower = find.byKey(const ValueKey('tempo-slower'));
-    await tester.ensureVisible(slower);
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(slower);
+    await tapWhenFree(tester, slower, settles: false);
     await tester.pump(const Duration(milliseconds: 500));
     expect(await VoicePreferences().tempo(), Tempo.slower);
     await tester.pump();
@@ -165,12 +163,12 @@ void main() {
     report('tempo set to slower');
 
     // Voice settings → settings hub → start screen.
-    await tester.pageBack();
+    await goBack(tester);
     await waitFor('settings hub',
         () => !shows(find.byKey(const ValueKey('voiceSettingsList'))),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
     // The stage's frame times while the own voice renders the show's lines (prepare at the
     // start) and speaks them.
@@ -178,10 +176,7 @@ void main() {
     void onTimings(List<FrameTiming> timings) => frames.addAll(timings);
     SchedulerBinding.instance.addTimingsCallback(onTimings);
     final play = find.byKey(const ValueKey('playSampleShow'));
-    await bringIntoReach(tester, play);
-    expect(play.hitTestable(), findsOneWidget,
-        reason: 'the tap must reach "Play the sample show"');
-    await tester.tap(play);
+    await tapWhenFree(tester, play);
     await waitFor('theater', () => shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     final toEnd = await waitFor(
@@ -204,7 +199,8 @@ void main() {
     expect(routes, isNotEmpty);
     expect(routes, everyElement(VoiceRoute.app));
 
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await waitFor('start screen', () => !shows(find.byType(TheaterScreen)),
         limit: const Duration(seconds: 10));
     await tester.pumpAndSettle();

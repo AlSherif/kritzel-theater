@@ -155,7 +155,7 @@ class Story {
 ///
 /// [tone], [genre] and [seed] are the ids of the writer's modifier list as plain strings: an id
 /// the app no longer knows is kept and shown as it is. [ownLines] are the family's own lines,
-/// each with its speaker (ADR-0043, format v8), word for word, in order. Immutable: the constructor copies its lists.
+/// each with its speaker (ADR-0044, format v8), word for word, in order. Immutable: the constructor copies its lists.
 class StoryBrief {
   StoryBrief({
     this.prompt,

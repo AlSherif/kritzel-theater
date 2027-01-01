@@ -54,15 +54,12 @@ class _BackgroundFiguresState extends State<BackgroundFigures> {
             f,
     ];
     final prefix = widget.keyPrefix;
-    final tiles = [
-      for (final figure in shown)
-        FigureTile(
-          key: ValueKey('$prefix-${figure.id.value}'),
-          figure: figure,
-          chosen: figure.id == widget.chosen,
-          onTap: () => widget.onChoose(figure),
-        ),
-    ];
+    Widget tile(BuildContext context, int i) => FigureTile(
+          key: ValueKey('$prefix-${shown[i].id.value}'),
+          figure: shown[i],
+          chosen: shown[i].id == widget.chosen,
+          onTap: () => widget.onChoose(shown[i]),
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -83,18 +80,21 @@ class _BackgroundFiguresState extends State<BackgroundFigures> {
         ]),
         const SizedBox(height: 8),
         if (widget.wrap)
-          Wrap(key: widget.listKey, spacing: 8, runSpacing: 8, children: tiles)
+          TileWrap(
+              key: widget.listKey,
+              tileSize: FigureTile.size,
+              itemCount: shown.length,
+              itemBuilder: tile)
         else
           SizedBox(
-            height: 96,
-            child: ListView(
+            height: FigureTile.size.height,
+            child: ListView.builder(
               key: widget.listKey,
               scrollDirection: Axis.horizontal,
-              children: [
-                for (final tile in tiles)
-                  Padding(
-                      padding: const EdgeInsets.only(right: 8), child: tile),
-              ],
+              itemCount: shown.length,
+              itemBuilder: (context, i) => Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: tile(context, i)),
             ),
           ),
       ],
@@ -111,14 +111,16 @@ class FigureTile extends StatelessWidget {
     required this.onTap,
   });
 
+  static const size = Size.square(96);
+
   final Figure figure;
   final bool chosen;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: 96,
+    return SizedBox.fromSize(
+      size: size,
       child: DrawnTile(
         label: figure.name ?? '',
         picture: FigureSprite(figure: figure.id),

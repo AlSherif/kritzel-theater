@@ -5,14 +5,17 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/features/audio/audio.dart' show VoiceSource;
 import 'package:kritzel_theater/features/drawings/drawings.dart'
-    show figureCatalogProvider;
+    show FigureId, figureCatalogProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show showNote, themedRoute;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../stage/stage.dart';
 import '../domain/stage_preview.dart';
 import '../domain/stage_set_show.dart';
+import 'show_choice.dart';
 import 'stage_theater_images.dart';
 
 /// The lines of the automatic shows, in the app language.
@@ -27,7 +30,7 @@ ShowTexts showTexts(AppLocalizations l10n) => (
 /// Plays [set] through in the theater: its screens in path order (see [buildStageSetShow]),
 /// its live figures whose library figure is [available] in place, then the [extras] from the
 /// library entering on the first screen. A [stored] stage set uses its stored flat images
-/// ([StageSetCatalog.showImages]). Tells with a snack bar if an image could not be painted.
+/// ([StageSetCatalog.showImages]). Tells with a note if an image could not be painted.
 Future<void> playStageSet(
   BuildContext context,
   ProviderContainer providers,
@@ -38,23 +41,38 @@ Future<void> playStageSet(
   VoiceSource? voice,
 }) async {
   final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
   final casting =
       stageSetCasting(set, extras: extras.length, available: available);
   final images = await providers
       .read(stageSetCatalogProvider)
       .showImages(set, casting, stored: stored);
-  if (images.failed) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
-  }
+  // Everything the show shows: the screens' light sources, the ways' tiles, the live figures
+  // (those painted still too) and the extras.
+  final library = providers.read(figureCatalogProvider);
+  final lightKinds = [
+    for (final lights in images.lights.values)
+      for (final l in lights) l.light.kind,
+    ...await plateLightKinds([
+      for (final screen in set.screens)
+        for (final tile in screen.way?.loop ?? const <ScreenBase>[])
+          if (tile case PlateScreenBase(:final plate)) FigureId(plate.id),
+    ], library),
+    ...await figureLightKinds([
+      for (final f in [...casting.cast, ...casting.overflow])
+        FigureId(f.figure.id),
+      for (final f in extras) FigureId(f.figure.id),
+    ], library),
+  ];
   if (!context.mounted) return;
+  if (images.failed) showNote(context, l10n.actionFailed);
   final script = buildStageSetShow(set,
       casting: casting,
       flats: images.flats,
       tiles: images.tiles,
       extras: extras,
       texts: showTexts(l10n),
-      onwards: l10n.showOnwards);
+      onwards: l10n.showOnwards,
+      lightKinds: lightKinds);
   final setting = set.setting;
   openShow(context, providers, script,
       previews: images.previews,
@@ -78,8 +96,8 @@ void openShow(
   switch (validateScript(script)) {
     case ValidScript valid:
       final languageCode = Localizations.localeOf(context).languageCode;
-      Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => TheaterScreen(
+      Navigator.of(context).push(themedRoute<void>(
+        (_) => TheaterScreen(
           script: valid,
           language: languageCode == 'de' ? 'de-DE' : 'en-US',
           images: StageTheaterImages(providers.read(figureCatalogProvider),

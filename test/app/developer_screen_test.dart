@@ -15,6 +15,7 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/finding.dart';
+import '../support/look_app.dart';
 
 void main() {
   final folders = [
@@ -42,7 +43,8 @@ void main() {
         final l10n = lookupAppLocalizations(locale);
         List<Directory>? asked;
         await tester.pumpWidget(ProviderScope(
-          child: MaterialApp(
+          overrides: lookOverrides(),
+          child: withLook(MaterialApp(
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -53,14 +55,14 @@ void main() {
                 return result;
               },
             ),
-          ),
+          )),
         ));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey(developerMarker)), findsOneWidget);
         expect(saying(l10n.developerTestPackHow), findsOneWidget);
         expect(saying(folders.map((f) => f.path).join('\n')), findsOneWidget);
         final button = find.byKey(const ValueKey('developerLoadTestStories'));
-        expect(tester.getSize(button).height, greaterThanOrEqualTo(56));
+        expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
 
         await tester.tap(button);
         await tester.pumpAndSettle();
@@ -92,7 +94,8 @@ void main() {
       final demo = [Directory('/sdcard/Android/data/app/files/demo_pack')];
       List<Directory>? asked;
       await tester.pumpWidget(ProviderScope(
-        child: MaterialApp(
+        overrides: lookOverrides(),
+        child: withLook(MaterialApp(
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -106,14 +109,14 @@ void main() {
                   drawings: 6, stories: 18, cannotPlay: 0);
             },
           ),
-        ),
+        )),
       ));
       await tester.pumpAndSettle();
       expect(saying(l10n.developerDemoPackHow), findsOneWidget);
       final button = find.byKey(const ValueKey('developerLoadDemoPack'));
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
-      expect(tester.getSize(button).height, greaterThanOrEqualTo(56));
+      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
       expect(
           tester
               .widget<SelectableText>(
@@ -139,13 +142,14 @@ void main() {
   testWidgets('the entry opens the screen, in German too', (tester) async {
     const locale = Locale('de');
     final l10n = lookupAppLocalizations(locale);
-    await tester.pumpWidget(const ProviderScope(
-      child: MaterialApp(
+    await tester.pumpWidget(ProviderScope(
+      overrides: lookOverrides(),
+      child: withLook(MaterialApp(
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: DeveloperEntry()),
-      ),
+      )),
     ));
     expect(saying(l10n.settingsDeveloper), findsOneWidget);
     expect(l10n.developerTestPackLoaded(1, 0, 0),

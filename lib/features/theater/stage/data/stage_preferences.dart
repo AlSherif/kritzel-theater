@@ -2,11 +2,15 @@
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../captions/captions_model.dart'
+    show CaptionBackground, CaptionStyle;
 import '../../effects/effects_model.dart' show StageDetail;
 import '../domain/stage_style.dart';
 
 /// The family's stage settings on this device (`shared_preferences`, keys prefixed `theater.`):
-/// the speaker cue style (`theater.cue`), the caption style (`theater.caption`), the effects
+/// the speaker cue style (`theater.cue`), the caption style (`theater.caption`), the caption
+/// font (`theater.captionFont`: `look` or a reading font's family name) and the caption
+/// background (`theater.captionBackground`; plan design-settings-theater), the effects
 /// look (`theater.effectsLook`) and the weather looks (`theater.weatherLooks`, plan scene-looks);
 /// and, measured by the stage itself, never set by the family (plan lit-figures-and-shadows,
 /// ADR-0037), its detail level (`theater.stage.detail`), the app version that measured it
@@ -14,8 +18,8 @@ import '../domain/stage_style.dart';
 /// (`theater.stage.detail.goodShows`).
 ///
 /// Reads never fail: a missing or unknown value or an unavailable store gives the default
-/// ([SpeakerCueStyle.glow], [CaptionStyle.band], [EffectsLook.automatic],
-/// [WeatherLooks.automatic]). Writes throw when the store is unavailable.
+/// ([SpeakerCueStyle.glow], [CaptionStyle.band], "As the look" (null), [CaptionBackground.soft],
+/// [EffectsLook.automatic], [WeatherLooks.automatic]). Writes throw when the store is unavailable.
 class StagePreferences {
   StagePreferences([Future<SharedPreferences> Function()? store])
       : _store = store ?? SharedPreferences.getInstance;
@@ -24,6 +28,8 @@ class StagePreferences {
 
   static const _cueKey = 'theater.cue';
   static const _captionKey = 'theater.caption';
+  static const _captionFontKey = 'theater.captionFont';
+  static const _captionBackgroundKey = 'theater.captionBackground';
   static const _effectsLookKey = 'theater.effectsLook';
   static const _weatherLooksKey = 'theater.weatherLooks';
   static const detailKey = 'theater.stage.detail';
@@ -32,6 +38,10 @@ class StagePreferences {
 
   static const defaultCueStyle = SpeakerCueStyle.glow;
   static const defaultCaptionStyle = CaptionStyle.band;
+  static const defaultCaptionBackground = CaptionBackground.soft;
+
+  /// What `theater.captionFont` holds for "As the look".
+  static const captionFontAsLook = 'look';
   static const defaultEffectsLook = EffectsLook.automatic;
   static const defaultWeatherLooks = WeatherLooks.automatic;
 
@@ -46,6 +56,30 @@ class StagePreferences {
 
   Future<void> setCaptionStyle(CaptionStyle style) async =>
       (await _store()).setString(_captionKey, style.name);
+
+  /// The caption font's family name as stored; null for "As the look" (a missing value, the
+  /// word `look`, an unavailable store). Whether this version bundles the family is
+  /// [captionFontOf]'s question.
+  Future<String?> captionFont() async {
+    try {
+      final name = (await _store()).getString(_captionFontKey);
+      return name == null || name.isEmpty || name == captionFontAsLook
+          ? null
+          : name;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Keeps the caption font [family]; null: "As the look".
+  Future<void> setCaptionFont(String? family) async =>
+      (await _store()).setString(_captionFontKey, family ?? captionFontAsLook);
+
+  Future<CaptionBackground> captionBackground() => _read(_captionBackgroundKey,
+      CaptionBackground.values, defaultCaptionBackground);
+
+  Future<void> setCaptionBackground(CaptionBackground background) async =>
+      (await _store()).setString(_captionBackgroundKey, background.name);
 
   Future<EffectsLook> effectsLook() =>
       _read(_effectsLookKey, EffectsLook.values, defaultEffectsLook);

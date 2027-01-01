@@ -210,7 +210,7 @@ final class AuthorInvalid extends AuthorProblem {
 }
 
 /// The family's own [lost] lines are not in the story word for word after the repair round, or
-/// its [misgiven] ones are said by somebody they were not given to (ADR-0043); [story] is the
+/// its [misgiven] ones are said by somebody they were not given to (ADR-0044); [story] is the
 /// valid story as it is (the caller may offer to keep it).
 final class AuthorOwnLinesLost extends AuthorProblem {
   AuthorOwnLinesLost(List<OwnLine> lost,

@@ -9,19 +9,20 @@ generated: { by: claude-code/claude-opus-5-5, at: 2026-12-08T20:00:00Z }
 
 # theater
 **Responsibility:** the performance ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md)): loads what a show needs (the script and the stage sets from `stories`, figures and pictures from `drawings`, voices and recordings from `audio`) and performs it as a paper-puppet show on a Flame stage, with captions and voices kept in sync; owns the screens Play, Try on stage and Play through.
-**Owns data:** the family's stage settings in `shared_preferences` (speaker cue style `theater.cue`, caption style `theater.caption`, effects look `theater.effectsLook`) and the device's measured detail level (`theater.stage.detail` with `.version` and `.goodShows`, [ADR-0037](../architecture/adr/0037-stage-detail-by-measured-speed.md)); the per-role voice settings travel inside the script's cast. The voice choices (`theater.voice.*`, `theater.narratorVoice.*`, `theater.tempo`), the own voices' packs and the clip cache moved to [`audio`](audio.md) with their keys and paths unchanged (plan [audio-voices](../plans/m4-story-writing-1-audio-voices.md), [ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md)).
+**Owns data:** the family's stage settings in `shared_preferences` (speaker cue style `theater.cue`, caption style `theater.caption`, caption font `theater.captionFont`, caption background `theater.captionBackground`, effects look `theater.effectsLook`) and the device's measured detail level (`theater.stage.detail` with `.version` and `.goodShows`, [ADR-0037](../architecture/adr/0037-stage-detail-by-measured-speed.md)); the per-role voice settings travel inside the script's cast. The voice choices (`theater.voice.*`, `theater.narratorVoice.*`, `theater.tempo`), the own voices' packs and the clip cache moved to [`audio`](audio.md) with their keys and paths unchanged (plan [audio-voices](../plans/m4-story-writing-1-audio-voices.md), [ADR-0019](../architecture/adr/0019-sounds-and-voices-live-in-audio.md)).
 **Public interface:** `lib/features/theater/theater.dart`: `TheaterScreen(script: ValidScript, language: BCP 47 tag of the story text, images: TheaterImages, voice: VoiceSource?, cueStyle: SpeakerCueStyle?, captionStyle: CaptionStyle?, effectsLook: EffectsLook?, clips: TheaterClips?, playback: AudioPlayback?)` (the style types `SpeakerCueStyle`, `CaptionStyle` and `EffectsLook` are exported by the stage entry `theater_stage.dart`, not by `theater.dart`: a module passes null and the stage settings apply; plan [module-model-entries](../plans/m5-single-module-model-entries.md), review M9) (null playback with clips = the player the stage's sound port makes, freed with the screen) (a Riverpod consumer: it needs a `ProviderScope` with the stage's sound port `StageSound` / `stageSoundProvider` wired (ADR-0040; unwired it throws a `StateError`): in the app `stageSoundOverrides()` of `lib/app/stage_wiring.dart`, part of `appOverrides()`, fills it from `audio`'s voice of a show, sound focus and device player (`DevicePlayback`); null clips = no recorded lines; null voice = the port's voice, in the app the own voice or the device's text-to-speech as the family chose; null styles = the stage settings; `audience: StoryAudience?`, null = a show without a story, which plays for the family's audience setting through the port `ShowAudience` / `showAudienceProvider` the app shell wires), and for tests only `onProbe` / `TheaterScreen.probeOf(context)` giving a `TheaterProbe` (`@visibleForTesting`: `sceneIndex`, `softStage`, `activity` (`StageActivity`), `activityProgress`, `transitionCovered`, `speakerCue`, `talkOf`, `effectsStyle`, `pauseWhen`, `resume`); `TheaterImages` (port: `figure(FigureRef)` → `FigureImage` (sprite PNG bytes + `SpriteOrientation`: `SpriteView` side/top/front/none and heading, [ADR-0012](../architecture/adr/0012-figure-orientation.md), + the mouth as a `SpriteBox`, null = none, plan [mouths](../plans/m4-one-tap-story-6-mouths.md)), `drawing(DrawingRef)` whole cropped drawing, null = not found; `palette(DrawingRef)` the drawing's main colours as ARGB for the effects, null = none; `setting(DrawingRef)` its setting words, empty = unknown, plan light-sources-and-shapes; `clouds(DrawingRef)` its drawn clouds, `FigureImage.sky` a figure that is a cloud, plan drawn-clouds, see [Lights](#lights)); `TheaterClips` (port: `clip(ClipRef)` → `audio`'s `Clip?`, a recorded line, [ADR-0022](../architecture/adr/0022-story-script-format-v2.md); implemented by `performance`'s `RecordedClips` over `audio`'s `RecordingCatalog`); `SceneStartView(cast, scene, images, look, mood, style, selected, onTap, onMove, onScale)` (a scene's start with its look as the show draws it, for the story editor, [Scene start view](#scene-start-view); for tests `weatherLooks` and `effectsLook`) with `theaterImagesProvider` (the library's `StageTheaterImages`); `StageSettingsScreen()` ("Stage" in the settings hub: speaker cue, caption style and effects look with a live preview; for tests only `stagePreferences` and `livePreview`); `TryOnStageScreen(choice: ShowChoice?, voice: VoiceSource?)` with `ShowChoice` (`PaperShow`, `ImageShow(DrawingId)`, `StageSetShow(StageSetId)`; opened by the app shell's library); `TheaterStoryStage({VoiceSource? voice, AudioPlayback? playback})`, the theater's side of `stories`' `StoryStage` port (wired by the shell, [Performance](#performance)).
 **Depends on:** `stories` (the script model and `validateScript`, the playable story, the `StageSetCatalog`, `stageSetCasting` and `ShowFigure`, the stage set canvas; the `StoryStage` port it implements), `drawings` (`FigureCatalog`: sprites, drawings, orientation, measured colours; the chooser widgets of Try on stage) and `audio` (`VoiceSource` with `SpokenLine`, `AudioPlayback`, `Clip` and `SoundFocus` through `audio_model.dart`; the device's voice of a show, its player and the one sound focus only through the stage's sound port `StageSound`, which the app shell fills from `audio`; the show claims the `SoundFocus` while the theater is open; "Try on stage" has a `ScreenHint`); `resources` (`TagSet` and `LightTags`: a figure's light and glow words, plan lights-and-toolkit, read as `LightTags` since review "Lighting & looks" F2); Flame and Riverpod in `presentation/`.
 **Invariants:** a missing or undecodable sprite shows a placeholder instead of failing, a missing drawing plain paper; at most two scenes' scenery images are decoded at a time; the first scene's images are decoded before the show starts (as part of loading), every later scene waits at most 1.5 s (game time) for its images; the next timeline step starts only when the current line has been spoken; a voice failure falls back to timed captions (the line's estimated length on the stage clock) for the rest of the show; the stage clock (Flame game clock) drives all timing; the stage is a fixed 16:9 box of 1600 × 900 units ([ADR-0007](../architecture/adr/0007-theater-stage.md)); a speaker cue and the talking (mouth or wobble) live exactly as long as its caption and always leave the figure at rest; a show doesn't change its styles mid-run.
-**Internal layout:** six parts ([Structure (level 2)](#structure-level-2)): `performance/` (`domain/` the show builders `buildPreviewScript` with `ShowTexts`, `buildStageSetShow`, `recorded_clips.dart` (`RecordedClips`); `presentation/` `TryOnStageScreen`, `show_choice.dart` (`ShowChoice`, `resolveBackdrop`, `showFigure`), `stage_set_play.dart` (`showTexts`, `playStageSet`, `openShow`), `story_play.dart` (`playStoredStory`), `StageTheaterImages` (with `spriteOrientation`, `drawingColours`, `scriptFacing`, `theaterImagesProvider`), `TheaterStoryStage`); `effects/` ([Effects](#effects)); `weather/` (the weather renderers and recipes and the stage effects player, [Weather renderers](#lights)); `stage/` with `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits, `Caption` with the speaking `role`; `effect` for stage effects), `theater_clips.dart` (`TheaterClips`), `stage_style.dart` (`SpeakerCueStyle`, `CaptionStyle`, `EffectsLook`), `role_voices.dart` (`roleVoices`, `defaultRoleVoices`), `TheaterImages` with `FigureImage` and `SpriteOrientation` (re-exporting `lighting`'s light sources and `effects`' `SpriteBox`, `SpriteView`), `sprite_turn.dart` (the display rule `spritePose`, `enterFacing`, `moveRotationDeg`, `turnDuration`, `bobsWhenWalking`); `timeline_runner.dart` also holds `voiceShapeOf` and `lineLength`; `data/` `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `StageSettingsScreen` with `StageSettingsSection`, `TheaterGame` (Flame, implements `StagePort`) with `lighting`'s `StageLighting` (its lighting wiring), `StageOpenings` (the stage opening) and `stage_image_loading.dart` (which images to decode, the decoder), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow, the talk layer and the mouth, `TalkMotion`; implements `lighting`'s read-only `LitSprite` and mounts the `SpriteLight` it builds from its art, holding no light itself), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent` (implements `LitBackdrop`), `SceneChange` (the opening, the scene changes and the closing over `StageTransition`), `CaptionOverlay` (band or `SpeechBubble`), `StagePreview` (the settings' live stage), `SceneStartView` (a scene's start for the editor); `StageGeometry` and `StageTween` sit in `effects/presentation/` (the effects draw on the same stage); `lighting/` holds the lights, the lighting steps, the shadows and the scene look layer ([Lights](#lights)).
+**Internal layout:** eight parts ([Structure (level 2)](#structure-level-2)): `performance/` (`domain/` the show builders `buildPreviewScript` with `ShowTexts`, `buildStageSetShow`, `recorded_clips.dart` (`RecordedClips`); `presentation/` `TryOnStageScreen`, `show_choice.dart` (`ShowChoice`, `resolveBackdrop`, `showFigure`), `stage_set_play.dart` (`showTexts`, `playStageSet`, `openShow`), `story_play.dart` (`playStoredStory`), `StageTheaterImages` (with `spriteOrientation`, `drawingColours`, `scriptFacing`, `theaterImagesProvider`), `TheaterStoryStage`); `effects/` ([Effects](#effects)); `weather/` (the weather renderers and recipes and the stage effects player, [Weather renderers](#lights)); `stage/` with `domain/` `TimelineRunner` (pure: plays a `ValidScript` through two ports), `StagePort` (all visuals and stage-clock waits; `effect` for stage effects), `theater_clips.dart` (`TheaterClips`), `stage_style.dart` (`SpeakerCueStyle`, `EffectsLook`), `role_voices.dart` (`roleVoices`, `defaultRoleVoices`), `TheaterImages` with `FigureImage` and `SpriteOrientation` (re-exporting `lighting`'s light sources, `scene_look`'s drawn clouds and `effects`' `SpriteBox`, `SpriteView`), `sprite_turn.dart` (the display rule `spritePose`, `enterFacing`, `moveRotationDeg`, `turnDuration`, `bobsWhenWalking`); `timeline_runner.dart` also holds `voiceShapeOf` and `lineLength`; `data/` `StagePreferences` (`shared_preferences`); `presentation/` `TheaterScreen` (with `TheaterProbe` in its part file `theater_probe.dart`), `StageSettingsScreen` with `StageSettingsSection`, `TheaterGame` (Flame, implements `StagePort`) with `lighting`'s `StageLighting` (its lighting wiring), `StageOpenings` (the stage opening) and `stage_image_loading.dart` (which images to decode, the decoder), `SceneDrawings` (the per-scene image cache), `FigureComponent` (with the speaker cue layer and glow, the talk layer and the mouth, `TalkMotion`; implements `lighting`'s read-only `LitSprite` and mounts the `SpriteLight` it builds from its art, holding no light itself), `StageVignette` (the narrator's cue), `PlaceholderSprite`, `BackdropComponent` (implements `LitBackdrop`), `SceneChange` (the opening, the scene changes and the closing over `StageTransition`), `CaptionStage` (gathers the stage's facts for the captions), `StagePreview` (the settings' live stage), `SceneStartView` (a scene's start for the editor); `StageGeometry` and `StageTween` sit in `effects/presentation/` (the effects draw on the same stage); `captions/` the subtitle and the speech bubble with their rules, and the dress port `StageDress` ([Captions](#captions)); `lighting/` holds the lights, the lighting steps and the shadows ([Lights](#lights)); `scene_look/` the scene look layer and the drawn clouds.
 
 **Stage entry (ADR-0040):** `lib/features/theater/theater_stage.dart`, the stage alone for a composition root outside
 the modules (the app's, and the web stage's in `webplayer/webstage`): `TheaterScreen`, `TheaterProbe`, `TheaterImages`
 and its value types, `TheaterClips`, `StageSound`, `StagePlayback`, `stageSoundProvider`, `ShowAudience` /
-`showAudienceProvider`, the styles (`SpeakerCueStyle`, `CaptionStyle`, `EffectsLook`, `WeatherLooks`), `LookCatalog`
-and `StageDetail`, exported from the five stage parts, never `performance`. Only code outside `lib/features` imports
+`showAudienceProvider`, the styles (`SpeakerCueStyle`, `CaptionStyle`, `CaptionBackground`, `EffectsLook`,
+`WeatherLooks`), the dress port (`StageDress`, `stageDressProvider`, `PlainStageDress`, `StageMark`, `CaptionInks`,
+`CaptionLight`; ADR-0043), `LookCatalog` and `StageDetail`, exported from the seven stage parts, never `performance`. Only code outside `lib/features` imports
 it (`rootEntries` in `architecture-rules.json`); modules use `theater.dart`, which also exports the sound port. The
-stage parts (`stage`, `lighting`, `effects`, `looks`, `weather`) import other modules only through their model entries
+stage parts (`stage`, `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`) import other modules only through their model entries
 (`stories_model.dart`, `audio_model.dart`, the pure `resources.dart`), so the entry's compile closure (234 files since
 plan [module-model-entries](../plans/m5-single-module-model-entries.md), which added `drawings`' pure model to
 `stories_model.dart`'s closure; 182 before) holds no widget, provider or adapter of another module;
@@ -43,8 +44,10 @@ and `presentation/` as it needs, and an entry `<part>/<part>.dart` (exports with
 flowchart LR
   subgraph theater_["theater (level-1 block; public entry theater.dart)"]
     performance["performance<br/>Play, Try on stage, Play through<br/>TheaterStoryStage, StageTheaterImages<br/>show builders (domain)"]
-    stage["stage<br/>TimelineRunner, StagePort, TheaterImages, TheaterClips<br/>TheaterGame, figures, captions, TheaterScreen<br/>stage settings, StageOpenings"]
-    lighting["lighting<br/>StageLightSource, PlateLight, LayerLight, StageCloud (domain)<br/>StageLighting, StageLights, LightingSteps<br/>StageShadows, SceneLookLayer, DrawnClouds<br/>SpriteLight, SpriteArt<br/>ports LitSprite, LitBackdrop"]
+    stage["stage<br/>TimelineRunner, StagePort, TheaterImages, TheaterClips<br/>TheaterGame, figures, CaptionStage, TheaterScreen<br/>stage settings, StageOpenings"]
+    captions["captions<br/>Caption, CaptionStyle, caption rules (domain)<br/>CaptionOverlay, CaptionFacts<br/>port StageDress, PlainStageDress"]
+    lighting["lighting<br/>StageLightSource, PlateLight, LayerLight (domain)<br/>StageLighting, StageLights, WindowLights<br/>NightStars, LightingSteps<br/>StageShadows, PlateSkyCover<br/>SpriteLight, SpriteArt<br/>ports LitSprite, LitBackdrop"]
+    scene_look["scene_look<br/>StageCloud, CloudWeather (domain)<br/>SceneLookLayer, DrawnClouds"]
     looks["looks<br/>LookCatalog, LookSource, resolveSceneLook (domain)<br/>BundledLookSource, the definitions' codec (data)<br/>lookCatalogProvider, TheaterLookVocabulary"]
     weather["weather<br/>LitRecipes, bolt, rainbow, scene weather (domain)<br/>StageEffects, LitParticles, LightBow, ThunderFlash, WeatherAtlas"]
     effects["effects<br/>looks, light model, palettes, replacedBy, ParticleBudget, StageLook, SpriteBox (domain)<br/>figure effects, paper particles, StageGrade, StageGeometry, StageTween"]
@@ -53,13 +56,20 @@ flowchart LR
   performance --> lighting
   performance --> effects
   performance --> looks
+  stage --> captions
   stage --> lighting
+  stage --> scene_look
   stage --> effects
   stage --> looks
   stage --> weather
+  captions --> effects
+  lighting --> scene_look
   lighting --> effects
   lighting --> looks
   lighting --> weather
+  scene_look --> effects
+  scene_look --> looks
+  scene_look --> weather
   looks --> effects
   weather --> effects
 ```
@@ -69,8 +79,10 @@ flowchart LR
 | `effects` | `domain/`: `effect_look.dart` (`EffectKind`, `EffectLook`, `EffectMood`, `EffectStyle`), `effect_palette.dart` (`effectPalette`, `FallbackColours`), `effect_rules.dart` (`replacedBy`: one light at a time, one stream per weather kind, sparkles stack; `ParticleBudget` with the caps 300 and 150, ADR-0022), the looks' parameter types (`stage_look.dart` `StageLook`, `look_grade.dart`, `light_rig.dart` (`LightRig`, `KeyLight`, `Practical`, `TimeLook`, `WeatherLook`, `NightStrength`, `rigOf`, `mixRigs`; plan [light-rig](../plans/m5-lights-stage-2-light-rig.md), ADR-0036), `kelvin.dart` (`kelvinColour`), `light_source_look.dart` (`LightSourceLook`, `builtInLightSources`), `practical_choice.dart` (`choosePracticals`, `lightLevelAt`, `contourGlowOf`), `indoors.dart` (`isIndoors`, `indoorTimes`), `look_style.dart`, `effect_variants.dart` (with the rainbow's `BowLook`, moved from `light_bow.dart` with the part `weather`), `toolkit.dart`, `light_rules.dart`, `light_sources.dart`, `cast_shadow.dart` (`castShadowOf`, `keyShadowShape`, `mildSunOf`, `loomingOf`, `ShadowTuning`), `stage_opening.dart` (`OpeningRect`, `restInOpening`), `sprite_geometry.dart` (`SpriteView`, `SpriteBox`; plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md)); the model entry `effects_model.dart` for the other parts' domain); `presentation/`: `StageLight`, `StageGrade`, `StageOpeningMask`, `LightGlow`, `MagicGlow`, `DirectedLight`, `DirectedParticles`, `FocusMarker`, `ColourWash`, `PaperParticles` (wind, hearts, confetti, the toolkit's paper shapes), `PaperShapes`, `FigureEffectLayer`, `ShadowSilhouette`, `ContourGlow`, `StarLights`, `LoomingShadow` and `PassingShadow` (`shadow_shapes.dart`), `StageGeometry` (the 16:9 stage of 1600 × 900 units, ADR-0007), `StageTween` (a visual's progress on the game clock). Both entries show only what the other parts use (review "Lights & stage" H3, guard `test/architecture/theater_entries_test.dart`) | none |
 | `weather` | review "Lights & stage" H3 (2026-12-29): the weather renderers of plan [weather-renderers](../plans/m5-lights-stage-5-weather-renderers.md) and their recipes. `domain/`: `weather_recipes.dart` (`LitRecipes`, `LitRecipe`, `LitKind`, `ParticleLight`), `bolt.dart` (`buildBolt`, `strokesOf`), `light_bow.dart` (the rainbow's place `bowOf`, ramp, shimmer, appearing, `afterRainBow`), `scene_weather.dart` (`SceneWeather`, `airFor`, `moodLook`); `presentation/`: `StageEffects` (the stage effects player: plays a look on its layers and ends what `replacedBy` names), `variant_recipes.dart` (the toolkit's custom particles, `customParticles`, `customLitParticles`, `isLitShape`), `WeatherAtlas`, `LitParticles`, `LightBow`, `ThunderFlash` and `GoldenShimmer` (`weather_extras.dart`); its entry `weather.dart` shows only what `lighting` and `stage` use | `effects` (domain through `effects_model.dart`) |
 | `looks` | `domain/`: `look_definition.dart` (`DefinitionAxis`, `LookDefinition` with its whole JSON object, `neutralIds`), `look_values.dart` (a definition's typed values, read from its object), `look_source.dart` (`LookFile`, the `LookSource` port), `look_catalog.dart` (`LookCatalog`: the sources merged, the fallbacks), `resolve_scene_look.dart` (`resolveSceneLook`, `lookAfter`, `stepVariant`); `data/`: `look_codec.dart` (the file envelope, ADR-0026 reading), `bundled_look_source.dart` (`BundledLookSource`, `loadLookCatalog`), `schema/looks.v2.schema.json` (`schema/looks.v1.schema.json` for the files of version 1, still read); `presentation/`: `lookCatalogProvider` (the one way to the catalog), `TheaterLookVocabulary` | `effects` (through `effects_model.dart`) |
-| `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages` (it implements `lighting`'s readers of the light sources, the drawn clouds and the setting words and re-exports the light sources, with `effects`' `SpriteBox` and `SpriteView`), `TheaterClips`, sprite turn, stage style (`WeatherLooks` among them, `SpeakerCueStyle.shadeCue`), role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, `stage_readouts.dart` (`StageReadouts`: what the probe and the tests read off the game, review "Lights & stage" H1), `stage_clock.dart` (`StageClock`: the device tests' cap on a frame's stage time), `SpeakerHeadWriter` (the speaker head's write outside the build phase), `StageOpenings` (the stage opening and the rest rule), `stage_image_loading.dart` (which images a scene and the roles need, the decoder), `script_twins.dart` (the mood, the style, the effect kinds), the components (`FigureComponent` implements `LitSprite`, `BackdropComponent` implements `LitBackdrop`), `CaptionOverlay`, `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `lighting`, `effects`, `looks`, `weather` |
-| `lighting` | plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md) (review "Easy AI access & content safety" G2): `domain/`: `stage_light_source.dart` (`StageLightSource`, `PlateLight`, `LayerLight`, `LightWords`, `StageLightReader`, which `TheaterImages` implements), `stage_cloud.dart` (`StageCloud`, `PlateCloud`, `LayerCloud`, `StageCloudReader`, `CloudHold`, `CloudWeather`, `cloudHoldOfStep`; plan drawn-clouds), `stage_setting_reader.dart` (`StageSettingReader`, the setting words for the room decision; review "Lights & stage" H1), the model entry `lighting_model.dart`; `presentation/`: the ports `LitSprite` (a figure, 11 read-only members since plan [figure-light-owned-by-lighting](../plans/m6-single-figure-light-owned-by-lighting.md): `role`, `isMounted`, `stageBounds`, `absolutePosition`, `currentWidth`, `currentHeight`, `lift`, `view`, `mirror`, `art` (a `SpriteArt`: the art component, its size at size 1, the mouth as an overlay, `paint` through `renderTree`) and `light` (the hook, a `SpriteLight`)) and `LitBackdrop` (the picture: `backdrop`, `drawingRect`, `items`, `lightItems`, `isMounted`, `absolutePosition`), `StageLighting` (the lighting wiring and the room decision: whether a scene plays indoors), `StageLights`, `LightingSteps` with `light_twins.dart` (the lighting enums' twins, review F8), `StageShadows`, `SceneLookLayer`, `SpriteLight` (`sprite_light.dart`: everything the lights do to one figure, the key's light map, the glow behind the art (`FigureLightGlow`, its layer `behind`), the contour glow's strength and bake, the night lift on the paints of the art and its overlays, the visibility of a sky body; the figure mounts `behind` and `over` in its turn layer and fades by `visibility`; only this part writes it, guard `test/architecture/sprite_light_writes_test.dart`), `ContourGlows` (draws each figure's `SpriteLight.contour`, plan light-sources-and-shapes), `DrawnClouds` (plan drawn-clouds); nothing in it imports `stage` | `effects`, `looks`, `weather` |
+| `stage` | `domain/`: `TimelineRunner`, `StagePort`, `TheaterImages` (it implements `lighting`'s readers of the light sources and the setting words and `scene_look`'s of the drawn clouds and re-exports the light sources and the clouds, with `effects`' `SpriteBox` and `SpriteView`), `TheaterClips`, sprite turn, stage style (`SpeakerCueStyle` with `shadeCue`, `EffectsLook`, `WeatherLooks`), role voices; `data/`: `StagePreferences`; `presentation/`: `TheaterScreen` (with `TheaterProbe`), `TheaterGame`, `stage_readouts.dart` (`StageReadouts`: what the probe and the tests read off the game, review "Lights & stage" H1), `stage_clock.dart` (`StageClock`: the device tests' cap on a frame's stage time), `AfterBuildWriter` (`speaker_head_writer.dart`: a write to a listenable outside the build phase), `CaptionStage` (`caption_stage.dart`: gathers the captions' facts from the figures, the speaker and the openings), `show_pause.dart` (the held show's veil, "Go on" and keys), `StageOpenings` (the stage opening and the rest rule), `stage_image_loading.dart` (which images a scene and the roles need, the decoder), `script_twins.dart` (the mood, the style, the effect kinds), the components (`FigureComponent` implements `LitSprite`, `BackdropComponent` implements `LitBackdrop`), `StageSettingsScreen`, `StagePreview`, `SceneStartView` | `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather` |
+| `captions` | the named cut of plan design-settings-theater (2026-12-31): the line being spoken on screen ([Captions](#captions)). `domain/`: `caption.dart` (`Caption`), `caption_style.dart` (`CaptionStyle`, `CaptionBackground`, `captionFontOf`), `caption_rules.dart` (tone, places, the tail, pages), the model entry `captions_model.dart` (`Caption` and the two styles, for `stage`'s `StagePort`, runner and preferences); `presentation/`: `CaptionOverlay` with `CaptionLayout`, `CaptionFacts` (what it reads of the stage), `stage_dress.dart` (the port `StageDress` with `stageDressProvider` and `PlainStageDress`, the frame's marks included, [ADR-0043](../architecture/adr/0043-the-stage-is-dressed-through-a-port.md)); nothing in it imports `stage` | `effects` |
+| `lighting` | plan [lighting-part](../plans/m5-lights-stage-1-lighting-part.md) (review "Easy AI access & content safety" G2): `domain/`: `stage_light_source.dart` (`StageLightSource`, `PlateLight`, `LayerLight`, `LightWords`, `StageLightReader`, which `TheaterImages` implements), `stage_setting_reader.dart` (`StageSettingReader`, the setting words for the room decision; review "Lights & stage" H1), `window_shaft.dart` (where a window's shaft and patch land, how strongly a shaft shows), `sky_claims.dart` (`SkyClaims`, which claim on the sky counts), `one_sun.dart` (`distinctSuns`, which sun is drawn twice), the model entry `lighting_model.dart`; `presentation/`: the ports `LitSprite` (a figure, 11 read-only members since plan [figure-light-owned-by-lighting](../plans/m6-single-figure-light-owned-by-lighting.md): `role`, `isMounted`, `stageBounds`, `absolutePosition`, `currentWidth`, `currentHeight`, `lift`, `view`, `mirror`, `art` (a `SpriteArt`: the art component, its size at size 1, the mouth as an overlay, `paint` through `renderTree`) and `light` (the hook, a `SpriteLight`)) and `LitBackdrop` (the picture: `backdrop`, `drawingRect`, `items`, `lightItems`, `isMounted`, `absolutePosition`), `StageLighting` (the lighting wiring and the room decision: whether a scene plays indoors), `StageLights` with its jobs of their own (review of the lighting code S2, S3): `DrawnSources` and `DrawnSource` (`drawn_source.dart`: the drawn light sources now, each with its glow and whether it shows), `WindowLights` (the windows' light), `NightStars` (the night's stars) and `LightsNow` (`lights_now.dart`: the look, the scene and the claims they all read), `LightingSteps` with `light_twins.dart` (the lighting enums' twins, review F8), `StageShadows`, `SpriteLight` (`sprite_light.dart`: everything the lights do to one figure, the key's light map, the glow behind the art (`FigureLightGlow`, its layer `behind`), the contour glow's strength and bake, the night lift on the paints of the art and its overlays, the visibility of a sky body; the figure mounts `behind` and `over` in its turn layer and fades by `visibility`; only this part writes it, guard `test/architecture/sprite_light_writes_test.dart`), `ContourGlows` (draws each figure's `SpriteLight.contour`, plan light-sources-and-shapes), `PlateSkyCover` (the cover over a painted sky body); nothing in it imports `stage` | `scene_look` (the cloud values, through `scene_look_model.dart`), `effects`, `looks`, `weather` |
+| `scene_look` | [review of the lighting code](../evaluations/architecture-review-lighting-size.md) S1 (2026-12-31): how a scene looks. `domain/`: `stage_cloud.dart` (`StageCloud`, `PlateCloud`, `LayerCloud`, `StageCloudReader`, which `TheaterImages` implements, `CloudHold`, `CloudWeather`, `cloudHoldOfStep`; plan drawn-clouds), the model entry `scene_look_model.dart`; `presentation/`: `SceneLookLayer` (resolves a scene's look and is the rig's one writer, ADR-0036), `DrawnClouds` (plan drawn-clouds); nothing in it imports `lighting` or `stage` | `effects`, `looks`, `weather` |
 | `performance` | `domain/`: `buildPreviewScript` with `ShowTexts` (`stage_preview.dart`), `buildStageSetShow` (`stage_set_show.dart`), `RecordedClips` (`recorded_clips.dart`); `presentation/`: `TryOnStageScreen`, `ShowChoice` (`PaperShow`, `ImageShow`, `StageSetShow`) with `resolveBackdrop`, `playStageSet` and `openShow`, `playStoredStory`, `StageTheaterImages`, `TheaterStoryStage` (implements `stories`' `StoryStage`) | `stage`, `lighting`, `effects`, `looks` |
 
 **Size** (2026-12-23, hand-written lines, `*.g.dart` left out, measured on the branch of plan
@@ -110,6 +122,20 @@ stage" H5, 2026-12-30, `wc -l`, `*.g.dart` left out): `theater` 28,709; `stage` 
 5,145 (4,977 before, with `sprite_light.dart`), `effects` 9,076; `figure_component.dart` 865 (956 before);
 `theater_game.dart` 1,238, untouched. Seven exact stage goldens (`test/features/theater/goldens/`, tolerance 0, Linux,
 written from the code before the move by `goldens.yml`'s job `write-stage-goldens`) guard how a figure is lit.
+After the part `scene_look` ([review of the lighting code](../evaluations/architecture-review-lighting-size.md) S1, a pure move out of `lighting`,
+2026-12-31, `wc -l`, `*.g.dart` left out): `theater` 32,019; `lighting` 4,785 (6,144 before), `scene_look` 1,380,
+`stage` 9,264, `effects` 9,713, `weather` 3,168, `looks` 2,131, `performance` 1,458. `lighting` keeps its mark of 6,000
+and `scene_look` gets one of 2,000 (the owner's decision, 2026-12-31). **`lighting`'s next named cut** (S7): the shadows
+(`StageShadows`), a part above `lighting`, since they need `LitSprite`; `cast_shadow.dart` in `effects/domain` would
+then be split.
+After the part `captions` (the named cut of plan [design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md), a pure
+move out of `stage`, 2026-12-31, after plan [player-pause](../plans/m5-single-player-pause.md); `wc -l`, `*.g.dart` left out): `theater`
+32,365; `stage` 8,327 (9,564 before), `captions` 1,286; the other parts unchanged. `stage` keeps its mark of 9,000;
+`captions` gets one of 2,000 (the owner's decision, 2027-01-01).
+After S2 to S4 of the [review of the lighting code](../evaluations/architecture-review-lighting-size.md) (2027-01-01, a
+split inside the part, `wc -l`): `lighting` 5,134 of its 6,000 (4,785 before); `stage_lights.dart` 948
+(1,846 before), `window_lights.dart` 471, `drawn_source.dart` 341, `night_stars.dart` 236, `lights_now.dart` 116,
+`lighting_steps.dart` 801 (873); `stage` 8,270 (8,327), since the player only says what a `light:window` asks for.
 
 ## Performance
 The part `performance` holds the shows the family starts ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),
@@ -124,7 +150,13 @@ plan [theater-performance](../plans/m4-story-writing-2-theater-performance.md); 
 - **Play through** (`playStageSet`): `stories`' `stageSetCasting` says who plays, its `StageSetCatalog.showImages`
   looks up or paints the screens' images (`stored: false` for an unsaved draft), `buildStageSetShow` (pure,
   `performance/domain`) builds the script (see [stories, "Path of screens"](stories.md#path-of-screens)), `openShow`
-  validates and opens the theater; a failed image tells with a snack bar and plays paper.
+  validates and opens the theater; a failed image tells with a snack bar and plays paper. Nobody set a time for these
+  scenes, so the whole show plays at the one its drawn sky suggests (`showLook` over `stories`' `skyTimeHint`; owner,
+  2026-12-31: "stars and moon are a hint that the time of day is probably night"): a moon or stars without a sun say
+  night, else the plain clear day. Everything the show displays counts: the screens' lights
+  (`StageSetShowImages.lights`), the ways' tiles (`plateLightKinds`), the cast and the extras (`figureLightKinds`), and on a whole drawing its painted
+  lights and its cut-outs (`drawingLightKinds`), so a sun that plays is never hidden by a night nobody chose. One time
+  for all screens: a moon on one screen and a sun on another give the day.
 - **Try on stage** (`TryOnStageScreen` with a `ShowChoice`), below.
 - **`TheaterStoryStage`** implements `stories`' `StoryStage` (and so `ShowStage`): `playStory`, `playStageSet` and
   `tryOnStage` call the above with the providers of the caller's scope; the app shell wires it
@@ -181,8 +213,15 @@ clock instead (words at `ScriptLimits.wordsPerMinute` × voice speed, the formul
 every further line of the run. `cancel()` stops the voice; the runner then makes no further port calls and `play`
 completes at once without error. A runner plays once; errors of the stage propagate out of `play`. A line with a `recording` asks
 `TheaterClips.clip`; when a clip resolves, `AudioPlayback.play` plays it from its trim start raced against the stage
-clock (its played length, `Clip.playedLength`, plus 1 s, then it is stopped); no clips port, no clip, no playback or an error: the voice speaks the line. There is no
-pause yet.
+clock (its played length, `Clip.playedLength`, plus 1 s, then it is stopped); no clips port, no clip, no playback or an error: the voice speaks the line.
+
+**Pause** (plan [player-pause](../plans/m5-single-player-pause.md)): `pause()` holds the show and `resume()` goes on
+from where it was (`paused` reads it). The runner closes a gate before every port call (each scene's `beginScene`,
+the opening, a travel, each step, the closing), so no step starts while held, and holds the three ports themselves:
+`StagePort.pause` (the `TheaterGame` stops its engine, `StageClock.pause`, so every visual and every stage-clock wait
+stops; a test's `resumeEngine` through the probe can't undo it), `VoiceSource.pause` and `AudioPlayback.pause` (see
+[audio](audio.md)). A pause before `play` holds the show before its first scene; a pause after the end or a cancel
+does nothing; `cancel()` ends a held show at once. The runner itself has no timer.
 
 How the voices set language, voice, pitch and rate, and how they fail, is `audio`'s ([audio](audio.md), "The system
 voice's adapter"); the runner only needs `speak` to complete or throw.
@@ -223,7 +262,28 @@ narrator stays standard. `audio`'s `VoiceLimits` agree with `ScriptLimits.minVoi
 ## The stage
 `TheaterScreen` lays out the largest 16:9 box that fits the screen, centered on a black letterbox (`#000000` since
 plan [lights-quick-wins](../plans/m5-single-lights-quick-wins.md)), with the
-`GameWidget` and the caption overlay inside and a close button (top-left, at least 48 dp) on top. While it is open the
+`GameWidget` inside, the caption overlay over the whole screen (a subtitle may hang in the black frame under the
+picture) and the frame's marks on top. **The frame's dress** (plan
+[design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md),
+[ADR-0043](../architecture/adr/0043-the-stage-is-dressed-through-a-port.md)): the close mark (top-left, at least
+48 dp), the end actions and the "turn the device" note are drawn by the stage's port `StageDress`
+(`stageDressProvider`); the app fills it with the family's look (`lib/app/stage_dress.dart`: overlay marks, the
+look's buttons and paper note; where no look is around, as in a test that builds the theater in a bare app, it wears
+`PlainStageDress` too), unwired the stage wears `PlainStageDress` (Material glyphs and buttons). The marks
+fade three seconds after the last touch and come back with a tap on the stage; a faded close mark still takes its
+tap; they never fade for a screen reader or at a show's end. **Pause** (plan
+[player-pause](../plans/m5-single-player-pause.md)): while a show plays, the pause mark stands top right, opposite the
+close mark (`StageMark.pause`; held, `StageMark.play` labelled "Go on"). It holds the show (`TimelineRunner.pause`);
+held, the marks don't fade, a veil (`PausedVeil`, `show_pause.dart`) dims the stage under the captions and a big
+"Go on" (the dress's primary `endAction`) stands in the stage's middle (`PausedGoOn`; a tap anywhere on the stage goes
+on too); the frame's play mark, the space bar (while no control has the keyboard focus) and the media play/pause key (`PauseKeys`) go on as well. A tap on the
+playing stage only shows the marks. The app no longer shown (`AppLifecycleListener.onHide`: background, a call taken,
+the app switcher) holds the show, and it stays held on return (not `inactive`: Android passes through it when the
+theater turns the screen, and with a pulled-down shade); the screen turns off Flame's own background pause
+(`pauseWhenBackgrounded = false`). The caption overlay holds a long line's page (`CaptionOverlay.paused`), and the
+`GameWidget` takes no focus (it would swallow every key). The probe reads `showPaused`. At the end the ways on ("Play again", "Edit", "Made
+together") stand below the stage where the frame leaves at least 104 points there (a phone in portrait, a tablet),
+else on the stage's lower edge. While it is open the
 app is landscape-only and immersive; on close both return to the app defaults (Flutter can't read the previous
 preference). An iPad with multitasking ignores the landscape lock, so in portrait the band below the stage says "Turn
 the device for a big stage." (`turnDevice`, usability review U15); requiring full screen in `Info.plist` would lock it
@@ -282,9 +342,7 @@ figure first moves (`drawnFacing` names the look it has then, for flips and side
 top view turns the shortest way to point along the move (start to target, y up) over min(250 ms, a quarter of the
 move), keeps that rotation and glides without a bob; front and undirected figures never turn (they also enter as
 drawn) and bob. Entering from above or below (`enterFacing`), a side or top view keeps its drawn look (a straight
-vertical walk doesn't turn a side view; a top view then points along the move, up or down). `CaptionOverlay` draws the bottom band in paper color with a
-font of 5 % of the stage box height, at most three lines: a role's name in bold before its line, the narrator in
-italics without a name; or the speech bubble (see "Speaker cues").
+vertical walk doesn't turn a side view; a top view then points along the move, up or down). `CaptionOverlay` draws the subtitle or the speech bubble (see "Captions").
 
 ### Scene start view
 `SceneStartView` (part `stage`, plan [manual-adjustment](../plans/m4-story-writing-9-manual-adjustment.md),
@@ -498,7 +556,7 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   (`SceneLook()`'s weather is `clear`); a stored `neutral` weather at the neutral time plays as drawn (no rig, the
   owner's Decision 13: old stories are not migrated). "Weather looks: off" keeps the time's rig under a clear sky:
   the rain, snow, clouds and thunder stay without their tints.
-- **On the stage.** `SceneLookLayer` (`lighting/presentation/scene_look_layer.dart`) plays it; `TheaterGame` only calls it.
+- **On the stage.** `SceneLookLayer` (`scene_look/presentation/scene_look_layer.dart`) plays it; `TheaterGame` only calls it.
   The grade (`StageGrade`) holds the scenery (the paper under a letterboxed drawing included), the looks' back layer
   (the rainbow), the effects behind the figures and the figures; the flashes go over it. The layer is the rig's one
   writer (ADR-0036, L2): it sets `StageGrade.rig` and the look's grade; a weather's fog and sunny glow are the rig's
@@ -572,7 +630,11 @@ The drawn lights and the lighting steps of format v5 (plan
     everything else (the drawn clouds too), inside the grade, at the light's box widened by `skyCoverMargin`
     (the soft edge lies in the widening; at the drawing's edge the cover ends hard). A view reads its drawing's
     pixels once for all its covers (`drawingPixels`), and a cover stands as the time has it the moment its picture
-    is there, without a fade at a scene's start. Its picture is `skyPatch`
+    is there, without a fade at a scene's start. The cover with its soft edges is baked into one image (144 pixels
+    along its shorter side) the first time it shows; a frame draws that image with `hidden` as its opacity, without a
+    blur. When that image can't be made or drawn (no drawing context just then: the web's renderer throws at once,
+    a device's only when it draws), the frame blurs the cover anew instead, so the sun stays covered, and the next
+    frame bakes again. Its picture is `skyPatch`
     (`lighting/domain/sky_patch.dart`): the drawing's colours from a ring around the box, continued across it; a
     ring step far from the ring's median colour (a ray, a neighbouring drawing) takes the median. The lights set the
     cover's `hidden` as they set a layer's opacity, so it fades the same way, and the body's glow goes with it. The
@@ -586,13 +648,16 @@ The drawn lights and the lighting steps of format v5 (plan
     need a cover (`TASKS.md`, "Sky bodies and scenery are cut out as scenery, so nothing has to be covered"). A box with no room around it gets no cover and
     stays as drawn.
   - **`asDrawn` keeps all,** under any time and any added light.
+  - **Whether a body shows** is one question with one answer, `DrawnSource.shows` (at least half visible; a painted
+    one by its cover): the key from a drawn sun or moon, the mild sun and `TheaterProbe.suns` all ask it, so a
+    painted sun under its cover counts for none of them (review of the lighting code S4).
   - **Sunshine and night exclude each other** (owner, 2026-12-31: "if we add sunshine to a scene we should hide moon
     and stars and vice versa"). While a light effect of the sun lasts (`light:sun` and its details, or a light whose
     source is a drawn sun) the drawn sun shows, at night too, with the glow of its day, and the drawn moon and stars,
     the stars a step added and the night's own hide. While one of the moon lasts (`light:moon` and its details, or a
     light on a drawn moon or star) the drawn moon and stars show, by day too, and the drawn sun hides. `light:star`
     and its details do the same, but only while the time shows stars: by day the effect shows none, so it takes no
-    sun away (at sunset it does). The rule is `skyBodyShown`'s `claim` (`skyClaimOf`, `StageLights.claimSky`); the
+    sun away (at sunset it does). The rule is `skyBodyShown`'s `claim` (`skyClaimOf`, `StageLights.claimSky`, kept in `SkyClaims`); the
     claim made last counts, and it ends with its effect and with the scene. Everything fades as with the time. A
     room without a sky shows none whatever is added. A change of time (a `LookStep`'s time, a `time:` state or a
     transition such as `transition:day-to-night`; "daylight" is the time `day`) claims nothing: the new time hides
@@ -637,22 +702,86 @@ The drawn lights and the lighting steps of format v5 (plan
   of time's way (`SceneLookLayer.journeying`) the key follows the time and a sun or moon layer travels along the arc
   (`placeOfArc`), standing at its drawn place again at the next scene; one painted on the plate only dims. A drawn
   rainbow lights only itself and reports itself (`StageLights.drawnRainbow`).
+- **Drawn windows** (owner, 2026-12-31: "windows can be considered a light source too, by default the should have a
+  mild glow and light shining out of them based on thr time of day. And stronger variants avsilable if the writer
+  calls for it"; no plan). The rule is `windowLook` (`effects/domain/window_light.dart`, pure): from the time, whether
+  the scene is a room (`StageGrade.indoors`), whether a moon shines and what a story asked, it gives a window's glow
+  factor, whether the glow is the cold light from outside, how much light it casts around itself (`spill`) and the
+  patch it lays in a room. `WindowLights` (`lighting/presentation/window_lights.dart`, held as `StageLights.windows`)
+  applies it to every drawn source of kind `window` and is the one owner of their light: the glow (`glowOf`), the
+  practicals and patches (`practicals`), what a story asks (`ask`, `end`) and every shaft, the room's own and the
+  asked ones (`ownShafts`, `askedShafts`), which it draws in `LightingSteps`' layer, where the steps' beams lie:
+  - **By itself, a house** (not a room): under a dark sky (`darkSky`: blue hour, dusk 0.7; night 1) a warm glow
+    (`windowGlow`: a window's glow as at night, by the mood, the look's glow scale and the weather) and, for the
+    biggest three windows (`WindowLights.maxLit`), a practical around and a little below the window
+    (`window#n`, 0.2 to 0.3 of what the dark lacks), which takes part in the choice of practicals by the detail
+    level (ADR-0037). By day and at the neutral time nothing.
+  - **By itself, a room:** by day the patch of the key's light on the floor beside each window (every window, as
+    before), and no glow; under a dark sky a cold glow (`coldWindowColour`; 0.6, under a shining moon 0.8 in the moon's colour), and
+    the moon's patch as before.
+  - **A room's shafts, by themselves** (owner, 2026-12-31: "when inside and light shines in from the window, we
+    always want to see the beam"): every room window that lays a patch (by day, under a moon, or as a `light:window`
+    asks) also shows a shaft from the window down to its patch, with no story step: the two biggest windows
+    (`WindowLights.maxShafts`), by the same per-window rule as the patches, each with its patch's strength (0 to
+    0.7) and `shaftColour`, or an asked window light's tint. One `DirectedLight` per window at
+    `LightStrength.normal` times `windowShaftGain` (`lighting/domain/window_shaft.dart`: 0.6 + 0.6 × the patch, at
+    most `maxWindowShaftGain` 0.8, so always softer than an asked `sunbeam` or `moonbeam` at full), following its
+    window as the picture pans, its patch's strength (eased over `WindowLights.shaftSeconds`, 1.2 s) and colour as
+    the time changes; a new one fades in (at once when a scene begins), one no longer wanted fades out.
+    The daylight's shaft colour leans toward a pale gold (`daylightShaftOf`, seven tenths of the way to
+    `daylightShaftColour`) so it shows on white paper; under a moon it is the moon's colour. Windows a `light:window`
+    draws its own shafts from have none of these and count toward the two. No shaft where no light comes in: a
+    moonless night (its faint cold glow lays no patch), a dark room or pitch black, `lightSources: off`, the rig "as
+    drawn", a window a glow step switched off, outdoors. Unlike an asked shaft they cast no shadow of their own (the
+    room's cast shadows stay as they were); like it they keep still under reduced motion (no sway) and play at every
+    detail level (ADR-0037).
+  - **Every beam from a window is as wide as the window** (owner, 2026-12-31: "yes, full window width without the
+    dot"): `windowShaftLanding` also gives the width it leaves the window at (the window's, at most
+    `maxWindowShaftWidth`, 0.45 of the stage's height, about its patch's width), and the room's shafts
+    and an asked `light:window` shaft pass it as `DirectedLight.originWidth`. With it a `DirectedLight` is a band
+    across the beam, that wide at the origin and the cone's width at the far end when that is wider, blurred like
+    the cone; its alpha follows `bandAlphas` (0.06, 0.4, 0.3, 0.12 of its strength at 0, 0.2, 0.6 and 1 of its
+    length: faint at the window, so the drawing stays clear, and nowhere brighter than the cone at the same
+    distance), thinned when the band is wider than twice the cone's far width; it draws no spot at its origin. A
+    `DirectedLight` without `originWidth` (spotlights, torches, every other beam) paints exactly as before.
+  - **A time without a sky** (dark room, pitch black) keeps what it had: a window glows unless the scan marked it
+    `optional`.
+  - **`optional` no longer keeps a window dark** where the time has a sky: the scan marks nearly every window so.
+    `lightSources: off`, the rig "as drawn" and a glow step with strength off keep it dark (and without light
+    around it); a window whose glow colour is `changing` keeps the magic glow of an ordinary light; a glow step lights it by
+    day as before.
+  - **Asked for** (`light:window`; the player's `_windowLight` passes the strength, the colour,
+    the edge and the target on to `WindowLights.ask`; the step asked last counts): on a picture with drawn windows, without a `shape` and not on a role or a point, the
+    windows give light at any time of day: faint, mild or bright by the step's strength (under 0.35, from 0.8;
+    `askedWindowLight`), warm from a house, as light coming in for a room (a patch even at night, cold under a dark
+    sky), in a tint when named. A light aimed at a role without a visible beam plays on the role, as before. With `beam: visible` a `DirectedLight` falls from each of the two biggest windows
+    (from the one the step's source names) to the floor beside it, or onto the step's target
+    (`windowShaftLanding`, the one place rule the room's own shafts use too);
+    it follows its window and its target each frame (a pan, a walking role). A step whose source names one window
+    (`lightsource:window 2`) lights only that one; a window a glow step switched off gets neither light nor shaft.
+    The definition's details are presets: `sunbeam` (visible, golden), `moonbeam` (visible, silver), `moonlight`
+    (silver), `shaft`, and `sonnenstrahl`, `mondstrahl`, `mondlicht`, `lichtstrahl`; `faint` and `bright` are the
+    resolver's strength words. With a shape, on a role or point, or in a picture without drawn windows the light
+    plays as any other light. Reduced motion keeps all of it (the shaft loses its sway).
+  - **Limit:** the scan marks whole figures, so a house tagged `window` glows as one box; windows as parts are a
+    follow-up (`TASKS.md`, with the cut-out goal).
 - **The night's stars** (owner, 2026-12-30: "The small light glwoing stars may be added though if no stars exist.";
   no plan). Points of light, rendered, no paper sprites: `StarSky` (`effects/domain/star_sky.dart`: how many, the
   glow `StarShine`, whether they light the scene, a brightness level, a colour) drawn by `StarLights`
   (`effects/presentation/star_lights.dart`: a seeded scatter in the picture's upper three tenths, 0.35 for a sky full
   of stars, since the stage knows no sky area of a picture; one `drawRawAtlas` call from a sprite painted once; above
-  the grade like the glows). `StageLights` decides each frame which sky stands (`_wantedStars`):
+  the grade like the glows). `NightStars` (`lighting/presentation/night_stars.dart`, held as
+  `StageLights.stars`) decides each frame which sky stands:
   - **By itself** (`defaultStarSky`): when the time has a dark sky (`darkSky`: a night, or blue hour and dusk, whose
     sun is down; never the neutral time or a dark room) and the picture shows no drawn stars
-    (`StageLights.drawnStars`: a plate light, layer or canvas item of the view or a cast figure on stage of kind
+    (`NightStars.drawn`: a plate light, layer or canvas item of the view or a cast figure on stage of kind
     `star`, an `optional` one too), about 12 faint stars that give no light. The weather's star factor
     (`AirLook.stars`) scales their number (a clear night 19, clouds 4, rain and storm none), the time's `stars` value
     their brightness (dusk 0.8). None in a room, with `lightSources: off` or `skyBodies: asDrawn`.
   - **Asked for** (`askedStarSky`; a `light:star` step or a scene's `stars` variant; the step asked last wins over the variant, being the later, named wish): three
     settings, each by itself: `stars` few, some, many (12, 30, 80; without it the step's strength picks: under 0.45
     few, from 0.8 many), `shine` faint, twinkling, shining, and `starlight` yes or no (a cold, faint lift of the
-    ambient through `StageLights.starlight`, which `LightingSteps` multiplies into the grade's lifts, at most 0.3).
+    ambient through `NightStars.starlight`, which `LightingSteps` multiplies into the grade's lifts, at most 0.3).
     The presets are the definition's details: `faint`, `twinkling`, `starry` (many, twinkling) and `shining` (many,
     shining, starlight yes), with German words beside them; a number named beside a preset holds ("a few shining
     stars"). No alias of the stars holds a time's word: "starry night" turns the scene to night, which brings its own stars. A tint word or the step's colour colours them. They
@@ -716,12 +845,12 @@ The drawn lights and the lighting steps of format v5 (plan
   rain's fields keep alive at the detail level (`rainTarget`, which a device test waits for a share of), snow, hail,
   sparks, fog, cloud band, flash, bolt) and the rainbow in `look`.
 - **The drawn clouds** (plan [drawn-clouds](../plans/m5-lights-stage-6-drawn-clouds.md)): the clouds a family drew
-  react to the weather. `TheaterImages.clouds(DrawingRef)` (`StageCloudReader`, `lighting/domain/stage_cloud.dart`)
+  react to the weather. `TheaterImages.clouds(DrawingRef)` (`StageCloudReader`, `scene_look/domain/stage_cloud.dart`)
   gives a scene drawing's clouds, sealed `StageCloud`: `PlateCloud(SpriteBox)`, painted on the plate (`stories`'
   `PlateScreenCloud` through `StageSetCatalog.flatClouds`, a whole drawing's through `FigureCatalog.clouds`), and
   `LayerCloud(FigureRef, x, y, scale, facing)`, a screen's fixed silent figure whose kind words name a cloud
   (`resources`' `SkyTags`), which the flat image left out; `FigureImage.sky` marks a figure the script places that is
-  a cloud. `DrawnClouds` (`lighting/presentation/drawn_clouds.dart`), one per backdrop view between the drawing and
+  a cloud. `DrawnClouds` (`scene_look/presentation/drawn_clouds.dart`), one per backdrop view between the drawing and
   the canvas items, inside the grade (a lightning flash and the rig light it), clipped to the picture: a layer moves
   along the wind at the weather's drift and wraps at the picture's edge, and darkens through `ColorFilter.mode(#3A4254,
   srcATop)` on its sprite (never a colour matrix, the paint stays source-over); a plate cloud stays and darkens through
@@ -878,14 +1007,57 @@ closed at once when the line ends. A figure without a mouth (none found, a place
 the wobble moves (the reduced-motion setter also closes a mouth mid-line). The probe's `talkOf(role)` reports
 `hasMouth`, `talking`, the `TalkMotion` (mouth, wobble, null) and `mouthOpen`.
 
-Captions (`CaptionStyle`, app setting `theater.caption`, default `band`): *band* as above; *bubble* is a paper
-`SpeechBubble` (same font rules, at most three lines, at most 45 % of the stage wide) above the speaker's head with its
-tail on the head point (`TheaterGame.speakerHead`: the top centre of the figure's current bounds, updated every frame;
-a change that comes while widgets build, as when Flame's `GameWidget` runs `update(0)` in its layout, is written after
-the frame, so the bubble is never notified during a build),
-clamped sideways inside the stage box and below the head when there is no room above; no name. A line that doesn't fit into the bubble's three lines uses the band. The narrator, an
-off-stage speaker and a speaker that just left use the band. `TheaterScreen` reads both settings once when it opens
-(`StagePreferences`, reads never fail); the constructor's `cueStyle` / `captionStyle` override them.
+### Captions
+Plan [design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md) (revision 3; the owner,
+2026-12-26: captions "should not hide too much of the scene" and be "in the style of the ui theme"). The rules are
+pure Dart in `captions/domain/caption_rules.dart`; `CaptionOverlay` (`captions/presentation/caption_overlay.dart`) measures
+the text and lays it out; the [stage's dress](../architecture/adr/0043-the-stage-is-dressed-through-a-port.md) draws
+the plate, the bubble and the letters.
+
+- **Settings** (`StagePreferences`, reads never fail; the constructor's values override them): the style
+  (`CaptionStyle`, `theater.caption`: `band`, the subtitle, or `bubble`), the font (`theater.captionFont`: none is
+  "As the look", else the family of one of the dress's caption fonts, in the app the bundled reading fonts; a stored
+  family the dress doesn't offer reads as "As the look") and the background (`CaptionBackground`,
+  `theater.captionBackground`: `soft`, the default, `solid`, `textOnly`). With the system's high contrast the
+  background is `solid`.
+- **Size.** A unit is 5 % of the stage's height; the system's text size counts up to 1.3 times. A subtitle is as wide
+  as its text, at most 20 units of text wide and two lines high; a bubble at most 14 units wide (less 1.4 units of
+  padding) and three lines high. The width is the narrowest that keeps the line count.
+- **Pages.** No text is cut: a line that needs more lines is shown in pages (`captionPages`: split at a sentence's
+  end where one lies in the later part of what fits, else at a clause mark, else between words; a word that doesn't
+  fit by itself is split between letters; where not even one letter fits, the rest is one page). A subtitle leaves
+  out a speaker's name that alone fills its two lines (a cast name may be long). The pages share the line's expected length (`Caption.length`: a recording's
+  played length, which the runner resolves before it shows the caption, else the estimated speaking time) by their
+  letters (`pageTimes`) and turn a little early (the pages take 85 % of the length, `CaptionOverlay.pageLead`), so a
+  page is up as its words are spoken; without a length the first page stays. A role's name stands underlined before every page; the narrator has none.
+- **Tone** (`captionToneFor`): the scene's light decides between a paper-coloured caption with dark letters (day,
+  dusk) and a dark one with light letters (night, a dark room, pitch black); read once per line, so a caption doesn't
+  flip while it is read.
+- **Background.** `soft`: the plate or the bubble's fill is 60 % opaque (bright) or 70 % (dark), the letters fully
+  opaque with a halo in the plate's colour; `solid`: 94 %; `textOnly`: no plate and no fill, the letters carry an
+  opaque outline in the plate's colour (a bubble keeps its line and tail). What lies on the black frame hides nothing
+  and is drawn solid; a plate across the picture's edge is drawn in two parts.
+- **The subtitle's place** (`subtitleTop`): it hangs in the black frame under the picture (0.4 units below it) where
+  the frame down to the screen's safe edge is high enough, else it lies on the picture, 0.4 units above that edge;
+  centred on the stage.
+- **The bubble's place** (`bubblePlace`: of five places around the speaker, above first, the one that hides least of
+  the figures on stage, their heads counting three times, and was moved least to stay on the stage) stays for a page unless the speaker moves more than the bubble is wide
+  (`bubbleKeepsSpot`); the tail ends at the speaker's mouth (`tailTip`; without a mouth a fifth down its box). The
+  narrator, an off-stage speaker and a speaker that just left get the subtitle.
+- **The stage's facts** (gathered by `CaptionStage`, `stage/presentation/caption_stage.dart`): `TheaterGame` gives the overlay the line they belong
+  to, the tone, the stage opening, the figures' boxes and the speaker's box and mouth point as one listenable
+  (`CaptionFacts`), written after the frame like `speakerHead` (`AfterBuildWriter`), so no listener is notified
+  during a build. The overlay shows nothing until the facts of its line are there, so a bubble never shows as a
+  subtitle for a frame. `TheaterProbe.captionLayout` reports what was laid out (the plate's rectangle, lines, page and
+  pages, tone, fill, the bubble's place and tail tip).
+- **Checks:** the rules in `test/features/theater/captions/caption_rules_test.dart`, the layout in the plain dress in
+  `caption_overlay_test.dart`, the app's dress with the bundled fonts (fit in every preset, tone, background and
+  size; a 47-letter subtitle hides at most 8 % of a phone's stage and the longest page 11 %; contrast at least 4.5 : 1
+  over black and white, "Text only" letters against their outline at least 13 : 1) in `test/app/stage_dress_test.dart`,
+  goldens over made-up scenes in `test/features/themes/screens/settings_theater_golden_test.dart`.
+- **The part.** The captions are the part `captions` below `stage` since 2026-12-31 ([Structure (level 2)](#structure-level-2)):
+  the rules, the overlay, the facts' type and the dress port. `CaptionStage` stays in `stage`, because it reads the
+  figures; it hands the overlay plain values.
 
 Effects look (`EffectsLook`, app setting `theater.effectsLook`, default `automatic`; plan
 [script-author](../plans/m4-story-writing-5-script-author.md), Decision 14): *automatic* plays a story's effects in
@@ -895,9 +1067,10 @@ has loaded and before the show starts, calls `TheaterGame.useStyle(look.styleFor
 crayon light shader when needed and drops it for paper. The story is never changed: a shared story keeps its author's
 choice.
 
-`StageSettingsScreen` ("Stage" in the settings hub, behind the parent gate) shows six cue tiles, two caption tiles and three effects look tiles (saved at once; their labels are
-`TileLabel`s from `lib/core/widgets/tile_label.dart`: a single word shrinks to one line instead of breaking, usability
-review U14) and `StagePreview`, a
+`StageSettingsScreen` ("Stage" in the settings hub, behind the parent gate, in the parents' area's look: `PaperScreen`
+in `ParentAreaScope`) shows six cue tiles, two caption tiles, the caption fonts ("As the look" and each of the
+dress's fonts, each tile written in its font), the three caption backgrounds and three effects look tiles (the
+look's `DrawnTile`s, saved at once) and `StagePreview` inside the family's own look (`PresetLookScope`), a
 small 16:9 `TheaterGame` with two placeholder figures that take turns speaking a localized line every 2.5 s with the
 chosen styles (no voice); a change applies at once (`TheaterGame.cueStyle` is settable). Phone portrait: one column;
 wider: tiles and preview side by side. Because the preview animates continuously, tests of the settings never

@@ -39,6 +39,7 @@ import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/look_finders.dart';
 import 'support/start_app.dart';
+import 'support/tapping.dart';
 
 /// The AI scan on a real device with the real OpenCV and a fake AI (no key, no request leaves
 /// the device): the fake "sees" what the segmenter finds and names each figure. (a) Two demo
@@ -84,10 +85,7 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key) async {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
-    final finder = find.byKey(ValueKey(key));
-    await bringIntoReach(tester, finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 
@@ -95,9 +93,7 @@ void main() {
   Finder visible(String key) => find.byKey(ValueKey(key)).hitTestable();
 
   Future<void> tapVisible(WidgetTester tester, String key) async {
-    await tester.ensureVisible(find.byKey(ValueKey(key)).first);
-    await tester.pumpAndSettle();
-    await tester.tap(visible(key));
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 
@@ -487,9 +483,7 @@ void main() {
     final toBackground = find.descendant(
         of: find.byKey(ValueKey('aiResultsPage-figure-${putBack.value}')),
         matching: find.byKey(const ValueKey('aiResultsToBackground')));
-    await tester.ensureVisible(toBackground);
-    await tester.pumpAndSettle();
-    await tester.tap(toBackground);
+    await tapWhenFree(tester, toBackground);
     await tester.pumpAndSettle();
     await tapKey(tester, 'notAFigureYes');
     await tapKey(tester, 'aiResultsDone');

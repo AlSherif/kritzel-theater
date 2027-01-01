@@ -195,6 +195,14 @@ class OneTapController extends ChangeNotifier {
     return _pictures.isEmpty ? null : OneTapMaterial.newPhotos(_pictures);
   }
 
+  /// The pictures the run works on while it goes on (straightening the photos counts); empty
+  /// before, once it ended, failed or was stopped, and for an idea. "Try again" works on them
+  /// again.
+  Set<DrawingId> get workingOn =>
+      _phase == OneTapPhase.running || _phase == OneTapPhase.straightening
+          ? _starting?.worksOn ?? const {}
+          : const {};
+
   /// How many pictures a run sends to the AI before the writing (a look, or its actors'
   /// crops for their parts): what the notice says and which consent the gate asks for.
   int get picturesSent =>

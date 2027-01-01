@@ -7,7 +7,7 @@ import '../../script/script.dart';
 /// request (null for a name the request has no figure for).
 typedef AskedSpeaker = ({String name, FigureRef? figure});
 
-/// One of the family's own lines as the writer is asked for it (ADR-0043): said by the one of
+/// One of the family's own lines as the writer is asked for it (ADR-0044): said by the one of
 /// [speakers], by one of several (the writer chooses), by any figure ([anyone]), or, with
 /// neither, by the narrator.
 final class AskedLine {
@@ -56,7 +56,7 @@ List<OwnLine> lostOwnLines(StoryScript script, List<OwnLine> lines) {
 }
 
 /// The own lines of [lines] that [script] says word for word, but by somebody they were not
-/// given to (ADR-0043): the narrator's line by a role or a figure's by the narrator, a line
+/// given to (ADR-0044): the narrator's line by a role or a figure's by the narrator, a line
 /// by a role whose figure is none of its speakers', a line for anyone by the narrator while
 /// the story has a cast. A speaker the request has no figure for is matched by the role's
 /// name, and any role may say its line when no role carries that name.

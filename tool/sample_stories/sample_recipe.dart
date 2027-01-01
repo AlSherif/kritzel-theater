@@ -124,7 +124,7 @@ final class StoryRecipe {
   /// The family's own lines per language (the own lines mode), `Name: line` each.
   final Map<String, List<String>> ownLines;
 
-  /// The figure behind a speaker's name in [ownLines] (the picker's pick, ADR-0043): name →
+  /// The figure behind a speaker's name in [ownLines] (the picker's pick, ADR-0044): name →
   /// figure id.
   final Map<String, String> speakers;
 

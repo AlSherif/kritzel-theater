@@ -454,7 +454,7 @@ void main() {
       expect(briefOf(idea).prompt, 'Ein Ball.');
       expect(briefOf(idea).seed, isNull);
       expect(briefOf(idea.copyWith(prompt: '')).seed, 'rescue');
-      // Rows (ADR-0043): each with its speaker; a row without words is not a line yet, and
+      // Rows (ADR-0044): each with its speaker; a row without words is not a line yet, and
       // the words are kept as typed (a name and a colon in them are words).
       const hoppel = FigureSpeaks('Hoppel', ref: FigureRef('rabbit'));
       final lines = idea.copyWith(ownLinesMode: true, ownLines: const [

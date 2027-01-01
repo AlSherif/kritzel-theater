@@ -50,7 +50,7 @@ class StoryFormatWriter {
         'leftOut': [for (final figure in brief.leftOut) figure.id],
       }, brief.extras);
 
-  /// An own line with its speaker (format v8, ADR-0043): `figures` is written for every known
+  /// An own line with its speaker (format v8, ADR-0044): `figures` is written for every known
   /// kind (empty for the narrator and anyone), a figure's `ref` as null when it has none; a
   /// speaker of an unknown kind is written back as read.
   Map<String, Object?> ownLine(OwnLine line) => withExtras({

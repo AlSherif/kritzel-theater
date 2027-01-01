@@ -1,12 +1,12 @@
 ---
 type: Decision
-title: "ADR-0043: Every own line has a speaker"
+title: "ADR-0044: Every own line has a speaker"
 description: "Accepted with plan own-lines-speakers - a line the family writes itself is a row with a speaker picked first: a figure of the story (by ref and name), the narrator, one of two or more figures, or anyone; a line without a speaker cannot exist. The rows are part of the brief (StoryBrief.ownLines as OwnLine with a sealed LineSpeaker, in stories/library/domain) and stored in story storage format v8 with an open speaker kind; the writer is asked per line by speaker and the staged script is checked by the figures themselves; 'all together' is left to a later kind. No migration (before the public release): a v7 story is listed as outdated."
 tags: [adr, stories, maker, writing, brief, format, own-lines, speaker, accepted]
 generated: { by: claude-code/claude-fable-5-2, at: 2026-12-31T12:00:00Z }
 ---
 
-# ADR-0043: Every own line has a speaker
+# ADR-0044: Every own line has a speaker
 Status: **accepted** 2026-12-29 by the owner with plan
 [own-lines-speakers](../../plans/m5-single-own-lines-speakers.md) ("Yes go ahead" to the proposal: rows, the speaker
 picked first, a figure, the narrator, "one of these" or "anyone", story format v8). Built by that plan

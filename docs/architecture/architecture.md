@@ -204,7 +204,7 @@ into it).
 
 | Block | Responsibility (one sentence) | Owns data | Public interface |
 |---|---|---|---|
-| [`theater`](../modules/theater.md) | The performance: loads a story or a stage set (script and stage sets from `stories`, figures and pictures from `drawings`, voices and clips from `audio`) and plays it as a paper-puppet show with captions and each scene's look; owns Play, Try on stage and Play through (ADR-0023) and the look definitions (ADR-0028). Level 2: enforced parts (`performance`, `stage`, `lighting`, `looks`, `weather`, `effects`), [structure](../modules/theater.md#structure-level-2). | stage settings (speaker cue, caption style, effects look, weather looks) and the device's measured detail level (`theater.stage.detail`, ADR-0037); the look definitions (`assets/theater/looks/`, read-only) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites, drawings and their palettes, optional `VoiceSource` and `TheaterClips`; default voice from `audio`), the `TheaterClips` port (ADR-0022), `StageSettingsScreen` ("Stage"), `TryOnStageScreen` with `ShowChoice`, `TheaterStoryStage` (its side of `stories`' `StoryStage`, wired by the shell), `TheaterLookVocabulary` (its side of `stories`' `LookVocabulary`, wired by the shell) |
+| [`theater`](../modules/theater.md) | The performance: loads a story or a stage set (script and stage sets from `stories`, figures and pictures from `drawings`, voices and clips from `audio`) and plays it as a paper-puppet show with captions and each scene's look; owns Play, Try on stage and Play through (ADR-0023) and the look definitions (ADR-0028). Level 2: enforced parts (`performance`, `stage`, `captions`, `lighting`, `scene_look`, `looks`, `weather`, `effects`), [structure](../modules/theater.md#structure-level-2). | stage settings (speaker cue, caption style, effects look, weather looks) and the device's measured detail level (`theater.stage.detail`, ADR-0037); the look definitions (`assets/theater/looks/`, read-only) | `theater.dart`: `TheaterScreen` (a `ValidScript`, the story language, `TheaterImages` for sprites, drawings and their palettes, optional `VoiceSource` and `TheaterClips`; default voice from `audio`), the `TheaterClips` port (ADR-0022), `StageSettingsScreen` ("Stage"), `TryOnStageScreen` with `ShowChoice`, `TheaterStoryStage` (its side of `stories`' `StoryStage`, wired by the shell), `TheaterLookVocabulary` (its side of `stories`' `LookVocabulary`, wired by the shell) |
 | [`editor`](../modules/editor.md) | The story editor: a stored story's scenes and lines, edit a line's text, record a line in place, play from a scene, a scene's stage (drag a role's start place, pinch its size, swap the figure for the story or one scene, swap the background), undo and redo; composed of `stories`, `audio`, the theater's `SceneStartView` and `drawings`' figure chooser; owns no stories, holds only the session (ADR-0023). | none (the session) | `editor.dart`: `StoryEditorScreen`, `EditorStoryEditing` (behind `stories`' `StoryEditing`, wired by the shell) |
 | [`audio`](../modules/audio.md) | The family's sounds and voices: plays clips as they are and speaks lines with the own voices, the device's text-to-speech or the Personal Voice (ADR-0019). Turns speech into text on the device (ADR-0024). Keeps the family's recordings (record sheet, Sounds tab). Speaks the screens' hints under one sound focus (plan screen-hints). Level 2: enforced parts (`playback`, `voices`, `dictation`, `recordings`, `hints`), [structure](../modules/audio.md#structure-level-2). | voice choices (preferred and narrator voice per language, tempo; legacy keys `theater.*`), the own voices' packs (bundled; unpacked copies on Android) and the clip cache (ADR-0021); the dictation setting `audio.dictation.allowDeviceService`; the hints' memory `audio.hints.on`, `audio.hints.heard`; the recordings (`audio.sqlite`, AAC `.m4a` files in `<app documents>/audio/`, ADR-0019 amendment) | `audio.dart`: the `VoiceSource` port with `SpokenLine`, `VoiceShape`, `VoiceLimits` (no script types), `deviceVoiceProvider`, `voicePacksProvider` (the one wiring point of the voice packs), `registerVoiceLicences`, `VoiceSettingsSection`, `DictationSettingCard`, `HintSettingCard` (composed by the shell's "Sound and speech" page), `ScreenHint` with `HintLine`, `SoundFocus` with `soundFocusProvider`, `AudioPlayback` with `Clip`, `DevicePlayback`; the `Dictation` port with `dictationRoute`, `dictationProvider`, `ensureDictation`, `DictationButton`; `Recording`, the `RecordingCatalog` read port, `Recorder`, `showRecordSheet`, `SoundsTab`, `RecordingTidier`; model entry `audio_model.dart` (ADR-0040, ADR-0041) |
 | [`drawings`](../modules/drawings.md) | Turns a photo of a drawing into named, cut-out figures and background plates and keeps them; paints flat images; checks the pictures a family is about to export or upload on the device (ADR-0042). Level 2: seven enforced parts, [structure](../modules/drawings.md#structure-level-2). | drawings, figure sprites and masks, background plates, names, default roles, tags, metadata, AI scan records, parts records and assessment records (`drawings.sqlite`), the cut-out model and the image check's model (bundled; checked copies on Android) | `drawings.dart`: scan/review screens, the library's tab bodies (`FiguresTab`, `ImagesTab`) and shared library widgets, `DrawingFigureChooser`, the read port `FigureCatalog` (figures, drawings, bytes, metadata, tag counts, `lights`: a plate's light sources as `DrawingLight` with `resources`' `LightTags`; ADR-0018), `BackgroundPlates` (plates, the chosen plate's delete), `FlatImages` (paints a fill or plate with placed figures), `ContactSheets` (a stage set's scenes on one sheet for its analysis), `BackdropHandover` (old saved backdrops, read once), the AI scan's vocabulary (`SizeClass`, `AiTagChips`; `TagSet` comes from `resources`), `MakeStageSetDrafts`, the `SampleDrawings` port (installs the sample pack's drawings with fixed ids, plan sample-stories), `resourceUsageProvider` ("Used in", "By story", delete dialogs; wired by the shell), the image check (`CheckPictures`, `decideShare`, `sharePicturesAfterCheck` for the `.story` export and the upload; ADR-0042), figure import (M5); model entry `drawings_model.dart` for other modules' domain code (ADR-0041) |
@@ -213,7 +213,7 @@ into it).
 | [`themes`](../modules/themes.md) | How the app looks, for whom, and paints it (ADR-0031): the look's definitions (presets, themes, media) as data, the family's chosen look, the rules of pace, first visit and the graphite variant, the bundled fonts with their licences, and the painter (part `media`: four renderers, pen fonts, drawing in stroke by stroke into a kept picture, a picture cache with a byte budget; plan media-painter) and the components (part `components`: the scope around `MaterialApp` with a Material theme built from the preset, three shape languages, the components screens are built from, the icon files, the caption components and the cut-out frame; plan theme-components) and choosing the look (part `settings`: the first-start question "Who is the app for?" and the settings section "Look"; plan look-setting). Uses no module; used only from `presentation/` code and the app shell. Level 2: enforced parts (`definitions`, `media`, `components`, `settings`), [structure](../modules/themes.md#structure-level-2). | the definitions (`assets/themes/themes.json`, `media.json`, `presets.json`, read-only), the reading fonts and the pen fonts' stroke data with their licences (`assets/themes/fonts/`, `assets/themes/strokes/`), the icon forms and logos (`assets/themes/icons/`, `assets/themes/logos.json`), the family's choice (`shared_preferences`: `themes.preset`, `themes.graphite`, `themes.lessMotion`, `themes.sounds`) and what the app remembers about choosing it (`themes.firstStartDone`, `themes.firstStartAsked`, `themes.offeredFor`, `themes.offeredAudienceFor`) | `themes.dart`: the model (`PresetId`, `LookPreset`, `ThemeDefinition` with `ThemeShapes`, `MediumDefinition` with `MediumRenderer`, `LookCatalog`, `DefinitionProblem`, the `LookSource` port), the choice (`LookChoice`, `GraphiteUse`, the `LookChoiceStore` port), the rules (`paceFor`, `fitWriting`, `writingSeconds`, `ScreenVisits`, `graphiteVariantFor`), the providers (`lookCatalogProvider`, `lookChoiceProvider`, `currentPresetProvider`, `initialLookChoiceProvider`, `lookChoiceStoreProvider`, `lookSourceProvider`) and `registerThemeLicences` |
 | [`resources`](../modules/resources.md) | The vocabulary the modules share about the family's things: resource references, the tag rules (ADR-0020) and the one query shape for finding things (ADR-0032). | none | `resources.dart`: `ResourceRef`, `ResourceKind`, `ResourceOrigin`, `TagLimits`, `normalizeTag(s)`, `tagKey`, `compareTags`, `countTags` with `TagCount`, `SampleFiles` (how an owner reads its part of the sample pack), `LightTags` (the one reading of the light and glow words, review "Lighting & looks" F2), the `ResourceUsage` port with `ResourceUse` and `NoResourceUsage` ("where used", answered by the using module); later `ResourceInfo`, `ResourceSearch` |
 | `app shell` (`lib/app`, `lib/main.dart`, `lib/main_fdroid.dart`) | Composition root: the two entry points (`lib/main.dart` for Play and the App Store with the store-only adapters of `store_wiring.dart`, `lib/main_fdroid.dart` for F-Droid; both call `runKritzelTheater(StoreBuild)`, §8 "Builds"), home, the library screen (`LibraryHomeScreen`: tabs Stories, Pictures, Figures, Stage sets, Sounds, bodies from the modules; it opens on Stories and then on the tab used last, `libraryTabProvider`; a trip into the library scopes the tab and the tabs' queries again, plan library-filter-sort), the first-start question before home for a new install (`themes`' `LookFirstStart`; `look_start.dart` reads the look and its memory before the first frame and decides: an empty library is asked, an install with a drawing or a story never; plan look-setting), the settings hub (`SettingsScreen`: Language, Look, Stage, Sound and speech, AI, About and legal; behind the parent gate; `LookSettingsScreen` shows `themes`' `LookSettingsSection`; `look_offer.dart` holds the table look ↔ story audience and offers the partner of the one a parent changed, once each: the matching story audience after a look was picked, written through `ai_access`'s `currentAudienceProvider` only after "Yes" and, outside the settings, the parent gate; the matching look after the story audience was changed; ADR-0031's amendment, ADR-0039; `SoundAndSpeechScreen` composes `audio`'s voices section, dictation card and hint card), the home's and the library's spoken hints (`audio`'s `ScreenHint`), wiring (`usage_wiring.dart`: `stories`' "where used" answer into `drawings` and `stories`' `stage_sets`; `stage_wiring.dart`: the theater as `stories`' `StoryStage` and its look definitions as the writer's `LookVocabulary`, from the theater's `lookCatalogProvider`, the one way to them (review "Lighting & looks" F5), and the family's audience setting of `ai_access` as the theater's `ShowAudience` (whom a show without a story plays for; ADR-0039, "As built") and `audio`'s voice of a show, sound focus and device player as the stage's `StageSound` (`stageSoundOverrides()`, ADR-0040); `editor_wiring.dart`: the editor as `stories`' `StoryEditing`; `look_sound_wiring.dart`: `themes`' `InterfaceSounds` on `audio`'s `QuietPlayback` under the one `SoundFocus`, at a fixed low gain (plan motion-and-sound); the answer into `audio`'s recordings), the sample install (`sample_install.dart`: after the first frame each owner installs its part of the sample pack once, the home plays its sample story), the hub's "What the AI asked for" (`stories`' `AiWishesScreen`) and, only in `KRITZEL_DEV` developer builds, the developer entry (`lib/app/developer/`: "Load test stories", ADR-0029); "About and legal" (`about_screen.dart`: the Impressum from `assets/legal/impressum.json` through `impressum.dart`, the privacy summary, the allowance terms in store builds (`storeBuildProvider`), help, the source link and the licences page; plan privacy-and-store-texts); planned: a router (deep links, many routes). | app settings (language), the library's last tab (in memory), the installed sample ids and pack version (`shared_preferences`) | none |
-| `core` (`lib/core`) | Technical helpers without business rules: storage paths, l10n (the app's look is the module `themes`'), parent gate, the `Crayon` drawing toolkit (the stage's paper effects), pinned asset files (`pinned_assets.dart`: the voice packs' and the cut-out model's locks, checked copies and licence texts). | none | imported directly |
+| `core` (`lib/core`) | Technical helpers without business rules: storage paths, l10n (the app's look is the module `themes`'), parent gate, the `Crayon` drawing toolkit (the stage's paper effects), pinned asset files (`pinned_assets.dart`: the voice packs' and the cut-out model's locks, checked copies and licence texts), a timer that can be held (`pausable_timer.dart`: the player's pause, plan player-pause). | none | imported directly |
 
 **Dependency rules:** modules use only each other's barrel file `lib/features/<module>/<module>.dart` or its **model
 entry** `lib/features/<module>/<module>_model.dart` (ADR-0040, [ADR-0041](adr/0041-three-kinds-of-module-entry.md):
@@ -487,7 +487,8 @@ flowchart LR
   builds: nothing ships (no test asset), nothing is reachable without the define (a compile-time constant), and no
   tracked file sets the define outside the developer scripts (`test/architecture/developer_build_guard_test.dart`);
   `scripts/check_release_bundle.py <apk|aab|ipa|Runner.app>` proves it on a built app (and that a store build bundles
-  the owner's Impressum details from the git-ignored `assets/legal/impressum.local.json`; `--fdroid` skips that). Store builds come only from
+  the owner's Impressum details from the git-ignored `assets/legal/impressum.local.json`; `--fdroid` skips that, and so
+  does `--without-impressum` for CI's release APK, which the job `android-release` checks this way). Store builds come only from
   `flutter build appbundle --flavor play` (F-Droid: `fdroid/README.md`) / `flutter build ipa` without the define,
   each checked; never an Xcode archive after a developer run (`Generated.xcconfig` keeps the last `DART_DEFINES`). Its "Load demo pack" installs a sample pack kept
   outside the repository (the owner's pack 1 on the real drawings, `scripts/push_test_pack.py --demo`) through the same
@@ -583,21 +584,22 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   "Not a figure" (a cut-out put back into its picture) is a correction of the scan and has no gate: one question
   that names the users, for every cut-out, through `drawings`' `putFigureBack`
   ([ADR-0034](adr/0034-a-figure-put-back-plates-follow.md)).
-  Now a minimal one (`confirmByParent` in `lib/core/widgets/parent_gate.dart`): a dialog with an adult wording and a
-  button held for 2 s with a progress ring; it guards the settings hub (stage, sound and speech, and AI settings) and deleting drawings,
-  figures, stage sets and stories. On a short screen (phone landscape) the texts sit beside the ring, which shrinks to the
-  height there is (at least 96 px).
-- **Shared sheet and chip widgets** (`lib/core/widgets`, plan exploration-fixes; since plan design-stories-editor
-  every sheet opens with `themes`' `showPaperSheet`, and `full_sheet.dart` and `roomy_title.dart` have no user left:
-  their removal is listed in `TASKS.md`): full-height modal sheets opened with
-  `showFullSheet` (`full_sheet.dart`: safe area, a 48 px close button with "Close", optionally an own snack bar host so
-  a note shows above the sheet); chips with a remove "×" use `RemovableChip` (`removable_chip.dart`, a 48 × 48 target).
+  The gate is `confirmByParent` in `lib/core/widgets/parent_gate.dart`: a dialog with an adult wording and a
+  multiplication asked in words, answered on a number pad (owner, 2026-12-17). `lib/core` imports no module, so the
+  gate takes the look through Material's theme: `themes` puts a `ParentGateLook` into every `ThemeData` it builds
+  (like `GlyphLook`), and the gate then opens with `showPaperDialog` in the look of the place that asks and sits on
+  the look's dialog paper (plan design-settings-theater); a theme without it shows Material's dialog. On a short
+  screen (phone landscape) and on a wide one that is not tall (a 16:10 tablet held sideways) the pad lies beside the
+  texts.
+- **Shared chip and field widgets** (`lib/core/widgets`, plan exploration-fixes; every sheet opens with `themes`'
+  `showPaperSheet`, and `full_sheet.dart` and `roomy_title.dart` were removed by plan design-settings-theater once
+  no screen used them):
+  chips with a remove "×" use `RemovableChip` (`removable_chip.dart`, a 48 × 48 target).
   Every search and text filter is `SearchField` (`search_field.dart`, plan
   [library-polish](../plans/m4-single-library-polish.md), owner 2026-12-19): the search icon and, while it holds text,
   an "X" (48 × 48, "Clear search") that clears it, tells the screen and keeps the focus; today the model picker's
   search, later the Stories tab's and the pickers'. `test/architecture/search_field_guard_test.dart` finds a search
   field built outside it. Chip filters hold no text and keep their "All" chip as the reset.
-  The full gate design is an M5 task.
 - **Story format and stage sets** ([ADR-0022](adr/0022-story-script-format-v2.md)): a stored story refers to a stage
   set screen by an opaque `ScreenRef`; `stories` resolves it to the screen's current flat image and palette for each
   play (a copy, never stored), so a story plays an edited screen as it is now. The theater plays only scripts validated
@@ -622,22 +624,34 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   tables: saved backdrops reach `stories` through `drawings`' `BackdropHandover` (pending, then finished per item;
   idempotent, run once at start), and the legacy rows are dropped before the beta.
 - **Licensing:** SPDX header `AGPL-3.0-or-later` in every source file; new dependencies are licence-checked before they are added.
-- **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`), and integration
+- **Testing:** unit tests for domain and data code, widget tests at phone and tablet sizes (`ci.yml`: the suite runs
+  split by file in three `unit-tests` shards side by side, `.github/scripts/test_shard.sh`; the static checks run in
+  `static-checks`; the one required check `checks` passes only when both and `key-service` passed,
+  `.github/scripts/checks_result.sh`), and integration
   tests in `integration_test/` that run on an iOS simulator and an Android emulator, each as phone and tablet, in
   `.github/workflows/platform.yml` ([plan](../plans/m1-script-player-1-platform-ci.md)); screenshots, an Android debug APK and an iOS
   simulator app are uploaded as run artifacts. Its job `platform` sums the platform jobs up as one check and lets
   docs-only pull requests skip them ([plan](../plans/m2-capture-extract-3-theater-hardening.md)). A pull request
   runs Android only: the APK builds always, the emulator tests only when it changes native code, shaders, the on-device
   models, the device tests, CI or the packages, or carries the label `device-tests` (owner, 2026-12-31;
-  `.github/scripts/classify_changes.sh`); a push to `main` builds without them, the nightly run tests everything; the iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
+  `.github/scripts/classify_changes.sh`); a push to `main` builds without them, the nightly run tests everything. A release
+  build differs from the tested debug builds (R8 renames and removes classes), so the job `android-release (play)` builds
+  a release APK without secrets and starts it on an emulator, nightly and on a pull request that changes Android's native
+  code, Gradle files, R8 rules, the packages or the job itself: `.github/scripts/check_release_start.py` passes only when
+  the own voice rendered the home's hint (so the ONNX Runtime loaded and ran a model), the process lives on and logcat
+  shows no crash or hang of the app and no plugin that failed to register; Android's dialog about another app that
+  hangs, as the launcher does now and then while the emulator boots, is sent away. It covers neither the other ABIs, the cut-out model nor the
+  F-Droid flavour. The iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
   macOS runner capacity), and a change that needs an iOS check runs the integration tests locally on an iPhone and an
-  iPad simulator and reports them in its pull request; the iOS tablet suite runs in two parallel shards
+  iPad simulator and reports them in its pull request; the iOS suites run in four parallel shards per device
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Each device job builds the app once, from a generated
   entry that imports every test file, and runs each file of its shard on that binary, the host driver selecting the
   file at run time ([plan](../plans/m4-single-device-tests-build-once.md)); an app restart after the selection (an
   Android activity recreated on a cold emulator) ends the attempt, which is retried in a new process. Every
   integration test starts the app through `integration_test/support/start_app.dart`, which applies `appOverrides()`,
-  so it runs the wired app (review E5; `test/architecture/integration_app_guard_test.dart`). Tests outside
+  so it runs the wired app (review E5; `test/architecture/integration_app_guard_test.dart`), taps with `tapWhenFree`
+  (`support/tapping.dart`) and types with `typeInto` (`support/typing.dart`), which wait out the platform's keyboard
+  and still fail for a button that is missing, covered or disabled. Tests outside
   `theater` observe the stage only through its `@visibleForTesting` `TheaterProbe`.
   Architecture tests in `test/architecture` guard rules the compiler can't: the network guard (only `ai_access/<part>/data`
   uses network APIs, including the login's loopback `HttpServer`), the no-logging guard (no `print`, `debugPrint` or
@@ -708,7 +722,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   imports no module; notes on converted screens are the look's `showNote` at the top edge, not snack bars (plan
   design-home-library, which also sets the steps and checks for converting a screen: design system §10). Golden tests of the look use the bundled fonts and a
   tolerant comparator (`test/support/golden.dart`); Linux is their reference, because macOS rasterizes the fonts
-  differently: only a Linux run (CI's `checks`) compares them, a macOS run skips the comparison with a note, and the
+  differently: only a Linux run (CI's `unit-tests` shards) compares them, a macOS run skips the comparison with a note, and the
   workflow `goldens.yml` writes them (by hand, or on a pull request that changes them) as an artifact to commit.
 
 ## 9. Architecture decisions
@@ -734,7 +748,7 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 - [ADR-0020](adr/0020-resources-share-a-vocabulary.md): a pure module `resources` with `ResourceRef`, `ResourceKind` and the family's tag rules, used by `drawings` and `stories`; only what is identical for two kinds; usage answered by the using module, search per owner, no central store (accepted 2026-12-18, built 2026-12-19).
 - [ADR-0021](adr/0021-spoken-lines-clips-voice-packs.md): `VoiceSource.speak(SpokenLine)` with `prepare`; role voices for every synthesized voice (recordings unchanged); the own Piper voices as bundled voice packs behind `VoicePacks`, rendered on the device by ONNX Runtime (`flutter_onnxruntime`, iOS 16 minimum) into WAV clips and played through ADR-0010's `AudioPlayback`; `RoutingVoice` by the domain's choice rule; the native code home rule (accepted 2026-12-19; the engine's home is `audio` since ADR-0019).
 - [ADR-0022](adr/0022-story-script-format-v2.md): story script format v2 in one bump with a v1 → v2 migration: placement scale and figure, cast six, stage and figure effects, ways up and down, transformations, journeys with travellers, `asDrawn`, screen references resolved by `stories` and never stored resolved, `ClipRef` with `TheaterClips`, stage wishes and stored text limits, mood and style, sources and origin; the overwrite-or-copy rule for used stage sets. Amended (v3, 2026-12-19): entrances up, down and at a size, the story's brief, system marks and "based on", with a v2 → v3 migration. Amended (v4, 2026-12-20, ADR-0026): open marks, unknown keys kept as extras, opaque steps, newer documents read as far as understood. Amended (v5, 2026-12-22, ADR-0028): looks by open ids, scene changes instead of fades and curtains (written so a v4 app plays them as fades), the story's opening, closing and audience, the lighting steps. Amended (v6, 2026-12-24, ADR-0030): effects by open hierarchical ids with settings, with a v5 → v6 migration.
-- [ADR-0023](adr/0023-theater-performs-stories-keep-formats.md): module structure: the theater performs (parts `performance`, `stage`, `effects`, since plan scene-looks also `looks`, by its amendments `lighting` (2026-12-26) and `weather` (2026-12-29); uses `stories`, `drawings`, `audio`; owns Play, Try on stage and Play through), `stories` keeps the formats (`story_script` became its part `script`) and reaches the theater only through the `StoryStage` port the shell wires; a narrow `StageSetCatalog` and the playable story for the theater; an `editor` module that owns no stories (built 2026-12-20 by plan record-in-place, with the `StoryEditing` port); domain purity over the import closure (accepted 2026-12-19).
+- [ADR-0023](adr/0023-theater-performs-stories-keep-formats.md): module structure: the theater performs (parts `performance`, `stage`, `effects`, since plan scene-looks also `looks`, by its amendments `lighting` (2026-12-26), `weather` (2026-12-29), `scene_look` and `captions` (both 2026-12-31); uses `stories`, `drawings`, `audio`; owns Play, Try on stage and Play through), `stories` keeps the formats (`story_script` became its part `script`) and reaches the theater only through the `StoryStage` port the shell wires; a narrow `StageSetCatalog` and the playable story for the theater; an `editor` module that owns no stories (built 2026-12-20 by plan record-in-place, with the `StoryEditing` port); domain purity over the import closure (accepted 2026-12-19).
 - [ADR-0024](adr/0024-speech-recognized-on-the-device.md): speech is recognized on the device (part `dictation` of `audio`, own channels: iOS `requiresOnDeviceRecognition`, Android `createOnDeviceSpeechRecognizer`); the platform's recognition service only when a parent switched the setting on (off by default, behind the parent gate from the microphone), an on-device recognizer always first; the owner's exception to the kids' privacy rule; no `speech_to_text` plugin (accepted 2026-12-19, built 2026-12-20).
 - [ADR-0025](adr/0025-cut-assist-on-device-model.md): the cut assist cuts the AI's findings with EfficientSAM-S (fp32, Apache-2.0) on the device through `flutter_onnxruntime`, box prompts grown with ink and arbitrated between findings, the model-free repair as the fallback; bundled now from the repository's release `cut-out-model-v1`, pinned by SHA-256 (`lib/core/pinned_assets.dart`, shared with the voice packs), the optional download before the beta; licence, provenance and the SA-1B note with the files (accepted 2026-12-19).
 - [ADR-0026](adr/0026-robustness-and-extensibility.md): robustness and extensibility for the whole application: readers accept and keep unknown well-formed values, fields (extras) and steps (opaque), open newer versions as far as understood (an edit becomes a new story in the chain), reject only what is broken or unsafe, report unknown elements; open ids or definition files instead of closed enums; first in the story format v4 (accepted 2026-12-20).
@@ -754,7 +768,8 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 - [ADR-0040](adr/0040-the-stage-is-wired-through-ports.md): the stage is wired through ports and also runs in a browser (accepted 2026-12-30, plan web-stage-spike; built in its first pull request): pure model entries for `stories` and `audio`, pure by their compile closure; the stage's sound port; the stage entry `theater_stage.dart`; the web stage as a second composition root.
 - [ADR-0041](adr/0041-three-kinds-of-module-entry.md): three kinds of module entry, and purity is a compile closure (accepted 2026-12-30, plan module-model-entries): model entries where needed in every module, pure by their compile closure; the barrel unchanged as the interface for the app; the wiring entry named, not built (follow-up 3); domain purity checked on the compile closure; barrels show port-typed providers only; no pub workspace packages for now.
 - [ADR-0042](adr/0042-pictures-are-checked-on-the-device-before-sharing.md): pictures are checked on the device before sharing (accepted 2026-12-30, plan image-check): Marqo's nsfw-image-detection-384 as a pinned pack in the part `drawings/image_check`; flagged at 0.8 for every audience; an export warns ("share anyway" behind the parent gate), an upload is blocked; the result is never stored, logged or sent; never before an AI send or at scan time.
-- [ADR-0043](adr/0043-every-own-line-has-a-speaker.md): every own line has a speaker (accepted 2026-12-29, plan own-lines-speakers): rows with the speaker picked first (a figure, the narrator, one of several, anyone; an open kind), in the brief and story format v8, the writer asked and checked by speaker.
+- [ADR-0043](adr/0043-the-stage-is-dressed-through-a-port.md): the stage is dressed through a port (accepted 2026-12-31, plan design-settings-theater): the frame's marks and notes and the captions' plates, bubbles, fonts and colours come through `StageDress` (`stageDressProvider`), filled by the app with the family's look (`lib/app/stage_dress.dart`), plain when unwired; the theater keeps every caption rule. Amended the same day: the port and the rules live in the part `captions`.
+- [ADR-0044](adr/0044-every-own-line-has-a-speaker.md): every own line has a speaker (accepted 2026-12-29, plan own-lines-speakers): rows with the speaker picked first (a figure, the narrator, one of several, anyone; an open kind), in the brief and story format v8, the writer asked and checked by speaker.
 
 ## 11. Risks and technical debt
 - **Segmentation quality on real drawings** (overlaps, pencil, coloured paper): mitigated by manual merge/split and mask
@@ -807,12 +822,43 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   waits on a `VoiceSource` port, is tested with a fake, and falls back to timed captions when the voice fails.
 - **iOS simulator launch hang in CI:** the Flutter tool's simulator log reader can start after the app's one-time VM
   service line, so `flutter drive` waits forever (a tool race, not app code; plan
-  [theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)). The platform runner's guard kills such an attempt, resets the
-  simulator and retries (a failing test is never retried), and saves evidence in the drive logs.
+  [theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)). It hits about one launch of
+  seven. The platform runner's guard kills such an attempt after 45 s (a line that is seen comes within 13 s), retries
+  it after a simulator reboot (a failing test is never retried), and saves evidence in the drive logs.
+- **Big answers between the app and the host driver:** `integration_test` sends all screenshots of a file in the one
+  answer with its result, each as a JSON list of numbers: over 300 million characters for `library_views_test`, for
+  which the app and the development service between it and the driver need over 4 GB. On a CI runner that took so long
+  that the driver's own watcher, whose connection answered no ping for 15 s, took the running app for gone (nightly run
+  53116952966: `library_views_test` and `ai_scan_test`, whose tests had passed). On the prebuilt app the driver
+  therefore fetches every screenshot as it is taken (`integration_test/support/screenshot_handover.dart`,
+  `test_driver/select_test_file.dart`), and the watcher pings no more. An app that goes away all the same is named in
+  the results ("app gone", or "answer lost" when its tests had passed, which never counts as a pass).
+- **macOS runners for the nightly iOS run:** GitHub cancels a macOS job that gets no runner within 15 minutes ("not
+  acquired by Runner"; 10 of 25 iOS jobs from 27 to 31 December 2026), and runs at most five at a time. The iOS suites
+  run in four shards per device, at most four at a time beside `ios-build`. A night with such a job still fails; when
+  nothing else failed, `.github/workflows/nightly-followup.yml` reruns its failed jobs once (owner, 2027-01-01).
+  `.github/scripts/nightly_rerun.py` decides from the jobs' data: cancelled, no steps, no runner, given up after 14
+  minutes or more; any other failure, a time limit or an unknown result means no rerun. That workflow reports the first
+  attempt in the issue "Nightly platform run failed" unless it started the rerun; `platform.yml` reports a rerun that
+  fails again. In the recorded nights of 24 December to 1 January a real failure stood beside every lost job, so none
+  of them would have been rerun.
 - **Android `flutter drive` hang in CI:** on the emulator the driver sometimes never exits, mostly after the device
   reported "All tests passed!" (plan [ci-hardening](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). The runner counts a
-  reported result after a grace period and retries an attempt without a result once after an adb and app restart;
+  reported result after a grace period and retries an attempt without a result once after an adb and app restart, also
+  one whose emulator dropped off adb in the middle of the test;
   `test_run_integration_tests.sh` covers these paths with a fake `flutter`.
+- **The Android emulator's process ends in the middle of a shard** (Platform runs 53135091901 and 53136844908 on
+  1 January 2027, `sample_stories_test` both times; 53051622215 the day before, `scan_test`): 18 to 27 minutes after
+  its boot the emulator falls silent for 42 to 56 s and is gone, without a word in its output. Why is not proven. It is
+  intermittent (the same app passed before and after), and of the two lost runs of `sample_stories_test` one was as fast
+  as the fastest that passed. An emulator of the same version on a Mac grew from 5.9 to 7.2 GB over this shard without a jump at that test,
+  and Gradle's and Kotlin's daemons, which the jobs kept after the build, held another 3.7 GB there; a runner has
+  16 GB. So the jobs now end the daemons before the emulator starts, and write the host's memory down every 10 s
+  (`host-memory.log` in the drive logs). If the emulator is lost all the same, the runner saves how its process ended,
+  the kernel's out-of-memory lines and its output (`….device-evidence.txt`), boots the same AVD again
+  (`.github/scripts/android_emulator.sh`, at most twice per shard and only within the time budget) and retries the file
+  once; if it can't, it says so once and lists the remaining files as not run. Self-tests: `test_android_emulator.sh`
+  and `test_run_integration_tests.sh`.
 - **A cold-booted emulator is slow for minutes:** after "boot completed" the Android emulator keeps starting and
   compiling its own apps; a file that ran about two minutes after the boot missed the app's own time limit (the
   cut-out model's 30 s, `cut_out_model_test`), and the first file of a shard hung or failed more often
@@ -923,7 +969,17 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   [figure-light-owned-by-lighting](../plans/m6-single-figure-light-owned-by-lighting.md): the port is read-only (11
   members, the art reference `SpriteArt` and the hook `SpriteLight`), a figure's light is `lighting`'s object, which the
   figure builds and mounts and only `lighting` writes (guard `test/architecture/sprite_light_writes_test.dart`), and
-  seven exact stage goldens guard how a figure is lit. Measured after it: `stage` 7,733, `lighting` 5,145.
+  seven exact stage goldens guard how a figure is lit. Measured after it: `stage` 7,733, `lighting` 5,145. When
+  `lighting` passed its mark, the [review of the lighting code](../evaluations/architecture-review-lighting-size.md)
+  (2026-12-31) kept the mark at 6,000 and cut a seventh enforced part `scene_look` → `effects`, `looks`, `weather` out
+  of it (S1, ADR-0023's amendment "The part `scene_look`"): the scene look layer and the drawn clouds, with a mark of
+  2,000. Measured after it: `theater` 32,019 (`stage` 9,264, `lighting` 4,785, `scene_look` 1,380). `lighting`'s next
+  named cut is the shadows (S7). The same day `stage`, past its mark at 9,564 lines, gave up an eighth enforced part
+  `captions` → `effects` (ADR-0023's amendment "The part `captions`"): the caption rules, the overlay and the port
+  `StageDress`, with a mark of 2,000 (the owner's decision, 2027-01-01). Measured after it: `theater` 32,365 (`stage`
+  8,327, `captions` 1,286). S2 to S4 of the review of the lighting code followed on
+  2027-01-01, a split inside `lighting`: the windows' light has one owner (`WindowLights`) and `stage_lights.dart` went
+  from 1,846 to 948 lines; `lighting` is at 5,134.
 - **`ai_access` holds both ways to the AI** (ADR-0016, ADR-0027): 9,677 hand-written lines in five enforced parts
   (`gateway` 4,755, `kritzel_ai` 1,736, `settings` 1,582, `purchases` 803, `safety` 697; measured 2026-12-26), plus
   the key service client generated from `services/key_service/openapi.json` (`kritzel_ai/data/key_service_api/`, 29
@@ -1024,8 +1080,8 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
 | Script | Cast, scenes and timeline of a scripted story, as a Dart model; validated it is a `ValidScript` (`stories/script`, the bottom part of `stories`, ADR-0023). |
 | Story | What the family keeps, plays and shares: metadata (title, dates, figures, tags) plus content (`stories`, which keeps the formats; the theater plays it). |
 | Story content | The sealed part that varies by kind: v1 only `ScriptedStory`; later e.g. `UploadedVideo`. |
-| Brief | What the family asked the writer for (prompt, own lines word for word and each with its speaker (ADR-0043), tone, genre, seed, the chosen stage sets and figures), kept with the saved story for a later change round or a new version; on the device only (`StoryBrief`, `stories`, format v3, ADR-0022). |
-| Own line | A line the family wrote itself for a story: its words, kept word for word, and its speaker, picked before the words: a figure of the story, the narrator, one of several figures or anyone (`OwnLine`, `LineSpeaker`, `stories/library`, format v8, ADR-0043). |
+| Brief | What the family asked the writer for (prompt, own lines word for word and each with its speaker (ADR-0044), tone, genre, seed, the chosen stage sets and figures), kept with the saved story for a later change round or a new version; on the device only (`StoryBrief`, `stories`, format v3, ADR-0022). |
+| Own line | A line the family wrote itself for a story: its words, kept word for word, and its speaker, picked before the words: a figure of the story, the narrator, one of several figures or anyone (`OwnLine`, `LineSpeaker`, `stories/library`, format v8, ADR-0044). |
 | System mark | A word the app sets on a resource (it acts on `draft` and `sample` and keeps any other well-formed one, ADR-0026), kept apart from the family's tags: never typed, renamed or sent to the AI (`SystemMark`, `resources`, ADR-0020). |
 | Based on | The story a story was made from ("Make a new story from this"); a story's version is derived from this chain, and deleting a story rebases the stories based on it onto its own base (`Story.basedOn`, `versionOf`, `rebaseAfterDelete`, `stories`). |
 | Attachment | A media file on a step or scene, e.g. a recorded line or a rendered scene video; not a story kind. |

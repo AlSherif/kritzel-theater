@@ -11,8 +11,8 @@ import 'package:kritzel_theater/features/stories/stories.dart'
     show LookId, SceneLook;
 import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
     show AudienceLimits, StageLook;
-import 'package:kritzel_theater/features/theater/lighting/lighting.dart';
-import 'package:kritzel_theater/features/theater/lighting/lighting_model.dart'
+import 'package:kritzel_theater/features/theater/scene_look/scene_look.dart';
+import 'package:kritzel_theater/features/theater/scene_look/scene_look_model.dart'
     show cloudHoldOfStep, downpourDark, noCloudHold, windDrift, wrappedCentre;
 import 'package:kritzel_theater/features/theater/looks/looks.dart'
     show resolveSceneLook;

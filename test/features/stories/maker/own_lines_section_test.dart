@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// "My own lines" in "Make a story" (plan own-lines-speakers, ADR-0043) at phone and tablet
+// "My own lines" in "Make a story" (plan own-lines-speakers, ADR-0044) at phone and tablet
 // sizes, in English and German: a line is added through the speaker picker and never without
 // a speaker; the speaker is a figure of the story, the narrator, one of several or anyone, and
 // can be picked again; the words are typed or said; rows are moved and deleted; a row whose

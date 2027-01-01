@@ -73,7 +73,8 @@ const Map<String, Set<String>> effectRenderers = {
   'float': {},
 };
 
-/// The step fields a detail may set besides the declared settings.
+/// The step fields a detail may set besides the declared settings (`strength`: the step's
+/// strength, `EffectDetail.strength`).
 const Set<String> effectStepFields = {'strength'};
 
 /// One effect category as `effects.json` declares it: its [id] (an effect id's first segment),
@@ -281,11 +282,18 @@ EffectEntry _entry(LookDefinition d,
             settings: {
               for (final MapEntry(:key, :value)
                   in _map(value['settings']).entries)
-                if (value is String || value is num) key: value!,
+                if ((value is String || value is num) &&
+                    !effectStepFields.contains(key))
+                  key: value!,
             },
             variant: value['variant'] is String
                 ? LookId(value['variant']! as String)
                 : null,
+            // A detail's strength is the step's strength (owner, 2026-12-31), not a setting.
+            strength: switch (_map(value['settings'])['strength']) {
+              final num s when s.isFinite => s.toDouble().clamp(0.0, 1.0),
+              _ => null,
+            },
           ),
     },
   );

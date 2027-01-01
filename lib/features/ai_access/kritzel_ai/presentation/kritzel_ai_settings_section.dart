@@ -2,6 +2,18 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show
+        ActionRank,
+        ActionSpec,
+        DrawnIcon,
+        IconId,
+        KIcons,
+        KritzelButton,
+        PaperCard,
+        PaperDialog,
+        showNote,
+        showPaperDialog;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
@@ -11,16 +23,6 @@ import 'invite_code_dialog.dart';
 import 'kritzel_ai_access.dart';
 import 'kritzel_ai_providers.dart';
 import 'kritzel_ai_subscription_slot.dart';
-
-final _bigButton = FilledButton.styleFrom(
-  minimumSize: const Size(240, 64),
-  padding: const EdgeInsets.symmetric(horizontal: 24),
-);
-
-final _bigOutlined = OutlinedButton.styleFrom(
-  minimumSize: const Size(240, 64),
-  padding: const EdgeInsets.symmetric(horizontal: 24),
-);
 
 /// Kritzel AI in the AI settings while it is the chosen way (behind the settings hub's parent
 /// gate): not set up yet ("Set up Kritzel AI"), or ready with the allowance left as stories
@@ -39,37 +41,36 @@ class KritzelAiSettingsSection extends ConsumerWidget {
     final monthly = ref.watch(kritzelAiMonthlyProvider).value ?? true;
     final subscription = ref.watch(kritzelAiSubscriptionSlotProvider);
 
-    final setUp = FilledButton.icon(
+    final setUp = KritzelButton(
       key: const ValueKey('kritzelAiSetUp'),
-      style: _bigButton,
+      label: l10n.kritzelAiSetUp,
+      icon: KIcons.ai,
       onPressed: () => setUpKritzelAi(context, gatePassed: true),
-      icon: const Icon(Icons.auto_awesome),
-      label: Text(l10n.kritzelAiSetUp),
     );
-    final disconnect = OutlinedButton.icon(
+    final disconnect = KritzelButton(
       key: const ValueKey('kritzelAiDisconnect'),
-      style: _bigOutlined,
+      label: l10n.kritzelAiDisconnect,
+      icon: KIcons.unlink,
+      rank: ActionRank.secondary,
       onPressed: () => _disconnect(context, ref),
-      icon: const Icon(Icons.link_off),
-      label: Text(l10n.kritzelAiDisconnect),
     );
-    final useOwn = OutlinedButton.icon(
+    final useOwn = KritzelButton(
       key: const ValueKey('kritzelAiUseOwn'),
-      style: _bigOutlined,
+      label: l10n.kritzelAiUseOwn,
+      icon: KIcons.key,
+      rank: ActionRank.secondary,
       onPressed: () => ref.read(aiWayProvider.notifier).choose(openRouterOwnId),
-      icon: const Icon(Icons.key),
-      label: Text(l10n.kritzelAiUseOwn),
     );
 
-    final (IconData icon, String title, List<Widget> body) =
+    final (IconId icon, String title, List<Widget> body) =
         switch (connection.value) {
       null => (
-          Icons.hourglass_top,
+          KIcons.waiting,
           l10n.kritzelAiSettingUp,
           [const LinearProgressIndicator()],
         ),
       AiDisconnected() || AiWaitingForLogin() => (
-          Icons.cloud_off,
+          KIcons.cloudOff,
           l10n.kritzelAiNotSetUp,
           [
             Text(l10n.kritzelAiNotSetUpHint),
@@ -87,7 +88,7 @@ class KritzelAiSettingsSection extends ConsumerWidget {
           final view = AllowanceView.of(remaining,
               storyCostUsd: config?.storyCostUsd ?? 0.0072, monthly: monthly);
           return (
-            Icons.cloud_done,
+            KIcons.cloudDone,
             l10n.kritzelAiReady,
             [
               Text(
@@ -114,12 +115,12 @@ class KritzelAiSettingsSection extends ConsumerWidget {
               const SizedBox(height: 16),
               Wrap(spacing: 12, runSpacing: 12, children: [
                 if (view?.usedUp ?? false) useOwn,
-                OutlinedButton.icon(
+                KritzelButton(
                   key: const ValueKey('kritzelAiInvite'),
-                  style: _bigOutlined,
+                  label: l10n.kritzelAiInviteButton,
+                  icon: KIcons.key,
+                  rank: ActionRank.secondary,
                   onPressed: () => _redeem(context, ref),
-                  icon: const Icon(Icons.confirmation_number_outlined),
-                  label: Text(l10n.kritzelAiInviteButton),
                 ),
                 disconnect,
               ]),
@@ -127,16 +128,15 @@ class KritzelAiSettingsSection extends ConsumerWidget {
           );
         }(),
       AiKeyRejected() => (
-          Icons.key_off,
+          KIcons.keyOff,
           l10n.kritzelAiKeyRejected,
           [
             Wrap(spacing: 12, runSpacing: 12, children: [
-              FilledButton.icon(
+              KritzelButton(
                 key: const ValueKey('kritzelAiSetUpAgain'),
-                style: _bigButton,
+                label: l10n.kritzelAiSetUpAgain,
+                icon: KIcons.refresh,
                 onPressed: () => setUpKritzelAi(context, gatePassed: true),
-                icon: const Icon(Icons.refresh),
-                label: Text(l10n.kritzelAiSetUpAgain),
               ),
               disconnect,
             ]),
@@ -144,7 +144,7 @@ class KritzelAiSettingsSection extends ConsumerWidget {
         ),
     };
 
-    return Card(
+    return PaperCard(
       key: ValueKey('kritzelAi-${connection.value.runtimeType}'),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -152,7 +152,7 @@ class KritzelAiSettingsSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              Icon(icon, size: 36),
+              DrawnIcon(icon, size: 36),
               const SizedBox(width: 12),
               Expanded(child: Text(title, style: textTheme.headlineSmall)),
             ]),
@@ -173,9 +173,7 @@ class KritzelAiSettingsSection extends ConsumerWidget {
       await runWithKritzelAiProgress(
           context, () => registration.redeemInvite(code));
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content:
-                Text(AppLocalizations.of(context).kritzelAiInviteRedeemed)));
+        showNote(context, AppLocalizations.of(context).kritzelAiInviteRedeemed);
       }
     } on KritzelAiFailure catch (failure) {
       if (context.mounted) await showKritzelAiProblem(context, failure.problem);
@@ -187,12 +185,12 @@ class KritzelAiSettingsSection extends ConsumerWidget {
   Future<void> _disconnect(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final container = ProviderScope.containerOf(context, listen: false);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
+    final confirmed = await showPaperDialog<bool>(
+      context,
+      builder: (context) => PaperDialog(
         key: const ValueKey('kritzelAiDisconnectDialog'),
-        title: Text(l10n.kritzelAiDisconnectQuestion),
-        content: SingleChildScrollView(
+        title: l10n.kritzelAiDisconnectQuestion,
+        body: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,14 +203,15 @@ class KritzelAiSettingsSection extends ConsumerWidget {
           ),
         ),
         actions: [
-          TextButton(
+          ActionSpec(
+            label: l10n.cancel,
+            rank: ActionRank.secondary,
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
           ),
-          FilledButton(
+          ActionSpec(
             key: const ValueKey('kritzelAiDisconnectConfirm'),
+            label: l10n.kritzelAiDisconnect,
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.kritzelAiDisconnect),
           ),
         ],
       ),

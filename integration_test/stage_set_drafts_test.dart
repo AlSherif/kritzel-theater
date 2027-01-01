@@ -45,6 +45,7 @@ import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/look_finders.dart';
 import 'support/start_app.dart';
+import 'support/tapping.dart';
 
 /// Stage set drafts from the AI scan (plan stage-set-drafts) on a real device with the real
 /// OpenCV and fake AIs (no key, no request leaves the device): the scan's fake "sees" what the
@@ -96,12 +97,7 @@ void main() {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
     // The library tabs and the pager's pages stay alive offscreen: the first match on screen.
-    await waitFor(tester, find.byKey(ValueKey(key)));
-    await bringIntoReach(tester, find.byKey(ValueKey(key)).first);
-    await tester.pumpAndSettle();
-    final onScreen = find.byKey(ValueKey(key)).hitTestable();
-    await tester.tap(
-        shows(onScreen) ? onScreen.first : find.byKey(ValueKey(key)).first);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 

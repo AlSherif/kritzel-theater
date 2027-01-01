@@ -302,7 +302,7 @@ void main() {
           contains('"Gone." (Narrator) is missing or changed'));
     });
 
-    test('an own line is said by whom it was given to (ADR-0043)', () {
+    test('an own line is said by whom it was given to (ADR-0044)', () {
       List<String> misgiven(CommissionLine line,
               {List<CommissionFigure>? figures}) =>
           [

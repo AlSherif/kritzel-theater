@@ -31,6 +31,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/parent_gate.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
+import 'support/tapping.dart';
 
 /// Choosing the look on a real device with the real preferences (plan look-setting,
 /// Acceptance). The only test that starts the app the way a new install starts: the look and
@@ -83,16 +84,7 @@ void main() {
       WidgetTester tester, Finder finder, String what) async {
     await until(tester, what, () => shows(finder));
     await calm(tester);
-    final clock = Stopwatch()..start();
-    while (true) {
-      await tester.ensureVisible(finder);
-      await tester.pump(const Duration(milliseconds: 100));
-      if (shows(finder.hitTestable())) break;
-      if (clock.elapsed > const Duration(seconds: 40)) {
-        fail('Waited 40 s for $what in reach.');
-      }
-    }
-    await tester.tap(finder);
+    await tapWhenFree(tester, finder, what: what, settles: false);
     await tester.pump(const Duration(milliseconds: 100));
   }
 

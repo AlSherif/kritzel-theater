@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
@@ -15,6 +16,7 @@ import 'package:kritzel_theater/features/drawings/library/data/drawing_files.dar
 import 'package:kritzel_theater/features/drawings/library/data/drawings_database.dart';
 import 'package:kritzel_theater/features/drawings/library/data/drift_drawing_library.dart';
 import 'package:kritzel_theater/features/drawings/library/presentation/library_providers.dart';
+import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart'
     show CreateStoryScreen, OneTapScreen;
@@ -35,6 +37,7 @@ import 'support/own_ai_account.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// "Story in one tap" from what the library already holds, on a device (plan
 /// one-tap-from-anywhere) with the real OpenCV, the cut-out model the build carries and a fake
@@ -98,9 +101,7 @@ void main() {
       }
     }
     await waitFor(tester, finder);
-    await bringIntoReach(tester, finder.first);
-    await waitFor(tester, finder.hitTestable());
-    await tester.tap(finder.hitTestable().first);
+    await tapWhenFree(tester, finder, what: key);
     if (settled) {
       await settle(tester);
     } else {
@@ -219,6 +220,26 @@ void main() {
           findsOneWidget,
           reason: step);
     }
+    // The picture's page, as a row opens it: while the run works on the picture, cutting more
+    // and deleting wait, and a note says why.
+    final onRun = tester.element(find.byType(OneTapScreen));
+    unawaited(ProviderScope.containerOf(onRun, listen: false)
+        .read(storiesItemLinksProvider)
+        .open!(onRun, ResourceRef(ResourceKind.drawing, picture.id.value)));
+    await waitFor(tester, find.byKey(const ValueKey('pictureInOneTap')));
+    await tester.pumpAndSettle();
+    expect(shown(l10n.pictureInOneTap), findsOneWidget);
+    await openMoreFor(tester, 'drawingDelete');
+    expect(
+        tester
+            .widget<PopupMenuItem<int>>(
+                find.byKey(const ValueKey('drawingDelete')))
+            .enabled,
+        isFalse);
+    await tester.tapAt(const Offset(4, 4)); // closes the menu
+    await tester.pumpAndSettle();
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pump(const Duration(milliseconds: 500));
     gateway.holdWrites!.complete();
     gateway.holdWrites = null;
     // The run ends on "Made together"; the story's row opens the review.

@@ -221,6 +221,8 @@ or a per-install Kritzel AI key.
   Development tools that never ship (owner, 2026-12-25: wrangler and Miniflare for `services/key_service`) may bring
   transitive packages outside the allowlist (LGPL libvips binaries via sharp, 0BSD, CC0); the licence checks cover
   shipped packages only.
+  Development-only Dart packages (`dev_dependencies`, never shipped) may also be under the Boost Software License 1.0
+  (owner, 2026-12-31: "allow boost"; `json_schema`, which checks the stories' formats in the tests).
   Fonts (owner, 2026-12-22 and 2026-12-25; ADR-0031, plan themes-module): fonts may be Apache-2.0 or OFL-1.1; stroke
   data made from an OFL font stays under OFL-1.1 and carries none of its reserved names; Hershey Sans ships under the
   Hershey fonts' terms with their credit lines. Every font and stroke file in `assets/themes/` sits beside its licence
@@ -280,6 +282,7 @@ or a per-install Kritzel AI key.
 - All architecture and code documentation is one OKF bundle in `docs/`. If it doesn't exist yet, the first skill that writes documentation starts it. The root files (`CLAUDE.md`, `TASKS.md`, `FIRST_DRAFT.md`, `BRAINSTORM.md`) stay outside the bundle. For a new task, read the bundle's `index.md` and the relevant concepts first, then the code. Code is authoritative for implemented behaviour; fix documentation that disagrees with it.
 - **Architecture:** lean arc42 in `docs/architecture/architecture.md`, with at least the context view (§3) and the level-1 building block view (§5) as Mermaid diagrams. ADRs in `docs/architecture/adr/`, one page per module in `docs/modules/`.
 - **Decisions:** architecture decisions (structure, technology, contracts, data, privacy mechanics) become ADRs; product decisions (scope, audience, business, naming) go into `FIRST_DRAFT.md` with a date.
+- **Effects catalog (owner, 2026-12-31):** a change to what the stage can show (effects, looks, lights, scene changes, staging tags, props) updates `docs/effects-catalog.md` in the same pull request.
 - **Plans are kept** as a record in `docs/plans/`, named by milestone, batch and the task's slug in `TASKS.md` (see "Plan names"). They carry `type: Plan` in their frontmatter, like every concept in the bundle.
 - **Sources:** the requirements source is `FIRST_DRAFT.md` (product decisions and research); related repositories: none. Record this in the `## Sources` section of `docs/index.md` when the bundle is created.
 
@@ -356,9 +359,20 @@ APK builds always, the emulator tests (`android-test`) on a pull request only wh
 `.github/scripts/classify_changes.sh`: `android/`, `ios/`, `shaders/`, `assets/*/*.lock.json`,
 `scripts/fetch_assets.py`, `integration_test/`, `test_driver/`, `.github/workflows/`, `.github/scripts/`, `pubspec.*`;
 or the label `device-tests`, also added to an open pull request; a run started by any other label cancels and tests
-nothing), on `workflow_dispatch`, never on a push to `main`; `platform` passes when they were skipped by design. Only
+nothing), on `workflow_dispatch`, never on a push to `main`; `platform` passes when they were skipped by design.
+The job `android-release (play)` builds a release APK (`--release --flavor play`, x86_64, the debug key, no secrets,
+no store), because R8 breaks things only there: `scripts/check_release_bundle.py --without-impressum` checks it for
+developer code and test material, and `.github/scripts/check_release_start.py` (self-test in `checks`) starts it on an
+emulator, answers the first-start question with "Later" and passes only when the home's spoken hint was rendered by the
+own voice (the ONNX Runtime ran), the process lives on and logcat shows no crash or hang of the app (Android's dialog
+about another app that hangs is sent away); a change to the first start or the
+home's hint adapts it. It runs nightly, on `workflow_dispatch`, and on a pull request that changes `android/`,
+`pubspec.*`, `platform.yml` or the job's scripts (`release` in `classify_changes.sh`) or carries `device-tests`. Only
 the nightly run (03:00 Berlin) runs the full matrix with iOS; a failed nightly run opens or
 updates the issue "Nightly platform run failed" and can be rerun with `gh run rerun` (it keeps the schedule event).
+When only jobs that never got a runner failed, `nightly-followup.yml` reruns them once by itself instead of reporting
+(owner, 2027-01-01; decided by `.github/scripts/nightly_rerun.py`, self-test in `checks`); any real failure, and a
+rerun that fails again, is reported.
 When a change needs an iOS check, run the integration tests locally on an iPhone and an iPad simulator (see
 "Targets") and list the results in the pull request. `cache-cleanup.yml` deletes a pull request's caches when it closes and, after each Platform run on main and every
 morning, main's outdated caches (all but the newest of each cache family; 10 GB budget). The Android
@@ -367,10 +381,17 @@ jobs keep Gradle's cache themselves (`gradle-caches-…`, keyed by the Gradle fi
 (`.github/scripts/android_build.sh`), online only when it lacks something; Gradle retries failed downloads
 (`android/gradle.properties`), and a failed online build is tried once more.
 All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_run_integration_tests.sh`, run in
-`checks`): the iOS phone and tablet suites run in two shards each (`ios-test (phone 1/2)` … `(tablet 2/2)`), the Android phone and
+`checks`): the iOS phone and tablet suites run in four shards each (`ios-test (phone 1/4)` … `(tablet 4/4)`, at most four at
+a time: with `ios-build` that is GitHub's limit of five macOS jobs), the Android phone and
 tablet suites in three each (`android-test (phone 1/3)` … `(tablet 3/3)`; owner, 2026-12-16); a `flutter drive` that
 doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
-device reset (iOS: simulator reboot; Android: adb and app restart); per-file times are in the job summaries. Each
+device reset (iOS: simulator reboot; Android: adb and app restart), also when the Android emulator drops off adb in the
+middle of a test. An Android emulator whose process has ended is booted again with the same AVD and options
+(`DEVICE_START`: `.github/scripts/android_emulator.sh`, self-test `test_android_emulator.sh`; at most twice per shard and
+within the time budget) and its file retried once; if that fails, the remaining files are "not run". What is known about
+a lost emulator lies beside the drive logs (`….device-evidence.txt`, `emulator.log`, `host-memory.log`). An iOS launch whose "VM Service URL" line `flutter drive` missed is retried up to three times; per-file
+times are in the job summaries. On the prebuilt app the driver saves each screenshot as it is taken
+(`integration_test/support/screenshot_handover.dart`), so the answer with a file's result stays small. Each
 device job builds the app once: `.github/scripts/write_test_entry.sh` writes `integration_test/suite_entry.dart`
 (gitignored; it imports every test file), the warm step builds it, and every file runs on that binary
 (`APP_BINARY`: `flutter drive --use-application-binary`, the driver selects the file through `KRITZEL_TEST_FILE`) with
@@ -387,7 +408,7 @@ Locally (on an Android emulator add `--flavor play` to `flutter test` / `flutter
 before: `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/<file> -d <udid>`
 (`python3 .github/scripts/pick_simulator.py phone|tablet` prints the simulator CI picks), or the whole suite the way
 CI runs it now: `.github/scripts/write_test_entry.sh && flutter build ios --simulator --debug --target
-integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/Runner.app LAUNCH_TIMEOUT=120
+integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/Runner.app LAUNCH_TIMEOUT=45
 .github/scripts/run_integration_tests.sh <udid> build/screenshots/local` (`SHARD=k/n` for a part).
 
 ## Project specifics
@@ -404,7 +425,7 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   follow-up 3). Parts have `<part>.dart`, `<part>_model.dart` and `<part>_data.dart`. Other modules' `domain/` code
   imports a model entry, their `presentation/` code the barrel; a model entry is pure by its compile closure (every
   import and export, whatever `show` names; only the reader named in `modelEntryReaders` may be a `data/` file) and
-  shows only names its barrel shows, checked by the boundary check and `test/architecture/model_entries_test.dart`. The theater's stage parts (`stage`, `lighting`, `effects`, `looks`, `weather`) import other
+  shows only names its barrel shows, checked by the boundary check and `test/architecture/model_entries_test.dart`. The theater's stage parts (`stage`, `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`) import other
   modules only through model entries; what the stage needs from the device to make sound comes through its port
   `StageSound` (`stageSoundProvider`, unwired it throws), filled by `stageSoundOverrides()` in
   `lib/app/stage_wiring.dart` (tests that build a stage themselves: `test/support/stage_sound.dart`). The stage entry
@@ -424,9 +445,11 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   story" chooser, the one-tap ways and the library tabs' story doors, review E1; later `sharing` → `script`, `library`,
   `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
   `theater` has enforced parts too (`effects`; `weather` → `effects`: the weather renderers, their recipes and the
-  stage effects player, review "Lights & stage" H3; `looks` → `effects`; `lighting` → `effects`, `looks`, `weather`:
-  the lights, the lighting steps, the shadows and the scene look layer behind the ports `LitSprite` and `LitBackdrop`;
-  `stage` → `lighting`, `effects`, `looks`, `weather`; `performance` → `stage`, `lighting`, `effects`, `looks`) along
+  stage effects player, review "Lights & stage" H3; `looks` → `effects`; `scene_look` → `effects`, `looks`,
+  `weather`: the scene look layer and the drawn clouds, review of the lighting code S1; `lighting` → `scene_look` (the
+  cloud values only), `effects`, `looks`, `weather`: the lights, the lighting steps and the shadows behind the ports
+  `LitSprite` and `LitBackdrop`; `captions` → `effects`: the caption rules, the overlay and the port `StageDress`
+  (ADR-0043); `stage` → `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`; `performance` → `stage`, `lighting`, `effects`, `looks`) along
   `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
   `ai_access` has enforced parts too (`safety`, the bottom part, pure domain: the audiences and their preambles;
   `gateway` → `safety`: the gateway, the provider port and its definitions, consent, cost gate, the audience setting's

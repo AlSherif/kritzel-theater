@@ -192,7 +192,7 @@ void main() {
 
   test(
       'an own line said by somebody it was not given to is repaired once, '
-      'then reported (ADR-0043)', () async {
+      'then reported (ADR-0044)', () async {
     const text = 'Wo ist nur mein Ball?';
     StoryRequest given(LineSpeaker speaker) => meadowRequest(
         brief: StoryBrief(

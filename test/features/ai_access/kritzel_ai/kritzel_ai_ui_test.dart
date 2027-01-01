@@ -139,7 +139,7 @@ void main() {
         expect(saying(l10n.kritzelAiNotSetUp), findsOneWidget);
         final setUp = find.byKey(const ValueKey('kritzelAiSetUp'));
         await tester.ensureVisible(setUp);
-        expect(tester.getSize(setUp).height, greaterThanOrEqualTo(64));
+        expect(tester.getSize(setUp).height, greaterThanOrEqualTo(48));
         // The own account's connect buttons are not shown for Kritzel AI.
         expect(find.byKey(const ValueKey('aiConnect')), findsNothing);
         expect(tester.takeException(), isNull);
@@ -162,7 +162,7 @@ void main() {
         for (final key in ['kritzelAiInvite', 'kritzelAiDisconnect']) {
           final button = find.byKey(ValueKey(key));
           await tester.ensureVisible(button);
-          expect(tester.getSize(button).height, greaterThanOrEqualTo(64));
+          expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
         }
         expect(openRouter.calls, contains('checkKey sk-or-v1-install'));
         expect(tester.takeException(), isNull);

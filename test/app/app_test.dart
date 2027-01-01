@@ -349,7 +349,7 @@ void main() {
       expect(saying('Automatic: best voice'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
 
-      await tester.pageBack();
+      await tester.tap(backMark());
       await tester.pumpAndSettle();
       expect(find.byType(SoundAndSpeechScreen), findsNothing);
       expect(find.byType(SettingsScreen), findsOneWidget);

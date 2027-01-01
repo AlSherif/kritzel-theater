@@ -48,15 +48,6 @@ enum SpeakerCueStyle {
         };
 }
 
-/// Where the caption of a line is shown.
-enum CaptionStyle {
-  /// A band at the bottom of the stage (the narrator and off-stage speakers always use it).
-  band,
-
-  /// A speech bubble above the speaking figure, its tail pointing at the figure's head.
-  bubble,
-}
-
 /// How the stage draws its effects (plan script-author, Decision 14): as each story says
 /// ([automatic], the story's `StoryStyle` the writer picked from the drawings), or always as
 /// [paper] cut-outs or always in [crayon]. Read when a show starts; the story itself never

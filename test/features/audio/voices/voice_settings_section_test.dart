@@ -15,8 +15,10 @@ import 'package:kritzel_theater/features/audio/voices/presentation/voice_provide
 import 'package:kritzel_theater/features/audio/voices/presentation/voice_settings_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show WaitingMark;
 
 import 'voice_fakes.dart';
+import '../../../support/look_app.dart';
 
 class FakeCatalog implements VoiceCatalog {
   FakeCatalog(this.options);
@@ -79,8 +81,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
-      overrides: [voicePacksProvider.overrideWithValue(voicePacks)],
-      child: MaterialApp(
+      overrides: [
+        ...lookOverrides(),
+        voicePacksProvider.overrideWithValue(voicePacks)
+      ],
+      child: withLook(MaterialApp(
         locale: locale,
         theme: ThemeData(platform: platform),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -90,7 +95,7 @@ void main() {
           preferences: VoicePreferences(),
           preview: preview,
         )),
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
   }
@@ -266,8 +271,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
-      overrides: [voicePacksProvider.overrideWithValue(noVoicePacks)],
-      child: MaterialApp(
+      overrides: [
+        ...lookOverrides(),
+        voicePacksProvider.overrideWithValue(noVoicePacks)
+      ],
+      child: withLook(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: voicesPage(VoiceSettingsSection(
@@ -275,7 +283,7 @@ void main() {
           preferences: VoicePreferences(),
           preview: recording,
         )),
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
 
@@ -301,8 +309,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
-      overrides: [voicePacksProvider.overrideWithValue(noVoicePacks)],
-      child: MaterialApp(
+      overrides: [
+        ...lookOverrides(),
+        voicePacksProvider.overrideWithValue(noVoicePacks)
+      ],
+      child: withLook(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: voicesPage(VoiceSettingsSection(
@@ -310,13 +321,13 @@ void main() {
           preferences: VoicePreferences(),
           preview: preview,
         )),
-      ),
+      )),
     ));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('Voices'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(WaitingMark), findsOneWidget);
     expect(find.byKey(const ValueKey('voiceSettingsList')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
@@ -330,12 +341,15 @@ void main() {
       return SharedPreferences.getInstance();
     });
     Widget app(Widget home) => ProviderScope(
-          overrides: [voicePacksProvider.overrideWithValue(noVoicePacks)],
-          child: MaterialApp(
+          overrides: [
+            ...lookOverrides(),
+            voicePacksProvider.overrideWithValue(noVoicePacks)
+          ],
+          child: withLook(MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: home,
-          ),
+          )),
         );
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -438,6 +452,12 @@ class _SavedVoiceRecorder implements VoiceSource {
 
   @override
   Future<void> stop() async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 /// A device whose text-to-speech never answers the voice list.

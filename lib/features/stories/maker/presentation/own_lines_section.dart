@@ -11,7 +11,7 @@ import '../../script/script.dart' show FigureRef;
 import '../../writing/writing.dart' show maxMakerLineLength, maxMakerOwnLines;
 import 'speaker_picker.dart';
 
-/// "My own lines" (ADR-0043): one row per line, each with its speaker picked first. "Add a
+/// "My own lines" (ADR-0044): one row per line, each with its speaker picked first. "Add a
 /// line" opens the speaker picker and then the new row with its field focused; a row shows its
 /// speaker as a chip (a tap picks again), its words (typed, or said through the row's own
 /// microphone), a handle to move it and a delete button. A row whose figure the story no longer
@@ -319,7 +319,7 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
   }
 }
 
-/// The story's figures a line's speaker can be picked from (ADR-0043): the chosen figures,
+/// The story's figures a line's speaker can be picked from (ADR-0044): the chosen figures,
 /// then the figures standing on the chosen stage sets, each once, plates left out; a figure
 /// goes by its name in the library, else by the one it has where it stands, else by
 /// [unnamed].

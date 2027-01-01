@@ -5,6 +5,8 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/themes/themes.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'tapping.dart';
+
 // What the device tests need on screens in the look (plan design-home-library): a written
 // heading, a look's button and a dialog's title are strokes, not `Text`, and a screen's back
 // mark is the look's own; a note lies at the top edge.
@@ -32,22 +34,15 @@ Future<void> goBack(WidgetTester tester) async {
   ]) {
     final mark = find.byKey(ValueKey(key));
     if (mark.evaluate().isNotEmpty) {
-      await tester.tap(mark.last);
+      await tapWhenFree(tester, mark.last, settles: false);
       return;
     }
   }
-  await tester.tap(find.byType(BackButton).last);
+  await tapWhenFree(tester, find.byType(BackButton).last, settles: false);
 }
 
 /// The look's note on screen ("Saved", "… is used in …"), if one shows.
 final Finder lookNote = find.byKey(const ValueKey('lookNote'));
-
-/// Takes the note on screen away (a tap does), so it covers nothing.
-Future<void> dismissNote(WidgetTester tester) async {
-  if (lookNote.evaluate().isEmpty) return;
-  await tester.tap(lookNote.first, warnIfMissed: false);
-  await tester.pumpAndSettle();
-}
 
 /// A harness app the way the shell builds the real one: the look's scope above a
 /// `MaterialApp` with the look's theme, so a dialog or notice in the look (the consent, "Send

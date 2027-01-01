@@ -23,6 +23,7 @@ import 'support/quiet_hints.dart';
 import 'support/look_finders.dart';
 import 'support/start_app.dart';
 import 'support/typing.dart';
+import 'support/tapping.dart';
 
 /// Kritzel AI on a real device (iOS simulator, Android emulator; plan kritzel-ai-provider) with
 /// the real secure storage and preferences, a fake key service and a fake OpenRouter (no
@@ -61,9 +62,7 @@ void main() {
   Future<void> tapKey(WidgetTester tester, String key) async {
     final finder = find.byKey(ValueKey(key));
     await waitFor(tester, finder, key);
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, finder, what: key);
     await tester.pumpAndSettle();
   }
 
@@ -121,7 +120,7 @@ void main() {
           tester,
           find.byKey(const ValueKey('aiConsentDialog-managed')),
           'the Kritzel AI consent');
-      expect(find.text(l10n.kritzelAiConsentWho), findsOneWidget);
+      expect(shown(l10n.kritzelAiConsentWho), findsOneWidget);
       await binding.takeScreenshot('kritzel-ai-consent-$language');
       await tapKey(tester, 'aiConsentAgree');
       await waitFor(tester, find.byKey(const ValueKey('kritzelAiInviteField')),
@@ -166,14 +165,14 @@ void main() {
       await tapKey(tester, 'settings');
       await passParentGate(tester);
       await tapKey(tester, 'settingsAi');
-      await waitFor(tester, find.text(l10n.kritzelAiStoriesLeftMonth(150)),
+      await waitFor(tester, shown(l10n.kritzelAiStoriesLeftMonth(150)),
           'the allowance as stories');
-      expect(find.text(l10n.aiWayTitle), findsOneWidget);
+      expect(shown(l10n.aiWayTitle), findsOneWidget);
       await binding
           .takeScreenshot('kritzel-ai-settings-${locale.languageCode}');
       await tapKey(tester, 'kritzelAiDisconnect');
       await tapKey(tester, 'kritzelAiDisconnectConfirm');
-      await waitFor(tester, find.text(l10n.kritzelAiNotSetUp), 'not set up');
+      await waitFor(tester, shown(l10n.kritzelAiNotSetUp), 'not set up');
       expect((await SecureKritzelAiVault().read()).key, isNull);
     });
   }

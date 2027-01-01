@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
 import '../../../../core/widgets/pick_back.dart';
+import '../domain/picture_stage_sets.dart';
 import '../domain/stage_set.dart';
 import '../domain/stage_set_fields.dart';
 import '../domain/stage_set_library.dart';
@@ -78,7 +79,7 @@ FindLabels stageSetFindLabels(AppLocalizations l10n,
 }
 
 /// [sets] with what finding them reads ([StageSetListing]): the picture of the first scene's
-/// plate and the placed figures' names from [figures], the stories from [uses] (by stage set
+/// plate, those of every scene's and the placed figures' names from [figures], the stories from [uses] (by stage set
 /// id).
 List<StageSetListing> stageSetListingsOf(List<StageSet> sets,
         Map<FigureId, Figure> figures, Map<String, List<ResourceUse>> uses) =>
@@ -89,6 +90,10 @@ List<StageSetListing> stageSetListingsOf(List<StageSet> sets,
               PlateScreenBase(:final plate) =>
                 figures[FigureId(plate.id)]?.drawing.value,
               PaperScreenBase() => null,
+            },
+            pictures: {
+              for (final picture in picturesOfStageSet(set, figures))
+                picture.value,
             },
             figureNames: [
               for (final screen in set.screens)

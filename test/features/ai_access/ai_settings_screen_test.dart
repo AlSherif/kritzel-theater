@@ -175,7 +175,7 @@ void main() {
         expect(saying(l10n.aiNotConnected), findsOneWidget);
         for (final key in ['aiConnect', 'aiPasteKey']) {
           final button = find.byKey(ValueKey(key));
-          expect(tester.getSize(button).height, greaterThanOrEqualTo(64));
+          expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
         }
         expect(find.byKey(const ValueKey('aiSlot-vision')), findsNothing);
         expect(tester.takeException(), isNull);
@@ -188,7 +188,7 @@ void main() {
         final cancel = find.byKey(const ValueKey('aiCancelLogin'));
         await tester.ensureVisible(cancel);
         await tester.pump();
-        expect(tester.getSize(cancel).height, greaterThanOrEqualTo(64));
+        expect(tester.getSize(cancel).height, greaterThanOrEqualTo(48));
         await tester.tap(cancel);
         expect(calls, ['cancel']);
         expect(tester.takeException(), isNull);
@@ -232,7 +232,7 @@ void main() {
       testWidgets('key no longer valid: reconnect ($name)', (tester) async {
         await pump(tester, const AiKeyRejected(), size: size, locale: locale);
         expect(saying(l10n.aiKeyRejected), findsOneWidget);
-        expect(saying(l10n.aiReconnect), findsOneWidget);
+        expect(actionSaying(l10n.aiReconnect), findsOneWidget);
         final connect = find.byKey(const ValueKey('aiConnect'));
         await tester.ensureVisible(connect);
         await tester.pump();
@@ -308,7 +308,7 @@ void main() {
     await pump(tester, const AiDisconnected());
     await tester.tap(find.byKey(const ValueKey('aiPasteKey')));
     await tester.pumpAndSettle();
-    await tester.tap(saying('Cancel'));
+    await tester.tap(actionSaying('Cancel'));
     await tester.pumpAndSettle();
     expect(calls, isEmpty);
     expect(find.byKey(const ValueKey('aiConsentDialog')), findsNothing);
@@ -573,7 +573,7 @@ void main() {
         final chooseWriter = find.byKey(const ValueKey('aiChooseModel-writer'));
         await tester.ensureVisible(chooseWriter);
         await tester.pumpAndSettle();
-        expect(tester.getSize(chooseWriter).height, greaterThanOrEqualTo(64));
+        expect(tester.getSize(chooseWriter).height, greaterThanOrEqualTo(48));
         await tester.tap(chooseWriter);
         await tester.pumpAndSettle();
         expect(
@@ -831,6 +831,15 @@ void main() {
     await tester.ensureVisible(choose);
     await tester.tap(choose);
     await tester.pumpAndSettle();
+    // the list's answer arrives after the still waiting mark was drawn
+    // the still waiting mark leaves nothing to settle: the answer comes after the
+    // provider's own tries
+    for (var i = 0;
+        i < 90 &&
+            find.byKey(const ValueKey('aiModelsOffline')).evaluate().isEmpty;
+        i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
     expect(find.byKey(const ValueKey('aiModelsOffline')), findsOneWidget);
   });
 

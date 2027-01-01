@@ -2,6 +2,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show PaperCard;
 import 'package:material_ui/material_ui.dart';
 
 import '../../safety/safety.dart';
@@ -17,7 +18,7 @@ class FineWordsCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final words = ref.watch(fineWordListProvider).value ?? const <String>[];
-    return Card(
+    return PaperCard(
       key: const ValueKey('aiFineWords'),
       child: Padding(
         padding: const EdgeInsets.all(16),

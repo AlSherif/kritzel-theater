@@ -150,7 +150,7 @@ final badFixtures = <String, (StoryFormatProblem, String)>{
     StoryFormatProblem.invalid,
     r'$.story.brief.leftOut'
   ),
-  // Format v8 (ADR-0043): every own line is an object with its speaker.
+  // Format v8 (ADR-0044): every own line is an object with its speaker.
   'line_without_speaker.json': (
     StoryFormatProblem.invalid,
     r'$.story.brief.ownLines[0]'
@@ -213,7 +213,7 @@ Story everyTypeStory() => Story(
       audience: const StoryAudience('family'),
       brief: StoryBrief(
         prompt: 'A cat and a dog find a rainbow.',
-        // Format v8 (ADR-0043): every kind of speaker.
+        // Format v8 (ADR-0044): every kind of speaker.
         ownLines: [
           const OwnLine(FigureSpeaks('Cat', ref: FigureRef('f-cat')), 'Meow.'),
           OwnLine(

@@ -2,6 +2,8 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show ParentPage, WaitingMark;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
@@ -37,58 +39,52 @@ class AiSettingsScreen extends ConsumerWidget {
     final managed = ref.watch(managedAiAccessProvider);
     final way = ref.watch(aiWayProvider).value;
     final managedWay = managed != null && way == managed.providerId;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsAi)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          key: const ValueKey('aiSettingsList'),
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(managed == null ? l10n.aiIntro : l10n.aiIntroManaged,
-                      style: Theme.of(context).textTheme.bodyLarge),
-                  const SizedBox(height: 24),
-                  if (managed != null) ...[
-                    WayCard(managed: managed, way: way),
-                    const SizedBox(height: 16),
-                  ],
-                  if (managedWay)
-                    managed.settingsSection()
-                  else if (managed == null || way != null)
-                    switch (connection) {
-                      AsyncData(:final value) => ConnectionCard(value),
-                      AsyncError() => const ConnectionCard(AiDisconnected()),
-                      _ => const Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Center(child: CircularProgressIndicator()),
-                        ),
-                    },
-                  const SizedBox(height: 16),
-                  const ConsentCard(),
-                  const SizedBox(height: 16),
-                  const CostGateCard(),
-                  const SizedBox(height: 16),
-                  const AudienceCard(),
-                  const SizedBox(height: 16),
-                  const FineWordsCard(),
-                  if (connection.value is AiConnected) ...[
-                    const SizedBox(height: 32),
-                    Text(l10n.aiModels,
-                        style: Theme.of(context).textTheme.titleLarge),
-                    const SizedBox(height: 8),
-                    for (final slot in settingsSlots) SlotTile(slot),
-                    const SizedBox(height: 8),
-                    const FreeModelsSwitch(),
-                  ],
-                ],
-              ),
+    return ParentPage(
+      title: l10n.settingsAi,
+      screenId: 'aiSettings',
+      scrollKey: const ValueKey('aiSettingsList'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(managed == null ? l10n.aiIntro : l10n.aiIntroManaged,
+              style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(height: 24),
+          if (managed != null) ...[
+            WayCard(managed: managed, way: way),
+            const SizedBox(height: 16),
+          ],
+          if (managedWay)
+            managed.settingsSection()
+          else if (managed == null || way != null)
+            switch (connection) {
+              AsyncData(:final value) => ConnectionCard(value),
+              AsyncError() => const ConnectionCard(AiDisconnected()),
+              _ => const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: WaitingMark()),
+                ),
+            },
+          const SizedBox(height: 16),
+          const ConsentCard(),
+          const SizedBox(height: 16),
+          const CostGateCard(),
+          const SizedBox(height: 16),
+          const AudienceCard(),
+          const SizedBox(height: 16),
+          const FineWordsCard(),
+          if (connection.value is AiConnected) ...[
+            const SizedBox(height: 32),
+            Semantics(
+              header: true,
+              child: Text(l10n.aiModels,
+                  style: Theme.of(context).textTheme.titleLarge),
             ),
-          ),
-        ),
+            const SizedBox(height: 8),
+            for (final slot in settingsSlots) SlotTile(slot),
+            const SizedBox(height: 8),
+            const FreeModelsSwitch(),
+          ],
+        ],
       ),
     );
   }

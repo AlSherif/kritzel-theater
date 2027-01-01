@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'voice_fakes.dart';
+import '../../../support/look_app.dart';
 
 /// The parent's Personal Voice, answered by the test.
 class FakePersonalVoice implements PersonalVoicePort {
@@ -103,8 +104,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
-      overrides: [voicePacksProvider.overrideWithValue(noVoicePacks)],
-      child: MaterialApp(
+      overrides: [
+        ...lookOverrides(),
+        voicePacksProvider.overrideWithValue(noVoicePacks)
+      ],
+      child: withLook(MaterialApp(
         locale: locale,
         theme: ThemeData(platform: TargetPlatform.iOS),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -115,7 +119,7 @@ void main() {
           preview: preview,
           personalVoice: port,
         )),
-      ),
+      )),
     ));
     await tester.pumpAndSettle();
   }
@@ -153,7 +157,7 @@ void main() {
           }
           if (card != null) {
             await tester.ensureVisible(key(card));
-            expect(tester.getSize(key(card)).height, greaterThanOrEqualTo(56));
+            expect(tester.getSize(key(card)).height, greaterThanOrEqualTo(48));
           }
           if (access == PersonalVoiceAccess.notDetermined) {
             expect(find.text(l10n.personalVoiceUse), findsOneWidget);

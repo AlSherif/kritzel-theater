@@ -13,10 +13,11 @@ import 'package:flame/game.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
-import 'package:kritzel_theater/features/theater/stage/presentation/caption_overlay.dart';
+import 'package:kritzel_theater/features/theater/captions/presentation/caption_overlay.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -70,6 +71,7 @@ void main() {
       addTearDown(() {
         game.caption.dispose();
         game.speakerHead.dispose();
+        game.captionFacts.dispose();
       });
       late StateSetter rebuild;
       await tester.pumpWidget(MaterialApp(
@@ -79,9 +81,9 @@ void main() {
             GameWidget(game: game),
             CaptionOverlay(
               caption: game.caption,
-              stageHeight: size.height,
+              stageBox: Offset.zero & size,
               style: CaptionStyle.bubble,
-              speakerHead: game.speakerHead,
+              facts: game.captionFacts,
             ),
           ]);
         }),
@@ -121,6 +123,10 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(game.speakerHead.value, isNot(foxHead),
           reason: 'the head follows the change after the build');
+      // The facts too: written after the build, for the new line.
+      expect(game.captionFacts.value.line, same(game.caption.value));
+      expect(game.captionFacts.value.speaker, isNotNull);
+      expect(find.byKey(const ValueKey('speechBubble')), findsOneWidget);
     });
   }
 }

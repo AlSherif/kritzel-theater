@@ -30,8 +30,9 @@ import '../../effects/effects.dart'
         lightKindOf,
         lightWordKind;
 import '../../looks/looks.dart' show LookCatalog;
+import '../../scene_look/scene_look_model.dart'
+    show LayerCloud, StageCloud, StageCloudReader;
 import '../../weather/weather.dart' show StageEffects;
-import '../domain/stage_cloud.dart';
 import '../domain/stage_light_source.dart';
 import '../domain/stage_setting_reader.dart';
 import 'contour_glows.dart';
@@ -82,6 +83,8 @@ final class StageLighting {
       mood: mood,
       effects: effects,
     );
+    // The windows' shafts of light lie among the steps' own beams.
+    lights.windows.layer = steps;
     bool castsNone(RoleId role) => castsNoShadow(_lightWords[figureOf(role)]);
     shadows = StageShadows(
       figures: figures,
@@ -115,10 +118,10 @@ final class StageLighting {
     _detail = budget;
     shadows.detail = budget;
     figureLighting.detail = budget;
-    lights
-      ..maxPracticals = budget.practicals
-      ..starFactor = budget.particleFactor
-      ..starHalos = budget.blurredGlow;
+    lights.maxPracticals = budget.practicals;
+    lights.stars
+      ..factor = budget.particleFactor
+      ..halos = budget.blurredGlow;
     contourGlows.detail = budget;
   }
 

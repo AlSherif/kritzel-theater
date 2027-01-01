@@ -32,6 +32,7 @@ import '../test/fixtures/drawings/synthetic.dart';
 import 'support/quiet_hints.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// Speaks a line only when the test lets it ([release]): the show holds at its first line, with
 /// the roles at their start.
@@ -54,6 +55,12 @@ class _HeldVoice implements VoiceSource {
 
   @override
   Future<void> stop() async => release();
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 const _fox = RoleId('fox');
@@ -100,10 +107,7 @@ void main() {
     await waitUntil(tester, () => shows(find.byKey(ValueKey(key))),
         reason: key);
     // The library tabs stay alive offscreen: the first match is the one on screen.
-    final finder = find.byKey(ValueKey(key)).first;
-    await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 
@@ -257,7 +261,8 @@ void main() {
     expect(stored.cast.single.figure, FigureRef(wolf.id.value));
 
     // Play from the scene: the fox starts there, that big, as the wolf.
-    await tester.tap(find.byKey(const ValueKey('editorPlayFromScene')));
+    await tapWhenFree(
+        tester, find.byKey(const ValueKey('editorPlayFromScene')));
     await waitUntil(tester, () => voice.spoken.isNotEmpty,
         reason: 'the show reaches the first line');
     final show = gameIn(tester, find.byType(TheaterScreen));
@@ -268,7 +273,8 @@ void main() {
     voice.release();
     await waitUntil(tester, () => shows(find.byKey(const ValueKey('close'))),
         reason: 'close');
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await settle(tester);
     expect(find.byType(TheaterScreen), findsNothing);
 

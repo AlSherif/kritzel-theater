@@ -381,7 +381,7 @@ void main() {
 
   test(
       'an own line the staged story gives to somebody else: the problem '
-      'carries the story (ADR-0043)', () async {
+      'carries the story (ADR-0044)', () async {
     // The play says it by Hoppel; the stager gives every line to the narrator.
     author.everyLineByNarrator = true;
     final end = await writer().write(onMeadow(ownLines: 'Hoppel: Juhu!'))

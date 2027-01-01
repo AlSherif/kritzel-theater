@@ -28,6 +28,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test/fixtures/drawings/synthetic.dart';
 import '../test/support/stage_sound.dart';
 import 'support/quiet_hints.dart';
+import 'support/stage_orientation.dart' show takeStageScreenshot;
 
 /// Mouths on stage on a real device (plan mouths): a drawing's fox has a mouth stored by the
 /// parts request (as the one-tap chain or "Find parts of figures" stores it), the hedgehog none.
@@ -153,7 +154,7 @@ void main() {
       if (widest > 0.15 && talk.mouthOpen < widest / 3) closedAgain = true;
       return closedAgain;
     });
-    await binding.takeScreenshot('mouth-talking');
+    await takeStageScreenshot(binding, tester, 'mouth-talking');
     expect(widest, greaterThan(0.15), reason: 'the mouth opened');
     expect(closedAgain, isTrue, reason: 'and closed again');
     voice.endLine();
@@ -196,6 +197,12 @@ class _HeldVoice implements VoiceSource {
     _released = true;
     endLine();
   }
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> resume() async {}
 }
 
 class _NoStageSets implements StageSetCatalog {

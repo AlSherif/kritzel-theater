@@ -5,23 +5,13 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show showNote;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
 
 // What the AI settings' cards share (review G5): the button sizes, the amounts, the failure
 // messages, the snack bar and the consent right after connecting.
-
-/// The size of the screen's buttons: big enough for a quick tap.
-final bigButtonStyle = FilledButton.styleFrom(
-  minimumSize: const Size(240, 64),
-  padding: const EdgeInsets.symmetric(horizontal: 24),
-);
-
-final bigOutlinedStyle = OutlinedButton.styleFrom(
-  minimumSize: const Size(240, 64),
-  padding: const EdgeInsets.symmetric(horizontal: 24),
-);
 
 /// Right after connecting: the consent, unless the current one is stored already.
 Future<void> askForConsentAfterConnecting(
@@ -59,7 +49,5 @@ String failureMessage(AppLocalizations l10n, Object failure,
     };
 
 void showSettingsMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  showNote(context, message);
 }

@@ -2368,6 +2368,77 @@ owner's requirements of the day and the answers to the round's ten questions:
   affected integration test files on local Android emulators, phone and tablet, and reports them in its pull request
   (`CLAUDE.md`, "Targets").
 
+### Windows, lighting, the order and look sounds (owner, 2026-12-31, evening): **DECIDED**
+The owner, to a numbered list of open questions: "1-6 as recommended 7. we don't have decent sounds yet but i guess we
+can implement the playing part already? 8.ok 9. sounds good".
+- **Windows:** the drawn windows' light and the default indoor beams, as wide as the window without the dot, may be
+  merged (PR #306).
+- **Lighting code:** the sky cover is made once, then the scene's look gets its own part with 2,000 lines; `lighting`
+  keeps its 6,000. Both on Opus.
+- **Order:** the speed check of "Themes & design" (plan 15) measures and fixes before the icons (plan 14) and closes the
+  batch after them; plan B's first plan starts after the pause button and the lighting clean-up.
+- **Plan 13's looks stay as built:** the parent gate in the look of the place that asks; a phone's subtitle on the
+  picture; bubbles may cover scenery; the frame's marks fade after three seconds; the end's buttons under the stage
+  where there is room; the teens' captions in capitals.
+- **Pause:** the button top right and a big "Go on"; a tap on the stage doesn't pause; leaving the app or a call pauses
+  and the show stays paused; no pause sound, no skipping.
+- **Look sounds on iPhone and iPad:** the playing part comes now (a small plan first); the sounds stay off by default until better ones
+  exist.
+- **"Carry on"** keeps counting figures, a stage set and a story only.
+- **The effects catalog** is kept current by a rule in `CLAUDE.md`.
+- **The module wiring clean-up** (follow-up 3 of the module entry points' review): asked again once "Themes & design" is
+  closed.
+
+### Small answers on the open reviews (owner, 2026-12-31): **DECIDED**
+- **The look of story making and the editors** (plan design-stories-editor, its seven decisions as built): "plan 12
+  looks fine". The note that covered a heading's buttons on wide screens is fixed in plan design-settings-theater.
+- **A play the language check flags** stays unwritten, as today ("okay for now"); a way for a parent to release it is
+  looked at again if the beta shows it happening.
+- **The legal texts** (privacy policy, terms, imprint, help, store texts) are read by the owner once the beta is ready.
+- **The sample pack for the beta** is decided at the final sample check ("yes").
+- **The Boost Software License 1.0 is allowed for development-only packages** ("allow boost"): `json_schema` has been
+  a dev dependency under it since M1 and was found on its update (PR #256). It is permissive and never ships; the
+  allowlist for shipped packages stays as it is.
+- **The names check's 28 optional pairs are dropped** ("yes"): its numbers decided the names fix, and the final round
+  reads the writers again.
+
+### The nightly rerun, the captions' mark and the story editor (owner, 2027-01-01): **DECIDED**
+The owner's answers to three questions:
+- **A nightly run that only lacked runners is rerun once by itself** ("ok. do these mac runs run only at night? if not
+  consider making them nightly too, to reduce the load."): only when every failed job never got a runner, so it can't
+  hide a real failure; `actions: write` is the only new permission. The iOS jobs already run on GitHub only at night
+  (since 2026-12-14).
+- **The theater's part `captions` gets a size mark of 2,000 lines** ("ok").
+- **The time and weather choice goes into one task "Improve the story editor"** ("well, we do have a task to improve the
+  editor no? this task could go in there unless you consider it very low effort"): it isn't low effort, since a choice
+  per scene has to fit the scene's look, the lights and a drawn sky. There was no such task yet, only single lines; the
+  new one collects them (the choice, renaming a role and, later, a sound's "Used in" opening the
+  editor at its line). Fable writes the plan, and the owner sees it before it is built. The figure editor and the
+  editor registry stay tasks of their own.
+- **Later the same day: that task goes after the beta** ("The improve story editor can go after the beta."), with
+  everything it collects, renaming a role included. (Changed the same day, see the next section.)
+- **The new effect looks are good** ("The pictures look good.", on the pictures of plan B plan 1, 2026-12-31: stars,
+  hearts, leaves, a burning figure, a fire burst and a fire trail): the plan's comparison keeps them and only refines.
+- **The name is searched in the app stores and the web** ("yes, do the trademark research"): no app is called
+  Kritzel-Theater. The trademark registers don't allow automated searches, so the owner searches them by hand.
+
+### The stage set editor first, the story editor on top of it (owner, 2027-01-01): **DECIDED**
+The owner's words: "maybe lets just improve the stage editor for now? we can set the weather there maybe? and also the
+rolename and id per scene? so that we can already set up multiple figures playing the same character?", and for the
+story editor "maybe an editor above the stage set that allows you to jump into editing the stage sets per scene?".
+Decided on a short proposal ("questions as recommended", "Add it to the roadmap and write the plan"):
+- **Before the beta, the stage set editor:** a time of day and weather per scene, several figures that play one
+  character, one name per character; and a role of a finished story can be renamed (moved back before the beta).
+- "Let the story decide" stays the default, and the story may change the weather within a scene: the family's choice is
+  the scene's start, never a limit for the writer.
+- **The character link lives between figures in `drawings`**, as decided on 2026-12-18, so it works in every stage set.
+  Families see names and pictures, never an id. The app suggests a link for equal names and never links by itself.
+- **Two figures of one character in the same scene:** only one is on stage at a time, and the editor explains it. Twins
+  stay two characters.
+- **After the beta, the story editor as an overview:** the scenes in a row, each opening the same stage set editor, with
+  the question "Only in this story" or "Everywhere" when other stories use the stage set.
+- The plan is written on Opus, as an exception the owner made for this plan.
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were
@@ -3002,10 +3073,52 @@ Decided by the executing session under the batch pipeline (the owner's approvals
     moon, stars, clouds) and other scenery are to be recognised by the scan and cut out as scenery, played as
     layers; the stage can then hide and show them cleanly, and the cover is only the fallback for pictures without
     such cut-outs.
-  - **Still open, as follow-ups in `TASKS.md`:** scenes made without the writer (the editor's "Add scene", a story
-    from the family's own lines) do not take the drawn sky's time yet; and the cover of a painted body also covers
-    what crosses its box (in the boats sample a part of a wind swirl beside the sun).
+  - **"Try on stage" and "Play through" take the drawn sky's time too** (built 2026-12-31): nobody sets a time there,
+    so a picture with a drawn moon or stars and no sun plays at night. The figures that play count too, and the time is
+    one for the whole show: a sun anywhere in it keeps the day, so no sun figure is hidden. Stories from the family's
+    own lines have the hint through the writer.
+  - **Still open, as a follow-up in `TASKS.md`:** the cover of a painted body also covers what crosses its box (in the
+    boats sample a part of a wind swirl beside the sun).
   - **Stars use the freed sky:** where a hidden sun was painted, stars may stand.
+- **Windows are light sources (owner, 2026-12-31, verbatim: "windows can be considered a light source too, by default
+  the should have a mild glow and light shining out of them based on thr time of day. And stronger variants avsilable
+  if the writer calls for it"; no plan, 0 USD, no format change).**
+  - **By themselves, by the time of day, with no story step:** a house seen from outside glows mildly warm from its
+    drawn windows at dusk, in the blue hour and at night, and casts a little light around them; by day nothing. In a
+    room, daylight comes in by day as before (a patch on the floor per window); at night the window shows a faint
+    cold glow from outside, and under a moon the moon's light with its patch.
+  - **This changes what the scan's "optional" means for a window:** the scan marks nearly every window as one that
+    "could glow but needn't", and such a window stayed dark until a story lit it. A window now glows by the time of
+    day whether or not it is marked so; a story can still switch it off (a glow step with strength off, or
+    `lightSources: off` for the scene). Lamps, screens and magic things keep the old meaning.
+  - **For the writer:** `light:window` lights the scene's drawn windows at any time of day, `faint` or `bright` by
+    the strength words, in a tint when named; `sunbeam` and `moonbeam` (German: `sonnenstrahl`, `mondstrahl`) add a
+    visible shaft of light from the window to the floor, golden or silver; `moonlight` tints it silver. The writer's
+    menu stays as long as it was (the words are understood, not listed); a place's light list now says "window
+    (glows at night)".
+  - **Windows are scenery under the cut-out goal above:** the scan marks whole figures, so a house whose windows
+    should glow one by one needs its windows as parts (follow-up in `TASKS.md`); a window drawn by itself (a room's)
+    works today.
+  - **The owner's answers on the pictures (2026-12-31, verbatim: "a) okay b) sure c) thats okay for now d)
+    definetly"):** a window marked "optional" glows at night by itself; a house's windows become parts, planned with
+    picture zones and "details become parts"; a lit window by day stays barely visible on white paper for now (light
+    only brightens); the weather details' strengths (drizzle 0.3, downpour 0.9, light and heavy snow) are applied as
+    the step's strength in the next weather or effects change.
+  - **A room's windows always show their beam (owner, 2026-12-31, verbatim: "One more thing about the windows: when
+    inside and light shines in from the window, we always want to see the beam").** In a room, every window that
+    lets light in (a patch on the floor: by day, under a moon, or as a `light:window` asks) now shows a soft shaft
+    from the window down to its patch by itself, with no story step: from the two biggest windows at most, as
+    strong as the patch and softer than an asked `sunbeam` or `moonbeam`, which stay the strong version and take
+    the soft one's place (no window has two). A daylight shaft leans toward a pale gold, since the daylight's own
+    near-white would not show on white paper; under a moon it is the moon's light. A change of time fades it with
+    the patch. No shaft where no light comes in: a moonless night's faint glow, a dark room or pitch black,
+    `lightSources: off`, a rig as drawn, a window switched off by a glow step, or outdoors.
+  - **A window's beam is as wide as the window (owner, 2026-12-31, on the pictures, verbatim: "yes, full window width
+    without the dot").** Every beam from a window (the room's own soft one, and the writer's `sunbeam`, `moonbeam`
+    and untinted shaft) now leaves the window across its whole width, as a band that fades in below the pane and
+    runs down to the patch, with no bright dot at the window; the window's own glow stays as it was. A very wide
+    window's beam is capped at about its patch's width. Spotlights, torches and every other beam keep their cone
+    and dot, pixel for pixel.
 - **Small answers the same day:** "Delete" and "Cut out more" wait while a one-tap run works on that picture ("yes
   makes sense"); the Stage sets and Stories tabs get the "from this picture" filter the Figures tab has, so a done row
   of "Made together" can open the filtered tab ("makes sense - add the filter"); the size mark of

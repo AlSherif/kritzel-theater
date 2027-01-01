@@ -14,7 +14,7 @@ import '../../playwright/playwright_model.dart'
         playName;
 import '../../library/library_model.dart'
     show AnyoneSpeaks, FigureSpeaks, NarratorSpeaks, OneOfSpeaks, OtherSpeaker;
-import '../../script/script.dart' show FigureRef;
+import '../../script/script.dart' show FigureRef, skyTimeHint;
 import '../../stage_sets/stage_sets_model.dart' show StageRole;
 import 'own_lines.dart';
 import 'required_cast.dart';
@@ -48,7 +48,7 @@ Map<String, String> speakerNames(StoryRequest request) {
   return names;
 }
 
-/// The family's own lines of [request] as the writer is asked for them (ADR-0043): a speaker's
+/// The family's own lines of [request] as the writer is asked for them (ADR-0044): a speaker's
 /// figure is called by its play name ([speakerNames]); a figure the request no longer holds,
 /// or one known by name only, is looked for by its name among them and else called as it was
 /// written. An unknown kind of speaker is asked as "anyone".

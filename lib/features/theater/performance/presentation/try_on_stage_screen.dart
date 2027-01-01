@@ -5,6 +5,15 @@ import 'package:kritzel_theater/features/audio/audio.dart'
     show ScreenHint, VoiceSource;
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show
+        DrawnTile,
+        KIcons,
+        KritzelButton,
+        showNote,
+        PaperScreen,
+        TileWrap,
+        WaitingMark;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
@@ -103,10 +112,7 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       failed = true;
     }
     if (!mounted || _choice != choice) return;
-    if (failed) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).actionFailed)));
-    }
+    if (failed) showNote(context, AppLocalizations.of(context).actionFailed);
     setState(() {
       _backdrop = backdrop;
       _resolving = false;
@@ -141,10 +147,28 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
       for (final id in _chosen)
         if (byId[id] case final figure?) showFigure(figure),
     ];
+    final chosen = [..._chosen];
+    final backdrop = _backdrop ?? Backdrop.paper;
+    setState(() => _starting = true);
+    final lightKinds = [
+      if (_choice case ImageShow(:final drawing) when _backdrop != null)
+        ...await drawingLightKinds(
+            drawing,
+            [
+              for (final f in data.figures)
+                if (f.drawing == drawing && !f.isPlate) f.id,
+            ],
+            _library),
+      ...await figureLightKinds(chosen, _library),
+    ];
+    if (!mounted) return;
+    setState(() => _starting = false);
+    if (!context.mounted) return;
     final script = buildPreviewScript(
-      backdrop: _backdrop ?? Backdrop.paper,
+      backdrop: backdrop,
       figures: figures,
       texts: showTexts(l10n),
+      lightKinds: lightKinds,
     );
     openShow(context, ProviderScope.containerOf(context, listen: false), script,
         voice: widget.voice);
@@ -163,8 +187,7 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
     }
     if (!context.mounted) return;
     if (set == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.actionFailed)));
+      showNote(context, l10n.actionFailed);
       return;
     }
     setState(() => _starting = true);
@@ -189,28 +212,26 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
     final l10n = AppLocalizations.of(context);
     final data = _data;
     final busy = data == null || _resolving || _starting;
-    final scheme = Theme.of(context).colorScheme;
     // Paper or an image with nobody chosen would be an empty show (usability review U15).
     final ready = !busy && !_nobody;
-    return Scaffold(
-      appBar: AppBar(
-          title: Text(l10n.tryOnStage),
-          actions: [ScreenHint(id: 'tryOnStage', text: l10n.hintTryOnStage)]),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey('tryPlay'),
-        // A FAB doesn't look disabled by itself.
-        backgroundColor: ready ? null : scheme.surfaceContainerHighest,
-        foregroundColor:
-            ready ? null : scheme.onSurface.withValues(alpha: 0.38),
-        onPressed: ready ? () => _play(context) : null,
-        icon: const Icon(Icons.play_arrow, size: 36),
-        label: Text(l10n.tryPlay),
-      ),
-      body: SafeArea(
-        child: data == null
-            ? const Center(child: CircularProgressIndicator())
-            : _content(context, data),
-      ),
+    return PaperScreen(
+      title: l10n.tryOnStage,
+      screenId: 'tryOnStage',
+      pictures: true,
+      actions: [ScreenHint(id: 'tryOnStage', text: l10n.hintTryOnStage)],
+      // Beside the heading, or under it on a phone: always in view, whatever is chosen below.
+      roomyActions: [
+        KritzelButton(
+          key: const ValueKey('tryPlay'),
+          label: l10n.tryPlay,
+          icon: KIcons.play,
+          busy: _starting,
+          onPressed: ready ? () => _play(context) : null,
+        ),
+      ],
+      body: data == null
+          ? const Center(child: WaitingMark())
+          : _content(context, data),
     );
   }
 
@@ -263,7 +284,7 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
         );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 120),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
       children: [
         Text(l10n.tryBackdrop, style: textTheme.titleLarge),
         const SizedBox(height: 8),
@@ -312,37 +333,45 @@ class _TryOnStageScreenState extends ConsumerState<TryOnStageScreen> {
           ),
         const SizedBox(height: 8),
         if (_resolving)
-          const Center(child: CircularProgressIndicator())
+          const Center(child: WaitingMark())
         else if (castChoices.isEmpty && _stageCast.isEmpty)
           Text(l10n.tryNoFigures, key: const ValueKey('tryNoFigures'))
         else
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            // A stage set's live figures play in any case (the first four by role).
-            for (final (i, placed)
-                in _stageCast.take(ScriptLimits.maxCharacters).indexed)
-              _ChoiceCard(
-                key: ValueKey('tryStageFigure-${placed.id.value}'),
-                label: stageLabels[i],
-                selected: true,
-                onTap: () {},
-                width: 120,
-                child: FigureSprite(figure: FigureId(placed.figure.id)),
-              ),
-            for (final figure in castChoices)
-              _ChoiceCard(
+          TileWrap(
+            tileSize: _ChoiceCard.sizeOf(context, 120),
+            itemCount: stageLabels.length + castChoices.length,
+            itemBuilder: (context, i) {
+              // A stage set's live figures play in any case (the first four by role).
+              if (i < stageLabels.length) {
+                final placed = _stageCast[i];
+                return _ChoiceCard(
+                  key: ValueKey('tryStageFigure-${placed.id.value}'),
+                  label: stageLabels[i],
+                  selected: true,
+                  onTap: null,
+                  width: 120,
+                  child: FigureSprite(figure: FigureId(placed.figure.id)),
+                );
+              }
+              final figure = castChoices[i - stageLabels.length];
+              return _ChoiceCard(
                 key: ValueKey('tryFigure-${figure.id.value}'),
                 label: castLabels[figure.id]!,
                 selected: _chosen.contains(figure.id),
                 onTap: () => _toggle(figure.id),
                 width: 120,
                 child: FigureSprite(figure: figure.id),
-              ),
-          ]),
+              );
+            },
+          ),
       ],
     );
   }
 }
 
+/// A backdrop or a figure to choose: its picture over its name, as the look's tile; the
+/// chosen one carries the done mark and is announced as chosen. Without [onTap] it only shows
+/// (a stage set's own figure, which plays in any case).
 class _ChoiceCard extends StatelessWidget {
   const _ChoiceCard({
     super.key,
@@ -355,45 +384,20 @@ class _ChoiceCard extends StatelessWidget {
 
   final String label;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Widget child;
   final double width;
 
+  /// The card's size at [width]: taller with a larger text.
+  static Size sizeOf(BuildContext context, double width) => Size(width,
+      124 + 16 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4));
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      selected: selected,
-      button: true,
-      child: SizedBox(
-        width: width,
-        height: 140,
-        child: Card(
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-                color: selected ? colors.primary : colors.outlineVariant,
-                width: selected ? 4 : 1),
-          ),
-          color: selected ? colors.primaryContainer : null,
-          child: InkWell(
-            onTap: onTap,
-            child: Column(children: [
-              Expanded(
-                  child:
-                      Padding(padding: const EdgeInsets.all(6), child: child)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center),
-              ),
-            ]),
-          ),
-        ),
-      ),
+    return SizedBox.fromSize(
+      size: sizeOf(context, width),
+      child: DrawnTile(
+          label: label, picture: child, selected: selected, onTap: onTap),
     );
   }
 }

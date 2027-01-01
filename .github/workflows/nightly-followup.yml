@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# What follows a failed nightly platform run (platform.yml, its scheduled run on main), after its first attempt:
+# - only jobs that never got a runner failed (GitHub gave none to 10 of 25 iOS jobs from 27 to 31 December 2026): its
+#   failed jobs are rerun, once (owner, 2027-01-01). Nothing is reported; a rerun that fails is reported by
+#   platform.yml's job `nightly-report`.
+# - anything really failed, or the rerun could not be started: the issue "Nightly platform run failed" is opened or
+#   updated.
+# A workflow of its own because a run can be rerun only once it has completed. `workflow_run` works with the default
+# branch's code and a token that may write, also after a pull request's run: both jobs therefore start only for the
+# scheduled run on main, check out nothing but main, and take the run's values through the environment.
+name: Nightly follow-up
+
+on:
+  workflow_run:
+    workflows: [Platform]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: rerun
+    if: >-
+      github.event.workflow_run.event == 'schedule' && github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.run_attempt == 1 && github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # read the run's jobs, rerun the failed ones
+    outputs:
+      started: ${{ steps.rerun.outputs.started }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Did only jobs without a runner fail?
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/1/jobs?per_page=100" > "$RUNNER_TEMP/jobs.json"
+          python3 .github/scripts/nightly_rerun.py < "$RUNNER_TEMP/jobs.json" > "$RUNNER_TEMP/decision.txt"
+          cat "$RUNNER_TEMP/decision.txt"
+          cat "$RUNNER_TEMP/decision.txt" >> "$GITHUB_OUTPUT"
+          { echo '### Nightly rerun'; cat "$RUNNER_TEMP/decision.txt"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Rerun the failed jobs
+        id: rerun
+        if: steps.decide.outputs.rerun == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run rerun "$RUN_ID" --failed
+          echo 'started=true' >> "$GITHUB_OUTPUT"
+
+  report:
+    name: report
+    needs: rerun
+    if: >-
+      always() && github.event.workflow_run.event == 'schedule' && github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.run_attempt == 1 && github.event.workflow_run.conclusion != 'success' &&
+      needs.rerun.outputs.started != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Open or update the nightly failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}/attempts/1
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: .github/scripts/report_nightly_failure.sh

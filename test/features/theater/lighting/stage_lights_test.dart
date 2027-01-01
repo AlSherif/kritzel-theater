@@ -7,15 +7,18 @@ import 'dart:ui' as ui;
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     hide ParticleSource, ParticleSpec, WashBlend, WashMotion, WashRegion;
-import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/star_sky.dart'
     show StarShine, starClearance;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/backdrop_component.dart';
 import 'package:kritzel_theater/features/theater/lighting/presentation/figure_light_glow.dart';
+import 'package:kritzel_theater/features/theater/lighting/domain/window_shaft.dart';
+import 'package:kritzel_theater/features/theater/lighting/presentation/window_lights.dart'
+    show WindowLights;
 import 'package:kritzel_theater/features/theater/lighting/presentation/stage_lights.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/stage_readouts.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
@@ -201,12 +204,26 @@ void main() {
       expect(source(game, 'moon').shown, 1);
     });
 
-    test('a lamp glows at night; an optional window only after a glow step',
-        () async {
-      final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
+    test(
+        'a lamp and a window glow at night, a window the scan marked optional '
+        'too; a glow step lights it by day', () async {
+      final scenes = [
+        lightScene('night', SceneLook(time: LookIds.night)),
+        lightScene('noon', SceneLook(time: const LookId('noon'))),
+      ];
       final game = await stage(scenes);
       await play(game, 0, scenes[0]);
       expect(source(game, 'lamp').glows, isTrue);
+      expect(source(game, 'window').glows, isTrue);
+      // A lit window keeps a pool of light in the night grade.
+      expect(game.grade.pools, isNotEmpty);
+      // A step switches it off.
+      await game.effect(GlowStep(const LightSourceTarget(LookId('window')),
+          strength: LookStrength.off));
+      game.update(0.1);
+      expect(source(game, 'window').glows, isFalse);
+
+      await play(game, 1, scenes[1]);
       expect(source(game, 'window').glows, isFalse);
       await game.effect(GlowStep(const LightSourceTarget(LookId('window'))));
       game.update(0.1);
@@ -214,8 +231,6 @@ void main() {
       await game.effect(const LightingEnd(kind: LightingKind.glow));
       game.update(0.1);
       expect(source(game, 'window').glows, isFalse);
-      // A lit window keeps a pool of light in the night grade.
-      expect(game.grade.pools, isNotEmpty);
     });
 
     test(
@@ -1042,11 +1057,11 @@ void main() {
       final scenes = [night()];
       final game = await stage(scenes, sources: noDrawnStars);
       await play(game, 0, scenes[0]);
-      final stars = game.lights.starLights!;
+      final stars = game.lights.stars.shown!;
       expect(stars.sky.count, 12);
       expect(stars.sky.shine, StarShine.faint);
       expect(stars.sky.lightsScene, isFalse);
-      expect(game.lights.starlight, isNull);
+      expect(game.lights.stars.starlight, isNull);
       expect(stars.stars, isNotEmpty);
       final picture = game.grade.picture;
       for (final star in stars.stars) {
@@ -1065,8 +1080,8 @@ void main() {
       final scenes = [night()];
       final drawn = await stage(scenes);
       await play(drawn, 0, scenes[0]);
-      expect(drawn.lights.drawnStars, isTrue);
-      expect(drawn.lights.starLights, isNull);
+      expect(drawn.lights.stars.drawn, isTrue);
+      expect(drawn.lights.stars.shown, isNull);
       // An optional star that doesn't glow is still a drawn star.
       final optional = await stage(scenes, sources: [
         ...noDrawnStars,
@@ -1074,13 +1089,13 @@ void main() {
             LightWords('star', glow: const ['optional'])),
       ]);
       await play(optional, 0, scenes[0]);
-      expect(optional.lights.starLights, isNull);
+      expect(optional.lights.stars.shown, isNull);
       // A cast figure of kind star.
       final cast = await stage(scenes,
           sources: noDrawnStars, words: {'fig-fox': LightWords('star')});
       await play(cast, 0, scenes[0]);
-      expect(cast.lights.drawnStars, isTrue);
-      expect(cast.lights.starLights, isNull);
+      expect(cast.lights.stars.drawn, isTrue);
+      expect(cast.lights.stars.shown, isNull);
     });
 
     test(
@@ -1092,7 +1107,7 @@ void main() {
         final game =
             await stage(scenes, sources: noDrawnStars, setting: setting);
         await play(game, 0, scenes[0]);
-        return game.lights.starLights;
+        return game.lights.stars.shown;
       }
 
       expect(await starsOf(SceneLook()), isNull);
@@ -1126,7 +1141,7 @@ void main() {
         ];
         final game = await stage(scenes, sources: noDrawnStars);
         await play(game, 0, scenes[0]);
-        return game.lights.starLights?.sky.count;
+        return game.lights.stars.shown?.sky.count;
       }
 
       expect(await countOf('clear'), 12);
@@ -1144,10 +1159,10 @@ void main() {
       await play(game, 0, scenes[0]);
       game.effect(StageEffectStep(const EffectId('light:star:starry')));
       await advance(game, const Duration(milliseconds: 100));
-      var stars = game.lights.starLights!;
+      var stars = game.lights.stars.shown!;
       expect(stars.sky.count, 80);
       expect(stars.sky.shine, StarShine.twinkling);
-      expect(game.lights.starlight, isNull);
+      expect(game.lights.stars.starlight, isNull);
       final picture = game.grade.picture;
       for (final star in stars.stars) {
         expect(stars.stageOf(star).dy,
@@ -1157,10 +1172,10 @@ void main() {
       final before = game.grade.groundLift;
       game.effect(StageEffectStep(const EffectId('light:star:shining')));
       await advance(game, const Duration(seconds: 2));
-      stars = game.lights.starLights!;
+      stars = game.lights.stars.shown!;
       expect(stars.sky.shine, StarShine.shining);
       expect(stars.sky.lightsScene, isTrue);
-      final light = game.lights.starlight!;
+      final light = game.lights.stars.starlight!;
       expect(light.strength, inInclusiveRange(0.1, 0.3));
       expect(game.grade.groundLift.b, greaterThan(before.b));
       expect(game.grade.groundLift.b, greaterThan(game.grade.groundLift.r));
@@ -1169,20 +1184,20 @@ void main() {
           settings: EffectSettings(
               const {'stars': 'few', 'shine': 'shining', 'starlight': 'yes'})));
       await advance(game, const Duration(milliseconds: 100));
-      stars = game.lights.starLights!;
+      stars = game.lights.stars.shown!;
       expect(stars.sky.count, 12);
       expect(stars.sky.shine, StarShine.shining);
       expect(stars.sky.lightsScene, isTrue);
       // Without a number the strength picks it.
       game.effect(StageEffectStep(const EffectId('light:star'), strength: 0.9));
       await advance(game, const Duration(milliseconds: 100));
-      expect(game.lights.starLights!.sky.count, 80);
-      expect(game.lights.starLights!.sky.lightsScene, isFalse);
+      expect(game.lights.stars.shown!.sky.count, 80);
+      expect(game.lights.stars.shown!.sky.lightsScene, isFalse);
       await game.effect(const StageEffectEnd(category: 'light'));
       await advance(game, const Duration(seconds: 2));
-      expect(game.lights.starLights!.sky.shine, StarShine.faint);
-      expect(game.lights.starLights!.sky.count, 12);
-      expect(game.lights.starlight, isNull);
+      expect(game.lights.stars.shown!.sky.shine, StarShine.faint);
+      expect(game.lights.stars.shown!.sky.count, 12);
+      expect(game.lights.stars.starlight, isNull);
       expect(game.grade.groundLift, before);
     });
 
@@ -1198,7 +1213,7 @@ void main() {
       ];
       final game = await stage(scenes, sources: noDrawnStars);
       await play(game, 0, scenes[0]);
-      expect(game.lights.starLights!.sky.count, 80);
+      expect(game.lights.stars.shown!.sky.count, 80);
       // The step is the later, named wish: fewer stars than the variant's, and they light.
       game.effect(StageEffectStep(const EffectId('light:star'),
           settings: EffectSettings(const {
@@ -1207,25 +1222,25 @@ void main() {
             'starlight': 'yes'
           })));
       await advance(game, const Duration(seconds: 4));
-      expect(game.lights.starLights!.sky.count, 30);
-      expect(game.lights.starLights!.sky.lightsScene, isTrue);
-      final settled = game.lights.starlight!.strength;
+      expect(game.lights.stars.shown!.sky.count, 30);
+      expect(game.lights.stars.shown!.sky.lightsScene, isTrue);
+      final settled = game.lights.stars.starlight!.strength;
       // The detail level thins the sky (ADR-0037): another sky, the same light.
-      game.lights.starFactor = 0.6;
+      game.lights.stars.factor = 0.6;
       await advance(game, const Duration(milliseconds: 100));
-      expect(game.lights.starLights!.sky.count, 18);
+      expect(game.lights.stars.shown!.sky.count, 18);
       expect(game.lights.children.whereType<StarLights>(), hasLength(2));
-      expect(game.lights.starlight!.strength,
+      expect(game.lights.stars.starlight!.strength,
           inInclusiveRange(settled * 0.85, settled * 1.05));
       // Its end fades the light out with the stars.
       await game.effect(const StageEffectEnd(category: 'light'));
       await advance(game, const Duration(milliseconds: 300));
-      expect(game.lights.starlight, isNotNull);
+      expect(game.lights.stars.starlight, isNotNull);
       // A cut to the day: no star of the night fades over the new picture.
       await play(game, 1, scenes[1]);
-      expect(game.lights.starLights, isNull);
+      expect(game.lights.stars.shown, isNull);
       expect(game.lights.children.whereType<StarLights>(), isEmpty);
-      expect(game.lights.starlight, isNull);
+      expect(game.lights.stars.starlight, isNull);
     });
 
     test('no stars of the night\'s own while the view is away (a travel)',
@@ -1233,10 +1248,10 @@ void main() {
       final scenes = [night()];
       final game = await stage(scenes, sources: noDrawnStars);
       await play(game, 0, scenes[0]);
-      expect(game.lights.starLights, isNotNull);
+      expect(game.lights.stars.shown, isNotNull);
       game.lights.detach();
       await advance(game, const Duration(milliseconds: 100));
-      expect(game.lights.starLights, isNull);
+      expect(game.lights.stars.shown, isNull);
     });
 
     test(
@@ -1273,7 +1288,7 @@ void main() {
       expect(sun.opacity, lessThan(0.5));
       final sunBox = sun.toAbsoluteRect();
       expect(
-          game.lights.starLights!.cover().any((c) =>
+          game.lights.stars.shown!.cover().any((c) =>
               c.contains(sunBox.topLeft) && c.contains(sunBox.bottomRight)),
           isFalse);
       void clear(StarLights stars, String what) {
@@ -1293,11 +1308,11 @@ void main() {
       }
 
       // The night's own stars, then a sky full of them and the shining ones.
-      clear(game.lights.starLights!, 'the night\'s own');
+      clear(game.lights.stars.shown!, 'the night\'s own');
       for (final id in ['light:star:starry', 'light:star:shining']) {
         game.effect(StageEffectStep(EffectId(id)));
         await advance(game, const Duration(milliseconds: 100));
-        final stars = game.lights.starLights!;
+        final stars = game.lights.stars.shown!;
         expect(stars.sky.count, 80);
         clear(stars, id);
         // Less sky is left than a free one has: fewer stars stand, none on a drawing.
@@ -1332,7 +1347,7 @@ void main() {
       final box = sun.toAbsoluteRect();
       final keepOut = box.inflate(starClearance(box.width, box.height) - 1e-6);
       int onSun() {
-        final stars = game.lights.starLights!;
+        final stars = game.lights.stars.shown!;
         return stars.stars
             .where((s) => keepOut.contains(stars.stageOf(s)))
             .length;
@@ -1340,7 +1355,7 @@ void main() {
 
       // Hidden, the sun's place is sky like any other.
       expect(sun.opacity, lessThan(0.5));
-      final free = game.lights.starLights!.stars.length;
+      final free = game.lights.stars.shown!.stars.length;
       // The same picture with its sky as drawn: the sun shows, the stars stand clear of it.
       await play(game, 1, scenes[1]);
       game.effect(StageEffectStep(const EffectId('light:star:starry')));
@@ -1349,7 +1364,7 @@ void main() {
       expect(sun.opacity, greaterThan(0.5));
       expect(sun.toAbsoluteRect(), box);
       expect(onSun(), 0);
-      expect(game.lights.starLights!.stars.length, lessThanOrEqualTo(free));
+      expect(game.lights.stars.shown!.stars.length, lessThanOrEqualTo(free));
     });
 
     test('asked-for stars play beside drawn stars and with the lights off',
@@ -1360,11 +1375,11 @@ void main() {
       ];
       final game = await stage(scenes);
       await play(game, 0, scenes[0]);
-      expect(game.lights.starLights, isNull);
+      expect(game.lights.stars.shown, isNull);
       game.effect(StageEffectStep(const EffectId('light:star')));
       await advance(game, const Duration(milliseconds: 100));
-      expect(game.lights.starLights!.sky.count, 30);
-      expect(game.lights.starLights!.sky.shine, StarShine.twinkling);
+      expect(game.lights.stars.shown!.sky.count, 30);
+      expect(game.lights.stars.shown!.sky.shine, StarShine.twinkling);
     });
 
     test('by day asked-for stars wait for the night', () async {
@@ -1373,8 +1388,8 @@ void main() {
       await play(game, 0, scenes[0]);
       game.effect(StageEffectStep(const EffectId('light:star:shining')));
       await advance(game, const Duration(milliseconds: 100));
-      expect(game.lights.starLights, isNull);
-      expect(game.lights.starlight, isNull);
+      expect(game.lights.stars.shown, isNull);
+      expect(game.lights.stars.starlight, isNull);
     });
 
     test(
@@ -1386,7 +1401,7 @@ void main() {
       await play(game, 0, scenes[0]);
       game.effect(StageEffectStep(const EffectId('light:star:starry')));
       await advance(game, const Duration(milliseconds: 100));
-      var stars = game.lights.starLights!;
+      var stars = game.lights.stars.shown!;
       expect(stars.brightness, 1, reason: 'no fade');
       final star = stars.stars.first;
       final level = stars.levelOf(star);
@@ -1395,7 +1410,7 @@ void main() {
       expect(level, 1);
       game.detail = StageDetail.minimal;
       await advance(game, const Duration(milliseconds: 100));
-      stars = game.lights.starLights!;
+      stars = game.lights.stars.shown!;
       expect(stars.sky.count, 28);
       expect(stars.halos, isFalse);
     });
@@ -1497,6 +1512,429 @@ void main() {
     });
   });
 
+  group('drawn windows give light by the time of day (owner, 2026-12-31)', () {
+    // Two windows the scan marked as ones that needn't glow, a big and a small one, and a lamp.
+    final house = <StageLightSource>[
+      PlateLight(const SpriteBox(0.1, 0.3, 0.3, 0.6),
+          LightWords('window', glow: const ['optional', 'warm'])),
+      PlateLight(const SpriteBox(0.7, 0.4, 0.78, 0.5),
+          LightWords('window', glow: const ['optional'])),
+      PlateLight(const SpriteBox(0.5, 0.5, 0.55, 0.6), LightWords('lamp')),
+    ];
+    const kitchen = ['A cosy kitchen'];
+    Scene at(String time, {LightSources lights = LightSources.auto}) =>
+        lightScene(time, SceneLook(time: LookId(time), lightSources: lights));
+    List<String> windowLights(TheaterGame game) =>
+        [...game.lights.litNames.where((n) => n.startsWith('window#'))];
+    int shafts(TheaterGame game) => game
+        .descendants()
+        .whereType<DirectedLight>()
+        .where((l) => !l.stopping)
+        .length;
+
+    test(
+        'a house: its windows glow and light what is around them at dusk, in '
+        'the blue hour and at night, not by day', () async {
+      final scenes = [
+        at('noon'),
+        at('goldenHour'),
+        at('blueHour'),
+        at('dusk'),
+        at('night'),
+        at('moonlitNight'),
+      ];
+      final game = await stage(scenes, sources: house);
+      for (final (i, scene) in scenes.indexed) {
+        await play(game, i, scene);
+        final dark = i >= 2;
+        expect(source(game, 'window').glows, dark, reason: scene.id);
+        expect(source(game, 'window', 1).glows, dark, reason: scene.id);
+        expect(windowLights(game), dark ? hasLength(2) : isEmpty,
+            reason: scene.id);
+      }
+    });
+
+    test('lightSources: off keeps them dark', () async {
+      final scenes = [at('night', lights: LightSources.off)];
+      final game = await stage(scenes, sources: house);
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'window').glows, isFalse);
+      expect(windowLights(game), isEmpty);
+    });
+
+    test('a window a glow step switched off lights nothing around it',
+        () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: house);
+      await play(game, 0, scenes[0]);
+      expect(windowLights(game), hasLength(2));
+      await game.effect(GlowStep(const LightSourceTarget(LookId('window')),
+          strength: LookStrength.off));
+      await advance(game, const Duration(milliseconds: 200));
+      expect(source(game, 'window').glows, isFalse);
+      expect(source(game, 'window', 1).glows, isTrue);
+      expect(windowLights(game), hasLength(1));
+    });
+
+    test(
+        'a room keeps a patch for every window; light:window on a role '
+        'plays on the role', () async {
+      final scenes = [at('noon')];
+      final game = await stage(scenes,
+          sources: [
+            for (var i = 0; i < 5; i++)
+              PlateLight(SpriteBox(0.1 + i * 0.15, 0.3, 0.2 + i * 0.15, 0.4),
+                  LightWords('window', glow: const ['optional'])),
+          ],
+          setting: kitchen);
+      await play(game, 0, scenes[0]);
+      expect(windowLights(game), hasLength(5));
+      game
+          .effect(StageEffectStep(const EffectId('light:window'), target: fox))
+          .ignore();
+      await advance(game, const Duration(milliseconds: 500));
+      expect(source(game, 'window').glows, isFalse);
+    });
+
+    test(
+        'a room: daylight through the window by day, a glow from outside at '
+        'night, the moon\'s patch under a moon', () async {
+      final scenes = [at('noon'), at('night'), at('moonlitNight')];
+      final game = await stage(scenes, sources: house, setting: kitchen);
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'window').glows, isFalse);
+      expect(windowLights(game), hasLength(2));
+
+      await play(game, 1, scenes[1]);
+      expect(source(game, 'window').glows, isTrue);
+      expect(windowLights(game), isEmpty);
+
+      await play(game, 2, scenes[2]);
+      expect(source(game, 'window').glows, isTrue);
+      expect(windowLights(game), hasLength(2));
+    });
+
+    test('at most three windows give light around themselves', () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: [
+        for (var i = 0; i < 6; i++)
+          PlateLight(SpriteBox(0.1 + i * 0.12, 0.4, 0.18 + i * 0.12, 0.5),
+              LightWords('window')),
+      ]);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.sources.where((s) => s.glows), hasLength(6));
+      expect(windowLights(game), hasLength(WindowLights.maxLit));
+    });
+
+    test(
+        'light:window lights them by day, in a room with a patch, and ends; '
+        'bright shines stronger', () async {
+      final scenes = [at('noon'), at('night')];
+      final game = await stage(scenes, sources: house);
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'window').glows, isFalse);
+      game
+          .effect(StageEffectStep(const EffectId('light:window'),
+              duration: const Duration(seconds: 3)))
+          .ignore();
+      await advance(game, const Duration(milliseconds: 500));
+      expect(source(game, 'window').glows, isTrue);
+      expect(source(game, 'window', 1).glows, isTrue);
+      expect(shafts(game), 0);
+      await advance(game, const Duration(seconds: 4));
+      expect(source(game, 'window').glows, isFalse);
+
+      // In a room at night: a patch on the floor though the night has no key.
+      final room = await stage(scenes, sources: house, setting: kitchen);
+      await play(room, 1, scenes[1]);
+      expect(windowLights(room), isEmpty);
+      room
+          .effect(StageEffectStep(const EffectId('light:window:bright')))
+          .ignore();
+      await advance(room, const Duration(milliseconds: 500));
+      expect(windowLights(room), hasLength(2));
+      double patches() => room.grade.lights
+          .where((l) => l.inner == 0.8)
+          .map((l) => l.strength)
+          .reduce(math.max);
+      final bright = patches();
+      room
+          .effect(StageEffectStep(const EffectId('light:window:faint')))
+          .ignore();
+      await advance(room, const Duration(milliseconds: 500));
+      expect(patches(), lessThan(bright));
+    });
+
+    test(
+        'a sunbeam draws a shaft from the two biggest windows, golden; one '
+        'from the window it names; none without drawn windows', () async {
+      final scenes = [at('noon')];
+      final game = await stage(scenes,
+          sources: [
+            ...house,
+            PlateLight(
+                const SpriteBox(0.4, 0.1, 0.44, 0.15), LightWords('window')),
+          ],
+          setting: kitchen);
+      await play(game, 0, scenes[0]);
+      // By day the room's two biggest windows show their own soft shafts (owner, 2026-12-31).
+      expect(game.lights.windows.ownShafts, hasLength(2));
+      game
+          .effect(StageEffectStep(const EffectId('light:window:sunbeam'),
+              duration: const Duration(seconds: 3)))
+          .ignore();
+      await advance(game, const Duration(milliseconds: 500));
+      // The sunbeam's shafts replace them: two in all, golden, none doubled.
+      expect(shafts(game), 2);
+      expect(game.lights.windows.ownShafts, isEmpty);
+      final beams = [
+        for (final b in game.descendants().whereType<DirectedLight>())
+          if (!b.stopping) b,
+      ];
+      // Each falls into the stage, away from its nearer side, down to the floor.
+      for (final (i, b) in beams.indexed) {
+        expect(b.strength, LightStrength.normal);
+        expect(b.originWidth, game.lights.windows.boxes[i].width);
+        expect(b.target.center.dy, greaterThan(b.origin.dy));
+        expect(b.target.center.dx > b.origin.dx,
+            b.origin.dx < StageGeometry.width / 2);
+      }
+      expect(source(game, 'window').glows, isTrue);
+      await advance(game, const Duration(seconds: 5));
+      // It ends: the room's own shafts are back.
+      expect(shafts(game), 2);
+      expect(game.lights.windows.ownShafts, hasLength(2));
+
+      game
+          .effect(StageEffectStep(const EffectId('light:window:sunbeam'),
+              source: const LightSourceTarget(LookId('window'), index: 1),
+              duration: const Duration(seconds: 3)))
+          .ignore();
+      await advance(game, const Duration(milliseconds: 500));
+      // One asked shaft from the window it names, the room's own from the biggest one beside
+      // it: still two.
+      expect(shafts(game), 2);
+      expect(game.lights.windows.ownShafts.single.origin,
+          game.lights.windows.boxes.first.center);
+      // Only the window it names lights up.
+      expect(source(game, 'window').glows, isFalse);
+      expect(source(game, 'window', 1).glows, isTrue);
+
+      // A picture without windows: the light plays as before (no window to ask).
+      final bare = await stage(scenes, sources: const []);
+      await play(bare, 0, scenes[0]);
+      bare.effect(StageEffectStep(const EffectId('light:window'))).ignore();
+      await advance(bare, const Duration(milliseconds: 500));
+      expect(bare.lights.windows.boxes, isEmpty);
+    });
+
+    test('reduced motion keeps the windows\' light', () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: house);
+      game.reduceMotion = true;
+      await play(game, 0, scenes[0]);
+      expect(source(game, 'window').glows, isTrue);
+      expect(windowLights(game), hasLength(2));
+    });
+  });
+
+  group(
+      'a room\'s windows show their shaft of light by themselves (owner, '
+      '2026-12-31: "when inside and light shines in from the window, we always '
+      'want to see the beam")', () {
+    // A big and a small window and a lamp, in a kitchen.
+    final house = <StageLightSource>[
+      PlateLight(const SpriteBox(0.1, 0.3, 0.3, 0.6),
+          LightWords('window', glow: const ['optional', 'warm'])),
+      PlateLight(const SpriteBox(0.7, 0.4, 0.78, 0.5),
+          LightWords('window', glow: const ['optional'])),
+      PlateLight(const SpriteBox(0.5, 0.5, 0.55, 0.6), LightWords('lamp')),
+    ];
+    const kitchen = ['A cosy kitchen'];
+    Scene at(String time, {LightSources lights = LightSources.auto}) =>
+        lightScene(time, SceneLook(time: LookId(time), lightSources: lights));
+    List<DirectedLight> beams(TheaterGame game) =>
+        game.lights.windows.ownShafts;
+
+    test(
+        'by day and under a moon: a softer shaft from each window, from the '
+        'window down to the floor beside it, in the shaft colour, as strong as '
+        'its patch', () async {
+      final scenes = [at('noon'), at('moonlitNight')];
+      final game = await stage(scenes, sources: house, setting: kitchen);
+      // The strongest window patch on the floor now (a patch's inner is the window's 0.8).
+      double patch() => game.grade.lights
+          .where((l) => l.inner == 0.8)
+          .map((l) => l.strength)
+          .reduce(math.max);
+      await play(game, 0, scenes[0]);
+      final day = beams(game);
+      expect(day, hasLength(2));
+      final boxes = game.lights.windows.boxes;
+      for (final (i, b) in day.indexed) {
+        final lands =
+            windowShaftLanding(x: boxes[i].center.dx, width: boxes[i].width);
+        expect(b.origin, boxes[i].center);
+        expect(b.target.center.dx, closeTo(lands.x, 1e-9));
+        expect(b.target.center.dy, closeTo(lands.y, 1e-9));
+        expect(b.target.width, closeTo(lands.width, 1e-9));
+        expect(b.target.height, closeTo(lands.height, 1e-9));
+        // As wide as its window, without a spot (owner: "full window width without the dot").
+        expect(b.originWidth, boxes[i].width);
+        expect(lands.from, boxes[i].width);
+        expect(b.colour, game.lights.windows.shaftColour);
+        expect(b.colour, daylightShaftOf(game.grade.rig.key.colour));
+        // Softer than an asked sunbeam (normal at full).
+        expect(b.strength, LightStrength.normal);
+        expect(b.gain, closeTo(windowShaftGain(patch()), 1e-9));
+        expect(b.gain, lessThanOrEqualTo(maxWindowShaftGain));
+        // There at once when the scene begins.
+        expect(b.level, 1);
+      }
+      final dayGain = day.first.gain;
+
+      await play(game, 1, scenes[1]);
+      await advance(game, const Duration(seconds: 2));
+      final moon = beams(game);
+      expect(moon, hasLength(2));
+      expect(moon.first.colour, game.grade.rig.key.colour);
+      // The moon's patch (0.34) is stronger than the noon's (0.16), and so is its shaft; the
+      // moon's own colour, the daylight's leaning to a pale gold.
+      expect(moon.first.gain, closeTo(windowShaftGain(patch()), 1e-9));
+      expect(moon.first.gain, greaterThan(dayGain));
+    });
+
+    test('none on a moonless night, in a dark room or pitch black, or outdoors',
+        () async {
+      final scenes = [
+        at('night'),
+        at('darkRoom'),
+        at('pitchBlack'),
+      ];
+      final game = await stage(scenes, sources: house, setting: kitchen);
+      for (final (i, scene) in scenes.indexed) {
+        await play(game, i, scene);
+        expect(beams(game), isEmpty, reason: scene.id);
+      }
+      // A house seen from outside, by day and under a moon.
+      final outside = [at('noon'), at('moonlitNight')];
+      final street = await stage(outside, sources: house);
+      for (final (i, scene) in outside.indexed) {
+        await play(street, i, scene);
+        expect(beams(street), isEmpty, reason: scene.id);
+        expect(street.descendants().whereType<DirectedLight>(), isEmpty);
+      }
+    });
+
+    test(
+        'none while the light sources are off, in a rig as drawn, or from a '
+        'window a glow step switched off', () async {
+      final off = [at('noon', lights: LightSources.off)];
+      final game = await stage(off, sources: house, setting: kitchen);
+      await play(game, 0, off[0]);
+      expect(beams(game), isEmpty);
+
+      final plain = [at('noon')];
+      final drawn =
+          await stage(plain, sources: house, setting: kitchen, looks: false);
+      await play(drawn, 0, plain[0]);
+      expect(drawn.grade.rig.isAsDrawn, isTrue);
+      expect(beams(drawn), isEmpty);
+
+      final room = await stage(plain, sources: house, setting: kitchen);
+      await play(room, 0, plain[0]);
+      expect(beams(room), hasLength(2));
+      await room.effect(GlowStep(const LightSourceTarget(LookId('window')),
+          strength: LookStrength.off));
+      await advance(room, const Duration(seconds: 2));
+      expect(beams(room), hasLength(1));
+      expect(
+          beams(room).single.origin, room.lights.windows.boxes.single.center);
+    });
+
+    test('at most two, from the biggest windows', () async {
+      final scenes = [at('noon')];
+      final game = await stage(scenes,
+          sources: [
+            for (var i = 0; i < 5; i++)
+              PlateLight(
+                  SpriteBox(0.05 + i * 0.18, 0.3, 0.12 + i * 0.18 + i * 0.01,
+                      0.4 + i * 0.02),
+                  LightWords('window', glow: const ['optional'])),
+          ],
+          setting: kitchen);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.litNames.where((n) => n.startsWith('window#')),
+          hasLength(5));
+      expect(beams(game), hasLength(WindowLights.maxShafts));
+      final biggest = game.lights.windows.boxes.take(2).map((b) => b.center);
+      expect(beams(game).map((b) => b.origin), biggest);
+    });
+
+    test(
+        'a light:window without a shaft gives them in a moonless night, its '
+        'faint one fainter', () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: house, setting: kitchen);
+      await play(game, 0, scenes[0]);
+      expect(beams(game), isEmpty);
+      game.effect(StageEffectStep(const EffectId('light:window'))).ignore();
+      await advance(game, const Duration(seconds: 2));
+      expect(beams(game), hasLength(2));
+      final mild = beams(game).first.gain;
+      game
+          .effect(StageEffectStep(const EffectId('light:window:faint')))
+          .ignore();
+      await advance(game, const Duration(seconds: 3));
+      expect(beams(game).first.gain, lessThan(mild));
+    });
+
+    test('a change of time fades them out and in, never at once', () async {
+      final scenes = [at('noon')];
+      final game = await stage(scenes, sources: house, setting: kitchen);
+      await play(game, 0, scenes[0]);
+      final shown = beams(game).first;
+      final full = shown.gain;
+      game.effect(LookStep(time: LookIds.night)).ignore();
+      // The daylight fades with the time, and the shaft with it.
+      await advance(game, const Duration(milliseconds: 500));
+      expect(shown.isMounted, isTrue);
+      expect(shown.gain * shown.level, inExclusiveRange(0, full));
+      await advance(game, const Duration(seconds: 5));
+      expect(beams(game), isEmpty);
+      expect(shown.isMounted, isFalse);
+
+      game.effect(LookStep(time: const LookId('noon'))).ignore();
+      // The shaft comes as the daylight does, fading in.
+      for (var i = 0; i < 50 && beams(game).isEmpty; i++) {
+        await advance(game, const Duration(milliseconds: 100));
+      }
+      final back = beams(game);
+      expect(back, isNotEmpty);
+      expect(back.first.level, inExclusiveRange(0, 1), reason: 'fading in');
+      await advance(game, const Duration(seconds: 5));
+      expect(beams(game), hasLength(2));
+      expect(beams(game).first.level, 1);
+    });
+
+    test('reduced motion keeps them, still', () async {
+      final scenes = [at('noon')];
+      final game = await stage(scenes, sources: house, setting: kitchen);
+      game.reduceMotion = true;
+      await play(game, 0, scenes[0]);
+      expect(beams(game), hasLength(2));
+      expect(beams(game).every((b) => b.reduceMotion), isTrue);
+    });
+
+    test('they play at every detail level', () async {
+      final scenes = [at('noon')];
+      final game = await stage(scenes, sources: house, setting: kitchen);
+      game.detail = StageDetail.minimal;
+      await play(game, 0, scenes[0]);
+      expect(beams(game), hasLength(2));
+    });
+  });
+
   group('drawn sky bodies follow the time (owner, 2026-12-31)', () {
     // A sun, a moon and a star painted on the plate, beside a lamp.
     const sunBox = SpriteBox(0.7, 0.05, 0.9, 0.25);
@@ -1591,6 +2029,28 @@ void main() {
       expect(source(game, 'moon').shown, 0);
     });
 
+    test(
+        'a painted body under its sky counts for nothing (review of the '
+        'lighting code, S4): no sun for the probe, no key from a hidden moon',
+        () async {
+      final scenes = [
+        lightScene('day', SceneLook()),
+        lightScene('moonlit', SceneLook(time: const LookId('moonlitNight'))),
+      ];
+      final game = await stage(scenes, sources: painted);
+      await play(game, 0, scenes[0]);
+      expect(game.lights.suns, hasLength(1));
+      await play(game, 1, scenes[1]);
+      expect(source(game, 'sun').shown, 0);
+      expect(game.lights.suns, isEmpty);
+      // The painted moon is the key's place while it shows, not once sunshine hides it.
+      expect(game.grade.drawnArc, isNotNull);
+      game.effect(StageEffectStep(const EffectId('light:sun'))).ignore();
+      await advance(game, const Duration(seconds: 3));
+      expect(source(game, 'moon').shown, 0);
+      expect(game.grade.drawnArc, isNull);
+    });
+
     test('at dusk the sun is gone and the moon and stars show', () async {
       final scenes = [
         lightScene('dusk', SceneLook(time: const LookId('dusk')))
@@ -1618,7 +2078,7 @@ void main() {
           drawing.top + sunBox.bottom * drawing.height);
       game.effect(StageEffectStep(const EffectId('light:star:starry')));
       await advance(game, const Duration(milliseconds: 100));
-      final stars = game.lights.starLights!;
+      final stars = game.lights.stars.shown!;
       expect(stars.cover().any((c) => c.overlaps(box)), isFalse);
       expect(stars.stars.any((s) => box.contains(stars.stageOf(s))), isTrue);
       // As drawn, the sun stays and the stars keep clear of it.
@@ -1630,7 +2090,7 @@ void main() {
       await play(other, 0, kept[0]);
       other.effect(StageEffectStep(const EffectId('light:star:starry')));
       await advance(other, const Duration(milliseconds: 100));
-      final keptStars = other.lights.starLights!;
+      final keptStars = other.lights.stars.shown!;
       expect(keptStars.stars.any((s) => box.contains(keptStars.stageOf(s))),
           isFalse);
     });
@@ -1689,16 +2149,16 @@ void main() {
       final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
       final game = await stage(scenes, sources: const []);
       await play(game, 0, scenes[0]);
-      expect(game.lights.starLights, isNotNull, reason: 'the night\'s own');
+      expect(game.lights.stars.shown, isNotNull, reason: 'the night\'s own');
       game.effect(StageEffectStep(const EffectId('light:sun'))).ignore();
       await advance(game, const Duration(seconds: 3));
-      expect(game.lights.starLights, isNull);
+      expect(game.lights.stars.shown, isNull);
       // Stars asked for after the sunshine win: the later light counts.
       game
           .effect(StageEffectStep(const EffectId('light:star:starry')))
           .ignore();
       await advance(game, const Duration(seconds: 3));
-      expect(game.lights.starLights?.sky.count, 80);
+      expect(game.lights.stars.shown?.sky.count, 80);
     });
 
     test(

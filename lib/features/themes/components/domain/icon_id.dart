@@ -96,6 +96,9 @@ abstract final class KIcons {
   /// Close; remove.
   static const close = IconId('close');
 
+  /// Pause the show (plan player-pause).
+  static const pause = IconId('pause');
+
   /// Back.
   static const back = IconId('back');
 
@@ -462,6 +465,7 @@ abstract final class KIcons {
     captions,
     add,
     close,
+    pause,
     back,
     forward,
     up,

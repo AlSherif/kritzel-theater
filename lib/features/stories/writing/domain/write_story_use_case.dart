@@ -401,7 +401,7 @@ final class WriteStory {
     });
     paid.add(pw.StepReceipt(costUsd: staged.costUsd, sends: staged.sends));
     // The play holds the lines (its check); who says them is checked on the staged script,
-    // by the figures themselves (ADR-0043).
+    // by the figures themselves (ADR-0044).
     final lost = pw.lostOwnLines(play, commission);
     final asked = askedLines(request);
     final misgiven = misgivenOwnLines(story.script, asked);

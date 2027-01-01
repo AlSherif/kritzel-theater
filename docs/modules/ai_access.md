@@ -109,7 +109,10 @@ evaluation, owner 2026-12-16). Nothing about requests (prompts, images, results)
   short-term limit keeps "try again in a moment".
 - `AiSettingsScreen` (connect by login or pasted key, then the consent; connection with label, limit and usage; the
   consent given on a date or not, give or withdraw it; the cost gate's switch, daily limit and today's spend; model per slot with prices; disconnect; opened from the app's
-  settings hub behind the parent gate). The model picker's search is the shared `SearchField` (`lib/core/widgets`, an
+  settings hub behind the parent gate; since plan design-settings-theater a `ParentPage` of `themes` in the parents'
+  area's look: the cards are `PaperCard`s with drawn icons and the look's buttons, the dialogs `PaperDialog`s, the
+  messages notes at the top edge; switches, radio rows, fields and the progress bar stay Material in the look's
+  theme; the model picker is a `PaperScreen` in the same area). The model picker's search is the shared `SearchField` (`lib/core/widgets`, an
   "X" clears it; plan [library-polish](../plans/m4-single-library-polish.md)). The model picker lists only the
   measured models (plan provider-port; owner, 2026-12-20): the slot's default and recommended models of
   `assets/ai_access/models.json`, in the order of `"recommended"` (marked "Recommended", the default "Default"), and

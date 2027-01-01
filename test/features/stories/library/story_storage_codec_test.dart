@@ -296,7 +296,7 @@ void main() {
       expect(encodeStory(story), json);
     });
 
-    test('every kind of speaker of an own line round-trips (ADR-0043)', () {
+    test('every kind of speaker of an own line round-trips (ADR-0044)', () {
       final lines = decodeStory(good('every_feature_v8.json')).brief!.ownLines;
       expect(lines, everyTypeStory().brief!.ownLines);
       expect([for (final line in lines) line.speaker.kind],

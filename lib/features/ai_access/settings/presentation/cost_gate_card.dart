@@ -2,6 +2,8 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show DrawnIcon, KIcons, PaperCard;
 import 'package:material_ui/material_ui.dart';
 
 import '../../gateway/gateway.dart';
@@ -48,7 +50,7 @@ class _CostGateCardState extends ConsumerState<CostGateCard> {
       _shown = gate.dailyLimitUsd;
     }
     final spent = ref.watch(aiSpentTodayProvider).value;
-    return Card(
+    return PaperCard(
       key: const ValueKey('aiCostGate'),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -56,7 +58,7 @@ class _CostGateCardState extends ConsumerState<CostGateCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              const Icon(Icons.savings_outlined, size: 36),
+              const DrawnIcon(KIcons.limit, size: 36),
               const SizedBox(width: 12),
               Expanded(
                   child: Text(l10n.aiCostGateHeading,

@@ -31,6 +31,7 @@ import 'support/quiet_hints.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 
 /// A stage set from an image on a real device with the real OpenCV (ADR-0015): a made-up
 /// test photo `boy-in-the-kitchen.jpg` is scanned and its figures saved (the largest, the boy,
@@ -80,11 +81,7 @@ void main() {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
     // The library tabs stay alive offscreen: the first match is the one on screen.
-    final finder = find.byKey(ValueKey(key)).first;
-    await waitFor(tester, find.byKey(ValueKey(key)));
-    await bringIntoReach(tester, finder);
-    await tester.pumpAndSettle();
-    await tester.tap(finder);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
     await settle(tester);
   }
 
@@ -246,13 +243,14 @@ void main() {
       await tapKey(tester, 'stageSet-${set.id.value}');
       await tapKey(tester, 'stageSetTry');
       expect(find.byType(TryOnStageScreen), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('tryPlay')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('tryPlay')));
       final played = Stopwatch()..start();
       while (!shows(find.byKey(const ValueKey('replay')))) {
         if (played.elapsed > const Duration(minutes: 2)) fail('show not ended');
         await tester.pump(const Duration(milliseconds: 200));
       }
-      await tester.tap(find.byKey(const ValueKey('close')));
+      await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+          settles: false);
       await tester.pumpAndSettle();
       var several = '';
       if (lang == 'en') {

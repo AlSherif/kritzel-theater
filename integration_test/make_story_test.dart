@@ -38,6 +38,7 @@ import 'support/typing.dart';
 import 'support/start_app.dart';
 import 'support/pipeline_answers.dart';
 import 'support/look_finders.dart';
+import 'support/tapping.dart';
 import '../test/support/finding.dart' show actionEnabled;
 
 /// "Make a story" on a real device (plan prompt-screen): a fake gateway behind the real writer
@@ -51,7 +52,7 @@ import '../test/support/finding.dart' show actionEnabled;
 /// The first walk sees the playbill while the story is written (plan playbill): the family's
 /// figure, the title and the first line, then the review.
 /// A second walk makes a story from the family's own lines (plan own-lines-speakers,
-/// ADR-0043): two rows, the fox's and the narrator's, each with its speaker picked first; the
+/// ADR-0044): two rows, the fox's and the narrator's, each with its speaker picked first; the
 /// story says them by those speakers.
 /// Screenshots `make-story-maker`, `make-story-playbill`, `make-story-review`,
 /// `make-story-speaker-picker`, `make-story-own-lines`.
@@ -87,38 +88,21 @@ void main() {
     }
   }
 
-  /// Taps the widget with [key] once its centre is free to take the tap: scrolled into view
-  /// again while something moves it or lies on it for a moment (the cost notice appearing above
-  /// the maker's Write button pushes it down, the keyboard closing, the review's "saved" note
-  /// over a card's button on a phone until it goes). Fails, bounded by real time, if it never
-  /// is. Doesn't wait for what the tap starts.
-  Future<void> tapWhenFree(WidgetTester tester, String key) async {
+  /// Taps the widget with [key]. Doesn't wait for what the tap starts.
+  Future<void> tapOnly(WidgetTester tester, String key) async {
     // A page's rarer actions are under "more"; a tile of the library is below the pages.
     await reach(tester, key);
-    // The library tabs stay alive offscreen: the first match is the one on screen.
-    await waitFor(tester, find.byKey(ValueKey(key)));
-    final clock = Stopwatch()..start();
-    final free = find.byKey(ValueKey(key)).hitTestable();
-    while (true) {
-      await bringIntoReach(tester, find.byKey(ValueKey(key)).first);
-      await tester.pumpAndSettle();
-      if (shows(free)) break;
-      expect(clock.elapsed, lessThan(const Duration(seconds: 30)),
-          reason: '$key never took a tap');
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      await tester.pump();
-    }
-    await tester.tap(free.first);
+    await tapWhenFree(tester, find.byKey(ValueKey(key)), what: key);
   }
 
   Future<void> tapKey(WidgetTester tester, String key) async {
-    await tapWhenFree(tester, key);
+    await tapOnly(tester, key);
     await settle(tester);
   }
 
   Future<void> closeTheater(WidgetTester tester) async {
-    await waitFor(tester, find.byKey(const ValueKey('close')));
-    await tester.tap(find.byKey(const ValueKey('close')));
+    await tapWhenFree(tester, find.byKey(const ValueKey('close')),
+        settles: false);
     await settle(tester);
     expect(find.byType(TheaterScreen), findsNothing);
   }
@@ -241,7 +225,7 @@ void main() {
     // The playbill (plan playbill): the play is written, its staging is held until the test
     // has seen the title and the first line (states, not a moment of an animation).
     gateway.holdStage = Completer<void>();
-    await tapWhenFree(tester, 'makerWrite');
+    await tapOnly(tester, 'makerWrite');
     Finder line(String kind) => find.byKey(ValueKey('playbill-$kind'));
     await waitFor(tester, line('title'));
     expect(tester.widget<PlaybillLine>(line('title')).text,
@@ -276,7 +260,7 @@ void main() {
     await binding.takeScreenshot('make-story-review');
 
     // The draft plays as it is.
-    await tapWhenFree(tester, 'reviewPlay');
+    await tapOnly(tester, 'reviewPlay');
     await waitFor(tester, find.byType(TheaterScreen));
     expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
         'en-US');
@@ -302,7 +286,7 @@ void main() {
     final saved = (await stories.stories()).single;
     expect((saved.id.value, saved.isDraft), (id, false));
     // The round button plays; the card opens the story's page.
-    await tapWhenFree(tester, 'playStoryButton-$id');
+    await tapOnly(tester, 'playStoryButton-$id');
     await waitFor(tester, find.byType(TheaterScreen));
     await closeTheater(tester);
     expect(tester.takeException(), isNull);
@@ -347,7 +331,7 @@ void main() {
     await settle(tester);
     await binding.takeScreenshot('make-story-own-lines');
 
-    await tapWhenFree(tester, 'makerWrite');
+    await tapOnly(tester, 'makerWrite');
     await waitFor(tester, find.byKey(const ValueKey('storyReview')));
     await settle(tester);
     expect(find.byKey(const ValueKey('writingProblem')), findsNothing);
@@ -414,7 +398,7 @@ void main() {
     expect(draft.language, 'de');
     final story = await stories.story(draft.id);
     expect(story!.sources, contains(DrawingRef(withSet.id.value)));
-    await tapWhenFree(tester, 'reviewPlay');
+    await tapOnly(tester, 'reviewPlay');
     await waitFor(tester, find.byType(TheaterScreen));
     expect(tester.widget<TheaterScreen>(find.byType(TheaterScreen)).language,
         'de-DE');

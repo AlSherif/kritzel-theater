@@ -26,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
 import '../../support/parent_gate.dart';
+import '../../support/look_app.dart';
 
 const _sizes = [
   (Size(390, 844), 'phone portrait'),
@@ -273,6 +274,7 @@ void main() {
       await tester.pumpWidget(ProviderScope(
         key: UniqueKey(),
         overrides: [
+          ...lookOverrides(),
           consentStoreProvider
               .overrideWithValue(ConsentStore(provider: openRouterOwnId)),
           modelSettingsProvider.overrideWithValue(ModelSettings(
@@ -280,7 +282,7 @@ void main() {
                   '{"vision": "$model", "story": "${storyModel ?? model}", '
                   '"writer": "${storyModel ?? model}"}')),
         ],
-        child: MaterialApp(
+        child: withLook(MaterialApp(
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -296,7 +298,7 @@ void main() {
               ),
             ),
           ),
-        ),
+        )),
       ));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('send')));
@@ -386,6 +388,7 @@ void main() {
       await tester.pumpWidget(ProviderScope(
         key: UniqueKey(),
         overrides: [
+          ...lookOverrides(),
           aiConnectionProvider.overrideWith(_Connected.new),
           aiModelsProvider.overrideWith((ref) async => const <AiModelInfo>[]),
           consentStoreProvider
@@ -395,12 +398,12 @@ void main() {
                   '{"vision": "paid/model", "story": "paid/model", '
                   '"writer": "paid/model"}')),
         ],
-        child: MaterialApp(
+        child: withLook(MaterialApp(
           locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const AiSettingsScreen(),
-        ),
+        )),
       ));
       await tester.pumpAndSettle();
     }

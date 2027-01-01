@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/captions/domain/caption.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_port.dart';
 
 import '../../audio/voices/voice_fakes.dart';
@@ -92,4 +93,19 @@ class FakeStage implements StagePort {
 
   @override
   void clearCaption() => log.add('clear');
+
+  /// Whether the stage is held now ([pause]); the calls are logged.
+  var paused = false;
+
+  @override
+  void pause() {
+    paused = true;
+    log.add('pause stage');
+  }
+
+  @override
+  void resume() {
+    paused = false;
+    log.add('resume stage');
+  }
 }

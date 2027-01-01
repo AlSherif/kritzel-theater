@@ -30,7 +30,7 @@ String speakerLabel(AppLocalizations l10n, LineSpeaker speaker) =>
       OtherSpeaker(:final kind) => kind,
     };
 
-/// "Who says it?" (ADR-0043): the story's [figures] with their cut-outs, then the narrator,
+/// "Who says it?" (ADR-0044): the story's [figures] with their cut-outs, then the narrator,
 /// "One of these …" (with two or more figures: they are ticked, "Done" takes them) and
 /// "Anyone". The picked speaker, or null when the sheet was closed. [current] is shown chosen.
 Future<LineSpeaker?> pickSpeaker(BuildContext context,

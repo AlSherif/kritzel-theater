@@ -4,22 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/core/widgets/parent_gate.dart';
+import 'package:kritzel_theater/features/themes/themes.dart'
+    show
+        ActionRank,
+        ActionSpec,
+        KIcons,
+        KritzelButton,
+        PaperDialog,
+        showNote,
+        showPaperDialog;
 import 'package:material_ui/material_ui.dart';
 
 import '../../kritzel_ai/kritzel_ai.dart';
 import '../domain/subscribe_use_case.dart';
 import '../domain/subscription_view.dart';
 import 'purchases_providers.dart';
-
-final _bigButton = FilledButton.styleFrom(
-  minimumSize: const Size(240, 64),
-  padding: const EdgeInsets.symmetric(horizontal: 24),
-);
-
-final _bigOutlined = OutlinedButton.styleFrom(
-  minimumSize: const Size(240, 64),
-  padding: const EdgeInsets.symmetric(horizontal: 24),
-);
 
 /// The Kritzel AI subscription in the Kritzel AI settings (plan subscription): "Subscribe: about
 /// 150 stories a month for 1,99 €" (the store's price) behind the parent gate, or, while
@@ -44,12 +43,12 @@ class KritzelAiSubscriptionRow extends ConsumerWidget {
     );
     final language = Localizations.localeOf(context).toLanguageTag();
 
-    final manage = OutlinedButton.icon(
+    final manage = KritzelButton(
       key: const ValueKey('kritzelAiManageSubscription'),
-      style: _bigOutlined,
+      label: l10n.kritzelAiManageSubscription,
+      icon: KIcons.forward,
+      rank: ActionRank.secondary,
       onPressed: () => _manage(ref),
-      icon: const Icon(Icons.open_in_new),
-      label: Text(l10n.kritzelAiManageSubscription),
     );
     return Padding(
       key: const ValueKey('kritzelAiSubscription'),
@@ -67,22 +66,21 @@ class KritzelAiSubscriptionRow extends ConsumerWidget {
           const SizedBox(height: 12),
           Wrap(spacing: 12, runSpacing: 12, children: [
             if (!view.active)
-              FilledButton.icon(
+              KritzelButton(
                 key: const ValueKey('kritzelAiSubscribe'),
-                style: _bigButton,
-                onPressed: product == null ? null : () => _subscribe(context),
-                icon: const Icon(Icons.star),
-                label: Text(product == null
+                label: product == null
                     ? l10n.kritzelAiSubscribeUnavailable
-                    : l10n.kritzelAiSubscribe(view.stories, product.price)),
+                    : l10n.kritzelAiSubscribe(view.stories, product.price),
+                icon: KIcons.surprise,
+                onPressed: product == null ? null : () => _subscribe(context),
               ),
             if (!view.active)
-              OutlinedButton.icon(
+              KritzelButton(
                 key: const ValueKey('kritzelAiRestore'),
-                style: _bigOutlined,
+                label: l10n.kritzelAiRestore,
+                icon: KIcons.refresh,
+                rank: ActionRank.secondary,
                 onPressed: () => _restore(context),
-                icon: const Icon(Icons.restore),
-                label: Text(l10n.kritzelAiRestore),
               ),
             manage,
           ]),
@@ -137,28 +135,25 @@ class KritzelAiSubscriptionRow extends ConsumerWidget {
       SubscribeResult.notConfirmed => null,
     };
     if (text != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          key: const ValueKey('kritzelAiSubscriptionNote'),
-          content: Text(text)));
+      showNote(context, text, key: const ValueKey('kritzelAiSubscriptionNote'));
       return;
     }
     if (outcome?.result != SubscribeResult.notConfirmed) return;
     final problem = outcome!.problem;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
+    await showPaperDialog<void>(
+      context,
+      builder: (context) => PaperDialog(
         key: const ValueKey('kritzelAiSubscriptionNotConfirmed'),
-        title: Text(l10n.kritzelAiErrorTitle),
-        content: Text([
+        title: l10n.kritzelAiErrorTitle,
+        body: Text([
           if (problem is KritzelAiProblem)
             kritzelAiProblemMessage(l10n, problem),
           l10n.kritzelAiSubscribeNotConfirmed,
         ].join('\n\n')),
         actions: [
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(120, 56)),
+          ActionSpec(
+            label: l10n.ok,
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.ok),
           ),
         ],
       ),
@@ -185,9 +180,11 @@ class KritzelAiDisconnectSubscriptionNote extends ConsumerWidget {
         children: [
           Text(l10n.kritzelAiDisconnectSubscriptionNote),
           const SizedBox(height: 8),
-          TextButton.icon(
+          KritzelButton(
             key: const ValueKey('kritzelAiDisconnectManage'),
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            label: l10n.kritzelAiManageSubscription,
+            icon: KIcons.forward,
+            rank: ActionRank.secondary,
             onPressed: () {
               final productId =
                   ref.read(kritzelAiConfigProvider).value?.productId ??
@@ -196,8 +193,6 @@ class KritzelAiDisconnectSubscriptionNote extends ConsumerWidget {
                   ref.read(storePurchasesProvider).store,
                   productId: productId);
             },
-            icon: const Icon(Icons.open_in_new),
-            label: Text(l10n.kritzelAiManageSubscription),
           ),
         ],
       ),
