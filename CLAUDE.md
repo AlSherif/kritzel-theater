@@ -359,9 +359,20 @@ APK builds always, the emulator tests (`android-test`) on a pull request only wh
 `.github/scripts/classify_changes.sh`: `android/`, `ios/`, `shaders/`, `assets/*/*.lock.json`,
 `scripts/fetch_assets.py`, `integration_test/`, `test_driver/`, `.github/workflows/`, `.github/scripts/`, `pubspec.*`;
 or the label `device-tests`, also added to an open pull request; a run started by any other label cancels and tests
-nothing), on `workflow_dispatch`, never on a push to `main`; `platform` passes when they were skipped by design. Only
+nothing), on `workflow_dispatch`, never on a push to `main`; `platform` passes when they were skipped by design.
+The job `android-release (play)` builds a release APK (`--release --flavor play`, x86_64, the debug key, no secrets,
+no store), because R8 breaks things only there: `scripts/check_release_bundle.py --without-impressum` checks it for
+developer code and test material, and `.github/scripts/check_release_start.py` (self-test in `checks`) starts it on an
+emulator, answers the first-start question with "Later" and passes only when the home's spoken hint was rendered by the
+own voice (the ONNX Runtime ran), the process lives on and logcat shows no crash or hang of the app (Android's dialog
+about another app that hangs is sent away); a change to the first start or the
+home's hint adapts it. It runs nightly, on `workflow_dispatch`, and on a pull request that changes `android/`,
+`pubspec.*`, `platform.yml` or the job's scripts (`release` in `classify_changes.sh`) or carries `device-tests`. Only
 the nightly run (03:00 Berlin) runs the full matrix with iOS; a failed nightly run opens or
 updates the issue "Nightly platform run failed" and can be rerun with `gh run rerun` (it keeps the schedule event).
+When only jobs that never got a runner failed, `nightly-followup.yml` reruns them once by itself instead of reporting
+(owner, 2027-01-01; decided by `.github/scripts/nightly_rerun.py`, self-test in `checks`); any real failure, and a
+rerun that fails again, is reported.
 When a change needs an iOS check, run the integration tests locally on an iPhone and an iPad simulator (see
 "Targets") and list the results in the pull request. `cache-cleanup.yml` deletes a pull request's caches when it closes and, after each Platform run on main and every
 morning, main's outdated caches (all but the newest of each cache family; 10 GB budget). The Android
@@ -370,13 +381,17 @@ jobs keep Gradle's cache themselves (`gradle-caches-…`, keyed by the Gradle fi
 (`.github/scripts/android_build.sh`), online only when it lacks something; Gradle retries failed downloads
 (`android/gradle.properties`), and a failed online build is tried once more.
 All device jobs use `.github/scripts/run_integration_tests.sh` (self-test `test_run_integration_tests.sh`, run in
-`checks`): the iOS phone and tablet suites run in three shards each (`ios-test (phone 1/3)` … `(tablet 3/3)`, at most four at
+`checks`): the iOS phone and tablet suites run in four shards each (`ios-test (phone 1/4)` … `(tablet 4/4)`, at most four at
 a time: with `ios-build` that is GitHub's limit of five macOS jobs), the Android phone and
 tablet suites in three each (`android-test (phone 1/3)` … `(tablet 3/3)`; owner, 2026-12-16); a `flutter drive` that
 doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
 device reset (iOS: simulator reboot; Android: adb and app restart), also when the Android emulator drops off adb in the
-middle of a test; an iOS launch whose "VM Service URL" line `flutter drive` missed is retried up to three times, first after
-removing the app only (`LAUNCH_RESET`); per-file times are in the job summaries. Each
+middle of a test. An Android emulator whose process has ended is booted again with the same AVD and options
+(`DEVICE_START`: `.github/scripts/android_emulator.sh`, self-test `test_android_emulator.sh`; at most twice per shard and
+within the time budget) and its file retried once; if that fails, the remaining files are "not run". What is known about
+a lost emulator lies beside the drive logs (`….device-evidence.txt`, `emulator.log`, `host-memory.log`). An iOS launch whose "VM Service URL" line `flutter drive` missed is retried up to three times; per-file
+times are in the job summaries. On the prebuilt app the driver saves each screenshot as it is taken
+(`integration_test/support/screenshot_handover.dart`), so the answer with a file's result stays small. Each
 device job builds the app once: `.github/scripts/write_test_entry.sh` writes `integration_test/suite_entry.dart`
 (gitignored; it imports every test file), the warm step builds it, and every file runs on that binary
 (`APP_BINARY`: `flutter drive --use-application-binary`, the driver selects the file through `KRITZEL_TEST_FILE`) with

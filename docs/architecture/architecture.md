@@ -487,7 +487,8 @@ flowchart LR
   builds: nothing ships (no test asset), nothing is reachable without the define (a compile-time constant), and no
   tracked file sets the define outside the developer scripts (`test/architecture/developer_build_guard_test.dart`);
   `scripts/check_release_bundle.py <apk|aab|ipa|Runner.app>` proves it on a built app (and that a store build bundles
-  the owner's Impressum details from the git-ignored `assets/legal/impressum.local.json`; `--fdroid` skips that). Store builds come only from
+  the owner's Impressum details from the git-ignored `assets/legal/impressum.local.json`; `--fdroid` skips that, and so
+  does `--without-impressum` for CI's release APK, which the job `android-release` checks this way). Store builds come only from
   `flutter build appbundle --flavor play` (F-Droid: `fdroid/README.md`) / `flutter build ipa` without the define,
   each checked; never an Xcode archive after a developer run (`Generated.xcconfig` keeps the last `DART_DEFINES`). Its "Load demo pack" installs a sample pack kept
   outside the repository (the owner's pack 1 on the real drawings, `scripts/push_test_pack.py --demo`) through the same
@@ -633,9 +634,16 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   docs-only pull requests skip them ([plan](../plans/m2-capture-extract-3-theater-hardening.md)). A pull request
   runs Android only: the APK builds always, the emulator tests only when it changes native code, shaders, the on-device
   models, the device tests, CI or the packages, or carries the label `device-tests` (owner, 2026-12-31;
-  `.github/scripts/classify_changes.sh`); a push to `main` builds without them, the nightly run tests everything; the iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
+  `.github/scripts/classify_changes.sh`); a push to `main` builds without them, the nightly run tests everything. A release
+  build differs from the tested debug builds (R8 renames and removes classes), so the job `android-release (play)` builds
+  a release APK without secrets and starts it on an emulator, nightly and on a pull request that changes Android's native
+  code, Gradle files, R8 rules, the packages or the job itself: `.github/scripts/check_release_start.py` passes only when
+  the own voice rendered the home's hint (so the ONNX Runtime loaded and ran a model), the process lives on and logcat
+  shows no crash or hang of the app and no plugin that failed to register; Android's dialog about another app that
+  hangs, as the launcher does now and then while the emulator boots, is sent away. It covers neither the other ABIs, the cut-out model nor the
+  F-Droid flavour. The iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
   macOS runner capacity), and a change that needs an iOS check runs the integration tests locally on an iPhone and an
-  iPad simulator and reports them in its pull request; the iOS suites run in three parallel shards per device
+  iPad simulator and reports them in its pull request; the iOS suites run in four parallel shards per device
   ([plan](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). Each device job builds the app once, from a generated
   entry that imports every test file, and runs each file of its shard on that binary, the host driver selecting the
   file at run time ([plan](../plans/m4-single-device-tests-build-once.md)); an app restart after the selection (an
@@ -813,19 +821,43 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   waits on a `VoiceSource` port, is tested with a fake, and falls back to timed captions when the voice fails.
 - **iOS simulator launch hang in CI:** the Flutter tool's simulator log reader can start after the app's one-time VM
   service line, so `flutter drive` waits forever (a tool race, not app code; plan
-  [theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)). It hits about one launch of seven, and more of those right
-  after a simulator reboot. The platform runner's guard kills such an attempt after 45 s (a line that is seen comes
-  within 8 s) and retries, first after removing the app only, then after a simulator reboot (a failing test is never
-  retried), and saves evidence in the drive logs.
+  [theater-hardening](../plans/m2-capture-extract-3-theater-hardening.md)). It hits about one launch of
+  seven. The platform runner's guard kills such an attempt after 45 s (a line that is seen comes within 13 s), retries
+  it after a simulator reboot (a failing test is never retried), and saves evidence in the drive logs.
+- **Big answers between the app and the host driver:** `integration_test` sends all screenshots of a file in the one
+  answer with its result, each as a JSON list of numbers: over 300 million characters for `library_views_test`, for
+  which the app and the development service between it and the driver need over 4 GB. On a CI runner that took so long
+  that the driver's own watcher, whose connection answered no ping for 15 s, took the running app for gone (nightly run
+  53116952966: `library_views_test` and `ai_scan_test`, whose tests had passed). On the prebuilt app the driver
+  therefore fetches every screenshot as it is taken (`integration_test/support/screenshot_handover.dart`,
+  `test_driver/select_test_file.dart`), and the watcher pings no more. An app that goes away all the same is named in
+  the results ("app gone", or "answer lost" when its tests had passed, which never counts as a pass).
 - **macOS runners for the nightly iOS run:** GitHub cancels a macOS job that gets no runner within 15 minutes ("not
   acquired by Runner"; 10 of 25 iOS jobs from 27 to 31 December 2026), and runs at most five at a time. The iOS suites
-  run in three shards per device, at most four at a time beside `ios-build`; a night with a cancelled job still fails
-  and is rerun by hand (`gh run rerun <id> --failed`).
+  run in four shards per device, at most four at a time beside `ios-build`. A night with such a job still fails; when
+  nothing else failed, `.github/workflows/nightly-followup.yml` reruns its failed jobs once (owner, 2027-01-01).
+  `.github/scripts/nightly_rerun.py` decides from the jobs' data: cancelled, no steps, no runner, given up after 14
+  minutes or more; any other failure, a time limit or an unknown result means no rerun. That workflow reports the first
+  attempt in the issue "Nightly platform run failed" unless it started the rerun; `platform.yml` reports a rerun that
+  fails again. In the recorded nights of 24 December to 1 January a real failure stood beside every lost job, so none
+  of them would have been rerun.
 - **Android `flutter drive` hang in CI:** on the emulator the driver sometimes never exits, mostly after the device
   reported "All tests passed!" (plan [ci-hardening](../plans/m3-stable-base-ai-access-1-ci-hardening.md)). The runner counts a
   reported result after a grace period and retries an attempt without a result once after an adb and app restart, also
   one whose emulator dropped off adb in the middle of the test;
   `test_run_integration_tests.sh` covers these paths with a fake `flutter`.
+- **The Android emulator's process ends in the middle of a shard** (Platform runs 53135091901 and 53136844908 on
+  1 January 2027, `sample_stories_test` both times; 53051622215 the day before, `scan_test`): 18 to 27 minutes after
+  its boot the emulator falls silent for 42 to 56 s and is gone, without a word in its output. Why is not proven. It is
+  intermittent (the same app passed before and after), and of the two lost runs of `sample_stories_test` one was as fast
+  as the fastest that passed. An emulator of the same version on a Mac grew from 5.9 to 7.2 GB over this shard without a jump at that test,
+  and Gradle's and Kotlin's daemons, which the jobs kept after the build, held another 3.7 GB there; a runner has
+  16 GB. So the jobs now end the daemons before the emulator starts, and write the host's memory down every 10 s
+  (`host-memory.log` in the drive logs). If the emulator is lost all the same, the runner saves how its process ended,
+  the kernel's out-of-memory lines and its output (`….device-evidence.txt`), boots the same AVD again
+  (`.github/scripts/android_emulator.sh`, at most twice per shard and only within the time budget) and retries the file
+  once; if it can't, it says so once and lists the remaining files as not run. Self-tests: `test_android_emulator.sh`
+  and `test_run_integration_tests.sh`.
 - **A cold-booted emulator is slow for minutes:** after "boot completed" the Android emulator keeps starting and
   compiling its own apps; a file that ran about two minutes after the boot missed the app's own time limit (the
   cut-out model's 30 s, `cut_out_model_test`), and the first file of a shard hung or failed more often
@@ -943,7 +975,8 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   2,000. Measured after it: `theater` 32,019 (`stage` 9,264, `lighting` 4,785, `scene_look` 1,380). `lighting`'s next
   named cut is the shadows (S7). The same day `stage`, past its mark at 9,564 lines, gave up an eighth enforced part
   `captions` → `effects` (ADR-0023's amendment "The part `captions`"): the caption rules, the overlay and the port
-  `StageDress`. Measured after it: `theater` 32,365 (`stage` 8,327, `captions` 1,286).
+  `StageDress`, with a mark of 2,000 (the owner's decision, 2027-01-01). Measured after it: `theater` 32,365 (`stage`
+  8,327, `captions` 1,286).
 - **`ai_access` holds both ways to the AI** (ADR-0016, ADR-0027): 9,677 hand-written lines in five enforced parts
   (`gateway` 4,755, `kritzel_ai` 1,736, `settings` 1,582, `purchases` 803, `safety` 697; measured 2026-12-26), plus
   the key service client generated from `services/key_service/openapi.json` (`kritzel_ai/data/key_service_api/`, 29

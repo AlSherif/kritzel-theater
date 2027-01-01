@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Reads changed file paths (one per line) on stdin and prints two lines for platform.yml, job `changes`:
+# Reads changed file paths (one per line) on stdin and prints three lines for platform.yml, job `changes`:
 # - `code=false` if no path touches the app, else `code=true`. Not the app: docs/**, root-level *.md,
 #   .github/ISSUE_TEMPLATE/**, .github/pull_request_template.md, cla/**, LICENSE, services/** (the key service,
 #   checked by ci.yml's `key-service` job; the device jobs don't run it; plan key-service, Decision 8), website/**
@@ -12,15 +12,23 @@
 #   only on the device), the device tests (integration_test/**, test_driver/**), CI (.github/workflows/**,
 #   .github/scripts/**) and the packages (pubspec.yaml, pubspec.lock).
 #   Every such path is also code, so device=true implies code=true.
-# No files at all counts as code and device (when in doubt, test). Feed it `git diff --name-only --no-renames`, so a
+# - `release=true` if a path can break a release build that debug builds don't show, or the job that looks for it
+#   (platform.yml, `android-release`), else `release=false`: Android's native code, Gradle files and R8 rules
+#   (android/**), the packages (pubspec.yaml, pubspec.lock), platform.yml and the scripts the job runs. Every such path
+#   is also code.
+# No files at all counts as code, device and release (when in doubt, test). Feed it `git diff --name-only --no-renames`, so a
 # file moved into docs/ also lists its old path. The PR label `device-tests`, workflow_dispatch and the nightly
-# schedule force the emulator tests in platform.yml, not here; whether iOS runs depends only on the event (the
+# schedule force the emulator tests and the release job in platform.yml, not here; whether iOS runs depends only on the event (the
 # nightly schedule; owner, 2026-12-14), not on the files.
 set -euo pipefail
-seen=0 code=false device=false
+seen=0 code=false device=false release=false
 while IFS= read -r path || [ -n "$path" ]; do
   [ -z "$path" ] && continue
   seen=1
+  case "$path" in
+    android/*|pubspec.yaml|pubspec.lock|.github/workflows/platform.yml|.github/scripts/android_*.sh|.github/scripts/check_release_start.py|scripts/check_release_bundle.py)
+      release=true ;;
+  esac
   case "$path" in
     android/*|ios/*|shaders/*|assets/*/*.lock.json|scripts/fetch_assets.py|integration_test/*|test_driver/*|.github/workflows/*|.github/scripts/*|pubspec.yaml|pubspec.lock)
       code=true device=true ;;
@@ -30,6 +38,7 @@ while IFS= read -r path || [ -n "$path" ]; do
     *) code=true ;;
   esac
 done
-if [ "$seen" -eq 0 ]; then code=true device=true; fi
+if [ "$seen" -eq 0 ]; then code=true device=true release=true; fi
 echo "code=$code"
 echo "device=$device"
+echo "release=$release"

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Platform tests (plan docs/plans/m1-script-player-1-platform-ci.md): integration tests on an iOS simulator and an Android emulator,
 # phone and tablet each, with screenshots as artifacts; plus an iOS simulator app and Android debug APKs (play, fdroid). The iOS
-# suites run as three parallel shards each (ios-test (phone 1/3) … (tablet 3/3); two since 2026-12-14 and 2026-12-20,
-# three since 2026-12-31): with 50 files two shards no longer fitted into their time budget (nightly run 52934459937
-# skipped 41 of 100 file runs, issue #68). The Android phone and tablet suites run as three parallel
+# suites run as four parallel shards each (ios-test (phone 1/4) … (tablet 4/4); two since 2026-12-14 and 2026-12-20,
+# four since 2027-01-01): with 50 files two shards no longer fitted into their time budget (nightly run 52934459937
+# skipped 41 of 100 file runs, issue #68), and three left the tablet's fullest one no room for a retry. The Android phone and tablet suites run as three parallel
 # shards each (android-test (phone 1/3) … (tablet 3/3); owner, 2026-12-16), so a pull request waits about half as
 # long for the same tests. Each test job builds the app once (plan device-tests-build-once): its warm step builds the
 # generated entry integration_test/suite_entry.dart (.github/scripts/write_test_entry.sh), and every test file of the
@@ -18,11 +18,14 @@
 #   them; a run started by any other label cancels nothing and tests nothing); no iOS (owner, 2026-12-14: iOS runs
 #   on GitHub only at night; a change that needs an iOS check runs the integration tests locally on an iPhone and an
 #   iPad simulator and reports them in its pull request, see CLAUDE.md);
+# - pull request that changes Android's native code, Gradle files or R8 rules, the packages, this workflow or the job's
+#   scripts (classify_changes.sh, `release`), or carries `device-tests`: also the release APK, started on an emulator;
 # - push to main: the Android APKs only (they keep main's Gradle and native caches, which pull requests restore,
 #   fresh and catch a broken build at once); the emulator tests run in the nightly run;
-# - workflow_dispatch: the Android APKs and emulator tests, no iOS;
+# - workflow_dispatch: the Android APKs, emulator tests and release APK, no iOS;
 # - nightly (schedule): everything, iOS included; a failed nightly run opens or updates an issue and can be rerun
-#   with `gh run rerun` (the rerun keeps the schedule event).
+#   with `gh run rerun` (the rerun keeps the schedule event). When only jobs that never got a runner failed,
+#   nightly-followup.yml reruns it once by itself (owner, 2027-01-01).
 name: Platform
 
 on:
@@ -42,8 +45,10 @@ permissions:
 # Cancel superseded PR runs only; every commit on main keeps its full result. A run started by adding a label other
 # than `device-tests` gets a group of its own, so it cancels nothing (e.g. Dependabot's `dependencies` label right
 # after `opened`, or a triage label in the middle of the emulator tests), and it runs nothing (job `changes`).
+# The nightly run has its own group too: in one group with main's pushes, GitHub drops the waiting run when a further
+# one arrives (push run 51920845295, superseded while the nightly run worked), which could drop a nightly rerun unseen.
 concurrency:
-  group: platform-${{ github.ref }}${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && format('-label-{0}', github.run_id) || '' }}
+  group: platform-${{ github.ref }}${{ github.event_name == 'schedule' && '-nightly' || '' }}${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && format('-label-{0}', github.run_id) || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -54,7 +59,9 @@ jobs:
   # code=false only for a pull request whose changed files are all docs-only; device=true when the Android emulator
   # tests are due: a pull request with native, shader, model, device-test, CI or package changes
   # (.github/scripts/classify_changes.sh) or the label `device-tests`, workflow_dispatch and the nightly run. A push
-  # to main tests code without the emulator tests. iOS runs on the nightly schedule only (see the header).
+  # to main tests code without the emulator tests. release=true when the release APK is due (job `android-release`): a
+  # pull request that can break a release build (classify_changes.sh), and otherwise as for device. iOS runs on the
+  # nightly schedule only (see the header).
   changes:
     name: changes
     # A run started by another label tests nothing: every job is skipped, and `platform` under another name (below).
@@ -64,6 +71,7 @@ jobs:
     outputs:
       code: ${{ steps.classify.outputs.code }}
       device: ${{ steps.classify.outputs.device }}
+      release: ${{ steps.classify.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,17 +85,17 @@ jobs:
         run: |
           case "$EVENT" in
             pull_request) ;;
-            push) printf 'code=true\ndevice=false\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
-            *) printf 'code=true\ndevice=true\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
+            push) printf 'code=true\ndevice=false\nrelease=false\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
+            *) printf 'code=true\ndevice=true\nrelease=true\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
           esac
           if [ "$LABELED" = true ]; then
-            echo 'The label device-tests forces the emulator tests.'
-            printf 'code=true\ndevice=true\n' | tee -a "$GITHUB_OUTPUT"
+            echo 'The label device-tests forces the emulator tests and the release APK.'
+            printf 'code=true\ndevice=true\nrelease=true\n' | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           if ! files="$(git diff --name-only --no-renames "$BASE...HEAD")"; then
             echo "::warning::could not diff $BASE...HEAD; running the platform tests"
-            printf 'code=true\ndevice=true\n' | tee -a "$GITHUB_OUTPUT"
+            printf 'code=true\ndevice=true\nrelease=true\n' | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           printf '%s\n' "$files"
@@ -106,17 +114,20 @@ jobs:
       # started when another ends instead of waiting for a runner: GitHub cancels a macOS job that gets none within
       # 15 minutes ("not acquired by Runner", 10 of 25 iOS jobs in the nightly runs of 27 to 31 Dec 2026).
       max-parallel: 4
-      # Three shards per device (every 3rd file of the sorted list, run_integration_tests.sh $SHARD); `slug` names the
-      # artifacts. Without hangs the 50 files take about 90 min on the phone and 105 min on the tablet, so a shard has
-      # about 28 to 37 min of tests and room in TIME_BUDGET for retries and new files.
+      # Four shards per device (every 4th file of the sorted list, run_integration_tests.sh $SHARD); `slug` names the
+      # artifacts. Without hangs the 51 files take about 130 min per device (times of nightly run 53116952966), so a
+      # shard has about 28 to 41 min of tests, and a file may still start after 53 min (TIME_BUDGET less an attempt).
+      # Four at a time, eight shards take two rounds, as six did.
       matrix:
         include:
-          - {device: phone, shard: 1/3, slug: phone-1of3}
-          - {device: phone, shard: 2/3, slug: phone-2of3}
-          - {device: phone, shard: 3/3, slug: phone-3of3}
-          - {device: tablet, shard: 1/3, slug: tablet-1of3}
-          - {device: tablet, shard: 2/3, slug: tablet-2of3}
-          - {device: tablet, shard: 3/3, slug: tablet-3of3}
+          - {device: phone, shard: 1/4, slug: phone-1of4}
+          - {device: phone, shard: 2/4, slug: phone-2of4}
+          - {device: phone, shard: 3/4, slug: phone-3of4}
+          - {device: phone, shard: 4/4, slug: phone-4of4}
+          - {device: tablet, shard: 1/4, slug: tablet-1of4}
+          - {device: tablet, shard: 2/4, slug: tablet-2of4}
+          - {device: tablet, shard: 3/4, slug: tablet-3of4}
+          - {device: tablet, shard: 4/4, slug: tablet-4of4}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -188,9 +199,8 @@ jobs:
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
       # Hang guards (run_integration_tests.sh): in about one launch of seven `flutter drive` misses the app's one-time
       # "VM Service URL" line, because its log reader starts too late, and waits forever for an app that is up and
-      # paused. When the line is seen, it is within 8 s (61 launches of nightly run 52934459937), so a launch without
-      # it within LAUNCH_TIMEOUT is killed and retried up to LAUNCH_RETRIES times: first after removing the app only
-      # (LAUNCH_RESET), then after a simulator reboot. An attempt without any result after ATTEMPT_TIMEOUT is retried
+      # paused. When the line is seen, it is within 13 s (94 launches of nightly run 53116952966), so a launch
+      # without it within LAUNCH_TIMEOUT is killed and retried up to LAUNCH_RETRIES times after a simulator reboot. An attempt without any result after ATTEMPT_TIMEOUT is retried
       # once; an attempt whose result was reported but whose drive doesn't exit within RESULT_GRACE (default 60 s)
       # counts with that result. A failing test is never retried. An attempt (first or retry) only starts while it
       # still fits into TIME_BUDGET (a few minutes under the step limit; a file that doesn't fit fails as skipped), so
@@ -207,7 +217,6 @@ jobs:
           TIME_BUDGET: 3900
           SIM_UDID: ${{ steps.sim.outputs.udid }}
           DEVICE_RESET: 'xcrun simctl shutdown "$SIM_UDID" || true; xcrun simctl boot "$SIM_UDID" && xcrun simctl bootstatus "$SIM_UDID" -b'
-          LAUNCH_RESET: 'xcrun simctl terminate "$SIM_UDID" app.kritzeltheater.kritzelTheater || true; xcrun simctl uninstall "$SIM_UDID" app.kritzeltheater.kritzelTheater || true'
           SHARD: ${{ matrix.shard }}
           LOG_DIR: build/drive-logs/ios-${{ matrix.slug }}
           # Evidence for a launch hang (plan theater-hardening, T3) or an app that closed its connection: is the app
@@ -257,6 +266,12 @@ jobs:
       # Gradle's default home on GitHub's Ubuntu runners, spelled out because the cache steps below name it: the
       # same path string as setup-java's former Gradle cache, so its entries match as a fallback.
       GRADLE_USER_HOME: /home/runner/.gradle
+      # The emulator: the action's AVD is called `test`; the same options for the action and a start by the runner.
+      EMULATOR_SERIAL: emulator-5554
+      EMULATOR_AVD: test
+      EMULATOR_OPTIONS: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+      EMULATOR_LOG: build/drive-logs/android-${{ matrix.slug }}/emulator.log
+      EMULATOR_MEMORY_LOG: build/drive-logs/android-${{ matrix.slug }}/host-memory.log
     strategy:
       fail-fast: false
       # Three shards per device (every 3rd file of the sorted list, run_integration_tests.sh $SHARD; owner,
@@ -365,14 +380,24 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
+      # Nothing in this job builds after the warm step, but Gradle's and Kotlin's daemons would stay until its end and
+      # keep memory the emulator needs (3.7 GB after this build on a Mac; the runner has 16 GB in all). The memory is
+      # written down every 10 s from here on (host-memory.log beside the drive logs).
+      - name: End the build daemons and watch the host's memory
+        run: |
+          free -m
+          pkill -f 'Gradle[D]aemon|KotlinCompile[D]aemon' || true
+          sleep 5
+          free -m
+          mkdir -p "$(dirname "$EMULATOR_MEMORY_LOG")"
+          nohup .github/scripts/android_emulator.sh memory "$EMULATOR_SERIAL" > "$EMULATOR_MEMORY_LOG" 2>&1 < /dev/null &
       # No AVD snapshot cache: the two AVD snapshots took 4 GB of the 10 GB cache budget and evicted the native
       # OpenCV caches, which save far more time (a cold iOS build takes ~36 min); the emulator boots cold instead.
       # Same runner script as iOS, verbose log as artifact. The emulator sometimes keeps `flutter drive` hanging
       # (no exit, mostly after all tests passed; plan ci-hardening): a result already reported counts after
       # RESULT_GRACE (default 60 s); an attempt without a result is retried once after DEVICE_RESET (restart the
-      # adb server, wait for the booted emulator, stop and uninstall the app; the emulator itself belongs to the
-      # emulator-runner action), an attempt the driver ended because the cold emulator recreated the app's activity
-      # after the file was selected up to twice (RESTART_RETRIES). A normal run takes about 0.2 to 4 min per file (before the build once: 0.5 to 4.5 min, 38–50 s of it the build); an attempt and
+      # adb server, wait for the booted emulator, stop and uninstall the app), an attempt the driver ended because the
+      # cold emulator recreated the app's activity after the file was selected up to twice (RESTART_RETRIES). A normal run takes about 0.2 to 4 min per file (before the build once: 0.5 to 4.5 min, 38–50 s of it the build); an attempt and
       # a retry only start while they fit into TIME_BUDGET, counted from the script's start: 3500 s leaves the step
       # limit (4200 s) room for the emulator's cold boot before the script and its shutdown after it.
       - name: Integration tests
@@ -383,14 +408,16 @@ jobs:
           FLAVOR: play # only for a build per file (no APP_BINARY, the rollback)
           ATTEMPT_TIMEOUT: 600
           TIME_BUDGET: 3500
-          EMULATOR_SERIAL: emulator-5554 # the device the script line below names
-          DEVICE_RESET: >-
-            adb kill-server || true;
-            adb start-server &&
-            adb -s "$EMULATOR_SERIAL" wait-for-device &&
-            until [ "$(adb -s "$EMULATOR_SERIAL" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done &&
-            { adb -s "$EMULATOR_SERIAL" shell am force-stop app.kritzeltheater.kritzel_theater || true; } &&
-            { adb -s "$EMULATOR_SERIAL" uninstall app.kritzeltheater.kritzel_theater || true; }
+          # The emulator belongs to the emulator-runner action, which doesn't notice when it ends. The runner asks the
+          # device before every file and after a failed drive; if the reset gets no device, DEVICE_START boots the same
+          # AVD again with the same options (two to five minutes with the settling).
+          DEVICE_CHECK: .github/scripts/android_emulator.sh check "$EMULATOR_SERIAL"
+          DEVICE_RESET: .github/scripts/android_emulator.sh reset "$EMULATOR_SERIAL"
+          DEVICE_START: .github/scripts/android_emulator.sh start "$EMULATOR_SERIAL"
+          START_TIMEOUT: 600
+          # What is known about a lost device, beside the attempt's drive log: the process, the host's memory, the
+          # kernel's out-of-memory lines, the emulator's output.
+          HANG_EVIDENCE: .github/scripts/android_emulator.sh evidence "$EMULATOR_SERIAL"
           # Before the first file: wait until the cold-booted emulator's start-up work has calmed down (at most 240 s;
           # plan ask-the-ai-again: cut_out_model_test missed the model's 30 s limit two minutes after the boot).
           DEVICE_SETTLE: .github/scripts/android_settle.sh "$EMULATOR_SERIAL"
@@ -408,7 +435,13 @@ jobs:
           arch: x86_64
           profile: ${{ matrix.profile }}
           force-avd-creation: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # The action runs `sh -c "emulator -port 5554 -avd test <options> &"`. What follows the options here sends the
+          # emulator's output to a file beside the drive logs and adds how its process ended (137: killed, as by the
+          # kernel when memory runs out; 139: crashed; 134: gave up by itself). No double quotes: the action splits there.
+          emulator-options: >-
+            ${{ env.EMULATOR_OPTIONS }} >> ${{ env.EMULATOR_LOG }} 2>&1
+            && echo 'emulator ended, exit status 0' >> ${{ env.EMULATOR_LOG }}
+            || echo 'emulator ended, exit status' $? >> ${{ env.EMULATOR_LOG }}
           disable-animations: true
           # The action stops at the first failing line, so the second line runs only after a green shard: it ends
           # the emulator itself, because the action's own "Terminate Emulator" once hung for 43 min after a green
@@ -679,12 +712,178 @@ jobs:
             echo "Artifact \`kritzel-theater-android-$FLAVOUR-debug\`: unzip, then install \`app-$FLAVOUR-debug.apk\` on a phone (allow unknown sources) or \`adb install app-$FLAVOUR-debug.apk\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # The release APK of the Play flavour, started on an emulator (TASKS.md, "Follow-up of the release crash fix
+  # (2026-12-22)"): R8 renames and removes classes only in a release build, so a debug APK can't show what that breaks
+  # (then: the ONNX Runtime's Java classes, which its native code finds by name). x86_64 only, for the emulator: R8's
+  # work is the same for every ABI, and one ABI builds faster. Signed with the runner's debug key like every release
+  # build so far (android/app/build.gradle.kts), so it needs no secret, and it goes to no store: kept as an artifact only
+  # when a check failed.
+  android-release:
+    name: android-release (play)
+    needs: changes
+    # Only when it can matter, and nightly (job `changes`, `release`).
+    if: needs.changes.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    env:
+      # As in android-test: spelled out because the cache steps name it.
+      GRADLE_USER_HOME: /home/runner/.gradle
+      APK: build/app/outputs/flutter-apk/app-play-release.apk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # 21, not 17 as in the debug jobs: a release build also runs Android's lint, whose Java parser calls a method that
+      # only Java 21 has (`List.removeLast`; the first run of this job failed on it in image_picker_android).
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Install dependencies (also generates l10n)
+        run: flutter pub get
+      # As in android-test: the voices and models, fetched at pinned revisions.
+      - name: Restore the pinned asset files
+        id: assets-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            assets/voices
+            assets/cut_out
+            assets/image_check
+          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json', 'assets/image_check/image_check.lock.json') }}
+      - name: Fetch and check the pinned asset files
+        run: |
+          python3 scripts/fetch_assets.py
+          python3 scripts/fetch_assets.py --check
+      - name: Save the pinned asset files
+        if: steps.assets-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            assets/voices
+            assets/cut_out
+            assets/image_check
+          key: ${{ steps.assets-cache.outputs.cache-primary-key }}
+      # The debug builds' dependency cache (android-build saves it): it holds most of what a release build needs; the
+      # release-only files (the engine's release jars, lint) are downloaded. No release cache of its own: 2 GB more would
+      # not fit the repository's 10 GB.
+      - name: Restore the Gradle caches
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.GRADLE_USER_HOME }}/caches
+          key: gradle-caches-${{ runner.os }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'android/**/*.gradle*', 'android/gradle.properties', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-caches-${{ runner.os }}-
+            setup-java-${{ runner.os }}-x64-gradle-
+      - name: Restore the Gradle wrapper
+        id: gradle-wrapper
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.GRADLE_USER_HOME }}/wrapper
+          key: gradle-wrapper-${{ runner.os }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: setup-java-${{ runner.os }}-x64-gradle-wrapper-
+      # A release build runs the OpenCV build hook with other settings (linking on), so the debug builds' caches don't help
+      # it. Saved on main only (the nightly run): 360 MB per pull request would push out other caches.
+      - name: Restore the native build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: native-release-android-x64-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-release-android-x64-
+      - name: Build the release APK
+        id: build
+        timeout-minutes: 60
+        # Online at once: the restored Gradle cache never holds a release build's own files.
+        env:
+          OFFLINE_FIRST: false
+        run: .github/scripts/android_build.sh --release --flavor play --target-platform android-x64
+      - name: Save the native build cache
+        if: github.ref == 'refs/heads/main' && steps.native-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
+      # No developer marker, no test material (ADR-0029). The owner's Impressum details are secrets this job doesn't get.
+      - name: Check the APK for developer code and test material
+        id: bundle
+        run: python3 scripts/check_release_bundle.py --without-impressum "$APK"
+      # Fails when the app closes at start, when a plugin doesn't register or when the ONNX Runtime can't run a model
+      # (check_release_start.py says how). Runs also when the check above failed: two answers from one build.
+      - name: Start the APK on the emulator
+        id: start
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 35
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          # As in android-test: each line by itself, the first failing one ends the step; the last ends the emulator.
+          # No "isn't responding" dialogs about the system's apps, which hang now and then while the emulator boots; the
+          # check sends away one that came even earlier. Not in android-test: with this setting Android ends an app that
+          # hangs instead of asking, which would end a test that a slow emulator only holds up.
+          script: |
+            adb -s emulator-5554 shell settings put global hide_error_dialogs 1
+            .github/scripts/android_settle.sh emulator-5554
+            python3 .github/scripts/check_release_start.py emulator-5554 "$APK" build/release-start
+            timeout 60 adb -s emulator-5554 emu kill || true
+      - name: Upload the evidence (logcat, screen, UI dump)
+        if: ${{ !cancelled() && steps.start.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-start-android-play
+          path: build/release-start/
+          if-no-files-found: warn
+          retention-days: 14
+      # About 200 MB, so only when a check failed, with R8's mapping to read the shortened names in its stack traces.
+      - name: Upload the failing APK
+        if: ${{ failure() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kritzel-theater-android-play-release-failing
+          path: |
+            ${{ env.APK }}
+            build/app/outputs/mapping/playRelease/mapping.txt
+          if-no-files-found: warn
+          retention-days: 5
+      - name: Job summary
+        if: ${{ !cancelled() }}
+        env:
+          BUILD: ${{ steps.build.outcome }}
+          BUNDLE: ${{ steps.bundle.outcome }}
+          START: ${{ steps.start.outcome }}
+        run: |
+          {
+            echo "### Android release APK (play, x86_64)"
+            echo "- Build: $BUILD; no developer code or test material: $BUNDLE; runs past its start: $START"
+            if [ -f "$APK" ]; then echo "- Size: $(du -m "$APK" | cut -f1) MB"; fi
+            echo "- Evidence: artifact \`release-start-android-play\`"
+            echo
+            if [ -f build/release-start/results.txt ]; then sed 's/^/    /' build/release-start/results.txt; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # The one required check of this workflow (rules in .github/scripts/platform_result.sh). In a run started by a label
   # other than `device-tests` it is skipped under another name: a skipped job counts as passed for a required check,
   # so under the name `platform` it would hide the result of the run that tested this commit.
   platform-result:
     name: ${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && 'platform (not run for this label)' || 'platform' }}
-    needs: [changes, ios-test, android-test, ios-build, android-build]
+    needs: [changes, ios-test, android-test, ios-build, android-build, android-release]
     if: always() && (github.event.action != 'labeled' || github.event.label.name == 'device-tests')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -695,40 +894,37 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           CODE: ${{ needs.changes.outputs.code }}
           DEVICE: ${{ needs.changes.outputs.device }}
+          RELEASE: ${{ needs.changes.outputs.release }}
           EVENT: ${{ github.event_name }}
           IOS_TEST: ${{ needs.ios-test.result }}
           ANDROID_TEST: ${{ needs.android-test.result }}
           IOS_BUILD: ${{ needs.ios-build.result }}
           ANDROID_BUILD: ${{ needs.android-build.result }}
+          ANDROID_RELEASE: ${{ needs.android-release.result }}
         run: |
           rc=0
-          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$DEVICE" "$EVENT" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD")" || rc=$?
+          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$DEVICE" "$RELEASE" "$EVENT" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD" "$ANDROID_RELEASE")" || rc=$?
           echo "$line"
           echo "### platform: $line" >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
 
   # A failed nightly run opens an issue (or comments on the open one), so the next session or the owner fixes it first.
+  # The first attempt is reported by nightly-followup.yml, which knows whether it reruns the night instead; this job
+  # reports every rerun, by hand or by itself, that fails again.
   nightly-report:
     name: nightly-report
     needs: platform-result
-    if: always() && github.event_name == 'schedule' && needs.platform-result.result != 'success'
+    if: always() && github.event_name == 'schedule' && github.run_attempt > 1 && needs.platform-result.result != 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       issues: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Open or update the nightly failure issue
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
           SHA: ${{ github.sha }}
-        run: |
-          title="Nightly platform run failed"
-          body="The nightly platform run on main failed at ${SHA:0:7}: $RUN_URL"
-          number="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')"
-          if [ -n "$number" ]; then
-            gh issue comment "$number" --body "$body"
-          else
-            gh issue create --title "$title" --body "$body"
-          fi
+        run: .github/scripts/report_nightly_failure.sh

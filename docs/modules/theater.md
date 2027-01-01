@@ -131,7 +131,7 @@ then be split.
 After the part `captions` (the named cut of plan [design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md), a pure
 move out of `stage`, 2026-12-31, after plan [player-pause](../plans/m5-single-player-pause.md); `wc -l`, `*.g.dart` left out): `theater`
 32,365; `stage` 8,327 (9,564 before), `captions` 1,286; the other parts unchanged. `stage` keeps its mark of 9,000;
-`captions` has none yet (setting one is the owner's decision).
+`captions` gets one of 2,000 (the owner's decision, 2027-01-01).
 
 ## Performance
 The part `performance` holds the shows the family starts ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),
