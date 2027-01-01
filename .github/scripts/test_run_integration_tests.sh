@@ -41,12 +41,10 @@ shot() { printf 'png' > "$SCREENSHOT_DIR/$name.png"; }
 echo "[        ] Waiting for VM Service port to be available..."
 case "$name" in
   launch_hang_test) exec sleep 300 ;;
-  launch_hang_once_test) if [ "$n" -eq 1 ]; then exec sleep 300; fi ;;
-  launch_hang_twice_test) if [ "$n" -le 2 ]; then exec sleep 300; fi ;;
 esac
 echo "[ +500 ms] VM Service URL on device: http://127.0.0.1:12345/abc=/"
 case "$name" in
-  pass*_test | launch_hang_once_test | launch_hang_twice_test)
+  pass*_test)
     echo "[  +18 ms] I/flutter ( 4630): 00:09 +3: All tests passed!"
     shot
     echo "[  +70 ms] All tests passed."
@@ -83,6 +81,10 @@ case "$name" in
     exit 0 ;;
   select_error_test) # the app answered: an unknown file
     echo 'Could not select the integration test file "select_error_test" (KRITZEL_TEST_FILE) in the app: Invalid params: Unknown test file' >&2
+    exit 1 ;;
+  gone_test | lost_answer_test | lost_failure_test) # the app went away: in its tests, or after them
+    if [ "$name" = lost_failure_test ]; then echo "[  +18 ms] I/flutter ( 7952): 03:10 +2 -1: Some tests failed."; fi
+    echo "The app closed its connection while running the integration test file \"$name\"; a new attempt runs it in a new process (app gone)" >&2
     exit 1 ;;
   restart_once_test | restart_test) # the app restarted after the selection (restart_once_test: only the first time)
     if [ "$name" = restart_test ] || [ "$n" -eq 1 ]; then
@@ -154,7 +156,7 @@ run_case() {
     cd "$dir"
     export PATH="$work/bin:$PATH" FAKE_STATE="$dir/state" ATTEMPT_TIMEOUT=4 RESULT_GRACE=2 RESULT_POLL=1 \
       LAUNCH_POLL=1
-    unset FLAVOR CAPTURE_HOOK DEVICE_RESET DEVICE_SETTLE LAUNCH_RESET LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
+    unset FLAVOR CAPTURE_HOOK DEVICE_RESET DEVICE_SETTLE LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
     for assignment in "$@"; do export "${assignment?}"; done
     "$BASH" "$runner" fake-device "$dir/shots" # the same bash as this test (3.2 on macOS)
   ) > "$dir/out.txt" 2>&1 || rc=$?
@@ -211,21 +213,6 @@ expect_line hang_no_reset '^not retrying integration_test/hang_test\.dart: no de
 run_case launch_hang 1 1 launch_hang_test -- "$reset" LAUNCH_TIMEOUT=2 LAUNCH_RETRIES=1
 expect_line launch_hang '^launch hang \(no VM Service URL 2s after the app launch\): integration_test/launch_hang_test\.dart \(attempt 2, [0-9]+s\)$'
 expect_line launch_hang '^not retrying integration_test/launch_hang_test\.dart: retries for this kind of hang used up$'
-
-# A launch hang's first retry only resets the app ($LAUNCH_RESET), the next one the device.
-launch_reset="LAUNCH_RESET=echo app >> \"\$FAKE_STATE/app_resets\""
-app_resets() { cat "$work/$1/state/app_resets" 2>/dev/null | wc -l | tr -d ' '; }
-run_case launch_reset 0 1 launch_hang_once_test launch_hang_twice_test -- "$reset" "$launch_reset" LAUNCH_TIMEOUT=2
-expect_line launch_reset '^app reset, retrying integration_test/launch_hang_once_test\.dart \(attempt 2\)$'
-expect_line launch_reset '^passed integration_test/launch_hang_once_test\.dart \(attempt 2, [0-9]+s\)$'
-expect_line launch_reset '^app reset, retrying integration_test/launch_hang_twice_test\.dart \(attempt 2\)$'
-expect_line launch_reset '^device reset, retrying integration_test/launch_hang_twice_test\.dart \(attempt 3\)$'
-expect_line launch_reset '^passed integration_test/launch_hang_twice_test\.dart \(attempt 3, [0-9]+s\)$'
-if [ "$(app_resets launch_reset)" != 2 ]; then fail "launch_reset: $(app_resets launch_reset) app resets, expected 2"; fi
-
-# Any other retry resets the device, also with $LAUNCH_RESET set.
-run_case launch_reset_timeout 0 1 hang_once_test -- "$reset" "$launch_reset" LAUNCH_TIMEOUT=2
-if [ "$(app_resets launch_reset_timeout)" != 0 ]; then fail "launch_reset_timeout: reset the app"; fi
 
 # The emulator dropped off adb without a result: one retry after a device reset. One sign alone or a reported result
 # is a failure.
@@ -298,6 +285,22 @@ expect_line prebuilt_restart '^app restart \(the app restarted after the test fi
 expect_line prebuilt_restart '^passed integration_test/restart_once_test\.dart \(attempt 2, [0-9]+s\)$'
 expect_line prebuilt_restart '^device reset, retrying integration_test/restart_test\.dart \(attempt 3\)$'
 expect_line prebuilt_restart '^not retrying integration_test/restart_test\.dart: retries for this kind of hang used up$'
+
+# An app that went away: before its tests' first line (the device's log still shows the file before), after them (the
+# result is in the drive log on Android, in the evidence on iOS), or after a failure. Its own "All tests passed!" never
+# makes the file a pass, and a failure is not retried.
+passed_report='Df Runner[71139:2d0c1] (Flutter) flutter: 03:10 +3: All tests passed!'
+now="\$(date '+%Y-%m-%d %H:%M:%S').412"
+run_case gone 1 2 gone_test pass_test -- "$reset" "$prebuilt" \
+  "HANG_EVIDENCE=echo '2027-01-01 09:48:57.412 $passed_report'; echo '2027-01-01 09:48:58.001 Df launchd[1:2] exited'"
+expect_line gone '^app gone \(the app closed its connection before its tests ended\): integration_test/gone_test\.dart \(attempt 3, [0-9]+s\)$'
+expect_line gone '^not retrying integration_test/gone_test\.dart: retries for this kind of hang used up$'
+run_case answer_lost 1 1 lost_answer_test pass_test -- "$reset" "$prebuilt" "HANG_EVIDENCE=echo \"$now $passed_report\""
+expect_line answer_lost '^answer lost \(the app closed its connection after its tests had ended: 03:10 \+3: All tests passed!\): integration_test/lost_answer_test\.dart \(attempt 1, [0-9]+s\)$'
+expect_line answer_lost '^device reset, retrying integration_test/lost_answer_test\.dart \(attempt 2\)$'
+expect_line answer_lost '^not retrying integration_test/lost_answer_test\.dart: retries for this kind of hang used up$'
+run_case failure_lost 1 0 lost_failure_test pass_test -- "$reset" "$prebuilt"
+expect_line failure_lost '^failed integration_test/lost_failure_test\.dart \(attempt 1, [0-9]+s; a test had failed when the app closed its connection: 03:10 \+2 -1: Some tests failed\.\)$'
 
 # The evidence of a restarted or crashed app and of a launch hang lies beside the attempt's log.
 run_case evidence 1 1 restart_once_test launch_hang_test pass_test -- "$reset" "$prebuilt" LAUNCH_TIMEOUT=2 LAUNCH_RETRIES=0 "HANG_EVIDENCE=echo seen"

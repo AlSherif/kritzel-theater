@@ -18,8 +18,11 @@
 # If the app restarts after the selection (on Android the activity can be recreated on a cold emulator, and its new
 # engine runs main again in a new isolate of the same process, where the file can't run again), the driver ends the
 # attempt at once ("(app restarted)"); it is retried after a device reset up to $RESTART_RETRIES times (default 2). The
-# same when the app closes its connection, as a crashed one does: $HANG_EVIDENCE then saves
-# <log>.crash-evidence.txt (iOS: the simulator log and the newest crash report).
+# same when the app goes away, as a crashed one does ("(app gone)"); $HANG_EVIDENCE saves <log>.crash-evidence.txt
+# after either (iOS: the simulator log and the newest crash report). If the app's last reporter line, in the drive log
+# or that evidence, says that the tests had passed, results.txt says "answer lost": the app went away while it sent
+# its answer. That is retried once and never counts as a pass, as the host still had to get the result and the
+# screenshots. If a test had failed by then, the file counts as failed and is not retried.
 # Without $APP_BINARY each `flutter drive` builds its own file (--target=<file>), as before; on Android with
 # `--flavor $FLAVOR` (play for the device tests, plan build-flavours; leave $FLAVOR unset on iOS, which has one build).
 # A prebuilt binary needs no flavour.
@@ -33,12 +36,10 @@
 # - Launch hang ($LAUNCH_TIMEOUT seconds, off when unset): the app was launched ("Waiting for VM Service port")
 #   but no "VM Service URL" line followed in time, so no Dart runs (seen on the iPad simulator: the app starts
 #   paused and never connects). The attempt is killed at once and retried up to $LAUNCH_RETRIES times
-#   (default 2). With $LAUNCH_RESET (a shell command, optional) the first retry runs that instead of
-#   $DEVICE_RESET: the app and the device are fine then (the tool's log reader started after the app's one-time
-#   "VM Service" line), and right after a reboot the launch hangs more often, not less (nightly runs of
-#   27 to 31 Dec 2026: 9 of 36 launches after a reboot, 25 of 190 without one). Before the kill, $HANG_EVIDENCE (a
-#   shell command, optional) is run for at most 90 s with its output in <log>.hang-evidence.txt (iOS: simulator log
-#   and app process state, for the root cause).
+#   (default 2), each time after $DEVICE_RESET: removing only the app first was tried and hung again in 5 of 10
+#   launches, a reboot in 1 of 11 (nightly run 53116952966). Before the kill, $HANG_EVIDENCE (a shell command,
+#   optional) is run for at most 90 s with its output in <log>.hang-evidence.txt (iOS: simulator log and app process
+#   state, for the root cause).
 # - Attempt timeout ($ATTEMPT_TIMEOUT seconds, default 900): no result at all. Retried once per file.
 # - Device lost: `flutter drive` failed without a reported result, and its log shows both that the app's VM service
 #   went away ("Service has disappeared") and that adb lost the device ("adb: device offline"), as when the Android
@@ -46,11 +47,10 @@
 #   that crashed also takes its service with it), a reported result or a test that had already failed counts as the
 #   failure it is.
 # Retries happen only if $DEVICE_RESET is set (that command restarts the device first: iOS simulator reboot, Android
-# app and adb restart), for the first launch hang also with $LAUNCH_RESET alone. With $TIME_BUDGET (seconds since the
-# script started; unset = no limit) a file's first attempt starts only if it fits, and a retry only if it fits
-# together with a reset (a file that doesn't fit is reported as skipped and fails), so a step limit above the budget
-# never cuts a run off before the summary. Every hang, retry and skipped retry is written to results.txt (shown in
-# the job summary) and as a workflow warning or error.
+# app and adb restart). With $TIME_BUDGET (seconds since the script started; unset = no limit) a file's first attempt
+# starts only if it fits, and a retry only if it fits together with a reset (a file that doesn't fit is reported as
+# skipped and fails), so a step limit above the budget never cuts a run off before the summary. Every hang, retry and
+# skipped retry is written to results.txt (shown in the job summary) and as a workflow warning or error.
 # Settle: with $DEVICE_SETTLE (a shell command, optional) the script runs it once before the first file, for at most
 # $SETTLE_TIMEOUT seconds (default 300), and writes its last output line and exit status to results.txt; its failure
 # fails nothing. Android: .github/scripts/android_settle.sh waits until the cold-booted emulator's own start-up work
@@ -71,7 +71,6 @@ log_dir="${LOG_DIR:-$SCREENSHOT_DIR/logs}"
 attempt_timeout="${ATTEMPT_TIMEOUT:-900}"
 launch_timeout="${LAUNCH_TIMEOUT:-}"
 launch_retries="${LAUNCH_RETRIES:-2}"
-launch_reset="${LAUNCH_RESET:-}"
 restart_retries="${RESTART_RETRIES:-2}"
 result_grace="${RESULT_GRACE:-60}"
 time_budget="${TIME_BUDGET:-}"
@@ -236,6 +235,18 @@ fail_pattern='Some tests failed[.][[:space:]]*$|Failure Details:'
 # report. Such an attempt is never taken for a lost device.
 failed_test_pattern='[0-9]+:[0-9][0-9] [+][0-9]+( ~[0-9]+)? -[0-9]+: |EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK'
 
+# last_report <since> <log>...: the last line of the app's own test reporter in the logs that exist, from its time on
+# ("03:10 +3: All tests passed!", "00:20 +1 -1: the second test"), or nothing. The device's log reaches back to the
+# attempt or file before: its lines (they start with the date) count only from <since> ("2027-01-01 09:48:57") on.
+last_report() {
+  local since="$1"
+  shift
+  cat "$@" 2>/dev/null |
+    awk -v since="$since" '!/^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] / || substr($0, 1, 19) >= since' |
+    grep -a -o -E 'flutter.* [0-9]+:[0-9][0-9] [+][0-9]+( ~[0-9]+)?( -[0-9]+)?: .*' |
+    tail -n 1 | grep -o -E '[0-9]+:[0-9][0-9] [+][0-9]+( ~[0-9]+)?( -[0-9]+)?: .*' || true
+}
+
 shopt -s nullglob
 LC_COLLATE=C # the same file order (and so the same shards) on macOS and Linux
 all_files=(integration_test/*_test.dart)
@@ -298,6 +309,7 @@ for file in "${files[@]}"; do
   launch_hangs=0
   timeouts=0
   restarts=0
+  answers_lost=0
   losses=0
   if [ -n "$time_budget" ] && [ $((SECONDS + attempt_timeout)) -gt "$time_budget" ]; then
     echo "skipped $file: an attempt would not fit into the time budget (${SECONDS}s of ${time_budget}s used)" >> "$results"
@@ -309,6 +321,7 @@ for file in "${files[@]}"; do
     log="$log_dir/$name-attempt$attempt.log"
     echo "::group::flutter drive $file (attempt $attempt, log $log)"
     shots_before=$(count_shots)
+    attempt_since="$(date '+%Y-%m-%d %H:%M:%S')"
     rc=0
     capture_pid=""
     if [ -n "${CAPTURE_HOOK:-}" ]; then
@@ -333,20 +346,24 @@ for file in "${files[@]}"; do
     echo "::endgroup::"
     no_selection=""
     app_restart=""
+    app_gone=""
     device_lost=""
     if [ -n "$app_binary" ]; then
       if grep -q -E 'Running Gradle task|Running Xcode build' "$log"; then
         echo "  app rebuilt despite APP_BINARY: $file (attempt $attempt)" >> "$results"
         echo "::warning file=$file::attempt $attempt on $device: flutter drive built the app although APP_BINARY was set"
       fi
-      # The driver's lines from test_driver/select_test_file.dart (noAnswerMarker, restartMarker): a hang or an app
-      # restart, not a test failure.
+      # The driver's lines from test_driver/select_test_file.dart (noAnswerMarker, restartMarker, goneMarker): a hang,
+      # an app restart or an app that went away, not a test failure.
       if [ "$rc" -ne 0 ] && [ "$rc" -lt 124 ]; then
         if grep -q -F "Could not select the integration test file" "$log" &&
           grep -q -F "(no answer from the app)" "$log"; then
           no_selection=yes
         elif grep -q -E 'while running the integration test file .*\(app restarted\)' "$log"; then
           app_restart=yes
+        elif grep -q -E 'while running the integration test file .*\(app gone\)' "$log"; then
+          app_restart=yes
+          app_gone=yes
         fi
       fi
     fi
@@ -361,8 +378,8 @@ for file in "${files[@]}"; do
       if [ "$reported_status" = 0 ]; then
         echo "passed $file (attempt $attempt, ${took}s; $note)" >> "$results"
         echo "::warning file=$file::attempt $attempt on $device: all tests passed, but flutter drive did not exit; $reported_note"
-        # The driver saves a file's screenshots (and summary lines) only once it has the result data, which a
-        # hung drive may never get.
+        # On a prebuilt app the driver saves each screenshot as it is taken; without one (and for summary lines
+        # always) only once it has the result data, which a hung drive may never get.
         if [ "$(count_shots)" -eq "$shots_before" ]; then
           echo "  no screenshot saved for $file: the driver did not get the result data" >> "$results"
           echo "::warning file=$file::no screenshot saved for $file on $device (the driver did not get the result data)"
@@ -387,22 +404,31 @@ for file in "${files[@]}"; do
       status=1
       break
     fi
-    reset_command="${DEVICE_RESET:-}"
-    reset_what="device"
     if [ "$rc" -eq 125 ]; then
       launch_hangs=$((launch_hangs + 1))
-      if [ "$launch_hangs" -eq 1 ] && [ -n "$launch_reset" ]; then
-        reset_command="$launch_reset"
-        reset_what="app"
-      fi
       what="launch hang (no VM Service URL ${launch_timeout}s after the app launch)"
       may_retry=$([ "$launch_hangs" -le "$launch_retries" ] && echo yes || echo no)
     elif [ -n "$app_restart" ]; then
       restarts=$((restarts + 1))
-      # An app that closed its connection may have crashed: keep what the device knows about it.
+      # An app that went away may have crashed: keep what the device knows about it.
       run_evidence "$log.crash-evidence.txt"
-      what="app restart (the app restarted after the test file was selected)"
       may_retry=$([ "$restarts" -le "$restart_retries" ] && echo yes || echo no)
+      what="app restart (the app restarted after the test file was selected)"
+      if [ -n "$app_gone" ]; then
+        what="app gone (the app closed its connection before its tests ended)"
+        report="$(last_report "$attempt_since" "$log" "$log.crash-evidence.txt")"
+        if [[ "$report" =~ ^[0-9]+:[0-9]+\ [+][0-9]+(\ ~[0-9]+)?\ -[0-9]+: ]]; then
+          echo "failed $file (attempt $attempt, ${took}s; a test had failed when the app closed its connection: $report)" >> "$results"
+          echo "::error file=$file::integration test failed on $device (attempt $attempt; the app closed its connection after: $report)"
+          tail -n 60 "$log"
+          status=1
+          break
+        elif [[ "$report" == *"All tests passed!"* ]]; then
+          what="answer lost (the app closed its connection after its tests had ended: $report)"
+          answers_lost=$((answers_lost + 1))
+          if [ "$answers_lost" -gt 1 ]; then may_retry=no; fi
+        fi
+      fi
     elif [ -n "$device_lost" ]; then
       losses=$((losses + 1))
       what="device lost (adb: device offline, no result reported)"
@@ -418,7 +444,7 @@ for file in "${files[@]}"; do
     fi
     echo "$what: $file (attempt $attempt, ${took}s)" >> "$results"
     reason=""
-    if [ -z "$reset_command" ]; then
+    if [ -z "${DEVICE_RESET:-}" ]; then
       reason="no device reset configured"
     elif [ "$may_retry" != yes ]; then
       reason="retries for this kind of hang used up"
@@ -432,20 +458,20 @@ for file in "${files[@]}"; do
       status=1
       break
     fi
-    echo "::warning file=$file::attempt $attempt: $what; resetting the $reset_what and retrying"
-    echo "::group::reset $reset_what before attempt $((attempt + 1))"
+    echo "::warning file=$file::attempt $attempt: $what; resetting the device and retrying"
+    echo "::group::reset device before attempt $((attempt + 1))"
     reset_log="$log_dir/$name-reset$attempt.log"
     reset_rc=0
-    run_bounded "$reset_timeout" "$reset_log" bash -c "$reset_command" || reset_rc=$?
+    run_bounded "$reset_timeout" "$reset_log" bash -c "$DEVICE_RESET" || reset_rc=$?
     cat "$reset_log"
     echo "::endgroup::"
     if [ "$reset_rc" -ne 0 ]; then
-      echo "$reset_what reset failed (exit $reset_rc), not retrying $file" >> "$results"
-      echo "::error::$reset_what reset failed (exit $reset_rc); not retrying $file"
+      echo "device reset failed (exit $reset_rc), not retrying $file" >> "$results"
+      echo "::error::device reset failed (exit $reset_rc); not retrying $file"
       status=1
       break
     fi
-    echo "$reset_what reset, retrying $file (attempt $((attempt + 1)))" >> "$results"
+    echo "device reset, retrying $file (attempt $((attempt + 1)))" >> "$results"
     attempt=$((attempt + 1))
   done
 done
