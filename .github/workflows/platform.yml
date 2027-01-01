@@ -18,9 +18,11 @@
 #   them; a run started by any other label cancels nothing and tests nothing); no iOS (owner, 2026-12-14: iOS runs
 #   on GitHub only at night; a change that needs an iOS check runs the integration tests locally on an iPhone and an
 #   iPad simulator and reports them in its pull request, see CLAUDE.md);
+# - pull request that changes Android's native code, Gradle files or R8 rules, the packages, this workflow or the job's
+#   scripts (classify_changes.sh, `release`), or carries `device-tests`: also the release APK, started on an emulator;
 # - push to main: the Android APKs only (they keep main's Gradle and native caches, which pull requests restore,
 #   fresh and catch a broken build at once); the emulator tests run in the nightly run;
-# - workflow_dispatch: the Android APKs and emulator tests, no iOS;
+# - workflow_dispatch: the Android APKs, emulator tests and release APK, no iOS;
 # - nightly (schedule): everything, iOS included; a failed nightly run opens or updates an issue and can be rerun
 #   with `gh run rerun` (the rerun keeps the schedule event).
 name: Platform
@@ -54,7 +56,9 @@ jobs:
   # code=false only for a pull request whose changed files are all docs-only; device=true when the Android emulator
   # tests are due: a pull request with native, shader, model, device-test, CI or package changes
   # (.github/scripts/classify_changes.sh) or the label `device-tests`, workflow_dispatch and the nightly run. A push
-  # to main tests code without the emulator tests. iOS runs on the nightly schedule only (see the header).
+  # to main tests code without the emulator tests. release=true when the release APK is due (job `android-release`): a
+  # pull request that can break a release build (classify_changes.sh), and otherwise as for device. iOS runs on the
+  # nightly schedule only (see the header).
   changes:
     name: changes
     # A run started by another label tests nothing: every job is skipped, and `platform` under another name (below).
@@ -64,6 +68,7 @@ jobs:
     outputs:
       code: ${{ steps.classify.outputs.code }}
       device: ${{ steps.classify.outputs.device }}
+      release: ${{ steps.classify.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,17 +82,17 @@ jobs:
         run: |
           case "$EVENT" in
             pull_request) ;;
-            push) printf 'code=true\ndevice=false\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
-            *) printf 'code=true\ndevice=true\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
+            push) printf 'code=true\ndevice=false\nrelease=false\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
+            *) printf 'code=true\ndevice=true\nrelease=true\n' | tee -a "$GITHUB_OUTPUT"; exit 0 ;;
           esac
           if [ "$LABELED" = true ]; then
-            echo 'The label device-tests forces the emulator tests.'
-            printf 'code=true\ndevice=true\n' | tee -a "$GITHUB_OUTPUT"
+            echo 'The label device-tests forces the emulator tests and the release APK.'
+            printf 'code=true\ndevice=true\nrelease=true\n' | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           if ! files="$(git diff --name-only --no-renames "$BASE...HEAD")"; then
             echo "::warning::could not diff $BASE...HEAD; running the platform tests"
-            printf 'code=true\ndevice=true\n' | tee -a "$GITHUB_OUTPUT"
+            printf 'code=true\ndevice=true\nrelease=true\n' | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           printf '%s\n' "$files"
@@ -679,12 +684,172 @@ jobs:
             echo "Artifact \`kritzel-theater-android-$FLAVOUR-debug\`: unzip, then install \`app-$FLAVOUR-debug.apk\` on a phone (allow unknown sources) or \`adb install app-$FLAVOUR-debug.apk\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # The release APK of the Play flavour, started on an emulator (TASKS.md, "Follow-up of the release crash fix
+  # (2026-12-22)"): R8 renames and removes classes only in a release build, so a debug APK can't show what that breaks
+  # (then: the ONNX Runtime's Java classes, which its native code finds by name). x86_64 only, for the emulator: R8's
+  # work is the same for every ABI, and one ABI builds faster. Signed with the runner's debug key like every release
+  # build so far (android/app/build.gradle.kts), so it needs no secret, and it goes to no store: kept as an artifact only
+  # when a check failed.
+  android-release:
+    name: android-release (play)
+    needs: changes
+    # Only when it can matter, and nightly (job `changes`, `release`).
+    if: needs.changes.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    env:
+      # As in android-test: spelled out because the cache steps name it.
+      GRADLE_USER_HOME: /home/runner/.gradle
+      APK: build/app/outputs/flutter-apk/app-play-release.apk
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Install dependencies (also generates l10n)
+        run: flutter pub get
+      # As in android-test: the voices and models, fetched at pinned revisions.
+      - name: Restore the pinned asset files
+        id: assets-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            assets/voices
+            assets/cut_out
+            assets/image_check
+          key: pinned-assets-${{ runner.os }}-${{ hashFiles('assets/voices/voices.lock.json', 'assets/cut_out/cut_out.lock.json', 'assets/image_check/image_check.lock.json') }}
+      - name: Fetch and check the pinned asset files
+        run: |
+          python3 scripts/fetch_assets.py
+          python3 scripts/fetch_assets.py --check
+      - name: Save the pinned asset files
+        if: steps.assets-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            assets/voices
+            assets/cut_out
+            assets/image_check
+          key: ${{ steps.assets-cache.outputs.cache-primary-key }}
+      # The debug builds' dependency cache (android-build saves it): it holds most of what a release build needs; the
+      # release-only files (the engine's release jars, lint) are downloaded. No release cache of its own: 2 GB more would
+      # not fit the repository's 10 GB.
+      - name: Restore the Gradle caches
+        id: gradle-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.GRADLE_USER_HOME }}/caches
+          key: gradle-caches-${{ runner.os }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'android/**/*.gradle*', 'android/gradle.properties', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-caches-${{ runner.os }}-
+            setup-java-${{ runner.os }}-x64-gradle-
+      - name: Restore the Gradle wrapper
+        id: gradle-wrapper
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.GRADLE_USER_HOME }}/wrapper
+          key: gradle-wrapper-${{ runner.os }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: setup-java-${{ runner.os }}-x64-gradle-wrapper-
+      # A release build runs the OpenCV build hook with other settings (linking on), so the debug builds' caches don't help
+      # it. Saved on main only (the nightly run): 360 MB per pull request would push out other caches.
+      - name: Restore the native build cache
+        id: native-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: native-release-android-x64-${{ runner.os }}-${{ runner.arch }}-flutter-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
+          # Older keys of the same platform are a safe fallback: the hook runner rebuilds whatever its own
+          # input hash (target, toolchain, sources) no longer matches.
+          restore-keys: native-release-android-x64-
+      - name: Build the release APK
+        id: build
+        timeout-minutes: 60
+        # Online at once: the restored Gradle cache never holds a release build's own files.
+        env:
+          OFFLINE_FIRST: false
+        run: .github/scripts/android_build.sh --release --flavor play --target-platform android-x64
+      - name: Save the native build cache
+        if: github.ref == 'refs/heads/main' && steps.native-cache.outputs.cache-hit != 'true' && steps.build.outcome == 'success'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
+      # No developer marker, no test material (ADR-0029). The owner's Impressum details are secrets this job doesn't get.
+      - name: Check the APK for developer code and test material
+        id: bundle
+        run: python3 scripts/check_release_bundle.py --without-impressum "$APK"
+      # Fails when the app closes at start, when a plugin doesn't register or when the ONNX Runtime can't run a model
+      # (check_release_start.py says how). Runs also when the check above failed: two answers from one build.
+      - name: Start the APK on the emulator
+        id: start
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 35
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          # As in android-test: each line by itself, the first failing one ends the step; the last ends the emulator.
+          script: |
+            .github/scripts/android_settle.sh emulator-5554
+            python3 .github/scripts/check_release_start.py emulator-5554 "$APK" build/release-start
+            timeout 60 adb -s emulator-5554 emu kill || true
+      - name: Upload the evidence (logcat, screen, UI dump)
+        if: ${{ !cancelled() && steps.start.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-start-android-play
+          path: build/release-start/
+          if-no-files-found: warn
+          retention-days: 14
+      # About 200 MB, so only when a check failed, with R8's mapping to read the shortened names in its stack traces.
+      - name: Upload the failing APK
+        if: ${{ failure() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kritzel-theater-android-play-release-failing
+          path: |
+            ${{ env.APK }}
+            build/app/outputs/mapping/playRelease/mapping.txt
+          if-no-files-found: warn
+          retention-days: 5
+      - name: Job summary
+        if: ${{ !cancelled() }}
+        env:
+          BUILD: ${{ steps.build.outcome }}
+          BUNDLE: ${{ steps.bundle.outcome }}
+          START: ${{ steps.start.outcome }}
+        run: |
+          {
+            echo "### Android release APK (play, x86_64)"
+            echo "- Build: $BUILD; no developer code or test material: $BUNDLE; runs past its start: $START"
+            if [ -f "$APK" ]; then echo "- Size: $(du -m "$APK" | cut -f1) MB"; fi
+            echo "- Evidence: artifact \`release-start-android-play\`"
+            echo
+            if [ -f build/release-start/results.txt ]; then sed 's/^/    /' build/release-start/results.txt; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # The one required check of this workflow (rules in .github/scripts/platform_result.sh). In a run started by a label
   # other than `device-tests` it is skipped under another name: a skipped job counts as passed for a required check,
   # so under the name `platform` it would hide the result of the run that tested this commit.
   platform-result:
     name: ${{ (github.event.action == 'labeled' && github.event.label.name != 'device-tests') && 'platform (not run for this label)' || 'platform' }}
-    needs: [changes, ios-test, android-test, ios-build, android-build]
+    needs: [changes, ios-test, android-test, ios-build, android-build, android-release]
     if: always() && (github.event.action != 'labeled' || github.event.label.name == 'device-tests')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -695,14 +860,16 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           CODE: ${{ needs.changes.outputs.code }}
           DEVICE: ${{ needs.changes.outputs.device }}
+          RELEASE: ${{ needs.changes.outputs.release }}
           EVENT: ${{ github.event_name }}
           IOS_TEST: ${{ needs.ios-test.result }}
           ANDROID_TEST: ${{ needs.android-test.result }}
           IOS_BUILD: ${{ needs.ios-build.result }}
           ANDROID_BUILD: ${{ needs.android-build.result }}
+          ANDROID_RELEASE: ${{ needs.android-release.result }}
         run: |
           rc=0
-          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$DEVICE" "$EVENT" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD")" || rc=$?
+          line="$(.github/scripts/platform_result.sh "$CHANGES" "$CODE" "$DEVICE" "$RELEASE" "$EVENT" "$IOS_TEST" "$ANDROID_TEST" "$IOS_BUILD" "$ANDROID_BUILD" "$ANDROID_RELEASE")" || rc=$?
           echo "$line"
           echo "### platform: $line" >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
