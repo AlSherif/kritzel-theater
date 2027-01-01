@@ -13,6 +13,7 @@ import '../features/drawings/drawings.dart'
         FindNotifier,
         ImagesTab,
         picturesFindProvider,
+        picturesInOneTapProvider,
         storyInOneTapProvider;
 import '../features/stories/stories.dart'
     show
@@ -20,6 +21,7 @@ import '../features/stories/stories.dart'
         StageSetId,
         StageSetLimits,
         StageSetsTab,
+        oneTapPicturesProvider,
         oneTapRunningProvider,
         pickForOneTapOverrides,
         stageSetOneTapProvider,
@@ -29,7 +31,8 @@ import 'item_links.dart' show libraryDoorsProvider;
 /// Wires "Story in one tap" from anywhere (plan one-tap-from-anywhere): the doors on a
 /// picture's page, the Pictures tab's pick bar, the end of a scan and a stage set's page
 /// follow the library's story doors (none on a trip from the story maker, whose rules are
-/// `stories`'), and "From my pictures" and "From a stage set" pick in the library's own tabs
+/// `stories`'), the pictures a run works on are known to `drawings`, whose pages hold back
+/// deleting and cutting more meanwhile, and "From my pictures" and "From a stage set" pick in the library's own tabs
 /// ([pickPicturesForOneTap], [pickStageSetForOneTap]; Decision 9: no second picker). Part of
 /// `appOverrides()`.
 List<Override> oneTapOverrides() => [
@@ -43,6 +46,9 @@ List<Override> oneTapOverrides() => [
           ref.watch(oneTapRunningProvider)
               ? null
               : ref.watch(libraryDoorsProvider).oneTapOnStageSet),
+      // The pages and the tab hold back "Delete" and "Cut more" for these.
+      picturesInOneTapProvider
+          .overrideWith((ref) => ref.watch(oneTapPicturesProvider)),
       ...pickForOneTapOverrides(const PickForOneTap(
           pictures: pickPicturesForOneTap, stageSet: pickStageSetForOneTap)),
     ];

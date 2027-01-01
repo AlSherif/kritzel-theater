@@ -22,6 +22,8 @@ import 'package:kritzel_theater/features/drawings/review/review.dart'
     show FigureReviewScreen;
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/one_tap/one_tap.dart';
+import 'package:kritzel_theater/features/stories/one_tap/presentation/one_tap_providers.dart'
+    show oneTapRunsProvider;
 import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
     show playwrightProvider;
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_flats.dart';
@@ -32,6 +34,7 @@ import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
         stageSetFlatsProvider,
         storiesItemLinksProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -74,6 +77,7 @@ void main() {
   late _Editing editing;
   late ResourceRef subject;
   final opened = <ResourceRef>[];
+  final filtered = <(ResourceKind, DrawingId)>[];
 
   setUp(() {
     SharedPreferences.setMockInitialValues(aiTestConsent);
@@ -82,6 +86,7 @@ void main() {
     author = FakeScriptAuthor(title: 'Mimi im Garten')..repairBrings = 99;
     editing = _Editing();
     opened.clear();
+    filtered.clear();
   });
 
   /// A page a link opens: the tests see which thing it shows.
@@ -99,6 +104,8 @@ void main() {
   final oneTapDoors = <Override>[
     storyInOneTapProvider.overrideWithValue((context, pictures) {}),
     stageSetOneTapProvider.overrideWithValue((context, stageSet) {}),
+    thingsOfPictureProvider.overrideWithValue(
+        (context, kind, picture) async => filtered.add((kind, picture))),
   ];
 
   Future<void> pumpHome(WidgetTester tester, Size size,
@@ -340,6 +347,13 @@ void main() {
         expectState(ChainStep.story, l10n.lookStepDone);
         expectState(
             ChainStep.voices, l10n.lookStepPartly, l10n.chainVoicesCount(1, 2));
+        // Several figures: the row opens the Figures tab with only this picture's.
+        await tap(
+            tester,
+            inRow(
+                ChainStep.figures, find.byKey(const ValueKey('stepRowOpen'))));
+        expect(filtered, [(ResourceKind.figure, drawing.id)]);
+        expect(opened, isEmpty);
         // The figures as small pictures with their names, every one built.
         for (final figure in figures) {
           expect(
@@ -412,6 +426,42 @@ void main() {
   const phone = Size(390, 844);
   final AppLocalizations en = AppLocalizationsEn();
 
+  testWidgets(
+      'several stage sets and stories of a picture: their rows open the '
+      'filtered tabs, a tile its own thing; without the door only the tiles do',
+      (tester) async {
+    final (drawing, _) = await cut(tester, ['Mimi'], withParts: true);
+    final first = await stageSetOn(tester, drawing, 'In the garden');
+    await tester.runAsync(() => h.stageSets.save(StageSet(
+          id: const StageSetId('second'),
+          title: 'At night',
+          screens: first.screens,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        )));
+    await story(tester, 's-1', sources: [drawing]);
+    await story(tester, 's-2', stageSet: first);
+    subject = pictureRef(drawing);
+    await pumpHome(tester, phone);
+    final openRow = find.byKey(const ValueKey('stepRowOpen'));
+    await tap(tester, inRow(ChainStep.stageSet, openRow));
+    await tap(tester, inRow(ChainStep.story, openRow));
+    expect(filtered, [
+      (ResourceKind.stageSet, drawing.id),
+      (ResourceKind.story, drawing.id),
+    ]);
+    expect(opened, isEmpty);
+    await tap(tester, find.byKey(const ValueKey('chainThing-stageSet-second')));
+    expect(opened.single, const ResourceRef(ResourceKind.stageSet, 'second'));
+
+    await tester.pumpWidget(const SizedBox());
+    await pumpHome(tester, phone, doors: const []);
+    expect(inRow(ChainStep.stageSet, openRow), findsNothing);
+    expect(inRow(ChainStep.story, openRow), findsNothing);
+    expect(find.byKey(const ValueKey('chainThing-stageSet-second')),
+        findsOneWidget);
+  });
+
   testWidgets('"Cut figures" opens the review; back, the row is done',
       (tester) async {
     final drawing = await fresh(tester);
@@ -427,6 +477,26 @@ void main() {
     // The parts no longer wait: their step is open now.
     expectState(ChainStep.parts, en.lookStepOpen);
     expect(action(ChainStep.parts, ChainAction.findParts), findsOneWidget);
+  });
+
+  testWidgets(
+      '"Cut figures" waits while a one-tap run works on the picture, and is '
+      'back when it is over', (tester) async {
+    final drawing = await fresh(tester);
+    subject = pictureRef(drawing);
+    await pumpHome(tester, phone);
+    final runs = ProviderScope.containerOf(
+            tester.element(find.byType(MadeTogetherScreen)),
+            listen: false)
+        .read(oneTapRunsProvider.notifier)
+      ..goesOn(1, {drawing.id});
+    await h.settle(tester);
+    expectState(ChainStep.figures, en.lookStepWaiting, en.chainAfterOneTap);
+    expect(action(ChainStep.figures, ChainAction.cut), findsNothing);
+    runs.ended(1);
+    await h.settle(tester);
+    expectState(ChainStep.figures, en.lookStepOpen);
+    expect(action(ChainStep.figures, ChainAction.cut), findsOneWidget);
   });
 
   testWidgets('"Find mouths and parts" opens the find-parts screen; back, done',

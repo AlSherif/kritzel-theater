@@ -9,13 +9,15 @@ import 'story_uses.dart';
 
 /// A stored story with what finding it reads (ADR-0032): its row ([summary]), the whole
 /// [story] when it could be read (the roles, the idea, the tags and the lines come from it; a
-/// story that can't be read here is found by its row only) and whether it is the [newest]
-/// version of its chain.
+/// story that can't be read here is found by its row only), the ids of the [pictures] it comes
+/// from (`picturesOfStories`) and whether it is the [newest] version of its chain.
 final class StoryListing {
-  StoryListing(this.summary, {this.story, this.newest = true});
+  StoryListing(this.summary,
+      {this.story, this.pictures = const {}, this.newest = true});
 
   final StorySummary summary;
   final Story? story;
+  final Set<String> pictures;
   final bool newest;
 
   StoryScript? get _script => switch (story?.content) {
@@ -90,6 +92,7 @@ abstract final class StoryFind {
   static const ownVoices = 'ownVoices';
   static const stageSet = 'stageSet';
   static const figure = 'figure';
+  static const picture = 'picture';
   static const versions = 'versions', newest = 'newest';
   static const yes = 'yes', no = 'no';
 
@@ -134,6 +137,7 @@ final ResourceFields<StoryListing> storyFields = ResourceFields<StoryListing>(
         options: const [StoryFind.yes, StoryFind.no]),
     FilterGroup(StoryFind.stageSet, (s) => {...s.stageSets}),
     FilterGroup(StoryFind.figure, (s) => {...s.figures}),
+    FilterGroup(StoryFind.picture, (s) => s.pictures),
     FilterGroup(StoryFind.versions, (s) => {if (s.newest) StoryFind.newest},
         options: const [StoryFind.newest]),
     FilterGroup(StoryFind.tags,

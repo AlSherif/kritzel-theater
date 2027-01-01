@@ -74,6 +74,8 @@ typedef _Picture = ({
 /// under "more" the cut-outs' edit, the AI's look (analyze, its results, find parts, cut what
 /// it found), rename, "Try on stage", "Make a story" and, last, delete behind the parent
 /// gate. It follows the library: what a flow started here made shows when the flow returns.
+/// While a one-tap run works on the picture ([picturesInOneTapProvider]) cutting more and
+/// deleting are shown but wait, and a line above the actions says why.
 class PicturePage extends ConsumerStatefulWidget {
   const PicturePage(
       {super.key, required this.picture, this.doors = const PictureDoors()});
@@ -193,6 +195,9 @@ class _PicturePageState extends ConsumerState<PicturePage> {
     final makeStageSet = doors.onMakeStageSet;
     final oneTap = ref.watch(storyInOneTapProvider);
     final hasOneTap = oneTap != null;
+    // While a one-tap run works on this picture, cutting more and deleting wait for it.
+    final inOneTap = ref.watch(
+        picturesInOneTapProvider.select((busy) => busy.contains(drawing.id)));
     final cutMore = ActionSpec(
         key: const ValueKey('drawingCutMore'),
         label: l10n.drawingCutMore,
@@ -200,8 +205,10 @@ class _PicturePageState extends ConsumerState<PicturePage> {
         rank: makeStageSet == null && !hasOneTap
             ? ActionRank.primary
             : ActionRank.secondary,
-        onPressed: () => _push(
-            FigureReviewScreen(drawings: [drawing], mode: ReviewMode.more)));
+        onPressed: inOneTap
+            ? null
+            : () => _push(FigureReviewScreen(
+                drawings: [drawing], mode: ReviewMode.more)));
     final stageSet = makeStageSet == null
         ? null
         : ActionSpec(
@@ -284,6 +291,11 @@ class _PicturePageState extends ConsumerState<PicturePage> {
           MadeTogetherLink(
               onOpen: () => together(context,
                   ResourceRef(ResourceKind.drawing, drawing.id.value))),
+        // Right above the actions, two of which wait.
+        if (inOneTap)
+          Text(l10n.pictureInOneTap,
+              key: const ValueKey('pictureInOneTap'),
+              style: theme.textTheme.bodyLarge),
       ],
       // "Story in one tap" leads when the app wired it (plan one-tap-from-anywhere): the run
       // skips what the picture already has.
@@ -326,7 +338,7 @@ class _PicturePageState extends ConsumerState<PicturePage> {
               key: const ValueKey('drawingCutAiFound'),
               label: l10n.drawingCutAiFound(p.toCut),
               icon: KIcons.figureNew,
-              onPressed: () => cutAiFound(context, drawing)),
+              onPressed: inOneTap ? null : () => cutAiFound(context, drawing)),
         ActionSpec(
             key: const ValueKey('drawingRename'),
             label: l10n.layoutRename,
@@ -348,7 +360,7 @@ class _PicturePageState extends ConsumerState<PicturePage> {
             key: const ValueKey('drawingDelete'),
             label: l10n.drawingDelete,
             icon: KIcons.delete,
-            onPressed: () => _delete(drawing)),
+            onPressed: inOneTap ? null : () => _delete(drawing)),
       ],
     );
   }

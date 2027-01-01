@@ -5,6 +5,7 @@
 // from a cut-out in its picture; at phone and tablet sizes, in English and German, at text
 // scale 1.0 and 2.0.
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
@@ -321,6 +322,66 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // Owner, 2026-12-30: deleting and cutting more wait while a one-tap run works on a picture.
+  for (final (i, (size, label)) in librarySizes.indexed) {
+    final locale = i.isEven ? 'de' : 'en';
+    testWidgets(
+        'while a one-tap run works on the picture, "Cut more" and "Delete" wait '
+        'and a note says why; over, they are back ($label, $locale)',
+        (tester) async {
+      await h.fill(tester);
+      final l10n = lookupAppLocalizations(Locale(locale));
+      await h.pump(tester, size, ImagesTab(onMakeStageSet: (_, __) {}),
+          locale: locale,
+          extra: [
+            picturesInOneTapProvider.overrideWith((ref) => ref.watch(_busy))
+          ]);
+      final container = ProviderScope.containerOf(
+          tester.element(find.byType(ImagesTab)),
+          listen: false);
+      bool deletes() => tester
+          .widget<PopupMenuItem<int>>(
+              find.byKey(const ValueKey('drawingDelete')))
+          .enabled;
+      final note = find.text(l10n.pictureInOneTap);
+
+      container.read(_busy.notifier).works({h.room.id});
+      await openTile(tester, 'openDrawing-${h.room.id.value}');
+      expect(note, findsOneWidget);
+      expect(actionEnabled(tester, 'drawingCutMore'), isFalse);
+      // Everything else of the page stays.
+      expect(actionEnabled(tester, 'drawingMakeStageSet'), isTrue);
+      await h.openMore(tester);
+      expect(deletes(), isFalse);
+      await tester.tap(find.byKey(const ValueKey('drawingDelete')));
+      await h.settle(tester);
+      expect(find.byKey(const ValueKey('parentGate')), findsNothing);
+      await h.closeMore(tester);
+
+      // The run is over: both are back, and delete asks the parent as ever.
+      container.read(_busy.notifier).works(const {});
+      await h.settle(tester);
+      expect(note, findsNothing);
+      expect(actionEnabled(tester, 'drawingCutMore'), isTrue);
+      await h.tapKey(tester, 'drawingDelete');
+      expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a one-tap run on another picture holds nothing back',
+      (tester) async {
+    await h.fill(tester);
+    await h.pump(tester, const Size(390, 844), const ImagesTab(), extra: [
+      picturesInOneTapProvider.overrideWithValue({h.sheet.id})
+    ]);
+    await h.tapKey(tester, 'openDrawing-${h.room.id.value}');
+    expect(find.byKey(const ValueKey('pictureInOneTap')), findsNothing);
+    expect(actionEnabled(tester, 'drawingCutMore'), isTrue);
+    await h.tapKey(tester, 'drawingDelete');
+    expect(find.byKey(const ValueKey('parentGate')), findsOneWidget);
+  });
+
   // The "New" marks (plan item-pages-and-links, Decision 8).
   testWidgets(
       'a picture made in this app run has a "New" mark until it is opened',
@@ -368,6 +429,16 @@ final class _UnknownUsage implements ResourceUsage {
           ResourceKind kind) async =>
       throw const UsageUnknown();
 }
+
+/// The pictures a one-tap run works on, set by a test.
+class _Busy extends Notifier<Set<DrawingId>> {
+  @override
+  Set<DrawingId> build() => const {};
+
+  void works(Set<DrawingId> pictures) => state = pictures;
+}
+
+final _busy = NotifierProvider<_Busy, Set<DrawingId>>(_Busy.new);
 
 /// Everything in the library counts as made in this app run.
 class _SinceLongAgo extends NewSince {
