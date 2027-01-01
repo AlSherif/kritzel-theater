@@ -639,7 +639,8 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   a release APK without secrets and starts it on an emulator, nightly and on a pull request that changes Android's native
   code, Gradle files, R8 rules, the packages or the job itself: `.github/scripts/check_release_start.py` passes only when
   the own voice rendered the home's hint (so the ONNX Runtime loaded and ran a model), the process lives on and logcat
-  shows no crash and no plugin that failed to register. It covers neither the other ABIs, the cut-out model nor the
+  shows no crash or hang of the app and no plugin that failed to register; Android's dialog about another app that
+  hangs, as the launcher does now and then while the emulator boots, is sent away. It covers neither the other ABIs, the cut-out model nor the
   F-Droid flavour. The iOS tests and simulator build run on GitHub only nightly on `main` (owner, 2026-12-14:
   macOS runner capacity), and a change that needs an iOS check runs the integration tests locally on an iPhone and an
   iPad simulator and reports them in its pull request; the iOS suites run in four parallel shards per device
@@ -845,6 +846,18 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   reported result after a grace period and retries an attempt without a result once after an adb and app restart, also
   one whose emulator dropped off adb in the middle of the test;
   `test_run_integration_tests.sh` covers these paths with a fake `flutter`.
+- **The Android emulator's process ends in the middle of a shard** (Platform runs 53135091901 and 53136844908 on
+  1 January 2027, `sample_stories_test` both times; 53051622215 the day before, `scan_test`): 18 to 27 minutes after
+  its boot the emulator falls silent for 42 to 56 s and is gone, without a word in its output. Why is not proven. It is
+  intermittent (the same app passed before and after), and of the two lost runs of `sample_stories_test` one was as fast
+  as the fastest that passed. An emulator of the same version on a Mac grew from 5.9 to 7.2 GB over this shard without a jump at that test,
+  and Gradle's and Kotlin's daemons, which the jobs kept after the build, held another 3.7 GB there; a runner has
+  16 GB. So the jobs now end the daemons before the emulator starts, and write the host's memory down every 10 s
+  (`host-memory.log` in the drive logs). If the emulator is lost all the same, the runner saves how its process ended,
+  the kernel's out-of-memory lines and its output (`….device-evidence.txt`), boots the same AVD again
+  (`.github/scripts/android_emulator.sh`, at most twice per shard and only within the time budget) and retries the file
+  once; if it can't, it says so once and lists the remaining files as not run. Self-tests: `test_android_emulator.sh`
+  and `test_run_integration_tests.sh`.
 - **A cold-booted emulator is slow for minutes:** after "boot completed" the Android emulator keeps starting and
   compiling its own apps; a file that ran about two minutes after the boot missed the app's own time limit (the
   cut-out model's 30 s, `cut_out_model_test`), and the first file of a shard hung or failed more often

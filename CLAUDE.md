@@ -364,7 +364,8 @@ The job `android-release (play)` builds a release APK (`--release --flavor play`
 no store), because R8 breaks things only there: `scripts/check_release_bundle.py --without-impressum` checks it for
 developer code and test material, and `.github/scripts/check_release_start.py` (self-test in `checks`) starts it on an
 emulator, answers the first-start question with "Later" and passes only when the home's spoken hint was rendered by the
-own voice (the ONNX Runtime ran), the process lives on and logcat shows no crash; a change to the first start or the
+own voice (the ONNX Runtime ran), the process lives on and logcat shows no crash or hang of the app (Android's dialog
+about another app that hangs is sent away); a change to the first start or the
 home's hint adapts it. It runs nightly, on `workflow_dispatch`, and on a pull request that changes `android/`,
 `pubspec.*`, `platform.yml` or the job's scripts (`release` in `classify_changes.sh`) or carries `device-tests`. Only
 the nightly run (03:00 Berlin) runs the full matrix with iOS; a failed nightly run opens or
@@ -385,7 +386,10 @@ a time: with `ios-build` that is GitHub's limit of five macOS jobs), the Android
 tablet suites in three each (`android-test (phone 1/3)` … `(tablet 3/3)`; owner, 2026-12-16); a `flutter drive` that
 doesn't exit after its result was reported counts with that result, and one without a result is retried once after a
 device reset (iOS: simulator reboot; Android: adb and app restart), also when the Android emulator drops off adb in the
-middle of a test; an iOS launch whose "VM Service URL" line `flutter drive` missed is retried up to three times; per-file
+middle of a test. An Android emulator whose process has ended is booted again with the same AVD and options
+(`DEVICE_START`: `.github/scripts/android_emulator.sh`, self-test `test_android_emulator.sh`; at most twice per shard and
+within the time budget) and its file retried once; if that fails, the remaining files are "not run". What is known about
+a lost emulator lies beside the drive logs (`….device-evidence.txt`, `emulator.log`, `host-memory.log`). An iOS launch whose "VM Service URL" line `flutter drive` missed is retried up to three times; per-file
 times are in the job summaries. On the prebuilt app the driver saves each screenshot as it is taken
 (`integration_test/support/screenshot_handover.dart`), so the answer with a file's result stays small. Each
 device job builds the app once: `.github/scripts/write_test_entry.sh` writes `integration_test/suite_entry.dart`

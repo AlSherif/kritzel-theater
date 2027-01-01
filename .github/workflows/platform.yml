@@ -266,6 +266,12 @@ jobs:
       # Gradle's default home on GitHub's Ubuntu runners, spelled out because the cache steps below name it: the
       # same path string as setup-java's former Gradle cache, so its entries match as a fallback.
       GRADLE_USER_HOME: /home/runner/.gradle
+      # The emulator: the action's AVD is called `test`; the same options for the action and a start by the runner.
+      EMULATOR_SERIAL: emulator-5554
+      EMULATOR_AVD: test
+      EMULATOR_OPTIONS: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+      EMULATOR_LOG: build/drive-logs/android-${{ matrix.slug }}/emulator.log
+      EMULATOR_MEMORY_LOG: build/drive-logs/android-${{ matrix.slug }}/host-memory.log
     strategy:
       fail-fast: false
       # Three shards per device (every 3rd file of the sorted list, run_integration_tests.sh $SHARD; owner,
@@ -374,14 +380,24 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
+      # Nothing in this job builds after the warm step, but Gradle's and Kotlin's daemons would stay until its end and
+      # keep memory the emulator needs (3.7 GB after this build on a Mac; the runner has 16 GB in all). The memory is
+      # written down every 10 s from here on (host-memory.log beside the drive logs).
+      - name: End the build daemons and watch the host's memory
+        run: |
+          free -m
+          pkill -f 'Gradle[D]aemon|KotlinCompile[D]aemon' || true
+          sleep 5
+          free -m
+          mkdir -p "$(dirname "$EMULATOR_MEMORY_LOG")"
+          nohup .github/scripts/android_emulator.sh memory "$EMULATOR_SERIAL" > "$EMULATOR_MEMORY_LOG" 2>&1 < /dev/null &
       # No AVD snapshot cache: the two AVD snapshots took 4 GB of the 10 GB cache budget and evicted the native
       # OpenCV caches, which save far more time (a cold iOS build takes ~36 min); the emulator boots cold instead.
       # Same runner script as iOS, verbose log as artifact. The emulator sometimes keeps `flutter drive` hanging
       # (no exit, mostly after all tests passed; plan ci-hardening): a result already reported counts after
       # RESULT_GRACE (default 60 s); an attempt without a result is retried once after DEVICE_RESET (restart the
-      # adb server, wait for the booted emulator, stop and uninstall the app; the emulator itself belongs to the
-      # emulator-runner action), an attempt the driver ended because the cold emulator recreated the app's activity
-      # after the file was selected up to twice (RESTART_RETRIES). A normal run takes about 0.2 to 4 min per file (before the build once: 0.5 to 4.5 min, 38–50 s of it the build); an attempt and
+      # adb server, wait for the booted emulator, stop and uninstall the app), an attempt the driver ended because the
+      # cold emulator recreated the app's activity after the file was selected up to twice (RESTART_RETRIES). A normal run takes about 0.2 to 4 min per file (before the build once: 0.5 to 4.5 min, 38–50 s of it the build); an attempt and
       # a retry only start while they fit into TIME_BUDGET, counted from the script's start: 3500 s leaves the step
       # limit (4200 s) room for the emulator's cold boot before the script and its shutdown after it.
       - name: Integration tests
@@ -392,14 +408,16 @@ jobs:
           FLAVOR: play # only for a build per file (no APP_BINARY, the rollback)
           ATTEMPT_TIMEOUT: 600
           TIME_BUDGET: 3500
-          EMULATOR_SERIAL: emulator-5554 # the device the script line below names
-          DEVICE_RESET: >-
-            adb kill-server || true;
-            adb start-server &&
-            adb -s "$EMULATOR_SERIAL" wait-for-device &&
-            until [ "$(adb -s "$EMULATOR_SERIAL" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done &&
-            { adb -s "$EMULATOR_SERIAL" shell am force-stop app.kritzeltheater.kritzel_theater || true; } &&
-            { adb -s "$EMULATOR_SERIAL" uninstall app.kritzeltheater.kritzel_theater || true; }
+          # The emulator belongs to the emulator-runner action, which doesn't notice when it ends. The runner asks the
+          # device before every file and after a failed drive; if the reset gets no device, DEVICE_START boots the same
+          # AVD again with the same options (two to five minutes with the settling).
+          DEVICE_CHECK: .github/scripts/android_emulator.sh check "$EMULATOR_SERIAL"
+          DEVICE_RESET: .github/scripts/android_emulator.sh reset "$EMULATOR_SERIAL"
+          DEVICE_START: .github/scripts/android_emulator.sh start "$EMULATOR_SERIAL"
+          START_TIMEOUT: 600
+          # What is known about a lost device, beside the attempt's drive log: the process, the host's memory, the
+          # kernel's out-of-memory lines, the emulator's output.
+          HANG_EVIDENCE: .github/scripts/android_emulator.sh evidence "$EMULATOR_SERIAL"
           # Before the first file: wait until the cold-booted emulator's start-up work has calmed down (at most 240 s;
           # plan ask-the-ai-again: cut_out_model_test missed the model's 30 s limit two minutes after the boot).
           DEVICE_SETTLE: .github/scripts/android_settle.sh "$EMULATOR_SERIAL"
@@ -417,7 +435,13 @@ jobs:
           arch: x86_64
           profile: ${{ matrix.profile }}
           force-avd-creation: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # The action runs `sh -c "emulator -port 5554 -avd test <options> &"`. What follows the options here sends the
+          # emulator's output to a file beside the drive logs and adds how its process ended (137: killed, as by the
+          # kernel when memory runs out; 139: crashed; 134: gave up by itself). No double quotes: the action splits there.
+          emulator-options: >-
+            ${{ env.EMULATOR_OPTIONS }} >> ${{ env.EMULATOR_LOG }} 2>&1
+            && echo 'emulator ended, exit status 0' >> ${{ env.EMULATOR_LOG }}
+            || echo 'emulator ended, exit status' $? >> ${{ env.EMULATOR_LOG }}
           disable-animations: true
           # The action stops at the first failing line, so the second line runs only after a green shard: it ends
           # the emulator itself, because the action's own "Terminate Emulator" once hung for 43 min after a green
@@ -811,7 +835,11 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           # As in android-test: each line by itself, the first failing one ends the step; the last ends the emulator.
+          # No "isn't responding" dialogs about the system's apps, which hang now and then while the emulator boots; the
+          # check sends away one that came even earlier. Not in android-test: with this setting Android ends an app that
+          # hangs instead of asking, which would end a test that a slow emulator only holds up.
           script: |
+            adb -s emulator-5554 shell settings put global hide_error_dialogs 1
             .github/scripts/android_settle.sh emulator-5554
             python3 .github/scripts/check_release_start.py emulator-5554 "$APK" build/release-start
             timeout 60 adb -s emulator-5554 emu kill || true

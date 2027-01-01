@@ -14,8 +14,11 @@ A release build has no Dart VM service, so the integration tests can't drive it.
 4. waits HOLD seconds more, then judges the process and logcat.
 
 Passes only when the clip is there, the process that was started still runs, and logcat shows no crash of the app and no
-plugin that failed to register. So a native abort, a Java crash, a Dart start that never draws and an ONNX failure the
-app would hide (it falls back to the system's voice) all fail. A crash fails at once; an attempt without a crash
+plugin that failed to register. An "isn't responding" or "keeps stopping" dialog is only tapped away, whoever it is about:
+a launcher that hung while the emulator booted says nothing about the app (Platform run 53139228494, where its dialog lay
+over the first-start question in both attempts), and whether the app itself hung or crashed is read from logcat and its
+process. So a native abort, a Java crash, a Dart start that never draws and an ONNX failure the
+app would hide (it falls back to the system's voice) all fail. A crash or a hang (ANR) of the app fails at once; an attempt without a crash
 and without the clip is repeated once from a fresh install (a slow or disturbed emulator).
 
 Needs an emulator image whose adb can become root (`google_apis`, not `google_apis_playstore`): the app's cache of a
@@ -63,12 +66,13 @@ def started_pids(logcat):
 
 
 def crash_lines(logcat, pids):
-    """The logcat lines that show a crash of the app (its processes [pids]) or a plugin that didn't register."""
+    """The logcat lines that show a crash or a hang of the app (its processes [pids]) or a plugin that didn't register."""
     package = re.escape(PACKAGE)
     own = started_pids(logcat) | set(pids)
     about_app = re.compile(
         rf">>> {package} <<<"  # debuggerd's tombstone header
         rf"|Process: {package}, PID: \d+"  # AndroidRuntime, below FATAL EXCEPTION
+        rf"|ANR in {package}(?![\w.])"  # ActivityManager: the app didn't respond
         rf"|Process {package} \(pid \d+\) has died")  # ActivityManager
     in_app = re.compile(
         r"JNI DETECTED ERROR IN APPLICATION|Fatal signal \d+|FATAL EXCEPTION"
@@ -106,23 +110,42 @@ def judge(logcat, first_pid, last_pid, clips, answered):
                     "rendered by the ONNX Runtime, no crash in logcat"]
 
 
-def button_centre(dump, labels):
-    """The middle (x, y) of the node in the uiautomator [dump] that is called one of [labels]; None without one."""
+def nodes(dump):
+    """(attributes, middle (x, y)) of the nodes with an area in the uiautomator [dump]; none if it can't be read."""
     start = dump.find("<?xml")
     end = dump.rfind("</hierarchy>")
     if start < 0 or end < 0:
-        return None
+        return []
     try:
         tree = ElementTree.fromstring(dump[start:end + len("</hierarchy>")].encode("utf-8"))
     except ElementTree.ParseError:
-        return None
+        return []
+    found = []
     for node in tree.iter("node"):
-        said = {line.strip() for key in ("content-desc", "text") for line in node.get(key, "").split("\n")}
         box = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", node.get("bounds", ""))
-        if box and said & labels:
+        if box:
             left, top, right, bottom = map(int, box.groups())
             if right > left and bottom > top:
-                return (left + right) // 2, (top + bottom) // 2
+                found.append((node.attrib, ((left + right) // 2, (top + bottom) // 2)))
+    return found
+
+
+def button_centre(dump, labels):
+    """The middle (x, y) of the node in the uiautomator [dump] that is called one of [labels]; None without one."""
+    for node, centre in nodes(dump):
+        if labels & {line.strip() for key in ("content-desc", "text") for line in node.get(key, "").split("\n")}:
+            return centre
+    return None
+
+
+def error_dialog(dump):
+    """(title, middle of the button that sends it away) of the system's dialog about an app that hangs or crashed, if
+    the [dump] shows one: "Wait" where it is offered, otherwise "Close app"."""
+    system = {node.get("resource-id", ""): (node.get("text", ""), centre)
+              for node, centre in nodes(dump) if node.get("package") == "android"}
+    for button in ("android:id/aerr_wait", "android:id/aerr_close"):
+        if button in system:
+            return system.get("android:id/alertTitle", ("a dialog", None))[0], system[button][1]
     return None
 
 
@@ -176,6 +199,7 @@ class Device:
 
     def start(self):
         self.shell("logcat -G 16M; logcat -b all -c")
+        # For dialogs from now on; one that is there already stays (watch taps it away).
         self.shell("settings put global hide_error_dialogs 1")
         return self.shell(f"am start -n {PACKAGE}/.MainActivity")
 
@@ -231,6 +255,7 @@ def watch(device, apk, labels, evidence, clock=time.monotonic, sleep=time.sleep)
     first = None
     answered = False
     asked = True  # still looking for the first-start question
+    dialogs = []  # the titles of the system's error dialogs that were tapped away
     dump = ""
     while clock() - begin < LIMIT:
         pid = device.pid()
@@ -244,8 +269,13 @@ def watch(device, apk, labels, evidence, clock=time.monotonic, sleep=time.sleep)
             # Only what is on the screen now: a tap on an old dump's "Later" would hit the start screen behind it.
             fresh = device.ui()
             dump = fresh or dump
+            dialog = error_dialog(fresh)
             centre = button_centre(fresh, labels)
-            if centre:
+            if dialog:
+                print(f"{clock() - begin:.0f}s: the system's dialog '{dialog[0]}' is there, sending it away")
+                device.tap(*dialog[1])
+                dialogs.append(dialog[0])
+            elif centre:
                 print(f"{clock() - begin:.0f}s: the first-start question is there, tapping 'Later' at {centre}")
                 device.tap(*centre)
                 answered = True
@@ -262,6 +292,8 @@ def watch(device, apk, labels, evidence, clock=time.monotonic, sleep=time.sleep)
     Path(f"{evidence}-ui.xml").write_text(dump, encoding="utf-8")
     device.screenshot(f"{evidence}-screen.png")
     verdict, reasons = judge(logcat, first, last, clips, answered)
+    if dialogs:
+        reasons.append(f"{len(dialogs)} dialog(s) of the system sent away: {', '.join(sorted(set(dialogs)))}")
     return verdict, reasons + [f"watched for {waited:.0f} s + {HOLD} s"]
 
 
@@ -313,6 +345,13 @@ JAVA_CRASH = GOOD_START + """\
 01-01 10:00:03.000  4242  4242 E AndroidRuntime: Process: app.kritzeltheater.kritzel_theater, PID: 4242
 01-01 10:00:03.000  4242  4242 E AndroidRuntime: java.lang.NoSuchMethodError: no static method
 """
+# The line as the ActivityManager writes it, by hand: run 53139228494's launcher hung before logcat was cleared.
+LAUNCHER_HANGS = GOOD_START + """\
+01-01 10:00:02.500   554   933 E ActivityManager: ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+"""
+APP_HANGS = GOOD_START + """\
+01-01 10:00:09.500   554   933 E ActivityManager: ANR in app.kritzeltheater.kritzel_theater (app.kritzeltheater.kritzel_theater/.MainActivity)
+"""
 PLUGIN_MISSING = GOOD_START + """\
 01-01 10:00:01.000  4242  4242 E GeneratedPluginRegistrant: Error registering plugin flutter_onnxruntime, com.masicai.flutteronnxruntime.FlutterOnnxruntimePlugin
 """
@@ -323,6 +362,16 @@ def question(label):
             '<node text="" content-desc="" bounds="[0,0][1080,2400]">'
             '<node text="" content-desc="For little ones&#10;Later on" bounds="[40,500][520,900]" />'
             f'<node text="" content-desc="{label}" bounds="[400,2200][680,2300]" /></node></hierarchy>')
+
+
+def system_dialog(title, buttons=("close", "wait")):
+    """The dialog of Platform run 53139228494 (shortened): uiautomator sees only it, not the app behind it."""
+    bounds = {"close": "[70,1174][1010,1300]", "wait": "[70,1300][1010,1426]"}
+    return ("<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"0\">"
+            '<node text="" resource-id="" package="android" content-desc="" bounds="[28,983][1052,1489]">'
+            f'<node text="{title}" resource-id="android:id/alertTitle" package="android" bounds="[133,1072][947,1135]" />'
+            + "".join(f'<node text="" resource-id="android:id/aerr_{button}" package="android" bounds="{bounds[button]}" />'
+                      for button in buttons) + "</node></hierarchy>")
 
 
 class FakeDevice:
@@ -347,6 +396,9 @@ class FakeDevice:
         self.mode = self.breaks[self.installs] if self.installs < len(self.breaks) else "good"
         self.installs += 1
         self.tapped = None
+        self.dialog = {"launcher hangs": "Pixel Launcher isn't responding",
+                       "launcher hangs for good": "Pixel Launcher isn't responding",
+                       "app hangs": "Kritzel-Theater isn't responding"}.get(self.mode)
         return "INSTALL_FAILED" if self.mode == "install" else None
 
     def start(self):
@@ -368,16 +420,23 @@ class FakeDevice:
 
     def clips(self):
         assert self.rooted
-        good = self.mode in ("good", "late crash") and self._since_tap() > 8
+        good = self.mode in ("good", "late crash", "launcher hangs", "app hangs") and self._since_tap() > 8
         return [180044] if good else [44] if self.mode == "silent" else []
 
     def ui(self):
         # No dump while the app starts and for a while after the tap, as from a screen that moves.
         if self.now - self.started < 6 or 0 <= self._since_tap() < 7:
             return ""
+        if self.dialog:
+            return system_dialog(self.dialog)
         return question("Later") if self.tapped is None and self.mode != "no question" else question("Library")
 
     def tap(self, x, y):
+        if self.dialog:
+            assert (x, y) == (540, 1363), (x, y)
+            if self.mode != "launcher hangs for good":
+                self.dialog = None
+            return
         assert (x, y) == (540, 2250), (x, y)
         assert self.tapped is None, "tapped again where the question is gone"
         self.tapped = self.now
@@ -385,6 +444,8 @@ class FakeDevice:
     def logcat(self):
         if self.mode == "late crash":
             return JAVA_CRASH
+        if self.mode == "app hangs":
+            return APP_HANGS
         return RECORDED_CRASH.replace("20237", "4242") if self._dead() else GOOD_START
 
     def screenshot(self, path):
@@ -408,6 +469,8 @@ def self_test():
             expect(f"only '{line[33:80]}…'", judge(line, 20237, 20237, clip, True)[0], CRASHED)
     expect("the recorded crash, process never seen", judge(RECORDED_CRASH, None, None, [], False)[0], CRASHED)
     expect("a Java crash after the clip", judge(JAVA_CRASH, 4242, 4242, clip, True)[0], CRASHED)
+    expect("another app hangs", judge(LAUNCHER_HANGS, 4242, 4242, clip, True)[0], PASSED)
+    expect("the app hangs", judge(APP_HANGS, 4242, 4242, clip, True)[0], CRASHED)
     expect("a plugin that didn't register", judge(PLUGIN_MISSING, 4242, 4242, clip, True)[0], CRASHED)
     expect("the process is gone", judge(GOOD_START, 4242, None, clip, True)[0], CRASHED)
     expect("the process was restarted", judge(GOOD_START, 4242, 4300, clip, True)[0], CRASHED)
@@ -421,6 +484,11 @@ def self_test():
     expect("another screen", button_centre(question("Library"), {"Later"}), None)
     expect("no dump", button_centre("ERROR: could not get idle state.", {"Later"}), None)
     expect("a cut dump", button_centre("<?xml version='1.0' ?><hierarchy><node </hierarchy>", {"Later"}), None)
+    launcher = "Pixel Launcher isn't responding"
+    expect("a dialog over the app", error_dialog(system_dialog(launcher)), (launcher, (540, 1363)))
+    expect("a dialog without Wait", error_dialog(system_dialog("It keeps stopping", ["close"])),
+           ("It keeps stopping", (540, 1237)))
+    expect("no dialog", error_dialog(question("Later")), None)
     expect("the labels in the app's texts", bool(later_labels()), True)
 
     # The whole run on a fake device: what the job's exit code will be, and how often it tried.
@@ -434,6 +502,9 @@ def self_test():
         ("the question never comes", ["no question", "no question"], (False, 2)),
         ("can't be installed", ["install", "install"], (False, 2)),
         ("the emulator is lost for good", ["lost", "lost"], (False, 2)),
+        ("another app's dialog over the question", ["launcher hangs"], (True, 1)),
+        ("another app's dialog that stays", ["launcher hangs for good"] * 2, (False, 2)),
+        ("the app's own hang, its dialog sent away", ["app hangs"], (False, 1)),
         ("a disturbed first attempt", ["silent"], (True, 2)),
         ("the emulator is lost once", ["lost"], (True, 2)),
         ("a disturbed first attempt, then a crash", ["silent", "in the model"], (False, 2)),

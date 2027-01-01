@@ -115,6 +115,9 @@ jobs:
       # `flutter`), and the test entry generator.
       - name: Integration test runner self-test
         run: bash .github/scripts/test_run_integration_tests.sh
+      # Finding, resetting and starting the Android emulator again (fake `adb` and `emulator`).
+      - name: Android emulator helper self-test
+        run: bash .github/scripts/test_android_emulator.sh
       - name: Change classifier self-test
         run: bash .github/scripts/test_classify_changes.sh
       - name: Platform result self-test

@@ -41,14 +41,21 @@
 #   optional) is run for at most 90 s with its output in <log>.hang-evidence.txt (iOS: simulator log and app process
 #   state, for the root cause).
 # - Attempt timeout ($ATTEMPT_TIMEOUT seconds, default 900): no result at all. Retried once per file.
-# - Device lost: `flutter drive` failed without a reported result, and its log shows both that the app's VM service
-#   went away ("Service has disappeared") and that adb lost the device ("adb: device offline"), as when the Android
-#   emulator drops off adb for some seconds in the middle of a test. Retried once per file. One sign alone (an app
-#   that crashed also takes its service with it), a reported result or a test that had already failed counts as the
-#   failure it is.
+# - Device lost: `flutter drive` failed without reporting a failure, and the device doesn't answer $DEVICE_CHECK (a
+#   shell command, optional) right after it, or the log shows both that the app's VM service went away ("Service has
+#   disappeared") and that adb lost the device ("adb: device offline"), as when the Android emulator drops off adb for
+#   some seconds or its process ends in the middle of a test. $HANG_EVIDENCE saves what is known about it in
+#   <file>-attempt<n>.device-evidence.txt (<file>-before.… if it was gone before the file started). Retried
+#   once per file, also when the tests had passed but their answer was lost: the app's own "All tests passed!" never
+#   counts as a pass. One sign alone with a device that answers (an app that crashed also takes its service with it)
+#   or a test that had already failed counts as the failure it is.
 # Retries happen only if $DEVICE_RESET is set (that command restarts the device first: iOS simulator reboot, Android
-# app and adb restart). With $TIME_BUDGET (seconds since the script started; unset = no limit) a file's first attempt
-# starts only if it fits, and a retry only if it fits together with a reset (a file that doesn't fit is reported as
+# app and adb restart). If the reset fails and $DEVICE_START is set (a shell command; Android: it boots the emulator
+# again), that runs for at most $START_TIMEOUT seconds (default 600), at most $DEVICE_STARTS times in all (default 2)
+# and only while it and an attempt fit into the time budget. $DEVICE_CHECK also runs before every file, so a device that
+# was lost at the end of a file is brought back the same way for the next one. If a device that has $DEVICE_START can't
+# be brought back, the runner says so once ("device gone"), lists the remaining files as "not run" and fails.
+# With $TIME_BUDGET (seconds since the script started; unset = no limit) a file's first attempt starts only if it fits, and a retry only if it fits together with a reset (a file that doesn't fit is reported as
 # skipped and fails), so a step limit above the budget never cuts a run off before the summary. Every hang, retry and
 # skipped retry is written to results.txt (shown in the job summary) and as a workflow warning or error.
 # Settle: with $DEVICE_SETTLE (a shell command, optional) the script runs it once before the first file, for at most
@@ -78,6 +85,8 @@ app_binary="${APP_BINARY:-}"
 flavor="${FLAVOR:-}"
 test_entry="${TEST_ENTRY:-integration_test/suite_entry.dart}"
 reset_timeout=300
+start_timeout="${START_TIMEOUT:-600}"
+device_starts="${DEVICE_STARTS:-2}"
 settle_timeout="${SETTLE_TIMEOUT:-300}"
 mkdir -p "$SCREENSHOT_DIR" "$log_dir"
 results="$SCREENSHOT_DIR/results.txt"
@@ -294,6 +303,59 @@ count_shots() {
   echo "${#shots[@]}"
 }
 
+# device_answers: whether $DEVICE_CHECK finds the device (always without one).
+device_answers() {
+  [ -n "${DEVICE_CHECK:-}" ] || return 0
+  run_bounded 60 "$log_dir/device-check.log" bash -c "$DEVICE_CHECK"
+}
+
+# device_evidence <log prefix>: what $HANG_EVIDENCE knows about a device that is lost, in <log prefix>.device-evidence.txt
+# and in the job log; once per prefix.
+evidence_taken=""
+device_evidence() {
+  if [ -z "${HANG_EVIDENCE:-}" ] || [ "$evidence_taken" = "$1" ]; then return 0; fi
+  evidence_taken="$1"
+  echo "=== evidence of the lost device ($1.device-evidence.txt)"
+  run_evidence "$1.device-evidence.txt"
+  cat "$1.device-evidence.txt" || true
+}
+
+# recover_device <log prefix>: $DEVICE_RESET, and if that fails $DEVICE_START. Says in $recovered how the device came
+# back. If it didn't, it returns 1 with the reason in $recovered, and $device_gone is set if the device has a
+# $DEVICE_START (without one, as on iOS, the next file tries its luck).
+starts_used=0
+device_gone=""
+recovered=""
+recover_device() {
+  local reset_log="$1-reset.log" start_log="$1-start.log" rc=0
+  run_bounded "$reset_timeout" "$reset_log" bash -c "$DEVICE_RESET" || rc=$?
+  cat "$reset_log"
+  if [ "$rc" -eq 0 ]; then
+    recovered="device reset"
+    return 0
+  fi
+  recovered="device reset failed (exit $rc)"
+  [ -n "${DEVICE_START:-}" ] || return 1
+  device_evidence "$1"
+  if [ "$starts_used" -ge "$device_starts" ]; then
+    recovered="$recovered; already started again $starts_used times"
+  elif [ -n "$time_budget" ] && [ $((SECONDS + start_timeout + attempt_timeout)) -gt "$time_budget" ]; then
+    recovered="$recovered; starting it again would not fit into the time budget (${SECONDS}s of ${time_budget}s used)"
+  else
+    starts_used=$((starts_used + 1))
+    rc=0
+    run_bounded "$start_timeout" "$start_log" bash -c "$DEVICE_START" || rc=$?
+    cat "$start_log"
+    if [ "$rc" -eq 0 ]; then
+      recovered="$recovered, device started again ($(tail -n 1 "$start_log"))"
+      return 0
+    fi
+    recovered="$recovered; starting it again failed (exit $rc)"
+  fi
+  device_gone=yes
+  return 1
+}
+
 if [ -n "${DEVICE_SETTLE:-}" ]; then
   settle_log="$log_dir/device-settle.log"
   settle_rc=0
@@ -302,8 +364,26 @@ if [ -n "${DEVICE_SETTLE:-}" ]; then
 fi
 
 status=0
+not_run=0
 for file in "${files[@]}"; do
   name="$(basename "$file" .dart)"
+  if [ -z "$device_gone" ] && [ -n "${DEVICE_RESET:-}" ] && ! device_answers; then
+    echo "::warning file=$file::the device does not answer before $file; bringing it back"
+    echo "::group::bring the device back before $file"
+    device_evidence "$log_dir/$name-before"
+    recover_device "$log_dir/$name-before" || true
+    echo "::endgroup::"
+    echo "the device did not answer before $file: $recovered" >> "$results"
+    if [ -n "$device_gone" ]; then
+      echo "::error::device gone on $device: $recovered; the remaining files are not run"
+      status=1
+    fi
+  fi
+  if [ -n "$device_gone" ]; then
+    echo "not run $file: the device is gone" >> "$results"
+    not_run=$((not_run + 1))
+    continue
+  fi
   file_start=$SECONDS
   attempt=1
   launch_hangs=0
@@ -367,10 +447,20 @@ for file in "${files[@]}"; do
         fi
       fi
     fi
-    if [ "$rc" -ne 0 ] && [ "$rc" -lt 124 ] && [ -z "$no_selection" ] && [ -z "$app_restart" ] &&
-      grep -q -F "Service has disappeared" "$log" && grep -q -F "adb: device offline" "$log" &&
-      ! grep -a -q -E "$fail_pattern|$pass_pattern|$failed_test_pattern" "$log"; then
-      device_lost=yes
+    # The driver's own line can't tell an app that went away from a device that did: ask the device first.
+    if [ "$rc" -ne 0 ] && [ "$rc" -lt 124 ] && ! grep -a -q -E "$fail_pattern|$failed_test_pattern" "$log"; then
+      if ! device_answers; then
+        device_lost=yes
+      elif [ -z "$no_selection" ] && [ -z "$app_restart" ] && grep -q -F "Service has disappeared" "$log" &&
+        grep -q -F "adb: device offline" "$log"; then
+        device_lost=yes
+      fi
+    fi
+    if [ -n "$device_lost" ]; then
+      no_selection="" app_restart="" app_gone=""
+      echo "::group::device lost while running $file"
+      device_evidence "$log_dir/$name-attempt$attempt"
+      echo "::endgroup::"
     fi
     took=$((SECONDS - file_start))
     if [ "$rc" -eq 126 ] && [ -n "$reported_status" ]; then
@@ -431,7 +521,7 @@ for file in "${files[@]}"; do
       fi
     elif [ -n "$device_lost" ]; then
       losses=$((losses + 1))
-      what="device lost (adb: device offline, no result reported)"
+      what="device lost (it went away before the tests' result arrived)"
       may_retry=$([ "$losses" -le 1 ] && echo yes || echo no)
     elif [ -n "$no_selection" ]; then
       timeouts=$((timeouts + 1))
@@ -460,22 +550,21 @@ for file in "${files[@]}"; do
     fi
     echo "::warning file=$file::attempt $attempt: $what; resetting the device and retrying"
     echo "::group::reset device before attempt $((attempt + 1))"
-    reset_log="$log_dir/$name-reset$attempt.log"
-    reset_rc=0
-    run_bounded "$reset_timeout" "$reset_log" bash -c "$DEVICE_RESET" || reset_rc=$?
-    cat "$reset_log"
+    back=yes
+    recover_device "$log_dir/$name-attempt$attempt" || back=""
     echo "::endgroup::"
-    if [ "$reset_rc" -ne 0 ]; then
-      echo "device reset failed (exit $reset_rc), not retrying $file" >> "$results"
-      echo "::error::device reset failed (exit $reset_rc); not retrying $file"
+    if [ -z "$back" ]; then
+      echo "$recovered, not retrying $file" >> "$results"
+      echo "::error file=$file::$recovered; not retrying $file${device_gone:+; the device is gone, the remaining files are not run}"
       status=1
       break
     fi
-    echo "device reset, retrying $file (attempt $((attempt + 1)))" >> "$results"
+    echo "$recovered, retrying $file (attempt $((attempt + 1)))" >> "$results"
     attempt=$((attempt + 1))
   done
 done
 
+if [ "$not_run" -gt 0 ]; then echo "device gone: $not_run file(s) not run" >> "$results"; fi
 shots=("$SCREENSHOT_DIR"/*.png)
 echo "screenshots ${#shots[@]}" >> "$results"
 if [ "$status" -eq 0 ] && [ "${#shots[@]}" -eq 0 ]; then
