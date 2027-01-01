@@ -306,6 +306,10 @@ the session running plans 10 to 12 as an input.
 ## Tasks
 
 Each task ends with its checks green, a line in `## Execution notes (nonbinding)` and a commit on the branch.
+- Before T6 (found 2027-01-01 while planning [stage-set-editor](m5-single-stage-set-editor.md)):
+  `stories/stage_sets/presentation/background_figures.dart` is not only the review's question widget. It holds
+  `BackgroundFigures`, which the editor's base and figure pickers and "Add scene" use. Delete only what the review's
+  question alone uses, never the file as T6 says.
 
 ### T1 — The tiles and chips (Fable)
 - A small design sheet (phone and tablet, light, in the look of `docs/design-system.md`): three role tiles with an

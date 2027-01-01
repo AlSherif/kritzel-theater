@@ -31,8 +31,9 @@ answer that differs changes the plan and needs a new revision.
    sheets. This plan is written against what that plan says it delivers: the roles `mainActor`, `sceneFigure` and
    `scenery`, the ability tags, `sceneFigures(script, scene)`, `ScreenResolver.resolve(screen, {onStage})`,
    `StageSetFlats.flatOf(…, raised:)`. The code read here (baseline) still has `actor`, `movable`, `fixed`.
-2. **Beside** [own lines with speakers](m5-single-own-lines-speakers.md) (a branch exists). No shared persisted
-   format. Whichever merges second does the join: its speaker picker lists a character once (T7).
+2. **Beside** [own lines with speakers](m5-single-own-lines-speakers.md) (a branch exists). The only shared
+   format is the sample pack, whose version that branch already sets to 5: whichever merges second takes the next
+   free one and rebuilds the pack. It also does the join: the speaker picker lists a character once (T7).
 3. **Before** story plan [10](m5-story-quality-10-story-keeps-its-making.md),
    [plan B](m5-effect-pieces-props-2-family-pieces-and-props.md), [picture zones](m5-single-picture-zones.md), the
    figure animation and story plan 11.
@@ -45,7 +46,7 @@ answer that differs changes the plan and needs a new revision.
 | stage set `screens_json` (`screensFormatVersion`) | 1 | 2 | **3** |
 | `drawings.sqlite` | 13 | 14 | **15** |
 | `stories.sqlite` | 4 | 5 | **6** |
-| sample pack (`samplePackVersion`) | 3 | 4 | **5** |
+| sample pack (`samplePackVersion`) | 3 | 4 (own lines: 5) | **5 or 6** |
 | story format | 7 | 7 (own lines: 8) | **none** |
 | LLM format (`storyLlmFormatVersion`) | 4 | 4 | none |
 | ADR | 0043 | its own | the next free |
