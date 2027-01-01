@@ -128,14 +128,14 @@ After the part `scene_look` ([review of the lighting code](../evaluations/archit
 and `scene_look` gets one of 2,000 (the owner's decision, 2026-12-31). **`lighting`'s next named cut** (S7): the shadows
 (`StageShadows`), a part above `lighting`, since they need `LitSprite`; `cast_shadow.dart` in `effects/domain` would
 then be split.
-After S2 to S4 of the same review (2027-01-01, a split inside the part, `wc -l`): `lighting` 5,134 of its 6,000 (4,785
-before); `stage_lights.dart` 948 (1,846 before), `window_lights.dart` 471, `drawn_source.dart` 341,
-`night_stars.dart` 236, `lights_now.dart` 116, `lighting_steps.dart` 801 (873); `stage` 8,270 (8,327), since the
-player only says what a `light:window` asks for.
 After the part `captions` (the named cut of plan [design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md), a pure
 move out of `stage`, 2026-12-31, after plan [player-pause](../plans/m5-single-player-pause.md); `wc -l`, `*.g.dart` left out): `theater`
 32,365; `stage` 8,327 (9,564 before), `captions` 1,286; the other parts unchanged. `stage` keeps its mark of 9,000;
 `captions` gets one of 2,000 (the owner's decision, 2027-01-01).
+After S2 to S4 of the [review of the lighting code](../evaluations/architecture-review-lighting-size.md) (2027-01-01, a
+split inside the part, `wc -l`): `lighting` 5,134 of its 6,000 (4,785 before); `stage_lights.dart` 948
+(1,846 before), `window_lights.dart` 471, `drawn_source.dart` 341, `night_stars.dart` 236, `lights_now.dart` 116,
+`lighting_steps.dart` 801 (873); `stage` 8,270 (8,327), since the player only says what a `light:window` asks for.
 
 ## Performance
 The part `performance` holds the shows the family starts ([ADR-0023](../architecture/adr/0023-theater-performs-stories-keep-formats.md),

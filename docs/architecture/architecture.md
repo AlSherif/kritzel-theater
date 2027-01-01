@@ -976,7 +976,9 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   named cut is the shadows (S7). The same day `stage`, past its mark at 9,564 lines, gave up an eighth enforced part
   `captions` → `effects` (ADR-0023's amendment "The part `captions`"): the caption rules, the overlay and the port
   `StageDress`, with a mark of 2,000 (the owner's decision, 2027-01-01). Measured after it: `theater` 32,365 (`stage`
-  8,327, `captions` 1,286).
+  8,327, `captions` 1,286). S2 to S4 of the review of the lighting code followed on
+  2027-01-01, a split inside `lighting`: the windows' light has one owner (`WindowLights`) and `stage_lights.dart` went
+  from 1,846 to 948 lines; `lighting` is at 5,134.
 - **`ai_access` holds both ways to the AI** (ADR-0016, ADR-0027): 9,677 hand-written lines in five enforced parts
   (`gateway` 4,755, `kritzel_ai` 1,736, `settings` 1,582, `purchases` 803, `safety` 697; measured 2026-12-26), plus
   the key service client generated from `services/key_service/openapi.json` (`kritzel_ai/data/key_service_api/`, 29
