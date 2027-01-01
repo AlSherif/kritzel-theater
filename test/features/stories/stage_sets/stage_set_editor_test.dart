@@ -7,6 +7,8 @@ import 'package:kritzel_theater/features/drawings/library/domain/metadata.dart'
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_from_pictures_use_case.dart'
     show startingRole;
+import 'package:kritzel_theater/features/stories/stage_sets/presentation/background_figures.dart'
+    show FigureTile;
 import 'package:kritzel_theater/features/stories/stage_sets/presentation/stage_set_editor_screen.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:material_ui/material_ui.dart';
@@ -370,6 +372,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets(
+      'dragging a figure leaves the choosers as they are; adding one marks it '
+      '(design speed check)', (tester) async {
+    await h.fill(tester);
+    await open(tester, const Size(1366, 1024), const StageSetEditorScreen());
+    final ball = h.figures['Ball']!.id.value,
+        tree = h.figures['Tree']!.id.value;
+    FigureTile tile(String key) =>
+        tester.widget<FigureTile>(find.byKey(ValueKey(key)));
+    await h.tapKey(tester, 'stageSetAdd-$ball');
+    expect(tile('stageSetAdd-$ball').chosen, isTrue);
+    final (adding, standing) =
+        (tile('stageSetAdd-$tree'), tile('stageSetBase-$tree'));
+
+    final figure = find.byKey(const ValueKey('stageSetFigure-0'));
+    final before = tester.getCenter(figure);
+    await tester.drag(figure, const Offset(80, 30));
+    await tester.pump();
+    expect(tester.getCenter(figure), isNot(before));
+    expect(identical(tile('stageSetAdd-$tree'), adding), isTrue);
+    expect(identical(tile('stageSetBase-$tree'), standing), isTrue);
+
+    await h.tapKey(tester, 'stageSetAdd-$tree');
+    expect(tile('stageSetAdd-$tree').chosen, isTrue);
+    await h.tapKey(tester, 'stageSetBase-$tree');
+    expect(tile('stageSetBase-$tree').chosen, isTrue);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a plate base starts fixed and silent; going live keeps the size',
       (tester) async {
