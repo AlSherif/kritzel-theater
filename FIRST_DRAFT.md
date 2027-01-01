@@ -2518,7 +2518,7 @@ The coordinator's proposal for it, still to be examined:
   from 2027-01-03 and approved by the owner before anything is built. The bonus is: figures look at whoever speaks.
   - **Looking at the speaker** is on by default, a setting of the story and of a scene or stage set; the writer can set it;
   - **look at** (a role, a thing, a place) and **look away** (from one) are the writer's own actions.
-  - Coordinator's proposal for the plan to settle: the writer's "look at" or "look away" holds until its next one or the
+  - **Also decided** (owner, 2027-01-02: "yes do it as suggested."): the writer's "look at" or "look away" holds until its next one or the
     scene's end and beats the automatic look; what a family sets by hand in a stage set beats the writer's setting;
     nobody turns for the narrator; things, sleeping or lying figures and figures on their way don't turn; turns are
     slightly staggered and only happen where a figure really looks the wrong way.
