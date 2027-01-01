@@ -42,6 +42,7 @@ void main() {
       // made-together; with a draft: made_together_test).
       expect(find.byKey(const ValueKey('homeCarryOn')), findsNothing);
       await takeScreenshot(tester, 'start-${locale.languageCode}');
+      await librariesOpened(tester);
     });
   }
 }

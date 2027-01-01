@@ -1628,7 +1628,8 @@ scrolls sideways between the canvas and the panel; tablet portrait likewise; lan
 beside them. The open keyboard doesn't count: a phone in portrait keeps its layout while typing (turning to the wide
 layout rebuilt the field being typed into, which lost its focus and closed the keyboard on an iPhone), and only the panel
 shows until the keyboard closes (the canvas and the strip are kept, not rebuilt), so a small phone or a large text size
-still leaves the field room.
+still leaves the field room. A phone held sideways hides the strip while the keyboard is open, which leaves no height
+for it; a tablet keeps it.
 
 How the flows reuse one screen (plan add-scene-dialog):
 

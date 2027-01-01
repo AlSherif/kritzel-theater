@@ -41,10 +41,12 @@ shot() { printf 'png' > "$SCREENSHOT_DIR/$name.png"; }
 echo "[        ] Waiting for VM Service port to be available..."
 case "$name" in
   launch_hang_test) exec sleep 300 ;;
+  launch_hang_once_test) if [ "$n" -eq 1 ]; then exec sleep 300; fi ;;
+  launch_hang_twice_test) if [ "$n" -le 2 ]; then exec sleep 300; fi ;;
 esac
 echo "[ +500 ms] VM Service URL on device: http://127.0.0.1:12345/abc=/"
 case "$name" in
-  pass*_test)
+  pass*_test | launch_hang_once_test | launch_hang_twice_test)
     echo "[  +18 ms] I/flutter ( 4630): 00:09 +3: All tests passed!"
     shot
     echo "[  +70 ms] All tests passed."
@@ -90,6 +92,31 @@ case "$name" in
     shot
     echo "[  +70 ms] All tests passed."
     exit 0 ;;
+  lost_once_test | lost_test) # the emulator dropped off adb in the middle of the test (lost_once_test: only once)
+    if [ "$name" = lost_test ] || [ "$n" -eq 1 ]; then
+      echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+      echo "[  +22 ms] adb: device offline"
+      exit 1
+    fi
+    shot
+    echo "[  +70 ms] All tests passed."
+    exit 0 ;;
+  crash_test) # the app's service went away, the device is still there
+    echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+    exit 1 ;;
+  offline_only_test) # the device was gone, but no test was cut off
+    echo "[  +22 ms] adb: device offline"
+    exit 1 ;;
+  fail_then_lost_test) # a failure was reported before the device went away
+    echo "[ +293 ms] I/flutter ( 7952): 00:59 +1 -1: Some tests failed."
+    echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+    echo "[  +22 ms] adb: device offline"
+    exit 1 ;;
+  failing_when_lost_test) # one test had failed, the next was running when the device went away: no final result
+    echo "[ +293 ms] I/flutter ( 7952): 00:20 +1 -1: the second test"
+    echo "[        ] Original error: ext.flutter.driver: (112) Service has disappeared"
+    echo "[  +22 ms] adb: device offline"
+    exit 1 ;;
   rebuild_test) # with --use-application-binary flutter drive should never build
     echo "[ +100 ms] Running Gradle task 'assembleDebug'..."
     shot
@@ -127,7 +154,7 @@ run_case() {
     cd "$dir"
     export PATH="$work/bin:$PATH" FAKE_STATE="$dir/state" ATTEMPT_TIMEOUT=4 RESULT_GRACE=2 RESULT_POLL=1 \
       LAUNCH_POLL=1
-    unset FLAVOR CAPTURE_HOOK DEVICE_RESET DEVICE_SETTLE LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
+    unset FLAVOR CAPTURE_HOOK DEVICE_RESET DEVICE_SETTLE LAUNCH_RESET LAUNCH_TIMEOUT SHARD TIME_BUDGET HANG_EVIDENCE LOG_DIR APP_BINARY TEST_ENTRY KRITZEL_TEST_FILE
     for assignment in "$@"; do export "${assignment?}"; done
     "$BASH" "$runner" fake-device "$dir/shots" # the same bash as this test (3.2 on macOS)
   ) > "$dir/out.txt" 2>&1 || rc=$?
@@ -184,6 +211,33 @@ expect_line hang_no_reset '^not retrying integration_test/hang_test\.dart: no de
 run_case launch_hang 1 1 launch_hang_test -- "$reset" LAUNCH_TIMEOUT=2 LAUNCH_RETRIES=1
 expect_line launch_hang '^launch hang \(no VM Service URL 2s after the app launch\): integration_test/launch_hang_test\.dart \(attempt 2, [0-9]+s\)$'
 expect_line launch_hang '^not retrying integration_test/launch_hang_test\.dart: retries for this kind of hang used up$'
+
+# A launch hang's first retry only resets the app ($LAUNCH_RESET), the next one the device.
+launch_reset="LAUNCH_RESET=echo app >> \"\$FAKE_STATE/app_resets\""
+app_resets() { cat "$work/$1/state/app_resets" 2>/dev/null | wc -l | tr -d ' '; }
+run_case launch_reset 0 1 launch_hang_once_test launch_hang_twice_test -- "$reset" "$launch_reset" LAUNCH_TIMEOUT=2
+expect_line launch_reset '^app reset, retrying integration_test/launch_hang_once_test\.dart \(attempt 2\)$'
+expect_line launch_reset '^passed integration_test/launch_hang_once_test\.dart \(attempt 2, [0-9]+s\)$'
+expect_line launch_reset '^app reset, retrying integration_test/launch_hang_twice_test\.dart \(attempt 2\)$'
+expect_line launch_reset '^device reset, retrying integration_test/launch_hang_twice_test\.dart \(attempt 3\)$'
+expect_line launch_reset '^passed integration_test/launch_hang_twice_test\.dart \(attempt 3, [0-9]+s\)$'
+if [ "$(app_resets launch_reset)" != 2 ]; then fail "launch_reset: $(app_resets launch_reset) app resets, expected 2"; fi
+
+# Any other retry resets the device, also with $LAUNCH_RESET set.
+run_case launch_reset_timeout 0 1 hang_once_test -- "$reset" "$launch_reset" LAUNCH_TIMEOUT=2
+if [ "$(app_resets launch_reset_timeout)" != 0 ]; then fail "launch_reset_timeout: reset the app"; fi
+
+# The emulator dropped off adb without a result: one retry after a device reset. One sign alone or a reported result
+# is a failure.
+run_case lost 1 2 lost_once_test lost_test -- "$reset"
+expect_line lost '^device lost \(adb: device offline, no result reported\): integration_test/lost_once_test\.dart \(attempt 1, [0-9]+s\)$'
+expect_line lost '^passed integration_test/lost_once_test\.dart \(attempt 2, [0-9]+s\)$'
+expect_line lost '^not retrying integration_test/lost_test\.dart: retries for this kind of hang used up$'
+run_case not_lost 1 0 crash_test offline_only_test fail_then_lost_test failing_when_lost_test -- "$reset"
+expect_line not_lost '^failed integration_test/crash_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+expect_line not_lost '^failed integration_test/offline_only_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+expect_line not_lost '^failed integration_test/fail_then_lost_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
+expect_line not_lost '^failed integration_test/failing_when_lost_test\.dart \(attempt 1, exit 1, [0-9]+s\)$'
 
 run_case shard_2of3 0 0 pass_a_test pass_b_test pass_c_test pass_d_test pass_e_test -- SHARD=2/3
 expect_line shard_2of3 '^shard 2/3: 2 of 5 files$'
@@ -244,6 +298,13 @@ expect_line prebuilt_restart '^app restart \(the app restarted after the test fi
 expect_line prebuilt_restart '^passed integration_test/restart_once_test\.dart \(attempt 2, [0-9]+s\)$'
 expect_line prebuilt_restart '^device reset, retrying integration_test/restart_test\.dart \(attempt 3\)$'
 expect_line prebuilt_restart '^not retrying integration_test/restart_test\.dart: retries for this kind of hang used up$'
+
+# The evidence of a restarted or crashed app and of a launch hang lies beside the attempt's log.
+run_case evidence 1 1 restart_once_test launch_hang_test pass_test -- "$reset" "$prebuilt" LAUNCH_TIMEOUT=2 LAUNCH_RETRIES=0 "HANG_EVIDENCE=echo seen"
+for file in restart_once_test-attempt1.log.crash-evidence.txt launch_hang_test-attempt1.log.hang-evidence.txt; do
+  if [ "$(cat "$work/evidence/shots/logs/$file" 2>/dev/null)" != seen ]; then fail "evidence: no $file"; fi
+done
+if [ "$(ls "$work"/evidence/shots/logs/*evidence.txt | wc -l | tr -d ' ')" != 2 ]; then fail "evidence: not exactly two files"; fi
 
 # The settle command runs once, before the first file; its last line goes to results.txt.
 settle="DEVICE_SETTLE=echo settling; echo settle >> \"\$FAKE_STATE/settles\"; ls \"\$FAKE_STATE\" | grep -c calls | sed 's/^/files run before: /'"
