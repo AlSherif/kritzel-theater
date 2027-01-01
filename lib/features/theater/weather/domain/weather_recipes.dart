@@ -505,6 +505,9 @@ final class ParticleLight {
   /// How much of the light is left in the darkest dark (pitch black keeps 0.07).
   double get _dim => 1 - 0.93 * ((darkness - 0.85) / 0.15).clamp(0.0, 1.0);
 
+  /// What a lifted, unlit thing (paper, a puff) keeps of its light in the darkest dark.
+  double get inTheDark => 0.45 + 0.55 * _dim;
+
   /// Rain's colour: the sky lifted toward white (a drop refracts the sky), dimmed in the dark,
   /// brightened by a flash.
   int get rain => _lit(_mix(sky, 0xFFEBF0FF, 0.55), 0.5 + 0.5 * _dim, 0.4);
@@ -525,8 +528,8 @@ final class ParticleLight {
     final a = _mix(sky, 0xFFFFFFFF, 0.75 - 0.5 * darkness.clamp(0.0, 1.0));
     int ch(int shift) =>
         (((colour >> shift) & 0xFF) * ((a >> shift) & 0xFF) / 255).round();
-    return _lit(0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0),
-        0.45 + 0.55 * _dim, 0.25);
+    return _lit(
+        0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0), inTheDark, 0.25);
   }
 
   /// The colour of a puff's side toward the light: the key's (the moon's cool one in the dark).

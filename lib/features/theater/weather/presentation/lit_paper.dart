@@ -551,8 +551,9 @@ class LitPaper extends PositionComponent implements LitField {
         angle += 0.25 * math.cos(w);
       }
       final y = _y[i];
-      final frame = paperFrameAt(_turn[i], detail.level);
-      final shade = paperShade(own, _turn[i], angle, light);
+      final turn = paperTurn(_turn[i]);
+      final frame = paperFrameAt(turn, detail.level);
+      final shade = paperShade(own, turn, angle, light);
       final scale = _size[i] / LitPaperAtlas.cell;
       if (glows) {
         _put(_atlas.glow, x, y, 0, scale * 2.6, own, alpha * 0.17 * dark);

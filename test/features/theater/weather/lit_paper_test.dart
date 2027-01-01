@@ -82,10 +82,26 @@ void main() {
     expect(glints, inExclusiveRange(5, 110));
   });
 
+  test('a turning piece lingers on its faces and never turns back', () {
+    var narrow = 0, last = -1.0;
+    for (var i = 0; i < 1000; i++) {
+      final turn = paperTurn(i / 1000 * math.pi);
+      expect(turn, greaterThan(last));
+      last = turn;
+      if (paperSqueeze(paperFrameAt(turn, StageDetail.full)) < 0.25) narrow++;
+    }
+    expect(narrow, inInclusiveRange(100, 170), reason: 'evenly: 250');
+  });
+
   test('paper is darker at night, with a cool edge', () {
     final day = paperShade(0xFFFF6FA0, 0.2, 0, _day);
     final night = paperShade(0xFFFF6FA0, 0.2, 0, _night);
     expect(_luma(night.body), lessThan(_luma(day.body) * 0.75));
+    expect(_luma(night.body), greaterThan(_luma(day.body) * 0.5),
+        reason: 'still seen');
+    final pitch = paperShade(
+        0xFFFF6FA0, 0.2, 0, const ParticleLight(sky: 0xFF05070D, darkness: 1));
+    expect(_luma(pitch.body), lessThan(_luma(night.body) * 0.6));
     expect(night.edge & 0xFF, greaterThan((night.edge >> 16) & 0xFF),
         reason: 'bluer than red');
     // As drawn (no rig) it is still shaded: a weak light from above.

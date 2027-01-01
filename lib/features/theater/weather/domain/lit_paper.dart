@@ -79,9 +79,9 @@ abstract final class PaperRecipes {
   static PaperRecipe impact(double strength) => PaperRecipe(
         pieces: const [PaperPiece.scrap, PaperPiece.star, PaperPiece.scrap],
         count: (14 + 26 * strength).round(),
-        life: (0.45, 0.8),
-        size: (14, 26 + 18 * strength),
-        speed: (260, 760),
+        life: (0.5, 0.8),
+        size: (22, 34 + 20 * strength),
+        speed: (420, 1100),
         spreadDeg: 80,
         gravity: 420,
         drag: 2.6,
@@ -107,6 +107,10 @@ int paperFrameAt(double phase, StageDetail level) {
   final k = (half / math.pi * steps.length).floor().clamp(0, steps.length - 1);
   return steps[k];
 }
+
+/// The turn a piece shows at [turn] (radians, evenly growing): it lingers on its faces and
+/// flicks past its edge, so it reads as a leaf or a scrap most of the time (T5's reading).
+double paperTurn(double turn) => turn - 0.35 * math.sin(2 * turn);
 
 /// How wide frame [frame] is, as a share of the piece's width.
 double paperSqueeze(int frame) =>
@@ -153,8 +157,10 @@ PaperShade paperShade(
   // The paper's back is a little paler than its front.
   final side = cos < 0 ? mixPaper(colour, 0xFFFFFFFF, 0.28) : colour;
   // The sky's light lifted (paper is bright), then the key's on the side that faces it.
-  final sky = mixPaper(light.sky, 0xFFFFFFFF, 0.8 - 0.55 * dark);
-  final relief = 0.8 + 0.28 * lit;
+  // At night the moon still shows its colour (T5's reading: confetti and leaves were lost in
+  // the dark).
+  final sky = mixPaper(light.sky, 0xFFFFFFFF, 0.8 - 0.25 * dark);
+  final relief = (0.8 + 0.28 * lit) * light.inTheDark;
   final key = light.keyStrength * 0.7 * lit;
   int channel(int shift) {
     final p = ((side >> shift) & 0xFF) / 255;
