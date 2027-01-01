@@ -8,7 +8,6 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_field.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
@@ -17,7 +16,7 @@ import 'package:kritzel_theater/features/theater/weather/presentation/materials.
 import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/variant_recipes.dart';
 
-/// The kinds that become light and the new looks' lab switch (plan effect-looks, T2).
+/// The kinds that became light and the wind's lit paper (plan effect-looks, T2).
 
 const _night = ParticleLight(sky: 0xFF2B3870, darkness: 0.85);
 const _day = ParticleLight(sky: 0xFFDDE6F5, key: 0xFFFFF3E9, keyStrength: 0.16);
@@ -43,29 +42,26 @@ void main() {
     }
   });
 
-  testWithFlameGame('the switch picks wind\'s look; off by default',
+  testWithFlameGame('wind blows lit paper and gives its pieces back',
       (game) async {
-    for (final (on, type) in [(false, PaperParticles), (true, LitPaper)]) {
-      final effects = StageEffects(newLooks: on ? true : null);
-      await game.ensureAddAll([effects.back, effects.front]);
-      final parts = effects.play(EffectLook(kind: EffectKind.wind));
-      await game.ready();
-      expect(parts.single.runtimeType, type);
-      effects.stop(EffectKind.wind);
-      for (var i = 0; i < 20; i++) {
-        game.update(0.05);
-      }
-      expect(parts.single.isMounted, isFalse);
-      expect(effects.budget.used, 0);
-      effects.back.removeFromParent();
-      effects.front.removeFromParent();
-      await game.ready();
-      effects.dispose();
+    final effects = StageEffects();
+    await game.ensureAddAll([effects.back, effects.front]);
+    final parts = effects.play(EffectLook(kind: EffectKind.wind));
+    await game.ready();
+    game.update(0.3);
+    expect((parts.single as LitPaper).alive, greaterThan(0));
+    effects.stop(EffectKind.wind);
+    for (var i = 0; i < 20; i++) {
+      game.update(0.05);
     }
+    expect(parts.single.isMounted, isFalse);
+    expect(effects.budget.used, 0);
+    effects.dispose();
   });
 
-  testWithFlameGame('every toolkit shape plays in the new looks', (game) async {
-    final effects = StageEffects(newLooks: true);
+  testWithFlameGame('every toolkit shape plays as light or lit paper',
+      (game) async {
+    final effects = StageEffects();
     await game.ensureAddAll([effects.back, effects.front]);
     for (final shape in ToolkitShape.values) {
       for (final source in ParticleSource.values) {
@@ -79,7 +75,11 @@ void main() {
             seed: 1);
         await effects.front.ensureAdd(p);
         game.update(1 / 30);
-        final lit = isLitShape(shape);
+        final lit = const {
+          ToolkitShape.spark,
+          ToolkitShape.flake,
+          ToolkitShape.drop
+        }.contains(shape);
         expect(p, lit ? isA<LitParticles>() : isA<LitPaper>(),
             reason: '$shape');
         expect((p as LitField).alive, greaterThan(0),

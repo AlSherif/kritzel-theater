@@ -12,7 +12,6 @@ import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
 import 'package:kritzel_theater/features/theater/looks/looks.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/effect_looks_lab.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The effect ids lab (plan effects-round-2, T9): the real stage on the demo meadow with three
@@ -51,7 +50,6 @@ class _EffectIdsLabState extends State<EffectIdsLab> {
   TheaterGame? _game;
   LookCatalog? _catalog;
   String _last = '';
-  bool _newLooks = false;
 
   @override
   void initState() {
@@ -65,7 +63,6 @@ class _EffectIdsLabState extends State<EffectIdsLab> {
 
   @override
   void dispose() {
-    EffectLooksLab.newLooks = false;
     unawaited(SystemChrome.setPreferredOrientations(const []));
     super.dispose();
   }
@@ -76,7 +73,6 @@ class _EffectIdsLabState extends State<EffectIdsLab> {
         name: await rootBundle.loadString('$lookAssetDir/$name'),
     };
     final catalog = lookCatalogOf(texts);
-    EffectLooksLab.newLooks = _newLooks;
     final game = TheaterGame(
       cast: const [
         CastMember(id: _fox, name: 'Fox', figure: FigureRef('demo-fox')),
@@ -161,14 +157,6 @@ class _EffectIdsLabState extends State<EffectIdsLab> {
                             label: Text(time),
                             onPressed: () => unawaited(
                                 game.beginScene(0, _scene(LookId(time))))),
-                      FilterChip(
-                          key: const ValueKey('newLooks'),
-                          label: const Text('New looks'),
-                          selected: _newLooks,
-                          onSelected: (on) {
-                            _newLooks = on;
-                            unawaited(_load());
-                          }),
                       ActionChip(
                           key: const ValueKey('endAll'),
                           label: const Text('End all'),

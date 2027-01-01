@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 
 import '../../effects/effects.dart';
-import '../domain/effect_looks_lab.dart';
 import '../domain/lit_paper.dart';
 import '../domain/weather_recipes.dart';
 import 'lit_field.dart';
@@ -21,8 +20,8 @@ import 'weather_atlas.dart';
 ///
 /// Since plan weather-renderers rain, snow, hail and sparkles are light, not paper
 /// ([LitParticles] from the one [atlas], coloured by [light]); clouds draw nothing (the sky's
-/// top darkens: the grade's band, which the scene looks set); the crayon style changes none of
-/// them. Wind keeps its paper leaves.
+/// top darkens: the grade's band, which the scene looks set); wind blows lit
+/// paper ([LitPaper], plan effect-looks).
 ///
 /// How effects combine ([replacedBy], [ParticleBudget]):
 /// - one light at a time: a new night, day or lamp fades the old one out while it fades in;
@@ -31,13 +30,7 @@ import 'weather_atlas.dart';
 /// - sparkles are bursts: they stack;
 /// - all particles share one [budget] (each effect is also capped by itself).
 class StageEffects {
-  StageEffects({ParticleBudget? budget, bool? newLooks})
-      : budget = budget ?? ParticleBudget(),
-        newLooks = newLooks ?? EffectLooksLab.newLooks;
-
-  /// Whether the paper and crayon kinds play in their new looks (the lab switch of plan
-  /// effect-looks, off in the app until the comparison is done: T5).
-  final bool newLooks;
+  StageEffects({ParticleBudget? budget}) : budget = budget ?? ParticleBudget();
 
   final ParticleBudget budget;
 
@@ -78,8 +71,7 @@ class StageEffects {
   WeatherAtlas get atlas => _atlas ??= WeatherAtlas.build();
   WeatherAtlas? _atlas;
 
-  /// The turning paper pieces (plan effect-looks): built with the [atlas] when the new looks
-  /// play, else at the first effect that needs them.
+  /// The turning paper pieces (plan effect-looks): built with the [atlas].
   LitPaperAtlas get paper => _paper ??= LitPaperAtlas.build();
   LitPaperAtlas? _paper;
 
@@ -91,7 +83,7 @@ class StageEffects {
   /// Builds the atlases (before the show: no renderer's first use stalls).
   void load() {
     atlas;
-    if (newLooks) paper;
+    paper;
   }
 
   /// Frees the atlases.
@@ -105,10 +97,8 @@ class StageEffects {
   /// Whether a burst (sparkles) plays now: a one-shot the detail meter waits for.
   bool get bursting {
     final lasting = {for (final parts in _lasting.values) ...parts};
-    return front.children.any((c) =>
-        (c is PaperParticles || c is LitField) &&
-        !lasting.contains(c) &&
-        !c.isRemoving);
+    return front.children
+        .any((c) => c is LitField && !lasting.contains(c) && !c.isRemoving);
   }
 
   /// The lasting kinds playing (lights and weather; not fading out).
@@ -269,35 +259,22 @@ class StageEffects {
                   fadeSeconds: 1.5 / look.pace));
         }
       default:
-        if (newLooks) {
-          // The wind blows its paper in from the edge it comes from.
-          final deg = look.directionDeg ?? 0;
-          final right = math.cos(deg * math.pi / 180) >= 0;
-          final where = area ?? stage;
-          add(
-              front,
-              litPaper(PaperRecipes.wind,
-                  area: ui.Rect.fromLTWH(right ? where.left - 50 : where.right,
-                      where.top, 50, where.height),
-                  bounds: where,
-                  directionDeg: deg,
-                  intensity: look.intensity,
-                  colours: look.palette.isEmpty
-                      ? effectPalette(look.kind, const [], mood: look.mood)
-                      : look.palette,
-                  seed: seed));
-          break;
-        }
+        // The wind blows its paper in from the edge it comes from.
+        final deg = look.directionDeg ?? 0;
+        final right = math.cos(deg * math.pi / 180) >= 0;
+        final where = area ?? stage;
         add(
             front,
-            PaperParticles(
-              look: look,
-              recipe: recipeFor(look.kind, look.style),
-              area: area ?? stage,
-              budget: budget,
-              reduceMotion: reduceMotion,
-              seed: seed,
-            ));
+            litPaper(PaperRecipes.wind,
+                area: ui.Rect.fromLTWH(right ? where.left - 50 : where.right,
+                    where.top, 50, where.height),
+                bounds: where,
+                directionDeg: deg,
+                intensity: look.intensity,
+                colours: look.palette.isEmpty
+                    ? effectPalette(look.kind, const [], mood: look.mood)
+                    : look.palette,
+                seed: seed));
     }
     _keep(look, added);
     return added;
@@ -325,8 +302,6 @@ class StageEffects {
     _lookOf.remove(kind);
     for (final c in _lasting.remove(kind) ?? const <Component>[]) {
       switch (c) {
-        case PaperParticles():
-          c.stop();
         case final LitField field:
           field.stop();
         case Fading():
@@ -343,7 +318,6 @@ class StageEffects {
       stop(kind);
     }
     for (final c in [...front.children, ...back.children]) {
-      if (c is PaperParticles) c.stop();
       if (c case final LitField field) field.stop();
       if (c is Fading) c.stop();
     }

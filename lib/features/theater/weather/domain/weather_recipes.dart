@@ -305,20 +305,6 @@ abstract final class LitRecipes {
 
   /// A burst of sparks: hot streaks flung out (upward, or along [directionDeg] ± 50°), falling
   /// under gravity with drag, cooling from white to red.
-  static LitRecipe sparks({double scale = 1}) => LitRecipe(
-        kind: LitKind.sparks,
-        count: (70 * scale).round(),
-        layers: const [LitLayer(share: 1)],
-        speed: (185, 780),
-        size: (1.2, 2.6),
-        streak: 0.036,
-        life: (0.5, 1.3),
-        gravity: 900,
-        drag: (0.9, 0.5),
-        burst: true,
-        blend: LitBlend.plus,
-      );
-
   /// A magic sparkle: four-point glints and points of light rising slowly and twinkling, in
   /// the effect's tint.
   static LitRecipe sparkle({double scale = 1}) => LitRecipe(
@@ -333,7 +319,7 @@ abstract final class LitRecipes {
         blend: LitBlend.plus,
       );
 
-  /// Hot streaks that show by day as well: the new looks' sparks (`sparks`, a spark impact, a
+  /// Hot streaks that show by day as well (the effect `sparks`, a spark impact, a
   /// breath's landing).
   static LitRecipe hotSparks({double scale = 1, double spread = 0}) =>
       LitRecipe(

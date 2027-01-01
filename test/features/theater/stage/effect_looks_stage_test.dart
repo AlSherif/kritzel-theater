@@ -8,7 +8,6 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/effect_plays.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/effect_looks_lab.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/magic_stream.dart';
 import 'package:kritzel_theater/features/theater/weather/weather.dart';
@@ -17,7 +16,7 @@ import 'scene_looks_test.dart' show catalog, lookGame;
 import 'theater_game_test.dart' show Tracked, advance, fox;
 
 /// Plan effect-looks on the stage: the new effects play from their ids (T3), light the stage,
-/// end by id, category and with their role; the new looks play behind the lab switch (T2).
+/// end by id, category and with their role; the older ids and steps play the new looks (T5).
 
 Scene _scene(String id, {LookId time = LookIds.day}) => Scene(
       id: id,
@@ -262,10 +261,7 @@ void main() {
     });
   });
 
-  group('behind the lab switch', () {
-    setUp(() => EffectLooksLab.newLooks = true);
-    tearDown(() => EffectLooksLab.newLooks = false);
-
+  group('the older kinds', () {
     testWithGame<TheaterGame>(
         'the old ids and steps play the new looks', lookGame, (game) async {
       await game.beginScene(0, _scene('a'));

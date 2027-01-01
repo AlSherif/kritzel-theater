@@ -355,19 +355,15 @@ class _StoryListState extends State<_StoryList> {
             icon: const Icon(Icons.auto_awesome),
             onSelected: (o) => setState(() => _options = o),
             itemBuilder: (_) => [
-              for (final style in EffectStyle.values)
-                for (final mood in EffectMood.values)
-                  CheckedPopupMenuItem(
-                    value: OverlayOptions(
-                        style: style, mood: mood, wishes: _options.wishes),
-                    checked: _options.style == style && _options.mood == mood,
-                    child: Text('${style.name} · ${mood.name}'),
-                  ),
+              for (final mood in EffectMood.values)
+                CheckedPopupMenuItem(
+                  value: OverlayOptions(mood: mood, wishes: _options.wishes),
+                  checked: _options.mood == mood,
+                  child: Text(mood.name),
+                ),
               CheckedPopupMenuItem(
                 value: OverlayOptions(
-                    style: _options.style,
-                    mood: _options.mood,
-                    wishes: !_options.wishes),
+                    mood: _options.mood, wishes: !_options.wishes),
                 checked: _options.wishes,
                 child: const Text('Stage wishes too (format v2: label only)'),
               ),

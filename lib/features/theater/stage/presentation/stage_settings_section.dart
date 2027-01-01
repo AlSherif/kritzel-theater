@@ -21,8 +21,8 @@ import '../../looks/looks.dart' show lookCatalogProvider;
 import '../domain/stage_style.dart';
 import 'stage_preview.dart';
 
-/// The stage settings' body: the cue, caption style, caption font, caption background,
-/// effects look and weather looks choices as the look's tiles, and the live preview (on the
+/// The stage settings' body: the cue, caption style, caption font, caption background
+/// and weather looks choices as the look's tiles, and the live preview (on the
 /// theater's look definitions, [lookCatalogProvider]). The preview shows the family's look,
 /// not the parents' area's: its captions are what a show will show.
 class StageSettingsSection extends ConsumerWidget {
@@ -32,14 +32,12 @@ class StageSettingsSection extends ConsumerWidget {
     required this.captionStyle,
     this.captionFont,
     this.captionBackground = CaptionBackground.soft,
-    required this.effectsLook,
     this.weatherLooks = WeatherLooks.automatic,
     required this.livePreview,
     required this.onCue,
     required this.onCaption,
     this.onCaptionFont,
     this.onCaptionBackground,
-    required this.onEffectsLook,
     this.onWeatherLooks,
   });
 
@@ -55,11 +53,6 @@ class StageSettingsSection extends ConsumerWidget {
   final ValueChanged<String?>? onCaptionFont;
   final CaptionBackground captionBackground;
   final ValueChanged<CaptionBackground>? onCaptionBackground;
-
-  /// How the effects are drawn: as the story says, or always paper or crayon (Decision 14 of
-  /// plan script-author).
-  final EffectsLook effectsLook;
-  final ValueChanged<EffectsLook> onEffectsLook;
 
   /// Whether the scene looks colour the stage (plan scene-looks, Decision 6); the choice shows
   /// only with [onWeatherLooks].
@@ -170,23 +163,6 @@ class StageSettingsSection extends ConsumerWidget {
               key: const ValueKey('captionBackgroundHint'),
               style: textTheme.bodyMedium),
         ],
-        const SizedBox(height: 16),
-        heading(l10n.effectsLookTitle),
-        row([
-          for (final (look, icon, label) in [
-            (EffectsLook.automatic, KIcons.stories, l10n.effectsLookAutomatic),
-            (EffectsLook.paper, KIcons.figureCut, l10n.effectsLookPaper),
-            (EffectsLook.crayon, KIcons.brush, l10n.effectsLookCrayon),
-          ])
-            StageChoiceTile(
-              key: ValueKey('effectsLook-${look.name}'),
-              icon: icon,
-              label: label,
-              selected: look == effectsLook,
-              onTap: () => onEffectsLook(look),
-              wide: true,
-            ),
-        ]),
         if (onWeatherLooks case final onWeatherLooks?) ...[
           const SizedBox(height: 16),
           heading(l10n.weatherLooksTitle),

@@ -124,7 +124,6 @@ class _LooksLabState extends State<LooksLab> {
   List<DrawingColour> _colours = const [];
 
   // The scene's look.
-  EffectStyle _style = EffectStyle.paper;
   LightStrength _strength = LightStrength.normal;
   String _time = 'day';
   NightStrength _night = NightStrength.normal;
@@ -615,7 +614,6 @@ class _LooksLabState extends State<LooksLab> {
               kind: kind,
               intensity: 1,
               mood: motion,
-              style: _style,
               palette: effectPalette(kind, _colours, mood: motion)),
           recipe: kind == EffectKind.snow
               ? LitRecipes.snow(look)
@@ -672,17 +670,14 @@ class _LooksLabState extends State<LooksLab> {
     // A figure's sprite: the owl's cut-out, the source figure's if there is one.
     final who = (use?.at ?? 1).clamp(0, _figureImages.length - 1);
     final image = _figureImages.isEmpty ? null : _figureImages[who];
-    _game.particles.add(customParticles(resolved,
-        budget: _budget,
-        style: _style,
+    _game.particles.add(customLitLook(resolved, _effects,
         sprite: image == null
             ? null
             : (
                 image: image,
                 source: ui.Rect.fromLTWH(
                     0, 0, image.width.toDouble(), image.height.toDouble())
-              ),
-        reduceMotion: _reduceMotion));
+              )));
   }
 
   /// A piece of the backdrop as particles (the drawn sun, or the backdrop's middle).
@@ -693,7 +688,7 @@ class _LooksLabState extends State<LooksLab> {
         ? _sources.first.box
         : const ui.Rect.fromLTRB(0.4, 0.4, 0.6, 0.6);
     final from = _targetCentre(1);
-    _game.particles.add(customParticles(
+    _game.particles.add(customLitLook(
         ParticleSpec(
             shape: ToolkitShape.sprite,
             at: (
@@ -709,8 +704,7 @@ class _LooksLabState extends State<LooksLab> {
             size: 60,
             spin: 2,
             burst: true),
-        budget: _budget,
-        style: _style,
+        _effects,
         sprite: (
           image: image,
           source: ui.Rect.fromLTRB(
@@ -718,8 +712,7 @@ class _LooksLabState extends State<LooksLab> {
               box.top * image.height,
               box.right * image.width,
               box.bottom * image.height)
-        ),
-        reduceMotion: _reduceMotion));
+        )));
   }
 
   // --- Auto modes ---------------------------------------------------------------------------
@@ -733,7 +726,6 @@ class _LooksLabState extends State<LooksLab> {
     for (final c in [..._game.particles.children]) {
       c.removeFromParent();
     }
-    _style = EffectStyle.paper;
     _strength = LightStrength.normal;
     _time = 'day';
     _night = NightStrength.normal;
@@ -986,11 +978,6 @@ class _LooksLabState extends State<LooksLab> {
           _night = n;
         }, backdrop: backdrop);
       }
-      await show('night-strong-crayon-$backdrop', () {
-        _time = 'night';
-        _night = NightStrength.strong;
-        _style = EffectStyle.crayon;
-      }, backdrop: backdrop);
     }
     // 2 Times of day.
     for (final backdrop in ['Demo meadow', 'Paper', ...sheets.take(1)]) {
@@ -998,10 +985,6 @@ class _LooksLabState extends State<LooksLab> {
         await show('time-$t-$backdrop', () => _time = t, backdrop: backdrop);
       }
     }
-    await show('time-sunset-crayon', () {
-      _time = 'sunset';
-      _style = EffectStyle.crayon;
-    });
     // 3 Seasons, by day, at night and with weather.
     for (final backdrop in ['Demo meadow', ...sheets.skip(1)]) {
       for (final s in _lib.ids(DefinitionAxis.season)) {
@@ -1162,57 +1145,6 @@ class _LooksLabState extends State<LooksLab> {
       _fireBackdropSprite();
       await _wait(0.8);
       await _hold('toolkit-backdrop-sprite');
-    }
-    // 9 The crayon look of the new looks (the grades are the same in both looks; the crayon
-    // look changes the night's hatching, the glows, the bolts, the particles and the rings).
-    void crayon() => _style = EffectStyle.crayon;
-    await show('crayon-mood-spooky', () {
-      crayon();
-      _mood = 'spooky';
-    });
-    await show('crayon-moonlitNight', () {
-      crayon();
-      _time = 'moonlitNight';
-    });
-    await show('crayon-boring-cloudy', () {
-      crayon();
-      _mood = 'boring';
-      _weather = 'cloudy';
-    }, settle: 3);
-    await show('crayon-rain-downpour', () {
-      crayon();
-      _weather = 'rainy';
-      _variants['rain'] = 'rain.downpour';
-    });
-    await show('crayon-magic-pink', () {
-      crayon();
-      _time = 'night';
-      _night = NightStrength.soft;
-      _magicOn = 1;
-      _magicHint = 'glow.pink';
-    });
-    await show('crayon-rainbow-glowing', () {
-      crayon();
-      _rainbow = true;
-      _variants['rainbow'] = 'rainbow.glowing';
-    });
-    if (wanted('crayon-lightning-diagonal')) {
-      await show('crayon-lightning-diagonal', () {
-        crayon();
-        _weather = 'cloudy';
-        _variants['clouds'] = 'clouds.rain';
-      }, settle: 2);
-      _variants['lightning'] = 'lightning.diagonal';
-      _thunder();
-      await _wait(0.18);
-      await _hold('crayon-lightning-diagonal');
-    }
-    if (wanted('crayon-toolkit-hearts')) {
-      await show('crayon-toolkit-hearts', crayon, settle: 0.8);
-      _particlesPreset = 'particles.hearts';
-      _fireParticles();
-      await _wait(0.9);
-      await _hold('crayon-toolkit-hearts');
     }
     // ignore: avoid_print
     print('LOOKS_TOUR done');
@@ -1394,12 +1326,6 @@ class _LooksLabState extends State<LooksLab> {
               unawaited(_applyBackdrop());
             },
           ),
-          _chips(
-              'Look',
-              [for (final s in EffectStyle.values) s.name],
-              _style.name,
-              (v) => _set(() => _style = EffectStyle.values.byName(v),
-                  weather: true)),
           _chips(
               'Strength',
               [for (final s in LightStrength.values) s.name],

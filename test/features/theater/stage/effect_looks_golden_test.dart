@@ -10,15 +10,14 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     show AudienceLimits, StageDetail;
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/effect_looks_lab.dart';
 
 import '../../../support/golden.dart';
 import 'scene_looks_test.dart' show catalog;
 import 'theater_game_test.dart' show MapImages;
 
 // The effect looks as golden frames (plan effect-looks, T2 and T3): the materials as light and
-// lit paper, fire with a trail, and the bursts, by day and at night at each detail level. Lit
-// paper and the other kinds' new look play behind the lab switch. The figures are the stage's
+// lit paper, fire with a trail, and the bursts, by day and at night at each detail level. The
+// figures are the stage's
 // placeholders (no drawing).
 //
 // Write them on Linux (the workflow `goldens.yml`, artifact `stage-goldens`); look at them
@@ -89,8 +88,6 @@ Future<Uint8List> _frame(TheaterGame game) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUp(() => EffectLooksLab.newLooks = true);
-  tearDown(() => EffectLooksLab.newLooks = false);
 
   for (final MapEntry(key: board, value: (steps, seconds)) in _boards.entries) {
     for (final (time, name) in [

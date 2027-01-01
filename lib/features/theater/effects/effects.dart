@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// `effects`, a part of `theater` (ADR-0023): the stage and figure effects. `domain/` holds the
-/// pure rules (the looks with mood and style, the palettes from a drawing's colours, which
+/// pure rules (the looks with their mood, the palettes from a drawing's colours, which
 /// effects replace which and the particle caps, ADR-0022); `presentation/` the Flame components
 /// that draw them, and the fixed 16:9 stage geometry they share with the stage (ADR-0007). The
 /// bottom part: it uses no other part.
@@ -29,8 +29,7 @@ export 'domain/cast_shadow.dart'
         castShadowOf,
         loomingOf,
         mildSunOf;
-export 'domain/effect_look.dart'
-    show EffectKind, EffectLook, EffectMood, EffectStyle;
+export 'domain/effect_look.dart' show EffectKind, EffectLook, EffectMood;
 export 'domain/effect_palette.dart'
     show DrawingColour, FallbackColours, effectPalette, mixArgb;
 export 'domain/effect_rules.dart'
@@ -138,15 +137,10 @@ export 'domain/window_light.dart'
 export 'presentation/colour_wash.dart' show ColourWash;
 export 'presentation/contour_glow.dart' show ContourGlow;
 export 'presentation/directed_light.dart' show DirectedLight;
-export 'presentation/directed_particles.dart'
-    show DirectedKind, DirectedParticles;
 export 'presentation/figure_effects.dart' show FigureEffectLayer;
 export 'presentation/focus_marker.dart' show FocusMarker;
 export 'presentation/light_glow.dart' show LightGlow;
 export 'presentation/magic_glow.dart' show MagicGlow;
-export 'presentation/paper_particles.dart'
-    show PaperParticles, ParticleRecipe, SpawnEdge, recipeFor;
-export 'presentation/paper_shapes.dart' show PaperShape;
 export 'presentation/shadow_shapes.dart'
     show LoomingShadow, PassingShadow, passingShapes, shapePath, shapeSize;
 export 'presentation/shadow_silhouette.dart' show ShadowSilhouette;

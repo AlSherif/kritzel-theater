@@ -76,7 +76,6 @@ class SceneLookLayer {
 
   /// Until [use] gives the story's: the little ones', the safe side (review G1).
   AudienceLimits _limits = AudienceLimits.youngChildren;
-  EffectStyle style = EffectStyle.paper;
   bool reduceMotion = false;
 
   /// The audience limits in use (the light effects' lightning flash keeps within them).
@@ -765,7 +764,6 @@ class SceneLookLayer {
         kind: kind,
         intensity: 1,
         mood: l.motion,
-        style: style,
         palette: palette.isEmpty
             ? effectPalette(kind, _colours, mood: l.motion)
             : palette);

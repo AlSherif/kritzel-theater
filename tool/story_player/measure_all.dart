@@ -27,7 +27,7 @@ const _deviceDefine = String.fromEnvironment('BENCH_DEVICE');
 /// printed as one `EFFECTS_BENCH` block. The benches on the built stage run at each detail
 /// level (plan lit-figures-and-shadows, ADR-0037: full, then lean and minimal, named in the
 /// lab); the labs with their own stage don't follow the level yet. Works in debug and profile
-/// builds; about 26 minutes while the effect looks also play in today's looks for comparison.
+/// builds; about 15 minutes.
 class MeasureAll extends StatefulWidget {
   const MeasureAll({super.key, this.bundle});
 
@@ -72,10 +72,6 @@ class _MeasureAllState extends State<MeasureAll> {
       'Effect looks on the stage',
       (c) => LightsBench(measured: c, materials: true)
     ),
-    (
-      'The same scenes in today\'s looks',
-      (c) => LightsBench(measured: c, materials: true, newLooks: false)
-    ),
     for (final level in [StageDetail.lean, StageDetail.minimal]) ...[
       (
         'Lights on the stage (${level.name})',
@@ -96,11 +92,6 @@ class _MeasureAllState extends State<MeasureAll> {
       (
         'Effect looks on the stage (${level.name})',
         (c) => LightsBench(measured: c, materials: true, detail: level)
-      ),
-      (
-        'The same scenes in today\'s looks (${level.name})',
-        (c) => LightsBench(
-            measured: c, materials: true, newLooks: false, detail: level)
       ),
     ],
   ];

@@ -168,7 +168,6 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
           detail: _detail,
           cueStyle: SpeakerCueStyle.glow,
           captionStyle: CaptionStyle.band,
-          effectsLook: EffectsLook.automatic,
           weatherLooks: WeatherLooks.automatic,
         ),
       ));

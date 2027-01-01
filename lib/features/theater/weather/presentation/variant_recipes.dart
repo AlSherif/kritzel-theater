@@ -11,105 +11,22 @@ import '../domain/weather_recipes.dart';
 import 'lit_particles.dart';
 import 'stage_effects.dart';
 
-// The toolkit's custom particles (plan looks-spike, item 8): parameter sets of the paper
-// particle renderer (`PaperParticles`); since plan weather-renderers its shapes `spark`,
-// `flake` and `drop` play as light (`LitParticles`, `customLitParticles`). The weather's
-// variants are `LitRecipes` (weather_recipes.dart).
-
-/// The paper cut-outs a toolkit shape draws (a sprite answers for any of them).
-List<PaperShape> toolkitShapes(ToolkitShape shape) => switch (shape) {
-      ToolkitShape.star => const [PaperShape.star],
-      ToolkitShape.dot => const [PaperShape.dot],
-      ToolkitShape.scrap => const [PaperShape.scrap],
-      ToolkitShape.heart => const [PaperShape.heart],
-      ToolkitShape.leaf => const [PaperShape.leaf],
-      ToolkitShape.drop => const [PaperShape.drop],
-      ToolkitShape.flake => const [PaperShape.flake],
-      ToolkitShape.spark => const [PaperShape.spark],
-      ToolkitShape.sprite => const [PaperShape.dot],
-    };
-
-/// The toolkit's custom particles (item 8) as a particle field: [spec] held in its ranges, from
-/// its source (a point, a role's or a light's centre, as the host resolved them into
-/// [ParticleSpec.at], or a stage edge), flying at its heading with its spread, from the shared
-/// [budget]. [sprite] is the figure's cut-out or the backdrop with the box to cut (pixels).
-PaperParticles customParticles(
-  ParticleSpec spec, {
-  required ParticleBudget budget,
-  EffectStyle style = EffectStyle.paper,
-  ({ui.Image image, ui.Rect source})? sprite,
-  bool reduceMotion = false,
-  int seed = 0,
-}) {
-  final s = spec.clamped();
-  const w = StageGeometry.width, h = StageGeometry.height;
-  final heading = s.heading(aspect: w / h) * math.pi / 180;
-  final life = s.life;
-  final (area, from) = switch (s.source) {
-    ParticleSource.edgeTop => (ui.Rect.fromLTWH(0, 0, w, h), SpawnEdge.top),
-    ParticleSource.edgeLeft => (ui.Rect.fromLTWH(0, 0, w, h), SpawnEdge.left),
-    ParticleSource.edgeRight => (ui.Rect.fromLTWH(0, 0, w, h), SpawnEdge.right),
-    ParticleSource.edgeBottom => (
-        ui.Rect.fromLTWH(0, h - 20, w, 20),
-        SpawnEdge.inside
-      ),
-    _ => (
-        ui.Rect.fromCenter(
-            center: ui.Offset(s.at.x * w, s.at.y * h), width: 40, height: 40),
-        SpawnEdge.inside
-      ),
-  };
-  final twinkle =
-      s.shape == ToolkitShape.star || s.shape == ToolkitShape.spark ? 1.5 : 0.0;
-  final recipe = ParticleRecipe(
-    shapes: toolkitShapes(s.shape),
-    count: s.alive,
-    life: (life * 0.8, life * 1.1),
-    size: (s.size * 0.75, s.size * 1.2),
-    velocity: (s.speed * math.cos(heading), s.speed * math.sin(heading)),
-    velocitySpread: (s.speed * 0.12, s.speed * 0.12),
-    gravity: s.gravity,
-    spin: s.spin,
-    twinkleHz: twinkle,
-    burst: s.burst,
-    from: from,
-    alignToMotion: s.shape == ToolkitShape.drop,
-    cellSize: s.shape == ToolkitShape.sprite ? 96 : 64,
-    spreadDeg: s.spread,
-  );
-  return PaperParticles(
-    look: EffectLook(
-      kind: EffectKind.sparkle,
-      intensity: 1,
-      palette: s.colours,
-      style: style,
-      duration: s.duration == null
-          ? null
-          : Duration(milliseconds: (s.duration! * 1000).round()),
-      directionDeg: from == SpawnEdge.inside ? null : heading * 180 / math.pi,
-    ),
-    recipe: recipe,
-    area: area,
-    bounds: ui.Rect.fromLTWH(0, -h * 0.5, w, h * 1.5),
-    budget: budget,
-    sprite: s.shape == ToolkitShape.sprite ? sprite : null,
-    reduceMotion: reduceMotion,
-    seed: seed,
-  );
-}
+// The toolkit's custom particles (plan looks-spike, item 8): its shapes `spark`, `flake` and
+// `drop` and the presets fireflies and rising stars play as light (`LitParticles`), the others as
+// lit paper (`LitPaper`). The weather's variants are `LitRecipes` (weather_recipes.dart).
 
 /// Whether the toolkit's [shape] plays as light (plan weather-renderers, T3): sparks, flakes
 /// and drops.
-bool isLitShape(ToolkitShape shape) =>
+bool _isLitShape(ToolkitShape shape) =>
     shape == ToolkitShape.spark ||
     shape == ToolkitShape.flake ||
     shape == ToolkitShape.drop;
 
-/// The toolkit's custom particles of a lit shape ([isLitShape]) as light from [effects]' atlas,
+/// The toolkit's custom particles of a lit shape ([_isLitShape]) as light from [effects]' atlas,
 /// light and budget: sparks are hot streaks that cool (added light), flakes soft discs that
 /// sway, drops streaks of light; from the spec's point (or a stage edge) at its heading, with
 /// its spread, speed, life, gravity, size and count.
-LitParticles customLitParticles(ParticleSpec spec, StageEffects effects,
+LitParticles _customLight(ParticleSpec spec, StageEffects effects,
     {int? seed}) {
   final s = spec.clamped();
   const w = StageGeometry.width, h = StageGeometry.height;
@@ -175,9 +92,9 @@ const _lightPresets = {
   'particles.risingStars': LitKind.risingStars,
 };
 
-/// The toolkit's custom particles in the new looks (plan effect-looks, T2), from [effects]'
+/// The toolkit's custom particles (plan effect-looks, T2), from [effects]'
 /// atlases, light and budget: the presets fireflies and rising stars ([preset]) as light, the
-/// lit shapes as [customLitParticles], every other shape as lit paper; a [sprite]'s copies turn
+/// lit shapes as [_customLight], every other shape as lit paper; a [sprite]'s copies turn
 /// and are lit like the pieces.
 PositionComponent customLitLook(ParticleSpec spec, StageEffects effects,
     {String? preset, ({ui.Image image, ui.Rect source})? sprite, int? seed}) {
@@ -226,8 +143,8 @@ PositionComponent customLitLook(ParticleSpec spec, StageEffects effects,
             duration: s.duration,
             seed: seed);
       default:
-        if (isLitShape(s.shape)) {
-          return customLitParticles(spec, effects, seed: seed);
+        if (_isLitShape(s.shape)) {
+          return _customLight(spec, effects, seed: seed);
         }
     }
   }

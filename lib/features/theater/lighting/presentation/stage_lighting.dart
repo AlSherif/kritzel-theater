@@ -17,7 +17,6 @@ import '../../effects/effects.dart'
         CastLight,
         DetailBudget,
         EffectMood,
-        EffectStyle,
         ParticleBudget,
         LightSourceKind,
         LightWordKind,
@@ -190,12 +189,6 @@ final class StageLighting {
     lights.use(catalog);
     steps.catalog = catalog;
     _indoorWords = catalog.indoorWords;
-  }
-
-  /// The style the steps' particles and focus marker draw in (the lights look the same in every
-  /// style since plan lights-quick-wins).
-  set style(EffectStyle style) {
-    steps.style = style;
   }
 
   /// Whether the platform asks for reduced motion (the still versions).

@@ -90,7 +90,6 @@ final class StageEffectPlayer {
   final Future<void> Function(RoleId role, Duration duration) leave;
 
   LookCatalog catalog = LookCatalog.empty();
-  EffectStyle style = EffectStyle.paper;
 
   /// The lasting parts playing, by the key of what they replace.
   final Map<String, _Lasting> _lasting = {};
@@ -227,7 +226,6 @@ final class StageEffectPlayer {
       kind: kind,
       intensity: part.strength,
       mood: mood,
-      style: style,
       duration: step.duration,
       // The step's duration is exact: undo the mood's pace.
       speed: 1 / mood.speed,
@@ -241,7 +239,6 @@ final class StageEffectPlayer {
           kind: EffectKind.sparkle,
           palette: effectPalette(EffectKind.sparkle, colours(), mood: mood),
           mood: mood,
-          style: style,
           duration: duration),
       area: area);
 
@@ -284,7 +281,6 @@ final class StageEffectPlayer {
           ...effectPalette(kind, colours(), mood: mood),
         ],
         mood: mood,
-        style: style,
         duration: plan.lasting ? step.duration : plan.length ?? step.duration,
         directionDeg: step.direction,
         at: at == null ? null : (x: at.x, y: at.y),
@@ -583,8 +579,7 @@ final class StageEffectPlayer {
           kind: sky,
           intensity: part.strength,
           palette: effectPalette(sky, colours(), mood: mood),
-          mood: mood,
-          style: style));
+          mood: mood));
       return () {
         effects.stop(sky);
         looks.endTime();
@@ -596,8 +591,7 @@ final class StageEffectPlayer {
               kind: sky,
               intensity: part.strength,
               palette: effectPalette(sky, colours(), mood: mood),
-              mood: mood,
-              style: style),
+              mood: mood),
           light: false);
     }
     final via = part.word('via');

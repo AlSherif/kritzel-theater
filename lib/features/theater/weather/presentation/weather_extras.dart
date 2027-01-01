@@ -228,14 +228,13 @@ class ThunderFlash extends PositionComponent {
 
 /// The golden shimmer of a sunny day (plan lighting-spike, revision 3: "sunny add light,
 /// brightness, golden shimmer"; a prototype): a few warm motes drifting slowly up through the
-/// light and twinkling, added (plus) over the stage. Paper: small soft dots with a four-point
-/// glint now and then; crayon: tiny crayon crosses. [amount] 0..1 ([AirLook.shimmer]); under
+/// light and twinkling, added (plus) over the stage: small soft dots with a four-point glint now
+/// and then. [amount] 0..1 ([AirLook.shimmer]); under
 /// [reduceMotion] they stand still and don't twinkle.
 class GoldenShimmer extends PositionComponent with Fading {
   GoldenShimmer({
     this.amount = 1,
     this.colour = 0xFFFFD36B,
-    this.style = EffectStyle.paper,
     this.reduceMotion = false,
     this.fadeSeconds = 2.0,
     int seed = 0,
@@ -245,7 +244,6 @@ class GoldenShimmer extends PositionComponent with Fading {
 
   final double amount;
   final int colour;
-  final EffectStyle style;
   final bool reduceMotion;
   @override
   final double fadeSeconds;
@@ -279,9 +277,7 @@ class GoldenShimmer extends PositionComponent with Fading {
         _x[i] = _random.nextDouble() * StageGeometry.width;
       }
     }
-    if (style == EffectStyle.crayon || _clock - _shown >= 1 / 12) {
-      _shown = _clock;
-    }
+    if (_clock - _shown >= 1 / 12) _shown = _clock;
   }
 
   @override
@@ -296,36 +292,24 @@ class GoldenShimmer extends PositionComponent with Fading {
           : 0.4 + 0.6 * (0.5 + 0.5 * math.sin(t * 1.6 + _phase[i]));
       final at = ui.Offset(_x[i], _y[i]);
       final r = _size[i];
-      if (style == EffectStyle.paper) {
-        canvas.drawCircle(
-            at,
-            r * 2.2,
-            ui.Paint()
-              ..shader = ui.Gradient.radial(at, r * 2.2, [
-                c.withValues(alpha: 0.75 * a * twinkle),
-                c.withValues(alpha: 0),
-              ])
-              ..blendMode = ui.BlendMode.plus);
-        if (twinkle > 0.85) {
-          final glint = ui.Paint()
-            ..color = const ui.Color(0xFFFFF6D8)
-                .withValues(alpha: a * (twinkle - 0.85) * 5)
-            ..strokeWidth = 1.6
-            ..blendMode = ui.BlendMode.plus;
-          canvas
-            ..drawLine(
-                at - ui.Offset(r * 2, 0), at + ui.Offset(r * 2, 0), glint)
-            ..drawLine(
-                at - ui.Offset(0, r * 2), at + ui.Offset(0, r * 2), glint);
-        }
-      } else {
-        final p = ui.Paint()
-          ..color = c.withValues(alpha: 0.8 * a * twinkle)
-          ..strokeWidth = 2.6
-          ..strokeCap = ui.StrokeCap.round;
+      canvas.drawCircle(
+          at,
+          r * 2.2,
+          ui.Paint()
+            ..shader = ui.Gradient.radial(at, r * 2.2, [
+              c.withValues(alpha: 0.75 * a * twinkle),
+              c.withValues(alpha: 0),
+            ])
+            ..blendMode = ui.BlendMode.plus);
+      if (twinkle > 0.85) {
+        final glint = ui.Paint()
+          ..color = const ui.Color(0xFFFFF6D8)
+              .withValues(alpha: a * (twinkle - 0.85) * 5)
+          ..strokeWidth = 1.6
+          ..blendMode = ui.BlendMode.plus;
         canvas
-          ..drawLine(at - ui.Offset(r, r), at + ui.Offset(r, r), p)
-          ..drawLine(at - ui.Offset(r, -r), at + ui.Offset(r, -r), p);
+          ..drawLine(at - ui.Offset(r * 2, 0), at + ui.Offset(r * 2, 0), glint)
+          ..drawLine(at - ui.Offset(0, r * 2), at + ui.Offset(0, r * 2), glint);
       }
     }
   }

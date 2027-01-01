@@ -12,7 +12,6 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart'
     show StageDetail;
 import 'package:kritzel_theater/features/theater/theater.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/effect_looks_lab.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'bench_summary.dart';
@@ -34,7 +33,7 @@ import 'bench_summary.dart';
 ///
 /// With [materials] it plays the effect looks of plan effect-looks (`MATERIALS_BENCH`): fire in
 /// its forms, dust, smoke, sparks, impacts, trails behind walking figures, lit paper and the
-/// kinds that became light (the new looks, [EffectLooksLab]), and the cap case: fire, a trail,
+/// kinds that became light, and the cap case: fire, a trail,
 /// rain and confetti at once.
 ///
 /// The stage plays at the pinned [detail] level (plan lit-figures-and-shadows, ADR-0037; full
@@ -47,7 +46,6 @@ class LightsBench extends StatefulWidget {
       this.shadows = false,
       this.sources = false,
       this.materials = false,
-      this.newLooks = true,
       this.detail = StageDetail.full});
 
   /// The detail level the stage plays at.
@@ -67,12 +65,8 @@ class LightsBench extends StatefulWidget {
   /// than six, pitch black's contour glows, asked-for stars.
   final bool sources;
 
-  /// Whether it measures the effect looks of plan effect-looks, in the new looks.
+  /// Whether it measures the effect looks of plan effect-looks.
   final bool materials;
-
-  /// Whether [materials] plays the new looks; false plays the same scenes in today's (the lab
-  /// `materials today`), the comparison on the same inputs until the new looks replace them.
-  final bool newLooks;
 
   @override
   State<LightsBench> createState() => _LightsBenchState();
@@ -664,9 +658,6 @@ class _LightsBenchState extends State<LightsBench> {
   @override
   void initState() {
     super.initState();
-    // Before the stage is built: its effects read the switch once. Set by every bench, since
-    // "Measure all" opens the next one before the last is disposed.
-    EffectLooksLab.newLooks = widget.materials && widget.newLooks;
     SchedulerBinding.instance.addTimingsCallback(_onTimings);
     _poll = Timer.periodic(const Duration(milliseconds: 100), (_) => _tick());
   }
@@ -675,7 +666,6 @@ class _LightsBenchState extends State<LightsBench> {
   void dispose() {
     SchedulerBinding.instance.removeTimingsCallback(_onTimings);
     _poll?.cancel();
-    if (widget.materials) EffectLooksLab.newLooks = false;
     super.dispose();
   }
 
@@ -736,7 +726,7 @@ class _LightsBenchState extends State<LightsBench> {
           t.timing,
     ];
     final lab = widget.materials
-        ? (widget.newLooks ? 'materials' : 'materials today')
+        ? 'materials'
         : widget.sources
             ? 'sources'
             : widget.shadows

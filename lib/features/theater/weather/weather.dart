@@ -33,6 +33,5 @@ export 'presentation/materials.dart'
     show EffectMaterial, builtInImpact, materialBurst, smokeColumn;
 export 'presentation/stage_effects.dart' show StageEffects;
 export 'presentation/trail.dart' show Trail;
-export 'presentation/variant_recipes.dart'
-    show customLitLook, customLitParticles, customParticles, isLitShape;
+export 'presentation/variant_recipes.dart' show customLitLook;
 export 'presentation/weather_extras.dart' show ThunderFlash;

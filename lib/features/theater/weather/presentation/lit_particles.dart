@@ -16,7 +16,7 @@ import 'weather_atlas.dart';
 /// A field of particles of light (plan weather-renderers, T2 and T3): rain as streaks that take
 /// the sky's colour, hail as pellets that bounce once, snow as soft discs that sway and sparkle,
 /// sparks that cool from white to red, a sparkle's glints, fog's large soft drifts. Like
-/// `PaperParticles` it keeps its particles in arrays and draws each of its depth layers in one
+/// `LitPaper` it keeps its particles in arrays and draws each of its depth layers in one
 /// `drawRawAtlas` call from the [atlas], blended by the recipe ([LitBlend]: screen, plus or over;
 /// never through a colour filter, which Impeller would draw source-over).
 ///

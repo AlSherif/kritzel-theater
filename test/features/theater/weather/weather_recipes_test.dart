@@ -18,7 +18,7 @@ void main() {
         LitRecipes.rain(const StreamLook(count: 150, speed: 1.3, slant: 0.18)),
     'hail': LitRecipes.hail(const StreamLook(count: 90, speed: 1.3)),
     'snow': LitRecipes.snow(snow),
-    'sparks': LitRecipes.sparks(),
+    'sparks': LitRecipes.hotSparks(),
     'sparkle': LitRecipes.sparkle(),
     'fog': LitRecipes.fog(0.6),
   };
@@ -56,9 +56,9 @@ void main() {
       for (final l in StageDetail.values)
         recipes['sparks']!.countAt(DetailBudget.of(l))
     ], [
-      70,
-      42,
-      25
+      64,
+      38,
+      22
     ]);
     expect([
       for (final l in StageDetail.values)
@@ -96,7 +96,7 @@ void main() {
       expect(front.layers, hasLength(2));
       expect(behind.count + front.count, r.count);
     }
-    expect(recipes['sparks']!.blend, LitBlend.plus);
+    expect(recipes['sparks']!.blend, LitBlend.glow);
     expect(recipes['rain']!.blend, LitBlend.screen);
     expect(recipes['hail']!.bounce, greaterThan(0));
   });

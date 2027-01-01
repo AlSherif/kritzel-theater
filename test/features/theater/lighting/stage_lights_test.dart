@@ -30,6 +30,8 @@ import '../stage/scene_looks_test.dart' show catalog;
 import '../stage/theater_game_test.dart' show advance, pngBytes;
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart'
     show DarkLook, NightStrength;
+import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/materials.dart';
 import 'package:kritzel_theater/features/theater/weather/weather.dart'
     show LitKind, LitParticles;
 
@@ -655,11 +657,10 @@ void main() {
     });
 
     test(
-        'a writer\'s beam still mounts a directed light in the crayon style '
+        'a writer\'s beam still mounts a directed light '
         '(plan lights-quick-wins: only the time\'s beam went)', () async {
       final scenes = [lightScene('night', SceneLook(time: LookIds.night))];
       final game = await stage(scenes);
-      await game.useStyle(StoryStyle.crayon);
       await play(game, 0, scenes[0]);
       await game.effect(LightStep(
           const LightSourceTarget(LookId('lamp')), const RoleTarget(fox),
@@ -670,18 +671,20 @@ void main() {
     });
 
     test(
-        'an impact flings sparks of light and lights the stage for a moment; '
-        'a custom spark is light too (plan weather-renderers)', () async {
+        'an impact throws lit paper; a burst\'s light lasts a moment; a custom '
+        'spark is light (plans weather-renderers and effect-looks)', () async {
       final scenes = [lightScene('day', SceneLook())];
       final game = await stage(scenes);
       await play(game, 0, scenes[0]);
       await game.effect(
           const ParticlesStep(ParticlesKind.impact, from: RoleTarget(fox)));
       await advance(game, const Duration(milliseconds: 100));
-      final sparks = game.lightingSteps.particles.whereType<LitParticles>();
-      expect(sparks.single.recipe.kind, LitKind.sparks);
-      expect(sparks.single.blendMode, ui.BlendMode.plus);
-      expect(game.weatherState.sparks, greaterThan(10));
+      expect(builtInImpact, EffectMaterial.paper);
+      expect(game.lightingSteps.particles.whereType<LitPaper>().single.alive,
+          greaterThan(10));
+      expect(game.lightingSteps.effectPracticals, isEmpty);
+      game.lightingSteps.burstLight(const ui.Offset(800, 400));
+      await advance(game, const Duration(milliseconds: 50));
       expect(
           game.lightingSteps.effectPracticals
               .where((p) => p.name.startsWith('burst#')),
@@ -700,8 +703,7 @@ void main() {
           game.lightingSteps.particles
               .whereType<LitParticles>()
               .where((f) => f.recipe.kind == LitKind.sparks),
-          hasLength(2));
-      expect(game.lightingSteps.particles.whereType<PaperParticles>(), isEmpty);
+          hasLength(1));
       await advance(game, const Duration(seconds: 3));
       game.render(ui.Canvas(ui.PictureRecorder()));
     });
@@ -732,9 +734,10 @@ void main() {
       for (var i = 0; i < 3; i++) {
         await game.effect(scenes[0].timeline.single);
       }
-      final custom = game.lightingSteps.particles.whereType<PaperParticles>();
+      final custom = game.lightingSteps.particles
+          .whereType<LitPaper>()
+          .where((p) => p.colours.first == 0xFFFFFFFF);
       expect(custom, hasLength(3));
-      expect(custom.first.sprite, isNotNull);
       for (var i = 0; i < 30; i++) {
         await advance(game, const Duration(milliseconds: 200));
         expect(game.effects.budget.used,
