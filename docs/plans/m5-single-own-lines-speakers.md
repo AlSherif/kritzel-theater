@@ -263,3 +263,14 @@ speaker rule gets an ADR.
   - A row over the length says so under its field (an emoji can be seven characters to the limit and one to the field).
   - The chip shows a renamed figure's new name, and the word check no longer reads the old one.
   - At most 20 figures can be ticked and a stored name is cut to 200 characters, the limits the store checks.
+  - In the picker a narrow figure and its name stand in the middle of the tile (they stood at its left edge), and a
+    row's handle shows the up and the down arrow: rows move up and down, the arrow pointed to the side.
+- Checks of 2027-01-01 after the fixes: format, `flutter analyze` and the generated code clean; boundaries 0
+  violations; SPDX 0; docs conformant with the 5 known warnings; no dependency changed. Full `flutter test`: 6,750
+  passed, 1 failed (`figures_tab_test`, "deleting a figure is behind the parent gate (tablet landscape)", in code this
+  plan does not touch; the file passed twice on its own, 64 tests each: it looks for the deleted figure right after
+  the gate closes, which the loaded machine did not meet). The web stage: analyze
+  clean and 25 tests passed, once the app's looks, shaders and font are copied in (`prepare_package` of
+  `scripts/build_web_stage.py`; without them neither runs in a fresh checkout).
+- Size mark: `lib/features/stories/writing` has 9,653 lines (mark 9,000, past it before this plan); the named next cut
+  is the part `translation`, not done here.
