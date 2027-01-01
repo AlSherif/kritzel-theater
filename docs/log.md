@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2027-01-01
+* **Update**: the stage set editor is improved before the beta (time and weather per scene, several figures as one character, renaming a role), the story editor after it as an overview of the scenes (owner, 2027-01-01; `TASKS.md`, `FIRST_DRAFT.md`).
 * **Update**: the task "Improve the story editor" moved after the beta, and the search of the app stores for the app's name ticked (owner, 2027-01-01; `TASKS.md`, `FIRST_DRAFT.md`).
 * **Update**: a lost Android emulator no longer costs the rest of its shard (no plan; `TASKS.md`; CI only, no app change; 0 USD): `run_integration_tests.sh` asks the device before every file and after a failed drive (`DEVICE_CHECK`), boots an emulator whose process has ended again (`DEVICE_START`, the new `.github/scripts/android_emulator.sh`), retries the file once, and lists the remaining files as "not run" when that fails; what is known about a lost emulator is saved with the drive logs. The jobs end Gradle's and Kotlin's daemons before the emulator starts. Why the emulator's process ended three times is not proven yet. `check_release_start.py` sends away Android's dialog about another app that hangs, and fails on a hang of the app. [architecture](/architecture/architecture.md) and `CLAUDE.md` describe it.
 * **Update**: the owner's three answers of 2027-01-01 (the nightly rerun, the mark for `captions`, one task "Improve the story editor") recorded in `FIRST_DRAFT.md`; the task in `TASKS.md` (M5, before the beta) collects the story editor's open lines, which stood in four places.
