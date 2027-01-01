@@ -2478,6 +2478,23 @@ research?" It goes into that research (M6). The coordinator's proposal for it, s
   animation before the beta, and what it costs on a slow tablet.
 - It needs the effect materials and forms (above), the picture zones and the figure roles' ability tags.
 
+### The writer says what, the stage works out how (owner, 2027-01-02): **IDEA, for the same research**
+The owner (verbatim): "we can use actions too to let the write animate actors without handling the details: there are fixes speeds and animations for "move to" and the writer just says move to the flag at the castle and "grab" and then the player will use "walk" and "jump" and "grab" at the correct coordinates and maybe even plan the path around water or obstacles? does our flutter engine support things like that? we are getting into game engine territory but it might actually take load of the writer and automatically add some fun effects?"
+The coordinator's proposal for it, still to be examined:
+- **Actions with a goal instead of coordinates:** go to, grab, give, put down, jump over, hide behind, chase, look at;
+  the goal is a role, a prop, a named thing in the picture or a zone; an optional manner (sneaks, rushes).
+- **A director step in our own code** turns an action into the basic steps of today (move, jump, turn, effects) before
+  the scene plays: speed from size and kind, the same story always plays the same, and pausing, captions and the checks
+  keep working. Coordinates stay allowed, so nothing the writer can do today is lost.
+- **Ways, simple rules first:** walkers keep to the ground, flyers fly straight, swimmers cross water; small obstacles
+  are jumped over, large ones passed in front or behind; a path search on a coarse grid only if the rules don't do.
+- **What the engine gives (Flame 1.38.2, read in its source):** moving along a path, sequences, rotating, scaling,
+  collision shapes; no path search, and no knowledge of what a figure can do. Both would be our own pure Dart code.
+- **What is missing:** where things and obstacles are (scan, picture zones), holding a thing (one figure attached to
+  another), hands that reach (figure parts). Without parts, a grabbed thing just sticks to the figure.
+- **The research answers:** which actions stories need most, whether the writer's stories get better and its
+  instructions shorter, and which first set ("go to" and "grab and carry") fits before the final writer round.
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were
