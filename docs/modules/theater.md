@@ -130,7 +130,7 @@ then be split.
 After T1 to T4 of plan [effect-looks](../plans/m5-effect-pieces-props-1-effect-looks.md) (2026-12-31, `wc -l`; the old
 paper looks still there): `weather` 5,615 (3,168 before) with a mark of 7,000 (the owner's decision, 2026-12-30),
 `stage` 8,553, `lighting` 4,880, `effects` 9,756, `looks` 2,159; `theater_game.dart` 1,240, untouched. After T5
-(2027-01-01, the paper and crayon looks deleted, with `main`'s cuts of `stage` and `lighting`): `weather` 5,490, `effects`
+(2027-01-01, the paper and crayon looks deleted, with `main`'s cuts of `stage` and `lighting`): `weather` 5,530, `effects`
 8,630, `stage` 8,375, `lighting` 5,150.
 After the part `captions` (the named cut of plan [design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md), a pure
 move out of `stage`, 2026-12-31, after plan [player-pause](../plans/m5-single-player-pause.md); `wc -l`, `*.g.dart` left out): `theater`
@@ -492,14 +492,14 @@ and after are in the [comparison](../evaluations/effect-looks.md).
   goes dark with the rest (`ParticleLight.inTheDark`). `paperTurn` lets a piece linger on its faces.
 - **Light.** Fireflies, rising stars, the magic stream (`MagicStream`) and the focus shimmer are points and glints of
   light: added in the dark, drawn over a pale picture.
-- **The built-in impact** is one word, `builtInImpact` in `materials.dart` (paper; with `sparks` the burst lights the
-  stage for a moment too).
+- **The built-in impact** is one word, `builtInImpact` in `materials.dart` (paper, the owner's choice of 2027-01-01; with
+  `sparks` the burst would light the stage for a moment too).
 - **The new effects.** `StageEffectPlayer._playMaterial` plays the renderers `fire` (by `form`), `dust`, `smoke`,
   `sparks`, `impact` and `trail` (by `material`), as fields of the lighting layer (`LightingSteps.playField`). Fires,
   smokes and trails key by their role or point. `LightingSteps.fireLight` gives a fire's light: one more candidate for
   the practicals (`choosePracticals`: the strongest stay), read each frame from `Fire.glow` or `Trail.glow`. The grade adds its
   lights up, so fires beside each other share theirs (`shareFireLight`): a lone fire keeps its strength, several
-  together light about as much as one instead of burning the picture white.
+  together light about as much as one. Lamps and glows still add up, so a fire beside them can bleach pale paper.
 - **Movement** comes only from `update`, so the player's pause holds every one of them. A `Trail` reads its figure's
   box and foot each frame, emits from a speed of 40 units a second, ignores a jump and ends by itself 0.2 s after the
   role has left. Under reduced motion the tongues stand and fade.

@@ -28,9 +28,8 @@ final ui.Rect _room = ui.Rect.fromLTWH(
     StageGeometry.width * 1.2,
     StageGeometry.height * 1.6);
 
-/// What the built-in impact (the script's `impact` particles) throws out. The owner chooses
-/// between paper scraps and sparks: this word and the bare id `impact` in
-/// `assets/theater/looks/effects.json` are all that changes.
+/// What the built-in impact (the script's `impact` particles) throws out: paper scraps (owner,
+/// 2027-01-01). The bare id `impact` in `assets/theater/looks/effects.json` says the same.
 const EffectMaterial builtInImpact = EffectMaterial.paper;
 
 /// A burst of [material] at [at] (stage units) along [directionDeg] (null: upward and to both

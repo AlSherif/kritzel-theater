@@ -375,9 +375,24 @@ None open. Revision 1's three questions are answered in "The owner's answers".
   - Deleted: the lab switch, `PaperParticles`, `PaperShapes`, `DirectedParticles`, the old sparks recipe, `EffectStyle`,
     `EffectsLook` with its setting and strings. The preference's old key is taken away with the next write of the stage
     settings. `style` stays in the script and is ignored. The rig stays, for one look.
-- **Open, the owner's choice: the built-in impact**, paper scraps (built) or sparks. To switch: `builtInImpact` in
-  `weather/presentation/materials.dart` and the default id `impact` in `assets/theater/looks/effects.json` to sparks, and
-  the tests and bursts goldens that expect paper. That plays the redrawn sparks; exactly the old ones, which hardly show
-  by day, also need their deleted recipe back.
+- **The built-in impact is paper scraps (owner, 2027-01-01):** he saw paper and sparks side by side, by day and at night,
+  and took the plan's default ("very good assessment, implement as proposed"). `builtInImpact` stays one word.
 - T6 done (2027-01-01): the catalog, the theater page with its sizes, the glossary, the architecture, notes in ADR-0028
   and ADR-0036, the log. `TASKS.md` is ticked when the pull request merges.
+- **Device check of the shared fire light (2027-01-02):** the lab's night scene (a lamp, a glow, two fires) on the tablet
+  emulator, with and without the fix: pure white 6 to 7 % of the picture before, 3 to 4 % after. The rest comes from lamps
+  and glows, which the shader adds up as well; sharing those would change every night scene with a lamp, so it stays a
+  proposal to the owner.
+- **Code review (2027-01-01, medium)** on this run's commits: two findings, both fixed (`d9a36e62`). The story's mood no
+  longer set the pace of wind, magic, impact and smoke (lost with the old particles; the fields have a `pace` now). The
+  looks lab showed the light presets as paper when a figure was at hand.
+- A read of docs and comments against the code found 13 places that still described the old looks; corrected.
+- **Device tests (own AVDs, Android 14, play flavour, debug):** phone and tablet passed all eleven files: speaker_cues,
+  effects_round_2, lights_stage, lights_weather, lights_rainbow, lights_samples, shadows, sample_show, sample_stories,
+  stage_preview, player_pause. lights_weather failed first on the phone: it waited for sparks from the built-in impact,
+  which is paper now; it asks for `impact:sparks` by name.
+- **T7, local part (2027-01-02):** format, analyze, the web stage's own checks (25 tests), boundaries, SPDX and licences
+  pass. `flutter test` on `c416715d` passed: 6,686 passed, 0 failed, 418 skipped (the goldens, compared on Linux only, and the
+  opt-in evaluations). The run before it had one failure in `usage_views_test.dart` (drawings, untouched here): passed
+  three times alone and in the last full run. Boundaries report `stories/writing` past its mark, which comes from `main`.
+- Next: push, the golden job (the `effect-*` goldens and the stage settings' change), CI, merge.
