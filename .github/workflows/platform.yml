@@ -811,7 +811,11 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           # As in android-test: each line by itself, the first failing one ends the step; the last ends the emulator.
+          # No "isn't responding" dialogs about the system's apps, which hang now and then while the emulator boots; the
+          # check sends away one that came even earlier. Not in android-test: with this setting Android ends an app that
+          # hangs instead of asking, which would end a test that a slow emulator only holds up.
           script: |
+            adb -s emulator-5554 shell settings put global hide_error_dialogs 1
             .github/scripts/android_settle.sh emulator-5554
             python3 .github/scripts/check_release_start.py emulator-5554 "$APK" build/release-start
             timeout 60 adb -s emulator-5554 emu kill || true
