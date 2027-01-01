@@ -2501,7 +2501,7 @@ The coordinator's proposal for it, still to be examined:
   also a very useful one that could be implemented as head movement or figure movement and possibly flipping the figures
   direction. And "Picture zones" should already identify collision zones, it probably makes sense to make every object
   with a collision zone into at least a scenery actor, if that would not happen anyway."
-- **The coordinator's assessment of it** (proposal, not yet approved as plans):
+- **The coordinator's assessment of it** (the owner said yes to planning it, below):
   - a place has a view: from the side, from above, or slanted; the scan suggests it, the stage set decides; it changes the
     ways, the sizes with distance, who stands in front, jumps and shadows. Figures drawn from the side stay upright
     puppets on a map; only figures drawn from above rotate (ADR-0012 stores that per figure already);
@@ -2511,6 +2511,17 @@ The coordinator's proposal for it, still to be examined:
   - a first set that needs no figure parts: go to (slow, normal, fast), face towards, jump over or onto, grab, carry and
     put down; wobble, spin, fall over and the like exist as steps and effects already and join it;
   - face towards: flip (side view), rotate (from above), a small lean (front view); the head alone comes with figure parts.
+- **Decided by the owner (2027-01-02, verbatim):** "yes, add the bonus too as a setting per scene/stage set and possibly
+  per story. give the writer control over that setting but also the "look at" and "look away" options. as default we can
+  do everything looks at the speaker." The yes is to: extend the picture zones plan (the place's view, what blocks the
+  way) and write a plan for the first actions, built after it and before the figure parts research, both written by Fable
+  from 2027-01-03 and approved by the owner before anything is built. The bonus is: figures look at whoever speaks.
+  - **Looking at the speaker** is on by default, a setting of the story and of a scene or stage set; the writer can set it;
+  - **look at** (a role, a thing, a place) and **look away** (from one) are the writer's own actions.
+  - Coordinator's proposal for the plan to settle: the writer's "look at" or "look away" holds until its next one or the
+    scene's end and beats the automatic look; what a family sets by hand in a stage set beats the writer's setting;
+    nobody turns for the narrator; things, sleeping or lying figures and figures on their way don't turn; turns are
+    slightly staggered and only happen where a figure really looks the wrong way.
 
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
