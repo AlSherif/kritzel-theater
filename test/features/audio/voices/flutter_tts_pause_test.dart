@@ -140,6 +140,19 @@ void main() {
     });
   }
 
+  test('a pause does not use up the time a line may take', () async {
+    final voice =
+        FlutterTtsVoice(lineLimit: (_) => const Duration(milliseconds: 200));
+    final (speaking, ended) = await start(voice);
+    await voice.pause();
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await voice.resume();
+    await pumpEventQueue();
+    expect(ended(), isFalse);
+    tts.speaks.last.complete(1);
+    await speaking;
+  });
+
   test('an engine that reports no words speaks the line again from its start',
       () async {
     final voice = FlutterTtsVoice();

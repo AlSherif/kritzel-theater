@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "about": "The image check's on-device model (plan image-check, the ADR 'Pictures are checked on the device before sharing'): Marqo nsfw-image-detection-384 (ViT-Tiny/16, 384 px), fp32, KanariKanaru's ONNX export at revision 8edc47eedf74b30fd379673bc202fe3b754b1538 on Hugging Face, used unchanged (the hash equals the public export's). scripts/fetch_assets.py downloads it into assets/image_check/<pack>/ (not committed); the app reads the check as not available when its files are not in the build.",
+  "about": "The image check's on-device model (plan image-check, the ADR 'Pictures are checked on the device before sharing'): Marqo nsfw-image-detection-384 (ViT-Tiny/16, 384 px), at half precision, made by this project (scripts/shrink_models.py, release half-precision-models-v1, plan app-size) from KanariKanaru's ONNX export at revision 8edc47eedf74b30fd379673bc202fe3b754b1538 on Hugging Face (fp32, SHA-256 e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2). scripts/fetch_assets.py downloads it into assets/image_check/<pack>/ (not committed); the app reads the check as not available when its files are not in the build.",
   "packs": {
     "marqo-nsfw-384": {
       "files": [
         {
           "path": "model.onnx",
-          "url": "https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx/resolve/8edc47eedf74b30fd379673bc202fe3b754b1538/model.onnx",
-          "sha256": "e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2",
-          "size": 22450633,
-          "license": "Apache-2.0 (Marqo nsfw-image-detection-384, huggingface.co/Marqo/nsfw-image-detection-384); training data proprietary and unpublished (see credits.txt)"
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/half-precision-models-v1/marqo-nsfw-384-model.onnx",
+          "sha256": "e54612fdfe487f61e0438837543c2fc284872a76ea927e53a8153b03d70682e9",
+          "size": 11290100,
+          "license": "Apache-2.0 (Marqo nsfw-image-detection-384, huggingface.co/Marqo/nsfw-image-detection-384); training data proprietary and unpublished (see credits.txt); changed: 32-bit weights stored with 16 bits (scripts/shrink_models.py)"
         },
         {
           "path": "LICENSE-APACHE-2.0.txt",

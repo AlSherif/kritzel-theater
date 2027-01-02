@@ -10,6 +10,12 @@ nothing else, prints each command before it runs it, and names the next step (pu
     python3 scripts/dev_build.py ios -d <simulator>                                 # flutter build ios --simulator (+ simctl install)
     python3 scripts/dev_build.py ... --lab                                          # the developer lab instead
     python3 scripts/dev_build.py ... --dry-run                                      # print the commands only
+    python3 scripts/dev_build.py ... --without-models                               # skip the check of the models
+    python3 scripts/dev_build.py --self-test
+
+First it runs `scripts/fetch_assets.py --check` (plan app-size): a release or profile build stops when a model file is
+missing or old, because the app would then quietly speak with the system voice and cut without its model; a debug build
+only warns. `--without-models` skips the check.
 
 Every install updates the app in place and keeps its data (stories, figures, settings, keys): Android with
 `adb install -r`, an iPhone or iPad with `xcrun devicectl device install app`, a simulator with `xcrun simctl install`.
@@ -132,16 +138,53 @@ def commands(action, mode, device, run_flags=(), simulator=False, lab=False):
     return built
 
 
+def models_ready(mode, check=None):
+    """Whether a build in [mode] may go on, after [check] (the pinned model files are in place; default:
+    `scripts/fetch_assets.py --check`, which names each missing or old file)."""
+    if check is None:
+        def check():
+            return subprocess.run([sys.executable, str(ROOT / "scripts" / "fetch_assets.py"), "--check"],
+                                  cwd=ROOT).returncode == 0
+    if check():
+        return True
+    fix = "run `python3 scripts/fetch_assets.py` (or pass --without-models)"
+    if mode == "debug":
+        print(f"Warning: this build lacks the model files above or has old ones: {fix}.", file=sys.stderr, flush=True)
+        return True
+    print(f"Stopped: a {mode} build needs the model files above: {fix}.", file=sys.stderr, flush=True)
+    return False
+
+
+def self_test():
+    """The check of the models: which builds stop and which go on."""
+    ok = True
+    for mode, in_place, expected in [("release", True, True), ("profile", True, True), ("debug", True, True),
+                                     ("release", False, False), ("profile", False, False), ("debug", False, True)]:
+        got = models_ready(mode, check=lambda: in_place)
+        ok &= got == expected
+        print(f"self-test {mode}, models {'in place' if in_place else 'missing'}: "
+              f"{'goes on' if got else 'stops'} {'ok' if got == expected else 'WRONG'}")
+    print("self-test passed" if ok else "self-test FAILED")
+    return 0 if ok else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=["run", "apk", "ios"])
+    parser.add_argument("action", nargs="?", choices=["run", "apk", "ios"])
     parser.add_argument("--mode", choices=["debug", "profile", "release"], default=None,
                         help="build mode (run and an iOS simulator: debug by default; apk and ios: release by default)")
     parser.add_argument("-d", "--device", help="device id (adb serial for apk)")
     parser.add_argument("--lab", action="store_true",
                         help="the developer lab (tool/story_player_main.dart, flavour lab) instead of the app")
     parser.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
+    parser.add_argument("--without-models", action="store_true",
+                        help="don't check that the pinned model files are in place")
+    parser.add_argument("--self-test", action="store_true", help="test the check of the models")
     args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    if not args.action:
+        parser.error("name an action (run, apk or ios) or use --self-test")
     device, simulator = ios_target(args.device) if args.action == "ios" and args.device else (args.device, False)
     mode = args.mode or ("debug" if args.action == "run" or simulator else "profile" if args.lab else "release")
     if simulator and mode != "debug":
@@ -152,6 +195,8 @@ def main():
         print("The lab has no release build (debug and profile only): leave out --mode or pass --mode profile.",
               file=sys.stderr)
         return 2
+    if not args.without_models and not args.dry_run and not models_ready(mode):
+        return 1
     run_flags = run_flavor(run_platforms(args.device)) if args.action == "run" and not args.lab else ()
     for command in commands(args.action, mode, device, run_flags, simulator, args.lab):
         print("$ " + shlex.join(command), flush=True)

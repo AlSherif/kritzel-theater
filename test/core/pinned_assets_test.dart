@@ -98,8 +98,19 @@ void main() {
     await expectLater(
         assets(_files(lockedModel: utf8.encode('other bytes')))
             .open('pack', ['model.onnx'], target),
-        throwsStateError);
+        throwsA(isA<PinnedFileMismatch>()));
     expect(File('${target.path}/model.onnx').existsSync(), isFalse);
+  });
+
+  test('other versions make room before the copy, also when it then fails',
+      () async {
+    final old = Directory('${storage.path}/pack-v1')..createSync();
+    // A file where the new folder belongs: the copy can't be written.
+    final target = File('${storage.path}/pack-v2')..createSync();
+    await expectLater(
+        assets(_files()).open('pack', ['model.onnx'], Directory(target.path)),
+        throwsA(isA<FileSystemException>()));
+    expect(old.existsSync(), isFalse);
   });
 
   test('a lock of an unknown version is refused', () async {

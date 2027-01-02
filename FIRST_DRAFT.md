@@ -3272,6 +3272,29 @@ everything in between. so that we can decide where stars go, where flying or swi
   option, "Soft" stays the default; C2, the frame around the stage stays black: yes; C3, the teens' look keeps its
   capitals-only font for captions: yes; C4, long lines in pages: yes.
 
+### The plan for the app's size is written on Opus (owner, 2027-01-02)
+- The owner said yes to Opus writing the plan that gets the voices and models onto the device before the beta, an exception
+  to "every plan is written on Fable" (2026-12-29) for this plan only.
+- The plan: [app-size](docs/plans/m5-single-app-size.md).
+
+### All models come with the app, at half size; LaMa too (owner, 2027-01-02)
+- On the plan app-size: "Okay for now but make sure the results are as good. Also did we aleardy have the lama results planned
+  in? Will it get worse now". On the updated recommendation that followed: "Download size as per updated recommendation".
+- **The models stay in the app**, stored at half precision: about 188 MB to download on Android and 181 MB on iPhones instead of 311
+  and 305 (estimates). Nothing is downloaded later. This replaces "optional download, before the beta" for the cut-out model
+  (2026-12-19) and for LaMa (2026-12-20).
+- **The results as good as now are a condition.** If cut-outs, the picture check or the voices get noticeably worse, the
+  original files stay. He compares the voices himself before the merge.
+- **LaMa, the better hole filling, goes into the app before the beta**: about 286 MB. Google's limit is 500 MB; both stores ask
+  before a download on mobile data. It is tried on a slower device first, because of its memory and its seconds per
+  picture. It doesn't get worse: it was measured at half precision from the start.
+- The smaller model files go into a new release of the public repository.
+- **How LaMa behaves** (owner, the same day, on the plan [lama-fill](docs/plans/m5-single-lama-fill.md): "Lama plan and deleting
+  recreatable files as recommended"): today's fill is painted first and a new background may get better on its own a little
+  later; backgrounds families already have stay as they are; it goes into the app even if the slow tablet can't do it, and
+  such a device keeps today's fill.
+- **The order** ("Okay sounds good"): app-size, lama-fill, figure roles, stage set editor.
+
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
 - **Kritzel-Theater:** `kritzeltheater.app` (**main pick**), `kritzeltheater.de` (redirect), `kritzeltheater.com` (redirect),

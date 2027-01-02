@@ -18,9 +18,15 @@ It reads an APK, an AAB or an IPA (ZIP files) or a built Runner.app folder and f
   in lib/app/developer/test_pack_install.dart), which only a build with the developer switch keeps;
 - a store build lacks the owner's private Impressum details: the git-ignored `assets/legal/impressum.local.json`
   must be bundled and, merged over `impressum.json`, leave no `<<…>>` placeholder (owner, 2026-12-26: option B; write
-  it with scripts/write_impressum_local.py before building). An F-Droid build, made from the public tree without it,
-  passes `--fdroid` to skip this; CI's release APK (platform.yml, `android-release`), which never goes to a store and
-  gets no secrets, the same as `--without-impressum`.
+  it with scripts/write_impressum_local.py before building). CI's release APK (platform.yml, `android-release`), which
+  never goes to a store and gets no secrets, passes `--without-impressum` to skip this;
+- a pinned file (the own voices, the cut-out model, the image check's model: the three locks that
+  scripts/fetch_assets.py reads) is missing or differs from its lock in size or SHA-256, or one of the packs' folders
+  holds a file no lock names, except `credits.txt` (plan app-size): without this, a build whose models were never
+  fetched passes and speaks with the system voice.
+
+An F-Droid build, made from the public tree, passes `--fdroid`: no Impressum details, and a missing pinned file is only
+a note. A damaged or unknown one is a finding there too.
 A build without an AOT binary (a debug build) is "not a release or profile build" (exit 2): its kernel file keeps
 unreached code, so it can't be checked this way. Python 3, standard library only.
 """
@@ -34,6 +40,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fetch_assets  # noqa: E402
 import impressum as impressum_files  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -80,6 +87,33 @@ def entries(bundle):
                 yield info.filename, archive.read(info)
 
 
+def pinned_files(locks=None):
+    """What a bundle must hold of the packs: asset key -> (size, SHA-256), the lock files themselves included."""
+    out = {}
+    for lock_path in locks or fetch_assets.LOCKS:
+        folder = lock_path.parent.relative_to(ROOT).as_posix()
+        data = lock_path.read_bytes()
+        out[f"{folder}/{lock_path.name}"] = (len(data), hashlib.sha256(data).hexdigest())
+        for pack, entry in fetch_assets.entries(json.loads(data)):
+            out[f"{folder}/{pack}/{entry['path']}"] = (entry["size"], entry["sha256"])
+    return out
+
+
+def pinned_findings(pinned, bundled):
+    """(findings, missing) for the [pinned] files, given what lies in the packs' folders of the bundle ([bundled]:
+    asset key -> (size, SHA-256))."""
+    hint = "run `python3 scripts/fetch_assets.py` and build again"
+    missing = [f"{asset} is missing: {hint}" for asset in sorted(pinned) if asset not in bundled]
+    findings = []
+    for asset, (size, sha) in sorted(bundled.items()):
+        if asset not in pinned:
+            if not asset.endswith("/credits.txt"):
+                findings.append(f"{asset} is in no lock: delete it, {hint}")
+        elif (size, sha) != pinned[asset]:
+            findings.append(f"{asset} differs from its lock ({size} bytes, expected {pinned[asset][0]}): {hint}")
+    return findings, missing
+
+
 def is_aot(path):
     return path.endswith("/libapp.so") or path == "libapp.so" or path.endswith("App.framework/App")
 
@@ -99,13 +133,17 @@ def impressum_findings(legal):
     return [f"the bundled Impressum still holds placeholders in: {', '.join(left)}"] if left else []
 
 
-def check(bundle, fixtures, marker, store=True):
-    """The findings for [bundle] and what was checked; (None, counts) when it has no AOT binary."""
+def check(bundle, fixtures, marker, impressum, pinned, fdroid):
+    """(findings, notes, counts) for [bundle]; findings are None when it has no AOT binary. [impressum]: require the
+    owner's details; [pinned]: what [pinned_files] gives; [fdroid]: a missing pinned file is a note."""
     hashes = fixture_hashes(fixtures)
     needles = [marker.encode("utf-8"), marker.encode("utf-16-le")]
     findings = []
     legal = {}
-    counts = {"files": 0, "assets": 0, "aot": 0, "fixtures": len(hashes)}
+    # The folders of the locks, e.g. `assets/voices/`.
+    roots = tuple(sorted({"/".join(asset.split("/")[:2]) + "/" for asset in pinned}))
+    bundled = {}
+    counts = {"files": 0, "assets": 0, "aot": 0, "fixtures": len(hashes), "pinned": len(pinned)}
     for path, data in entries(bundle):
         counts["files"] += 1
         if "flutter_assets/" in path:
@@ -113,6 +151,8 @@ def check(bundle, fixtures, marker, store=True):
             asset = path.split("flutter_assets/", 1)[1]
             if asset.startswith(LEGAL) and "/" not in asset[len(LEGAL):]:
                 legal[asset[len(LEGAL):]] = data
+            if asset.startswith(roots):
+                bundled[asset] = (len(data), hashlib.sha256(data).hexdigest())
             for word in ASSET_WORDS:
                 if word in asset:
                     findings.append(f"asset path with {word!r}: {path}")
@@ -124,26 +164,35 @@ def check(bundle, fixtures, marker, store=True):
             if any(n in data for n in needles):
                 findings.append(f"the AOT binary {path} holds the developer marker (a KRITZEL_DEV build)")
     if counts["aot"] == 0:
-        return None, counts
-    if store:
+        return None, [], counts
+    if impressum:
         findings += impressum_findings(legal)
-    return findings, counts
+    wrong, missing = pinned_findings(pinned, bundled)
+    findings += wrong
+    if not fdroid:
+        findings += missing
+    return findings, missing if fdroid else [], counts
 
 
-def run(bundle, fixtures=FIXTURES, marker=None, quiet=False, store=True):
+def run(bundle, fixtures=FIXTURES, marker=None, quiet=False, impressum=True, pinned=None, fdroid=False):
     marker = marker or developer_marker()
-    findings, counts = check(Path(bundle), fixtures, marker, store)
+    pinned = pinned_files() if pinned is None else pinned
+    findings, notes, counts = check(Path(bundle), fixtures, marker, impressum, pinned, fdroid)
     say = (lambda *_: None) if quiet else print
     if findings is None:
         say(f"{bundle}: no AOT binary (libapp.so or App.framework/App): not a release or profile build")
         return 2
     say(f"{bundle}: {counts['files']} files, {counts['assets']} Flutter assets, {counts['aot']} AOT binaries, "
-        f"{counts['fixtures']} fixture hashes, marker {marker!r}")
+        f"{counts['fixtures']} fixture hashes, {counts['pinned']} pinned files, marker {marker!r}")
+    for note in notes:
+        say(f"NOTE {note}")
     if findings:
         for finding in findings:
             say(f"FAIL {finding}")
         return 1
-    say("OK: no developer code, no test material" + (", the Impressum filled" if store else " (the Impressum not checked)"))
+    say("OK: no developer code, no test material, "
+        + ("the pinned files as locked" if not notes else f"{len(notes)} pinned files missing (F-Droid)")
+        + (", the Impressum filled" if impressum else " (the Impressum not checked)"))
     return 0
 
 
@@ -192,17 +241,47 @@ def self_test():
                            ios_legal + "impressum.json": committed, ios_legal + "impressum.local.json": local}, 0, True),
         ]
         ok = True
-        for name, files, expected, store in cases:
-            got = run(bundle(name, files), fixtures=[fixture_dir], marker=marker, quiet=True, store=store)
+        for name, files, expected, impressum in cases:
+            got = run(bundle(name, files), fixtures=[fixture_dir], marker=marker, quiet=True, impressum=impressum,
+                      pinned={})
             status = "ok" if got == expected else "WRONG"
             ok &= got == expected
             print(f"self-test {name}: exit {got} (expected {expected}) {status}")
         app = tmp / "Runner.app"
         (app / "Frameworks" / "App.framework").mkdir(parents=True)
         (app / "Frameworks" / "App.framework" / "App").write_bytes(aot + marker.encode("utf-16-le"))
-        got = run(app, fixtures=[fixture_dir], marker=marker, quiet=True, store=False)
+        got = run(app, fixtures=[fixture_dir], marker=marker, quiet=True, impressum=False, pinned={})
         ok &= got == 1
         print(f"self-test Runner.app: exit {got} (expected 1) {'ok' if got == 1 else 'WRONG'}")
+        # The pinned files: a lock, its model and the credits that no lock names.
+        def sized(data):
+            return len(data), hashlib.sha256(data).hexdigest()
+
+        folder = "assets/flutter_assets/"
+        pinned = {"assets/voices/voices.lock.json": sized(b"{}"), "assets/voices/de/model.onnx": sized(b"the model")}
+        packs = {**clean, folder + "assets/voices/voices.lock.json": b"{}",
+                 folder + "assets/voices/de/model.onnx": b"the model", folder + "assets/voices/de/credits.txt": b"thanks"}
+        without = {k: v for k, v in packs.items() if not k.endswith("model.onnx")}
+        damaged = {**packs, folder + "assets/voices/de/model.onnx": b"a model??"}
+        unknown = {**packs, folder + "assets/voices/de/old-model.onnx": b"the old model"}
+        for name, files, fdroid, expected in [
+            ("models.apk", packs, False, 0),
+            ("model-missing.apk", without, False, 1),
+            ("model-damaged.apk", damaged, False, 1),
+            ("model-unknown.apk", unknown, False, 1),
+            ("models-fdroid.apk", packs, True, 0),
+            ("model-missing-fdroid.apk", without, True, 0),
+            ("model-damaged-fdroid.apk", damaged, True, 1),
+            ("model-unknown-fdroid.apk", unknown, True, 1),
+        ]:
+            got = run(bundle(name, files), fixtures=[fixture_dir], marker=marker, quiet=True, impressum=False,
+                      pinned=pinned, fdroid=fdroid)
+            ok &= got == expected
+            print(f"self-test {name}: exit {got} (expected {expected}) {'ok' if got == expected else 'WRONG'}")
+        found, missing = pinned_findings(pinned, {})
+        ok &= not found and len(missing) == 2 and all("scripts/fetch_assets.py" in m for m in missing)
+        real = pinned_files()
+        ok &= "assets/image_check/marqo-nsfw-384/model.onnx" in real and len(real) > len(fetch_assets.LOCKS)
     print("self-test passed" if ok else "self-test FAILED")
     return 0 if ok else 1
 
@@ -211,9 +290,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("bundle", nargs="?", help="an .apk, .aab, .ipa or a Runner.app folder")
     parser.add_argument("--self-test", action="store_true", help="check the checker on synthetic bundles")
-    parser.add_argument("--fdroid", "--without-impressum", dest="public_tree", action="store_true",
-                        help="a build from the public tree (F-Droid's, or CI's, which goes to no store): don't require "
-                             "the owner's Impressum details")
+    parser.add_argument("--fdroid", action="store_true",
+                        help="an F-Droid build from the public tree: don't require the owner's Impressum details, and "
+                             "only note missing pinned files")
+    parser.add_argument("--without-impressum", action="store_true",
+                        help="a build that goes to no store (CI's): don't require the owner's Impressum details")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
@@ -221,7 +302,7 @@ def main():
         parser.error("name a bundle or use --self-test")
     if not Path(args.bundle).exists():
         parser.error(f"{args.bundle}: no such file or folder")
-    return run(args.bundle, store=not args.public_tree)
+    return run(args.bundle, impressum=not (args.fdroid or args.without_impressum), fdroid=args.fdroid)
 
 
 if __name__ == "__main__":

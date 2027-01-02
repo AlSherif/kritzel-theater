@@ -2,5 +2,7 @@ Kritzel-Theater cut-out model "EfficientSAM-S" (pack efficientsam-s)
 
 Model: EfficientSAM-S from "EfficientSAM: Leveraged Masked Image Pretraining for Efficient Segment
 Anything" by Yunyang Xiong et al., Apache License 2.0, https://github.com/yformer/EfficientSAM
-The app runs the authors' ONNX exports unchanged, on the device, to cut out the figures of a drawing.
+The app runs the authors' ONNX exports on the device, to cut out the figures of a drawing.
+Kritzel-Theater changed the files: their 32-bit weights are stored with 16 bits and turned back into
+32 bits when they are loaded (2027-01-02, scripts/shrink_models.py).
 The licence text and the model's provenance ship with it (LICENSE-efficientsam, NOTICE-efficientsam).

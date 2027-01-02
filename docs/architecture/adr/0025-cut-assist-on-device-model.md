@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0025: The cut assist cuts with an on-device model"
-description: Accepted - the review's cut assist cuts every open AI finding with EfficientSAM-S (fp32, the authors' ONNX exports, Apache-2.0) on the device through flutter_onnxruntime, prompted by the finding's box, grown with the ink pieces it touches, arbitrated between findings; without the model (not in the build, a failure, 30 s) the old steps plus a model-free repair. The model is bundled now, fetched at build time from the repository's own GitHub release and pinned by SHA-256 through a shared pinned-asset helper in lib/core; the optional download comes before the beta. Licence, provenance and the SA-1B note travel with the files.
+description: Accepted - the review's cut assist cuts every open AI finding with EfficientSAM-S (fp32, the authors' ONNX exports, Apache-2.0) on the device through flutter_onnxruntime, prompted by the finding's box, grown with the ink pieces it touches, arbitrated between findings; without the model (not in the build, a failure, 30 s) the old steps plus a model-free repair. The model is bundled now, fetched at build time from the repository's own GitHub release and pinned by SHA-256 through a shared pinned-asset helper in lib/core; it stays in the app, at half precision since plan app-size (ADR-0045). Licence, provenance and the SA-1B note travel with the files.
 tags: [adr, drawings, review, cut-assist, segmentation, efficientsam, onnx, model, licence, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T02:00:00Z }
 ---
@@ -74,3 +74,11 @@ and the Android emulator equal the host's.
 - **A run-time download now:** the app's first connection outside `ai_access`, a downloader with its states and a
   decision on which module owns delivery; postponed to the store-ready delivery before the beta, decided once for the
   voices and the model.
+
+## Amendment (2027-01-02, plan app-size, [ADR-0045](0045-models-come-with-the-app.md)): in the app, at half precision
+There is no optional download before the beta: the model comes with every build. The two files store their 32-bit weights
+with 16 bits (53 MB instead of 106 MB) and compute with 32 bits as before; they come from the release
+`half-precision-models-v1`, made from the unchanged files of `cut-out-model-v1`. On the made-up set the model path is the
+same 30 of 73 and every mask agrees to at least 99.85 %; on the real photos it is the same 18 of 18. The pack's version is 2
+(`…/efficientsam-s-v2/` on Android), read through `PinnedPack`. A file that couldn't be copied because the storage was full
+is tried again at the next cut.
