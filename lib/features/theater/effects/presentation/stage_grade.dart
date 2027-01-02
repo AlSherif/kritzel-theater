@@ -633,7 +633,9 @@ class StageGrade extends PositionComponent {
 
   /// The light without shader filters: inside a multiply layer the ambient's mean plus the key
   /// at the picture's middle (times the look's level), the practicals and pools added as soft
-  /// discs (white leaves the stage as it is); then the fog veil and the edge glow over it, and
+  /// discs (white leaves the stage as it is, and the layer holds no more: lights that overlap
+  /// never light the picture brighter than drawn, so the shader's soft limit has nothing to do
+  /// here, but each channel stops by itself and the hue may pale); then the fog veil and the edge glow over it, and
   /// the shade as a radial gradient.
   void _fallback(ui.Canvas canvas, ui.Rect rect) {
     final rig = shownRig;

@@ -8,6 +8,7 @@ import 'dart:math' as math;
 //
 //   colour = drawing × (mix(sky, ground, y) + key × sideFalloff + Σ practicals), clamped,
 //
+// (practicals that overlap softly limited, `withPracticals` in `stage_grade.frag`),
 // then the rig's saturation and contrast, the fog veil and the edge glow as a screen term. The
 // times of day give the ambient pair and the key (the sun or the moon on its arc), the weathers
 // scale them ([rigOf]); a change of time mixes two rigs ([mixRigs]). Pure Dart.

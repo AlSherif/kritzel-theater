@@ -5,7 +5,8 @@
 // only) that lights the picture with the scene's one light rig, so light multiplies the drawing
 // instead of being painted over it:
 //   colour = drawing × (mix(sky, ground, y) + key × side falloff + Σ practicals) × level,
-//   clamped, the top of a bad-weather sky a little darker (uBand);
+//   practicals that overlap softly limited (withPracticals), clamped, the top of a bad-weather
+//   sky a little darker (uBand);
 // then the rig's and the mood's saturation and contrast, the mood's tint, the season's and the
 // mood look's hue-selective saturation (uSel) and split tone (uSplitLo, uSplitHi); the fog veil
 // (uFog); the edge glow from the key's side as a screen term (uGlow); the speaker's or a focus's
@@ -69,6 +70,37 @@ vec3 practical(vec4 p, vec4 c, vec2 uv) {
   return c.rgb * (1.0 - smoothstep(c.a, 1.0, r));
 }
 
+// The soft limit of lights that overlap (owner, 2027-01-02; ADR-0036 "Amendment: the soft light
+// limit"): added up, a lamp, a glow and a fire close together bleached the drawing to white. Up
+// to LIMIT_START (1: the drawing as drawn) and up to what the brightest practical gives a place
+// alone nothing changes, so a scene with no or one light there is exactly as without the limit;
+// what the others add beyond that rolls off softly within LIMIT_ROOM. The brightest channel is
+// limited and the others scale with it, so the light keeps its hue; and it is the light that is
+// limited, not the lit picture, so the drawing's lines keep their contrast.
+// test/features/theater/effects/soft_light_limit_test.dart reads both numbers from here.
+const float LIMIT_START = 1.0;
+const float LIMIT_ROOM = 0.15;
+
+float brightest(vec3 c) {
+  return max(c.r, max(c.g, c.b));
+}
+
+// The light [own] (the ambient and the key) with the practicals added, softly limited.
+vec3 withPracticals(vec3 own, vec2 uv) {
+  vec3 sum = vec3(0.0), most = vec3(0.0), p;
+  p = practical(uP0, uC0, uv); sum += p; most = max(most, p);
+  p = practical(uP1, uC1, uv); sum += p; most = max(most, p);
+  p = practical(uP2, uC2, uv); sum += p; most = max(most, p);
+  p = practical(uP3, uC3, uv); sum += p; most = max(most, p);
+  p = practical(uP4, uC4, uv); sum += p; most = max(most, p);
+  p = practical(uP5, uC5, uv); sum += p; most = max(most, p);
+  vec3 light = own + sum;
+  float peak = brightest(light);
+  float start = max(LIMIT_START, brightest(own + most));
+  if (peak <= start) return light;
+  return light * ((start + LIMIT_ROOM * (1.0 - exp((start - peak) / LIMIT_ROOM))) / peak);
+}
+
 void main() {
   vec2 frag = FlutterFragCoord().xy;
   vec2 uv = frag / uSize;
@@ -93,8 +125,7 @@ void main() {
     float falloff = 1.0 - abs(uKey.a) * 0.55 * (u * u * (3.0 - 2.0 * u));
     light += uKey.rgb * falloff;
   }
-  light += practical(uP0, uC0, uv) + practical(uP1, uC1, uv) + practical(uP2, uC2, uv)
-      + practical(uP3, uC3, uv) + practical(uP4, uC4, uv) + practical(uP5, uC5, uv);
+  light = withPracticals(light, uv);
   light *= uSkyAmb.a;
   if (uBand.x > 0.0) light *= 1.0 - uBand.x * (1.0 - smoothstep(0.02, 0.22, pic.y));
   rgb = clamp(rgb * light, 0.0, 1.0);
