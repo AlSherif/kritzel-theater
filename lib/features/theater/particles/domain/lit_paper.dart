@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 
 import '../../effects/effects_model.dart';
-import 'weather_recipes.dart';
+import 'particle_light.dart' show ParticleLight;
 
 // Lit paper (plan effect-looks, T2; FIRST_DRAFT.md, "Lit paper for the remaining effects"):
 // hearts, confetti, leaves and scraps as shaded pieces of paper that turn in the air on
@@ -79,23 +79,6 @@ final class PaperRecipe {
   /// The pieces alive at [intensity] (0..1), within the per-effect cap.
   int countAt(double intensity) => math.min(ParticleBudget.perEffect,
       math.max(1, (count * (0.25 + 0.75 * intensity)).round()));
-}
-
-/// The recipes of the stage's own paper kinds (the toolkit's come from their specs).
-abstract final class PaperRecipes {
-  /// Wind's leaves and scraps, blown across the stage.
-  static const PaperRecipe wind = PaperRecipe(
-    pieces: [PaperPiece.leaf, PaperPiece.scrap, PaperPiece.leaf],
-    count: 36,
-    life: (3, 4.5),
-    size: (24, 44),
-    speed: (360, 680),
-    spreadDeg: 14,
-    sway: 30,
-    swayHz: 1.1,
-    spin: 1.6,
-    turnHz: (0.5, 1.1),
-  );
 }
 
 /// The turning frames baked for half a turn.

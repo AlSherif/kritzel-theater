@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/theater_images.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_particles.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 

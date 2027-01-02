@@ -7,6 +7,8 @@ import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/material_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/lit_recipe.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/particle_light.dart';
 
 /// The weather renderers' recipes (plan weather-renderers, T1): counts per detail level within
 /// ADR-0022's caps, the layers, and the rain's colour from a rig; pure.

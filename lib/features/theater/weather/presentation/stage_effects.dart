@@ -6,13 +6,10 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 
 import '../../effects/effects.dart';
-import '../domain/lit_paper.dart';
+import '../../particles/particles.dart';
 import '../domain/weather_recipes.dart';
-import 'lit_field.dart';
-import 'lit_paper.dart';
-import 'lit_particles.dart';
+import 'bow_ramps.dart';
 import 'magic_stream.dart';
-import 'weather_atlas.dart';
 
 /// Plays stage effects (plan effects-spike, Decisions 1, 5 and 6) on two layers its host mounts:
 /// [back] between the scenery and the figures (the far rain and snow), [front] over the figures
@@ -66,10 +63,13 @@ class StageEffects {
     return f > 0.001 ? light.withFlash(f) : light;
   }
 
-  /// The weather renderers' sprites and the rainbow's ramps: built once, before the curtain
-  /// opens ([load]), disposed with the stage ([dispose]).
+  /// The particles' sprites: built once, before the curtain opens ([load]), disposed with the
+  /// stage ([dispose]).
   WeatherAtlas get atlas => _atlas ??= WeatherAtlas.build();
   WeatherAtlas? _atlas;
+
+  /// The rainbow's colour ramps, kept with the atlas.
+  final BowRamps ramps = BowRamps();
 
   /// The turning paper pieces (plan effect-looks): built with the [atlas].
   LitPaperAtlas get paper => _paper ??= LitPaperAtlas.build();
@@ -90,6 +90,7 @@ class StageEffects {
   void dispose() {
     _paper?.dispose();
     _paper = null;
+    ramps.dispose();
     _atlas?.dispose();
     _atlas = null;
   }

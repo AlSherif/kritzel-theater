@@ -6,9 +6,9 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 
 import '../../effects/effects.dart';
+import '../../particles/particles.dart';
 import '../domain/fire.dart';
 import '../domain/material_looks.dart';
-import 'lit_field.dart';
 import 'stage_effects.dart';
 
 /// The trail a moving figure leaves behind (plans effect-looks, T3, and effect-forms): the cell

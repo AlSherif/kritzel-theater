@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '../../particles/particles_model.dart';
 import 'fire.dart' show flameHeight, flameTongues, flameWidth;
-import 'lit_paper.dart';
 import 'material_recipes.dart';
 import 'weather_recipes.dart';
 

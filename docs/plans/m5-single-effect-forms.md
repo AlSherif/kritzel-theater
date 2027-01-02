@@ -527,3 +527,13 @@ plan's materials and forms and on the seam under "The stage".
   of the smoke's) and check the rim on paper, grass and fox. **`magic:sparkle`** has the coloured look of the other
   sparkles by day; its night frames are the same pixel for pixel. This goes for every magic sparkle, a figure's change
   (transform) included. `weather`: 6,970 lines. Sheets rendered again, the first ones kept as `*-v1.png`.
+- **The owner's look at all twelve materials (2027-01-02, verbatim):** "new effects: The sparks are too orange by day.
+  The fire trail should leave a trail on the floor that stays burning a bit. Dust should also come up from the floor and
+  linger a bit near the floor maybe. Though the dust looks ok on the pics for now. The snow is not great, dont use this
+  grey smoke cloud use white snow maybe a few more particles and i little sparkle if possible. The rest looks ok for
+  now". So sparks by day, the fire trail, a little of the dust, and the snow change; the other eight materials and fire's
+  other forms stay. The device part waits until the looks are final.
+- The named cut first, by the coordinator's order and as its own commit: the engine is the part `particles` (rules file,
+  diagram, page, `CLAUDE.md`, ADR-0023's amendment, the entries' guard). `weather` 4,069 lines (6,970 before), `particles`
+  2,956, no mark for it (the owner's decision). Behaviour unchanged: the rig's dust frames are the same pixel for pixel
+  before and after; theater and architecture tests pass.

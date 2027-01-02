@@ -6,11 +6,10 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 
 import '../../effects/effects.dart';
+import '../../particles/particles.dart';
 import '../domain/fire.dart';
 import '../domain/material_recipes.dart';
 import '../domain/weather_recipes.dart';
-import 'lit_field.dart';
-import 'lit_particles.dart';
 import 'stage_effects.dart';
 
 /// Which form a [Fire] has.

@@ -15,7 +15,7 @@
 ///
 /// Public entry point of the module: other modules import only this file; a composition root
 /// that needs the stage alone imports `theater_stage.dart` (ADR-0040). Inside, the parts
-/// `performance`, `stage`, `captions`, `lighting`, `scene_look`, `looks`, `weather` and
+/// `performance`, `stage`, `captions`, `lighting`, `scene_look`, `looks`, `particles`, `weather` and
 /// `effects`; see docs/modules/theater.md, "Structure (level 2)".
 library;
 

@@ -9,8 +9,8 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/stage_readouts.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
 import 'package:kritzel_theater/features/theater/weather/weather.dart';
+import 'package:kritzel_theater/features/theater/particles/particles.dart';
 
 import 'scene_looks_test.dart' show catalog, lookGame;
 import 'theater_game_test.dart' show advance, fox;

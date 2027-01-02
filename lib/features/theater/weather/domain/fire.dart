@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'weather_recipes.dart';
+import '../../particles/particles_model.dart';
 
 // Fire in its three forms (plan effect-looks, T3; FIRST_DRAFT.md, "Fire, impacts, dust and
 // trails"): flames that burn on a figure or a spot, a breath from a figure toward a direction or
@@ -122,19 +122,3 @@ abstract final class FireBurst {
 /// The light a fire gives now: its centre (stage units), its [radius] (stage units) and its
 /// strength (0..1).
 typedef FireGlow = ({double x, double y, double radius, double strength});
-
-/// The colour of a flame tongue [age] (0..1 of its life): yellow, orange, red; the inner ones
-/// ([core]) from nearly white to orange.
-int flameColourAt(double age, {bool core = false}) {
-  final k = age.clamp(0.0, 1.0);
-  int mix(int a, int b, double from, double to) =>
-      ParticleLight.mixed(a, b, ((k - from) / (to - from)).clamp(0.0, 1.0));
-  if (core) {
-    return k < 0.45
-        ? mix(0xFFFFF7C9, 0xFFFFD84A, 0, 0.45)
-        : mix(0xFFFFD84A, 0xFFFF9A2E, 0.45, 1);
-  }
-  return k < 0.4
-      ? mix(0xFFFFB733, 0xFFFF7E1E, 0, 0.4)
-      : mix(0xFFFF7E1E, 0xFFD42A12, 0.4, 0.9);
-}

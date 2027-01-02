@@ -596,6 +596,7 @@ class _LightingLabState extends State<LightingLab> {
       _game.extras.add(_rainbowComponent = LightBow(
           look: BowLook.bright,
           atlas: _effects.atlas,
+          ramps: _effects.ramps,
           rig: () => grade.shownRig,
           picture: () => grade.picture,
           reduceMotion: _reduceMotion,

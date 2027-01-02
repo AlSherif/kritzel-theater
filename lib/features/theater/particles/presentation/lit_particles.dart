@@ -8,8 +8,8 @@ import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../effects/effects.dart';
-import '../domain/fire.dart';
-import '../domain/weather_recipes.dart';
+import '../domain/lit_recipe.dart';
+import '../domain/particle_light.dart';
 import 'lit_field.dart';
 import 'material_pieces.dart';
 import 'weather_atlas.dart';

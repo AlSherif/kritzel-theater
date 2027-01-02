@@ -10,14 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/material_recipes.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_field.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_particles.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/material_pieces.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/particle_light.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_field.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_particles.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/material_pieces.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/materials.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/weather_atlas.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/weather_atlas.dart';
 
 import '../../../support/colour_distance.dart';
 

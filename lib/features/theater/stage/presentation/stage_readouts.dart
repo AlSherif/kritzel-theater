@@ -3,7 +3,8 @@
 import 'dart:ui' as ui;
 
 import '../../scene_look/scene_look.dart' show CloudWeather;
-import '../../weather/weather.dart' show LitKind, LitParticles, MaterialField;
+import '../../particles/particles.dart' show LitKind, LitParticles;
+import '../../weather/weather.dart' show MaterialField;
 import 'theater_game.dart';
 
 /// What the stage shows now, read for the probe and the tests (review "Lights & stage" H1:

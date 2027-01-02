@@ -10,8 +10,9 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dar
 import 'package:kritzel_theater/features/theater/weather/domain/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/bow_ramps.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/light_bow.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/weather_atlas.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/weather_atlas.dart';
 
 import '../effects/effects_test.dart' show renderOnce, run;
 import '../effects/image_draw_recorder.dart';
@@ -265,8 +266,15 @@ void main() {
 
   group('LightBow', () {
     late WeatherAtlas atlas;
-    setUp(() => atlas = WeatherAtlas.build());
-    tearDown(() => atlas.dispose());
+    late BowRamps ramps;
+    setUp(() {
+      atlas = WeatherAtlas.build();
+      ramps = BowRamps();
+    });
+    tearDown(() {
+      ramps.dispose();
+      atlas.dispose();
+    });
 
     LightBow bow(DetailBudget detail,
             {BowLook look = BowLook.bright,
@@ -277,6 +285,7 @@ void main() {
         LightBow(
             look: look,
             atlas: atlas,
+            ramps: ramps,
             rig: () => rig,
             picture: () => const ui.Rect.fromLTWH(0, 0, 1600, 900),
             detail: detail,

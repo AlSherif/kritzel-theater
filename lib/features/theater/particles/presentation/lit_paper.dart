@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../effects/effects.dart';
 import '../domain/lit_paper.dart';
-import '../domain/weather_recipes.dart';
+import '../domain/particle_light.dart';
 import 'lit_field.dart';
 
 /// The side of a piece an edge shines on.

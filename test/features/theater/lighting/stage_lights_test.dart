@@ -32,8 +32,8 @@ import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart'
     show DarkLook, NightStrength;
 import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/materials.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
-import 'package:kritzel_theater/features/theater/weather/weather.dart'
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/particles/particles.dart'
     show LitKind, LitParticles;
 
 /// The drawn lights on the stage (plan lights-and-toolkit, T3 and T4): light layers of a

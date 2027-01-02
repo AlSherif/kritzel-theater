@@ -2,9 +2,8 @@
 
 import 'dart:math' as math;
 
-import 'lit_paper.dart';
+import '../../particles/particles_model.dart';
 import 'material_looks.dart' show EffectForm, EffectMaterial, onceWindow;
-import 'weather_recipes.dart';
 
 // The recipes of the effect materials (plan effect-forms): how the pieces of each cell of
 // `materialLayers` are born and move. `s` is the size against the normal one, `spread` how far

@@ -16,13 +16,14 @@ import 'package:kritzel_theater/features/theater/effects/domain/light_sources.da
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/bow_ramps.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/light_bow.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_paper.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/variant_recipes.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/weather_atlas.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/weather_atlas.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/weather_extras.dart';
 
 import 'image_draw_recorder.dart';
@@ -412,9 +413,12 @@ void main() {
         FlameGame.new, (game) async {
       final atlas = WeatherAtlas.build();
       addTearDown(atlas.dispose);
+      final ramps = BowRamps();
+      addTearDown(ramps.dispose);
       final rainbow = LightBow(
           look: const BowLook(glowStrip: 0.8, secondaryLean: true, pale: 0.2),
           atlas: atlas,
+          ramps: ramps,
           rig: () => LightRig.asDrawn,
           picture: () => const ui.Rect.fromLTWH(0, 0, 1600, 900));
       final magic = MagicGlow(

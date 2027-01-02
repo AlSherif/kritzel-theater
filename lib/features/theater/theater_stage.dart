@@ -4,7 +4,7 @@
 /// validated script on it ([TheaterScreen]) and fills its ports: the pictures ([TheaterImages]),
 /// the recorded lines ([TheaterClips]) and the sound ([StageSound], [stageSoundProvider]); with
 /// the styles a caller may pass and the stage's detail level. It exports only the seven stage
-/// parts (`stage`, `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`), never
+/// parts (`stage`, `captions`, `lighting`, `scene_look`, `effects`, `looks`, `particles`, `weather`), never
 /// `performance`, which loads a show from the family's library; so its whole compile closure
 /// holds no adapter of another module (`test/architecture/stage_closure_guard_test.dart`).
 ///

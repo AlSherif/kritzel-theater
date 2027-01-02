@@ -9,9 +9,10 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dar
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/fire.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/lit_recipe.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/particle_light.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/fire.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_particles.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_particles.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/materials.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/trail.dart';
