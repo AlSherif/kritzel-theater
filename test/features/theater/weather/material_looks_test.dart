@@ -410,6 +410,37 @@ void main() {
       }
     });
 
+    testWithFlameGame('a flake that melts already doesn\'t grow as it lands',
+        (game) async {
+      final effects = StageEffects()
+        ..light = _day
+        ..detail = DetailBudget.of(StageDetail.full);
+      var landed = 0;
+      for (final up in [0.0, 60.0, 120.0]) {
+        final field = await _play(
+            game,
+            _field(effects, EffectMaterial.snow, EffectForm.burst,
+                at: _who.bottomCenter - ui.Offset(0, up) & ui.Size.zero,
+                ground: _who.bottom));
+        final snow = field.fields.single as LitParticles;
+        // How much of each is left; a flake is known by its size.
+        final left = <double, double>{};
+        for (var i = 0; i < 120; i++) {
+          game.update(1 / 60);
+          for (final p in snow.debugPuffs) {
+            final now = math.min(1.0, (1 - p.age / p.life) / 0.25);
+            expect(now, lessThanOrEqualTo((left[p.size] ?? 1) + 1e-6));
+            left[p.size] = now;
+            if (p.way == ui.Offset.zero && now < 1) landed++;
+          }
+        }
+        field.removeFromParent();
+        await game.ready();
+      }
+      expect(landed, greaterThan(0));
+      effects.dispose();
+    });
+
     testWithFlameGame(
         'thrown snow comes down and lies on the ground for a moment, with a few '
         'glints at full only', (game) async {

@@ -164,9 +164,11 @@ final class MaterialPlays {
             : box.center;
     final field = MaterialField(effects, material, form,
         place: () => ui.Rect.fromCenter(center: from, width: 0, height: 0),
-        // Drops of a burst in the air fall to the ground.
+        // Drops of a burst in the air fall to the ground, and so does snow; dust comes up where
+        // it is thrown.
         ground: box?.bottom ??
-            (form == EffectForm.burst
+            (material == EffectMaterial.snow ||
+                    form == EffectForm.burst && material != EffectMaterial.dust
                 ? math.max(from.dy + 20, StageGeometry.height * 0.84)
                 : null),
         directionDeg: directionDeg,
@@ -357,8 +359,8 @@ final class MaterialPlays {
     final steps = lighting.steps;
     late final Trail trail;
     final fire = material == EffectMaterial.fire;
-    // Flames that burn on keep their light when a new trail takes the key.
-    final light = fire ? '$key#$seed' : key;
+    // A light of its own: the old trail fades, or burns on, while a new one takes the key.
+    final light = '$key#$seed';
     void stop() {
       if (fire) return trail.burnOut();
       steps

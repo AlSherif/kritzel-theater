@@ -284,6 +284,66 @@ void main() {
     }
   });
 
+  testWithGame<TheaterGame>(
+      'a trail that replaces another keeps its own light', lookGame,
+      (game) async {
+    for (final material in EffectMaterial.values) {
+      if (materialGlow(material, EffectForm.trail) == null) continue;
+      await game.beginScene(0, _scene(material.name));
+      game.update(0.1);
+      game.effect(_step(material, EffectForm.trail, target: fox));
+      game.animate(const MoveStep(fox, StagePoint(0.9, 0.8),
+          duration: Duration(milliseconds: 2000)));
+      await advance(game, const Duration(milliseconds: 500));
+      expect(game.lightingSteps.effectPracticals, hasLength(1),
+          reason: material.name);
+      game.effect(_step(material, EffectForm.trail, target: fox));
+      await advance(game, const Duration(milliseconds: 1000));
+      expect(
+          game.lightingSteps.effectPracticals
+              .map((p) => p.practical.strength)
+              .fold(0.0, math.max),
+          greaterThan(0.1),
+          reason: material.name);
+      await _clear(game);
+    }
+  });
+
+  testWithGame<TheaterGame>(
+      'dust thrown at a point in the air starts there, and snow thrown there '
+      'does not lie in the air',
+      lookGame, (game) async {
+    await game.beginScene(0, _scene('a'));
+    game.update(0.1);
+    const at = StagePoint(0.8, 0.3);
+    for (final form in [EffectForm.burst, EffectForm.impact]) {
+      game.effect(_step(EffectMaterial.dust, form, at: at));
+      await advance(game, const Duration(milliseconds: 100));
+      final dust = game.descendants().whereType<LitParticles>().single;
+      for (final p in dust.debugPuffs) {
+        expect(p.at.dy, closeTo(at.y * StageGeometry.height, 80),
+            reason: form.name);
+      }
+      await _clear(game);
+      for (final direction in [null, 90.0]) {
+        game.effect(
+            _step(EffectMaterial.snow, form, at: at, direction: direction));
+        await advance(game, const Duration(milliseconds: 50));
+        final snow = game.descendants().whereType<LitParticles>().single;
+        expect(snow.debugPuffs, isNotEmpty);
+        for (var i = 0; i < 40; i++) {
+          await advance(game, const Duration(milliseconds: 33));
+          for (final p in snow.debugPuffs) {
+            if (p.way != Offset.zero) continue;
+            expect(p.at.dy, greaterThan(StageGeometry.height * 0.8),
+                reason: '${form.name} $direction');
+          }
+        }
+        await _clear(game);
+      }
+    }
+  });
+
   testWithGame<TheaterGame>('a big trail has bigger pieces', lookGame,
       (game) async {
     await game.beginScene(0, _scene('a'));

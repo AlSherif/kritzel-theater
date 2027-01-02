@@ -433,6 +433,37 @@ void main() {
     });
 
     testWithFlameGame(
+        'of snow lies on the ground behind who walks, never in the air behind '
+        'who flies', (game) async {
+      for (final up in [0.0, 200.0]) {
+        final effects = StageEffects()..light = _night;
+        var x = 300.0;
+        final trail = Trail(effects,
+            material: EffectMaterial.snow,
+            figure: () => (
+                  box: ui.Rect.fromLTWH(x - 100, 400 - up, 200, 300),
+                  foot: ui.Offset(x, 700)
+                ),
+            seed: 3);
+        await game.ensureAdd(trail);
+        var lying = 0;
+        for (var i = 0; i < 90; i++) {
+          x += 6;
+          game.update(1 / 60);
+          lying += fields(trail)
+              .single
+              .debugPuffs
+              .where((p) => p.way == ui.Offset.zero)
+              .length;
+        }
+        expect(lying, up == 0 ? greaterThan(0) : 0, reason: '$up');
+        trail.removeFromParent();
+        await game.ready();
+        effects.dispose();
+      }
+    });
+
+    testWithFlameGame(
         'of fire stays in the air behind a figure that flies, by its arc or high '
         'in the picture', (game) async {
       final effects = StageEffects()..light = _night;

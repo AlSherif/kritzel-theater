@@ -473,13 +473,15 @@ class LitParticles extends PositionComponent implements LitField {
     _size[i] *= drop ? ringWidth : 0.6 + 0.4 * recipe.layers[_layer[i]].speed;
   }
 
-  /// The flake in slot [i] has come down: it lies there for a moment.
+  /// The flake in slot [i] has come down: it lies there for a moment; one that melts already
+  /// melts on.
   void _settle(int i) {
     _what[i] = _lies;
     _vx[i] = 0;
     _vy[i] = 0;
     _y[i] = _land[i];
     _sway[i] = 0;
+    if (_outAt(_age[i], _life[i], _melts) < 1) return;
     _life[i] = math.min(recipe.longest, _age[i] + recipe.settles);
   }
 
@@ -916,7 +918,7 @@ class LitParticles extends PositionComponent implements LitField {
             x += dx;
             y += dy;
           });
-          final there = born * _outAt(age, life, 0.25);
+          final there = born * _outAt(age, life, _melts);
           putClump(_piece(layer), light,
               own: _tint(i, snowShade),
               x: x,
@@ -962,6 +964,9 @@ class LitParticles extends PositionComponent implements LitField {
           scale,
           colour,
           alpha);
+
+  /// The share of its life at the end in which a clump of snow melts.
+  static const double _melts = 0.25;
 
   /// How long a flake sparkles (seconds): a flake of the weather only flashes.
   double get _glintSeconds => recipe.kind == LitKind.clump ? 0.32 : 0.14;
@@ -1039,7 +1044,7 @@ class LitParticles extends PositionComponent implements LitField {
   /// The particles alive: where, on their way where (units a second), how old (seconds) and how
   /// large at birth (for tests).
   @visibleForTesting
-  List<({ui.Offset at, ui.Offset way, double age, double size})>
+  List<({ui.Offset at, ui.Offset way, double age, double life, double size})>
       get debugPuffs => [
             for (var i = 0; i < _capacity; i++)
               if (_alive[i])
@@ -1047,6 +1052,7 @@ class LitParticles extends PositionComponent implements LitField {
                   at: ui.Offset(_x[i], _y[i]),
                   way: ui.Offset(_vx[i], _vy[i]),
                   age: _age[i],
+                  life: _life[i],
                   size: _size[i]
                 ),
           ];

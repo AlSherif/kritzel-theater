@@ -83,7 +83,7 @@ class Trail extends PositionComponent implements LitField {
   /// Whether the figure moves now (so the trail emits).
   bool get moving => _speed.distance >= slowest;
 
-  /// Whether a trail of fire's figure flies, so its flames stay in the air behind it.
+  /// Whether the figure flies: flames stay in the air behind it, and snow doesn't lie there.
   bool get _flies {
     final box = _last, foot = _foot;
     return box == null ||
@@ -162,7 +162,7 @@ class Trail extends PositionComponent implements LitField {
             },
             tint: tint,
             directionDeg: layer.heading,
-            ground: () => _last?.bottom,
+            ground: () => light.settles > 0 && _flies ? null : _last?.bottom,
             pace: pace,
             seed: seed + i * 997) as PositionComponent,
         null => effects.litPaper(layer.paper!,
