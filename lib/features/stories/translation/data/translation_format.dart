@@ -4,8 +4,7 @@ import 'dart:convert';
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
-import '../../../script/script.dart';
-import 'story_llm_format.dart' show askedLimits;
+import '../../script/script.dart';
 
 // The translator's LLM format (plan versions-and-translation, Decision 5): text only, one
 // request per story; the answer is the title and a text per id. Instructions in English, like
@@ -47,14 +46,22 @@ String languageName(String tag) => switch (tag) {
       _ => tag,
     };
 
-/// The longest text the translator is asked for: the writer's asked limit for its kind, or
-/// half as long again as the original when that is longer, never over the stored limit (the
-/// owner's rule: ask for less than is stored).
+/// The asked limits of a text by its kind and of the title, in characters: the same as the
+/// writer's (`writing`'s `askedLimits`; a test holds them together), stated here because they
+/// are part of this format.
+const _askedName = 30,
+    _askedLine = 160,
+    _askedStageWish = 160,
+    _askedTitle = 40;
+
+/// The longest text the translator is asked for: the asked limit for its kind, or half as long
+/// again as the original when that is longer, never over the stored limit (the owner's rule:
+/// ask for less than is stored).
 int askedLimitOf(ScriptTextKind kind, String original) {
   final asked = switch (kind) {
-    ScriptTextKind.name => askedLimits['name']!,
-    ScriptTextKind.line => askedLimits['narration']!,
-    ScriptTextKind.stageWish => askedLimits['stageWish']!,
+    ScriptTextKind.name => _askedName,
+    ScriptTextKind.line => _askedLine,
+    ScriptTextKind.stageWish => _askedStageWish,
   };
   final longer = (original.runes.length * 3 / 2).ceil();
   final limit = asked > longer ? asked : longer;
@@ -63,9 +70,8 @@ int askedLimitOf(ScriptTextKind kind, String original) {
 
 /// The title's asked limit, as [askedLimitOf].
 int askedTitleLimitOf(String title) {
-  final asked = askedLimits['title']!;
   final longer = (title.runes.length * 3 / 2).ceil();
-  final limit = asked > longer ? asked : longer;
+  final limit = _askedTitle > longer ? _askedTitle : longer;
   return limit < ScriptLimits.maxNameLength
       ? limit
       : ScriptLimits.maxNameLength;

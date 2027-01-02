@@ -13,9 +13,10 @@ import 'package:kritzel_theater/features/stories/library/data/story_storage_code
 import 'package:kritzel_theater/features/stories/library/library.dart'
     show translationTargetOf;
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/stories/writing/data/llm/translation_format.dart';
+import 'package:kritzel_theater/features/stories/translation/data/translation_format.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
-import 'package:kritzel_theater/features/stories/writing/data/openrouter_story_translator.dart';
+import 'package:kritzel_theater/features/stories/translation/data/openrouter_story_translator.dart';
+import 'package:kritzel_theater/features/stories/translation/translation.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 import 'send_hooks.dart';
 

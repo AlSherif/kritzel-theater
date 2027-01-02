@@ -3,7 +3,8 @@
 import 'package:kritzel_theater/features/resources/resources.dart'
     show LightTags;
 
-import '../../library/library_model.dart' show OwnLine, StoryBrief;
+import '../../library/library_model.dart'
+    show OwnLine, SentText, SentTextKind, StoryBrief;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets_model.dart'
     show
@@ -21,7 +22,6 @@ import 'effect_menu_text.dart';
 import 'look_choices_text.dart';
 import 'play_commission_source.dart' show askedLines;
 import 'required_cast.dart';
-import 'sent_texts.dart';
 import '../../playwright/playwright_model.dart'
     show
         CardPicks,

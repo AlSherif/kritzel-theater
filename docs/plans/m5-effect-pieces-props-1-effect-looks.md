@@ -396,3 +396,4 @@ None open. Revision 1's three questions are answered in "The owner's answers".
   opt-in evaluations). The run before it had one failure in `usage_views_test.dart` (drawings, untouched here): passed
   three times alone and in the last full run. Boundaries report `stories/writing` past its mark, which comes from `main`.
 - Next: push, the golden job (the `effect-*` goldens and the stage settings' change), CI, merge.
+- Done: merged as PR #321 (`dcd826ca`) on 2027-01-02, CI green after one rerun (a tablet job ended by an internal error of GitHub). Not to be resumed.
