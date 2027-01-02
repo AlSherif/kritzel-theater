@@ -506,3 +506,6 @@ plan's materials and forms and on the seam under "The stage".
     became one table (6,926 lines; no look changed beyond a sway's or turn's rhythm); nothing more is added there. The
     named next cut stays the engine (`LitParticles`, `LitPaper`, the atlases), before plan B's part 2.
   - The atlas' 19 older cells were compared with the previous commit's: no pixel differs.
+- T6, the host part: three golden boards (`forms-soft`, `forms-hits`, `forms-pieces`; 18 files for `goldens.yml`), the
+  device test `effect_forms_test.dart`, eleven bench cases in two shows (`forms1`, `forms2`: a script holds six
+  scenes), both in "Measure all" at each level.
