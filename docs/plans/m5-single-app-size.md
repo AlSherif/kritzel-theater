@@ -552,3 +552,4 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - The owner's answer on the voices (2027-01-02, six pairs heard blind): "voices. both are fine. B seams to be a tiny bit more clear sometimes but i can't really tell." B was the
   half precision file in four of the six pairs, so no voice is noticeably worse and none goes back to its original file. `origin/main` merged again
   (#341 and #342; one conflict in `docs/log.md`, both sides kept). Remote intent: push, CI, then merge PR #338.
+- Done: merged as PR #338 (`ab8fc875`), 2027-01-02. Not to be resumed.

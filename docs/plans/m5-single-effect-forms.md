@@ -590,3 +590,4 @@ plan's materials and forms and on the seam under "The stage".
   and six `effect-fire-*` to write anew on Linux); "Measure all" on the owner's tablet after the merge.
 - The owner's yes on the pictures of round 2 (2027-01-02, verbatim): "effects: they look good". Merged with `main` and plan app-size (PR #338, conflicts in `docs/log.md`
   and `docs/plans/index.md`, both sides kept). Remote intent: push, CI, merge of PR #339 after #338. "Measure all" on the owner's tablet stays open.
+- Done: merged as PR #339 (`12a2f7a2`), 2027-01-02; "Measure all" on the owner's tablet stays open in `TASKS.md`. Not to be resumed.
