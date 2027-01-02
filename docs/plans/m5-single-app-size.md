@@ -468,3 +468,31 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - Revision 2 (2027-01-02): the owner's answers worked in, approved with them: as good as now as a condition, his ears for the voices,
   LaMa into the app by its own plan, marks at 300 and 330 MB instead of 190 and 200. Baseline moved to `dcd826ca`: PR #321
   changed only the theater's effects, no path named here.
+
+## Execution notes (nonbinding)
+
+- 2027-01-02, branch `feat/app-size` from `772b63e2` (both plans travel in its PR). No file had changes of anyone else. The
+  worktree had no compiled OpenCV and no native build was allowed yet; the compiled one of another worktree was copied
+  (same lock file, same settings), so the tests ran without a build.
+- **T1 measured** (Mac, onnx 1.24.0, onnxruntime 1.32.0; two runs of `make` give the same bytes):
+
+  | File | Bytes before → after | Bar | Result |
+  | --- | --- | --- | --- |
+  | cut-out model, encoder and decoder | 89,558,337 → 44,873,005; 16,565,728 → 8,468,170 | same figures whole; masks at least 99 % | met: made-up set 30 of 73 before and after, 157 masks, lowest 99.85 %, 84 identical; `ai_cut_assist_eval_test` the same table; real set 18 of 18 before and after, 43 masks, none below 99 % |
+  | picture check | 22,450,633 → 11,290,100 | no score moves by more than 0.001, none crosses 0.8 | met: 170 committed pictures, at most 0.00062, none crosses; 12 real ones at most 0.00004 |
+  | German pronunciation | 12,364,141 → 6,188,566 | 99.5 % the same | met: 537 of 537 words |
+  | German voice | 63,221,984 → 32,003,445 | ten lines: one frame per sound, at least 25 dB | met: first ten lines 38 dB or more; **all 128 lines:** 27 dB or more, 8 lines one frame (12 ms) longer or shorter |
+  | English voice | 63,221,984 → 32,003,445 | the same | met on the first ten lines (27 dB or more, one line one frame shorter); **of all 142 lines 4 are below 25 dB** (15.9 to 23.9), 6 one frame shorter |
+
+  Packed (zlib) the files save 123.7 MB, as planned.
+- The four English lines: in each, one sound starts one frame (12 ms) earlier or later and the next one makes up for it, so the two recordings don't lie
+  exactly on each other for a moment. Keeping the part of the model that decides the lengths at 32 bits (1.1 MB more per
+  voice) didn't change these four, so it wasn't done. The owner's ears decide.
+- With the voices' own random part (as the app speaks): median 48.6 dB (German) and 38.2 dB (English); one German and three
+  English lines below 25 dB (lowest 11.1 and 16.9), 14 lines per language one frame longer or shorter.
+- Decision: the owner's six pairs hold, per language, the line with the lowest number, one of another length and a typical one. ONNX
+  Runtime seeds a random node by its place in the graph, and the small file has more nodes; `render-pair` therefore gives the random nodes
+  fixed seeds, else the pairs would differ by chance.
+- Decision: the comparison of the voices runs the app's own text pipeline, so a local, skipped-in-CI test
+  (`test/eval/shrink_models/shrink_models_eval_test.dart`) belongs to the script.
+- The release `half-precision-models-v1` is put together locally and not created; the coordinator creates it. Next: T2.
