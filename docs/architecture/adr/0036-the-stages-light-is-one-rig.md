@@ -165,3 +165,47 @@ the travelling key and the key's shadows. Where it differs from the decision abo
   `offered: false`, so no writer word pointed at a time the writer was not offered. Plan
   [writer-lights](../../plans/m5-lights-stage-8-writer-lights.md) (2026-12-28) offered every time and gave each its
   words; `time:morning` names `morning` since then (before: `sunrise`), "dawn" names `dawn` and "dusk" `dusk`.
+
+## Amendment (2027-01-02): a light takes its share, and a drawn moon is the night's key
+The sum in "Colour of a pixel" let a lamp, a glow and a fire close together bleach the drawing to white. A first soft
+limit of the sum did not convince the owner ("they look better but not quitr right"). After
+[the research and its variants](../../evaluations/light-overlap-research.md) the owner chose variant D (2027-01-02:
+"yes", with three changes: coloured lights kept apart, a brighter middle, a smaller glow in the sky).
+
+**Each practical takes a share of the dark** (`withPracticals` in `stage_grade.frag`, `effects/domain/light_share.dart`):
+- What is left of the dark is the product of `1 − share`; the place is lit `own × left + light × (1 − left)`. However many
+  lights overlap, none is brighter than full light, and a second light of the same colour darkens nothing.
+- A point light's share is a wide soft body with a small core, `(1 − r²)² × (0.86 + 0.14 ÷ (1 + 14 r²))`, nowhere flat
+  and without an edge. Spots and patches keep their edge, and the dark keeps `darkFade`.
+- Colours mix by their squared channels and squared shares, held by a soft maximum: near a red lamp the place is red, and
+  no curved edge shows where red meets blue. Outside the dark a light's colour is deeper where its share is small.
+- A hot core lies over the drawing as a screen term; several cores meet by the same soft maximum. By day there is no
+  core, and a light only tints its place a little.
+- **One rule.** `practicalShare` (pure Dart) is the falloff of the fallback without shader filters, of the choice of the
+  six lights and of `lightLevelAt`. A test holds its numbers and code against the shader. The rule that made fires beside
+  each other share their strength (`shareFireLight`) is gone: shares cannot add up past the whole.
+- A small strength takes a good part of the dark, so a light that should only shimmer (the effects' stars and sparkles)
+  is very weak and pale, and an effect's light keeps an eighth of its strength by day (`effectLightAt`).
+- The glow sprites above the grade (`LightGlow`) are screened in a deeper tone, and a cut-out light's halo leaves its
+  shape out, so the drawing and a figure in front of it stay seen; the moon's own drawing shines over its halo. The sun and the stars keep their added light.
+- **Screening takes two draws**, `modulate` with what the light leaves and `plus` with the light, never
+  `BlendMode.screen`: Impeller blends the modes after `modulate` itself and, where a GPU can't read the picture back,
+  copies the whole of it for every glow. With a few glows that took a third of the frames where the GPU is the limit
+  ([numbers](../../evaluations/light-overlap-research.md#on-the-emulators)). A cut-out light's blurs are drawn once into
+  pictures and then only faded and moved. A test allows the glows only the cheap modes and no layer.
+
+**A drawn moon is the key of a time without one.** `night` and `dusk` have a key of strength 0, so a drawn moon glowed
+but lit nothing and cast nothing (the owner noticed it). Now:
+- `times.json` says what a drawn moon gives a time: `drawnMoon` with `colour`, `strength`, `halo` and `haloReach`
+  (`DrawnMoonLight`; `night` 0.15, `dusk` 0.10; none elsewhere; an added key of looks version 2, no new version).
+- `withDrawnMoon(rig, moon)` is the one answer: the picture, the figures' light, the cast shadows and a room's windows
+  read it (`StageGrade.shownRig`, `outsideKey`). The time's own sun or stronger moon wins, and on a change of time the
+  moon takes over where both are equally weak.
+- The moon counts on the plate, as a layer, a canvas item or a cast figure, while it glows. Its light and its shadow come
+  and go with it in 1.2 s. `lightSources: off`, the day, blue hour, the dark room and pitch black give none.
+- Its shadow shows where it comes from (`moonShadowShape`): a moon is drawn high, where the sun's shape is a noon's, a
+  flat one under the feet. So it leans 3.2 times as far as the arc says and is longer the more it leans, at most a lamp's
+  length; under a moon in the middle it stays short. At the rim of a lamp's light the lamp's shadow is no fainter than the moon's.
+  A moonlit night with a drawn moon has the same shape; without one it keeps its own, and so does the sun.
+- A moon that is the key casts as the key only, no longer also as a lamp at its place (a moonlit night too).
+- `lightOn` lays no pool from it: it is a gentle light, not the moonlit night's.

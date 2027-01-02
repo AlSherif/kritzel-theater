@@ -408,6 +408,9 @@ class LightingSteps extends PositionComponent {
 
   int _bursts = 0;
 
+  /// What the light of an effect keeps of its strength now ([effectLightAt]).
+  double get _byDaylight => effectLightAt(lights.grade.shownRig.darkness);
+
   /// A burst's light (plan weather-renderers, T3: sparks and sparkles light the stage for a
   /// moment): a practical at [at] (stage units) in [colour] (default the sparks' `#FFB262`),
   /// 0.8 strong and fading out over 0.4 s unless told otherwise.
@@ -428,7 +431,7 @@ class LightingSteps extends PositionComponent {
           rx: 0.5,
           ry: 0.5,
           colour: colour,
-          strength: strength * (1 - t / seconds),
+          strength: strength * (1 - t / seconds) * _byDaylight,
           inner: 0.1,
         ),
       );
@@ -473,6 +476,7 @@ class LightingSteps extends PositionComponent {
           colour: colour ?? fire.colour,
           strength: strongest *
               g.strength *
+              _byDaylight *
               (flicker && !reduceMotion
                   ? fire.flickerAt(_clock, seed: seed)
                   : 1),

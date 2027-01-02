@@ -102,7 +102,7 @@ final class MaterialPlays {
     final stays = form == EffectForm.lasting || form == EffectForm.once;
     final fills = stays && box == null && at == null && _fillsStage(material);
     final glow = materialGlow(material, form);
-    final shine = colours.firstOrNull ?? glow?.colour;
+    final shine = materialShine(material, form, colours.firstOrNull);
     // The cells a renderer of its own plays.
     switch ((form, material)) {
       case (EffectForm.lasting || EffectForm.burst, EffectMaterial.fire):
@@ -122,7 +122,7 @@ final class MaterialPlays {
                 palette: colours.isEmpty ? sparkleColours : colours),
             area: box ??
                 (at == null ? null : _spot(at, width: 240, height: 180)));
-        magicLight(box?.center ?? at, shine);
+        magicLight(box?.center ?? at, colours.firstOrNull);
         return null;
       default:
     }
@@ -226,7 +226,8 @@ final class MaterialPlays {
         strength: math.min(1.0, field.alive / 12)
       );
     },
-        colour: colours.firstOrNull ?? glow.colour,
+        colour: materialShine(
+            EffectMaterial.stars, EffectForm.lasting, colours.firstOrNull),
         flicker: false,
         strongest: glow.strongest);
   }
@@ -235,7 +236,8 @@ final class MaterialPlays {
   void magicLight(ui.Offset? at, int? colour) {
     final glow = materialGlow(EffectMaterial.sparkles, EffectForm.once)!;
     lighting.steps.burstLight(at ?? _stage.center,
-        colour: colour ?? glow.colour!,
+        colour:
+            materialShine(EffectMaterial.sparkles, EffectForm.once, colour)!,
         strength: math.min(glow.strongest, maxFlash()),
         seconds: 1.6);
   }
@@ -384,7 +386,9 @@ final class MaterialPlays {
     final glow = materialGlow(material, EffectForm.trail);
     if (glow != null) {
       steps.fieldLight(light, () => trail.glow,
-          colour: fire ? null : colours.firstOrNull ?? glow.colour,
+          colour: fire
+              ? null
+              : materialShine(material, EffectForm.trail, colours.firstOrNull),
           flicker: fire || material == EffectMaterial.sparks,
           strongest: fire ? 0.55 + 0.4 * strength : glow.strongest);
       trail.removed.then((_) => steps.endEffectWash(light));

@@ -327,9 +327,10 @@ class StageLights extends PositionComponent {
     final offset = _sources.offset;
     _set?.position.setValues(offset.dx, offset.dy);
     _hideSkyBodies(dt);
-    _drawnKey();
-    stars.update();
     _castGlows();
+    _drawnMoon(dt);
+    _drawnKey(dt);
+    stars.update();
     _boostRainbows();
     _shadeGlows(_shade());
     _clock += dt;
@@ -398,6 +399,8 @@ class StageLights extends PositionComponent {
   /// no moon on stage.
   RoleId? get timeLightOn {
     final on = _now.scene.lightOn;
+    // A drawn moon's gentle light in a plain night is no spot.
+    if (grade.litByDrawnMoon) return null;
     if (on == null || (_timeKey?.shining ?? 0) <= 0.01) return null;
     return figures().containsKey(on) ? on : null;
   }
@@ -598,29 +601,104 @@ class StageLights extends PositionComponent {
   /// follows the time then, and a drawn sun or moon layer travels its arc.
   bool Function() journeying = () => false;
 
+  ShiningMoon? _moon;
+
+  /// What a drawn moon's key has in full in the time last shown with one: its shadow keeps its
+  /// kind by it while the moon comes or goes.
+  double _moonFull = 0;
+
+  /// The drawn moon that gives the time its light (owner, 2027-01-02): the largest that glows, on
+  /// the plate, as a layer, a canvas item or a cast figure. The one that hides, leaves, is put
+  /// out by a glow step or by `lightSources: off` takes its light with it over 1.2 s.
+  void _drawnMoon(double dt) {
+    final offset = _sources.offset;
+    final at = _largest([
+      for (final s in _sources.all)
+        if (s.isA(LightSourceKind.moon) && s.glow != null) s.box.shift(offset),
+      for (final MapEntry(key: role, value: figure) in figures().entries)
+        if (_castLooks[role] != null && roleLight(role)?.kind == 'moon')
+          figure.stageBounds,
+    ])?.center;
+    final shown = _now.toward(_moon?.shown ?? 0, at == null ? 0 : 1, dt);
+    final picture = _sources.picture;
+    _moon = shown <= 0
+        ? null
+        : (
+            x: at == null
+                ? _moon!.x
+                : ((at.dx - picture.left) / picture.width).clamp(0.0, 1.0),
+            y: at == null
+                ? _moon!.y
+                : ((at.dy - picture.top) / picture.height).clamp(0.0, 1.0),
+            shown: shown,
+          );
+    grade.drawnMoon = _moon;
+    _moonFull = grade.rig.drawnMoon?.strength ?? _moonFull;
+  }
+
   /// The drawn body is the key's place: the larger drawn sun (by day) or moon (at night) sets
   /// the key's arc ([arcOfPlace] in the picture); on a change of time's way the key follows the
   /// time and a sun or moon layer travels along the arc's path ([placeOfArc]) instead.
-  void _drawnKey() {
+  void _drawnKey(double dt) {
     final key = grade.rig.key;
     grade.drawnArc = null;
     if (journeying()) {
+      _moonArc = null;
       _travel();
       return;
     }
-    if (key.strength <= 0) return;
+    if (key.strength <= 0) {
+      final moon = _moon;
+      _moonArc =
+          moon == null ? null : (at: arcOfPlace(moon.x, moon.y), held: 1);
+      return;
+    }
     final body =
         _drawnBody(key.moon ? LightSourceKind.moon : LightSourceKind.sun);
-    if (body == null) return;
+    if (body == null) {
+      // The moon left a moonlit night: the light turns back to the night's own over 1.2 s.
+      final held = key.moon ? _now.toward(_moonArc?.held ?? 0, 0, dt) : 0.0;
+      _moonArc = held <= 0 ? null : (at: _moonArc!.at, held: held);
+      if (_moonArc case final arc?) {
+        grade.drawnArc = key.arc + (arc.at - key.arc) * arc.held;
+      }
+      return;
+    }
     final picture = _sources.picture;
-    grade.drawnArc = arcOfPlace((body.center.dx - picture.left) / picture.width,
+    final arc = arcOfPlace((body.center.dx - picture.left) / picture.width,
         (body.center.dy - picture.top) / picture.height);
+    grade.drawnArc = arc;
+    _moonArc = key.moon ? (at: arc, held: 1) : null;
+  }
+
+  /// The direction the drawn moon's light has (degrees) and how far the key still keeps it (1: the
+  /// moon is there, less once it left a moonlit night); null: none, or the time changes.
+  ({double at, double held})? _moonArc;
+
+  /// How far the shadow of [key] has a drawn moon's shape ([moonShadowShape]): in a plain night,
+  /// and where a moonlit night's or a light effect's key shines from the drawn moon. On the way
+  /// from a moonlit night, whose key follows the time, it comes as the time's own moon goes.
+  double _moonShape(KeyLight key, double full) {
+    if (!key.moon) return 0;
+    if (grade.litByDrawnMoon) {
+      return grade.timeKey.moon
+          ? (1 - grade.timeKey.shining / full).clamp(0.0, 1.0)
+          : 1;
+    }
+    final arc = _moonArc;
+    if (arc == null) return 0;
+    // A light effect from another side has the moon's light from there, not the drawn moon's.
+    final from = grade.drawnArc ?? arc.at;
+    return (key.arc - from).abs() < 0.5
+        ? math.min(arc.held, _moon?.shown ?? 0)
+        : 0;
   }
 
   /// Moves each sun or moon layer along the key's arc while the time changes (Decision 7: one
   /// painted on the plate only dims); the layer of the other body keeps its place and fades.
   void _travel() {
-    final key = grade.shownRig.key;
+    // A drawn moon that is the key itself gives its place, it doesn't follow it.
+    final key = grade.litByDrawnMoon ? grade.timeKey : grade.shownRig.key;
     final picture = _sources.picture;
     final at = placeOfArc(key.arc);
     final to = ui.Offset(picture.left + at.x * picture.width,
@@ -692,8 +770,8 @@ class StageLights extends PositionComponent {
   }
 
   /// The drawn lights as practicals (Decision 9): a lamp, candle, fire, magic light or other
-  /// light that glows now lifts its box to "as drawn" in the dark (ambient + practical reaches
-  /// 1 inside it, inner up to 0.9), with its source's colour, reach and flicker. Sky bodies give
+  /// light that glows now lights its box and what is near in the dark, with its source's
+  /// colour, reach (at least 1.6 times its box's half) and flicker. Sky bodies give
   /// the key, a rainbow lights only itself (Decision 11), a window gives a patch indoors.
   List<PracticalCandidate> _drawnPracticals() {
     final rig = grade.shownRig;
@@ -724,7 +802,7 @@ class StageLights extends PositionComponent {
       final box = s.box.shift(offset);
       final half = math.max(box.width, box.height) / 2 / h;
       final radius =
-          math.max(source.drawnRadius(box.longestSide / h), half * 1.2);
+          math.max(source.drawnRadius(box.longestSide / h), half * 1.6);
       final flicker =
           _now.reduceMotion ? 1.0 : source.flickerAt(_clock, seed: n);
       final colour = s.wordKind == LightWordKind.magic
@@ -743,7 +821,7 @@ class StageLights extends PositionComponent {
           ry: radius,
           colour: colour,
           strength: (need * flicker).clamp(0.0, 1.0),
-          inner: (half / radius).clamp(source.inner, 0.9),
+          inner: source.inner,
         ),
       ));
     }
@@ -801,15 +879,15 @@ class StageLights extends PositionComponent {
       ..._drawnPracticals(),
       ...windows.practicals,
     ];
-    final chosen = choosePracticals(candidates, max: budget);
+    final chosen = choosePracticals(candidates,
+        max: budget, falloff: grade.shownRig.practicalFalloff);
     final lit = {for (final c in chosen.lit) c.name};
     grade.pools = [
       for (final (i, p) in pools.indexed)
         if (lit.contains('pool:$i')) p,
     ];
     grade.lights = [
-      for (final c in shareFireLight(chosen.lit,
-          falloff: grade.shownRig.practicalFalloff))
+      for (final c in chosen.lit)
         if (!c.name.startsWith('pool:')) c.practical,
     ];
     litNames = [for (final c in chosen.lit) c.name];
@@ -833,18 +911,27 @@ class StageLights extends PositionComponent {
       final from =
           _drawnBody(rig.key.moon ? LightSourceKind.moon : LightSourceKind.sun)
               ?.center;
+      final shining = rig.key.shining;
+      final full =
+          grade.litByDrawnMoon ? math.max(shining, _moonFull) : shining;
       final strength = rig.shadows == RigShadows.soft
-          ? math.min(rig.key.shining, ShadowTuning.minEffective * 0.9)
-          : rig.key.shining;
+          ? math.min(full, ShadowTuning.minEffective * 0.9)
+          : full;
       lights.add(castLight(CastLightKind.key,
           x: from?.dx ?? double.nan,
           y: from?.dy ?? double.nan,
           strength: strength,
-          arc: rig.key.arc));
+          arc: rig.key.arc,
+          shown: shining / full,
+          gentle: _moonShape(rig.key, full)));
     }
+    // Where the moon is the time's key, or a drawn one is as it shines, it casts as the key
+    // only, not as a lamp in the sky too: not while it fades in nor behind clouds either.
+    final moonIsKey = rig != null && (rig.key.moon || rig.drawnMoon != null);
     final offset = _sources.offset;
     if (_now.look.night) {
       for (final s in _sources.all) {
+        if (moonIsKey && s.isA(LightSourceKind.moon)) continue;
         if (s.glow case final LightGlow glow
             when keepsPool(glow.look, night: true)) {
           final radius =
@@ -861,6 +948,7 @@ class StageLights extends PositionComponent {
       figures().forEach((role, figure) {
         final glow = _castLooks[role];
         if (glow == null) return;
+        if (moonIsKey && roleLight(role)?.kind == 'moon') return;
         if (glow.magic == null && !keepsPool(glow.source!, night: true)) return;
         final box = figure.stageBounds;
         lights.add(castLight(CastLightKind.point,

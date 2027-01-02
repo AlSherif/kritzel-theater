@@ -37,8 +37,30 @@ leaf's back is paler than its front. At night leaves are still quieter than the 
 
 The developer lab's first scene of the effect looks on an Android 14 tablet emulator with the real shader: a lamp and a
 glow with two fires beside them, left without and right with the shared light. Pure white went from 6 to 7 % of the
-picture to 3 to 4 %. It is not gone: the grade still adds lamps and glows up, and sharing those as well would change
-every night scene with a lamp.
+picture to 3 to 4 %. Since 2027-01-02 each light takes a share of the dark instead of being added up, so nothing bleaches
+and fires keep their strength beside each other ([as built](light-overlap-research.md#as-built)). Before that came:
+
+### The soft light limit (2027-01-02)
+The owner found it better but not quite right (2027-01-02); it is replaced, see
+[how engines do it, four variants and what was built](light-overlap-research.md).
+
+![Before and after the limit: a lamp, a glow and two fires; a drawn camp with a fire and a lantern](effect-looks/soft-light-limit.jpg)
+
+The shader limited practicals where they overlap. Left before, right
+after, with the real shader at the same moment (`test/eval/looks/light_pictures_test.dart`, run with
+`--enable-impeller`; made-up drawings only). "White" counts pixels whose three channels are all 250 or more.
+
+| Scene (1600 × 900) | White before | White after | Pixels changed |
+| --- | ---: | ---: | ---: |
+| Lamp, glow and two fires at night | 2.41 % | 0.79 % | 14.5 % |
+| Four lights overlapping: red, blue, green, warm | 13.74 % | 6.73 % | 30.4 % |
+| The drawn night camp: fire and lantern | 0 | 0 | 28.0 % |
+| A room at night: lit window, lamp, candle | 0 | 0 | 7.5 % |
+| One lamp, one glow or one fire at night; a campfire with six figures | 0 | 0 | none |
+| Pitch black with a lamp; sunset | 0 | 0 | none |
+| Sunny day; a day with a lamp's glow | 39.33 %; 32.52 % | the same | none |
+
+What stays white in the first scene is the drawn moon and the owl's magic glow: they are drawn above the grade.
 
 ## Decided: the built-in impact is paper
 Paper scraps or sparks as before: the owner saw both, by day and at night, and chose the paper scraps (2027-01-01).

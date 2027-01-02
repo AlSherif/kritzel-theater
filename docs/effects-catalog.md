@@ -290,13 +290,13 @@ axis plays its neutral look.
 | | `day` | Ordinary daylight: an alias of `noon` |
 | | `sunrise` | Dawn's light with a stronger, higher sun from the left (an alias of `dawn`) |
 | | `sunset` | Orange and pink, the key low on the right (arc 175), long shadows, the first lamps |
-| | `night` | Dark blue ambient, the moon's key; lamps, candles, fire, windows and the moon glow; strength soft / normal / strong scales the ambient by 1.25 / 1 / 0.8 |
+| | `night` | Dark blue ambient; a drawn moon is the key: gentle cool light from its place, soft shadows away from it, a wide halo; without one no key; lamps, candles, fire, windows and the moon glow; strength soft / normal / strong scales the ambient by 1.25 / 1 / 0.8 |
 | | `dawn` | First light: cool blue, a peach glow low on the left (key 2400 K, arc 3) |
 | | `morning` | Fresh light from the left (4000 K, arc 28), long soft shadows |
 | | `afternoon` | Warm light from the right (4800 K, arc 142) |
 | | `goldenHour` | Low golden light from the right (3400 K, arc 168), long shadows, a warm edge glow |
 | | `blueHour` | After sunset: deep blue, no key, the lamps a little brighter |
-| | `dusk` | Almost night: dim blue, no key, lamps and windows glow |
+| | `dusk` | Almost night: dim blue, no key (a drawn moon gives a faint one), lamps and windows glow |
 | | all of them | Offered to the writer and the editor since plan [writer-lights](plans/m5-lights-stage-8-writer-lights.md); a change of time passes through them in the day's `order` |
 | | `moonlitNight` | A big bright moon, soft stars, cool blue light; `lightOn:<role>` lets the moonlight fall on it |
 | | `darkRoom` | An unlit room (plan effects-round-2): dark without sky (no sun, moon or stars); drawn lamps, candles, fire and windows glow and light a pool; strength as the night's |

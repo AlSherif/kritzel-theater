@@ -413,7 +413,8 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     _goodShows = goodShowsAfter(_goodShows,
         stepped: pace.stepped, finished: finished, good: pace.good);
     final level = pace.level, goodShows = _goodShows;
-    unawaited(Future(() => StagePreferences().setDetail(level,
+    // At once, not in a later turn: a stage that closes right now leaves no timer behind.
+    unawaited(Future.sync(() => StagePreferences().setDetail(level,
         version: stageAppVersion,
         goodShows: goodShows)).catchError((Object _) {}));
   }

@@ -49,6 +49,7 @@ const Map<DefinitionAxis, Set<String>> axisKeys = {
     'order',
     'offered',
     'aliasOf',
+    'drawnMoon',
     'night',
     'sky',
     'glows',

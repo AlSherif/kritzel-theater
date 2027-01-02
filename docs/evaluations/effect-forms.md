@@ -114,8 +114,8 @@ On Android 14 emulators, phone (Pixel 7 size) and tablet (Pixel Tablet size), wi
 | trails of fire, sparks and snow at once, the glowing owl beside the lamp | up to 3.2 % |
 
 Snow stays white and keeps its shape, sparks are fine streaks, and the fire trail's flames read as flames and light the
-grass softly. What bleaches is the known case: a lamp, a glow and fire in one place add up in the stage's shader. The
-owner decides about the soft limit for it (`TASKS.md`). Staying and bursting effects were only looked at as small
+grass softly. What bleaches is the known case: a lamp, a glow and fire in one place add up in the stage's shader. Since
+then each light [takes a share of the dark](light-overlap-research.md#as-built) instead. Staying and bursting effects were only looked at as small
 pictures; nothing stood out there.
 
 ## Open

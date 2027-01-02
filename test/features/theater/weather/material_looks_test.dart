@@ -7,6 +7,8 @@ import 'dart:ui' as ui;
 import 'package:flame/game.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_share.dart'
+    show pointShare;
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
 import 'package:kritzel_theater/features/theater/particles/domain/lit_recipe.dart';
@@ -562,6 +564,28 @@ void main() {
       }
       atlas.dispose();
     });
+  });
+
+  test(
+      'stars and sparkles light the stage pale and faint, fire and sparks warm',
+      () {
+    for (final form in EffectForm.values) {
+      for (final material in [EffectMaterial.stars, EffectMaterial.sparkles]) {
+        // In their own gold, and in one a story asks for.
+        for (final asked in [null, 0xFFFFC020]) {
+          final shine = materialShine(material, form, asked)!;
+          expect(shine & 0xFF, greaterThan(0xB0), reason: '$material $form');
+        }
+        // A light takes a share of the dark: a third of it at most in the middle.
+        expect(pointShare(0, materialGlow(material, form)!.strongest),
+            lessThan(0.37));
+      }
+      expect(materialShine(EffectMaterial.sparks, form, null), 0xFFFFB262);
+      expect(
+          materialShine(EffectMaterial.sparks, form, 0xFF3060FF), 0xFF3060FF);
+      expect(materialShine(EffectMaterial.fire, form, null), isNull);
+      expect(materialShine(EffectMaterial.hearts, form, null), isNull);
+    }
   });
 }
 

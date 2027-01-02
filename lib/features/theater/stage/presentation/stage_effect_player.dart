@@ -628,7 +628,8 @@ final class StageEffectPlayer {
       final shining = 0.35 + 0.6 * part.strength;
       final arc = _arcFrom(from);
       steps.effectKey(key, () {
-        final now = looks.grade.rig.key;
+        // The time's own, or a drawn moon's in a plain night.
+        final now = looks.grade.outsideKey;
         return KeyLight(
           colour: colour,
           strength: math.max(now.strength, shining) * flickerNow(),

@@ -30,7 +30,10 @@ enum CastLightKind {
 /// weather's factor), how far it lights ([reach], point and beam; null: the whole stage), whose
 /// light it is ([owner]: the role carrying it, a source key; that role casts no shadow from it),
 /// for a beam the ellipse it lights ([lit]: the figures inside it cast), and for a key its
-/// [arc] (degrees: 0 the left horizon, 90 overhead, 180 the right horizon; NaN for the others).
+/// [arc] (degrees: 0 the left horizon, 90 overhead, 180 the right horizon; NaN for the others) and
+/// how far it is there ([shown], 0..1: the shadow of a drawn moon that comes or hides comes and
+/// goes with it) and how far it is a drawn moon's light ([gentle], 0..1: its shadow leans and
+/// reaches further than the sun's at the same place, [moonShadowShape]).
 typedef CastLight = ({
   CastLightKind kind,
   double x,
@@ -40,6 +43,8 @@ typedef CastLight = ({
   String? owner,
   ({double x, double y, double rx, double ry})? lit,
   double arc,
+  double shown,
+  double gentle,
 });
 
 /// A [CastLight] with the optional parts left out.
@@ -50,7 +55,9 @@ CastLight castLight(CastLightKind kind,
         double? reach,
         String? owner,
         ({double x, double y, double rx, double ry})? lit,
-        double arc = double.nan}) =>
+        double arc = double.nan,
+        double shown = 1,
+        double gentle = 0}) =>
     (
       kind: kind,
       x: x,
@@ -60,6 +67,8 @@ CastLight castLight(CastLightKind kind,
       owner: owner,
       lit: lit,
       arc: arc,
+      shown: shown,
+      gentle: gentle,
     );
 
 /// How a figure is drawn, for its shadow: from the [side], from the [front], or from above
@@ -131,6 +140,13 @@ abstract final class ShadowTuning {
   /// reads as today's mild one.
   static const double keyAlphaBase = 0.15;
   static const double keyAlphaPerStrength = 0.3;
+
+  /// A drawn moon's shadow, in a plain and in a moonlit night (owner, 2027-01-02: the moon is to be seen as
+  /// the source of the shadow): how much further it leans than the arc says, its squash under a
+  /// moon overhead, and the shear from which it is as long as a lamp's ([squashNormal]).
+  static const double moonLean = 3.2;
+  static const double moonSquashLeast = 0.16;
+  static const double moonLongShear = 1.4;
 
   /// A real shadow's alpha per effective strength, and its cap.
   static const double alphaPerStrength = 0.45;
@@ -238,8 +254,20 @@ CastShadow? castShadowOf(ShadowCaster caster, List<CastLight> lights,
     }
   }
   if (best >= 0 && bestEffective >= ShadowTuning.minEffective) {
-    return _real(caster, lights[best], best, bestEffective, length, hardEdge,
-        fade, widen);
+    final shadow = _real(caster, lights[best], best, bestEffective, length,
+        hardEdge, fade, widen);
+    // At the rim of a lamp's light its shadow is no fainter than the drawn moon's would be: the
+    // lamp is the stronger light there.
+    final key = sun < 0 ? null : lights[sun];
+    if (key == null ||
+        key.gentle <= 0 ||
+        lights[best].kind == CastLightKind.key ||
+        effectiveAt(key, caster) < ShadowTuning.minEffective) {
+      return shadow;
+    }
+    final least =
+        _keyAlpha(effectiveAt(key, caster)) * fade * key.shown * key.gentle;
+    return _withAlpha(shadow, math.max(shadow.alpha, least));
   }
   if (mode == ShadowMode.forced) {
     final blur = caster.height *
@@ -267,7 +295,10 @@ CastShadow? castShadowOf(ShadowCaster caster, List<CastLight> lights,
       light: sun,
       shear: 0,
       squash: ShadowTuning.mildSquash,
-      alpha: ShadowTuning.mildAlpha * ShadowTuning.visibleSunStrength * fade,
+      alpha: ShadowTuning.mildAlpha *
+          ShadowTuning.visibleSunStrength *
+          fade *
+          s.shown,
       blur: caster.height * ShadowTuning.mildBlur,
       dx: caster.view == CasterView.top ? nudge * 0.5 : nudge,
       dy: caster.view == CasterView.top
@@ -360,13 +391,50 @@ CastShadow _real(
   );
 }
 
+/// The shape of a drawn moon's shadow, in a plain and in a moonlit night: away from the moon like
+/// [keyShadowShape], but leaning further ([ShadowTuning.moonLean]) and longer the more it leans, at
+/// most a lamp's length. A moon is drawn high in the picture, where the sun's shape is a noon's: a short
+/// one under the feet that doesn't show where the light comes from. [gentle] (0..1) is the way
+/// from the sun's shape to it: where the moon comes or hides nothing jumps.
+({double shear, double squash}) moonShadowShape(double arc, double gentle) {
+  final key = keyShadowShape(arc);
+  if (gentle <= 0) return key;
+  final a = arc * math.pi / 180;
+  final sine = math.sin(a).clamp(0.0, 1.0);
+  final shear = (ShadowTuning.moonLean *
+          math.cos(a) /
+          math.max(sine, ShadowTuning.minKeySine))
+      .clamp(-ShadowTuning.maxShear, ShadowTuning.maxShear);
+  final squash = ShadowTuning.moonSquashLeast +
+      (ShadowTuning.squashNormal - ShadowTuning.moonSquashLeast) *
+          math.min(1.0, shear.abs() / ShadowTuning.moonLongShear);
+  return (
+    shear: key.shear + (shear - key.shear) * gentle,
+    squash: key.squash + (squash - key.squash) * gentle,
+  );
+}
+
+CastShadow _withAlpha(CastShadow s, double alpha) => (
+      light: s.light,
+      shear: s.shear,
+      squash: s.squash,
+      alpha: alpha,
+      blur: s.blur,
+      dx: s.dx,
+      dy: s.dy,
+      widen: s.widen,
+      mild: s.mild,
+    );
+
+/// A key's real shadow's alpha by its [effective] strength.
+double _keyAlpha(double effective) => math.min(
+    ShadowTuning.maxAlpha,
+    ShadowTuning.keyAlphaBase +
+        ShadowTuning.keyAlphaPerStrength * effective.clamp(0.0, 1.0));
+
 CastShadow _byKey(ShadowCaster caster, CastLight light, int index,
     double effective, double blur, double fade, double widen) {
-  final alpha = math.min(
-          ShadowTuning.maxAlpha,
-          ShadowTuning.keyAlphaBase +
-              ShadowTuning.keyAlphaPerStrength * effective.clamp(0.0, 1.0)) *
-      fade;
+  final alpha = _keyAlpha(effective) * fade * light.shown;
   final arc = light.arc.isNaN ? 90.0 : light.arc;
   if (caster.view == CasterView.top) {
     // An offset drop shadow away from the key, no shear or squash.
@@ -384,7 +452,7 @@ CastShadow _byKey(ShadowCaster caster, CastLight light, int index,
       mild: false,
     );
   }
-  final shape = keyShadowShape(arc);
+  final shape = moonShadowShape(arc, light.gentle);
   return (
     light: index,
     shear: shape.shear,

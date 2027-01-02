@@ -370,6 +370,26 @@ void main() {
     });
 
     testWithGame<FlameGame>(
+        'a drawn moon\'s gentle light leaves it so, a moonlit night doesn\'t',
+        FlameGame.new, (game) async {
+      const moon = DrawnMoonLight(strength: 0.15, halo: 0.2);
+      final night = withDrawnMoon(
+          const LightRig(sky: 0xFF303850, ground: 0xFF303850, drawnMoon: moon),
+          (x: 0.2, y: 0.1, shown: 1.0));
+      expect(night.key.moon, isTrue);
+      const moonlit = LightRig(
+          sky: 0xFF303850,
+          ground: 0xFF303850,
+          key: KeyLight(strength: 0.34, moon: true));
+      for (final (rig, strength) in [(night, 1.5), (moonlit, 1.0)]) {
+        final b = bow(DetailBudget.lean, rig: rig);
+        await game.ensureAdd(b);
+        await run(game, 3);
+        expect(b.strength, closeTo(strength, 1e-6));
+      }
+    });
+
+    testWithGame<FlameGame>(
         'the bow by itself goes after its seconds', FlameGame.new,
         (game) async {
       final b = bow(DetailBudget.full,

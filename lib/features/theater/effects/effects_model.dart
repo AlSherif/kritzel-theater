@@ -26,6 +26,7 @@ export 'domain/kelvin.dart' show kelvinColour;
 export 'domain/light_rig.dart'
     show
         DarkLook,
+        DrawnMoonLight,
         KeyLight,
         LightRig,
         NightStrength,

@@ -44,10 +44,12 @@ export 'domain/light_rig.dart'
         LightRig,
         Practical,
         RigShadows,
+        ShiningMoon,
         arcOfPlace,
         mixRigs,
         placeOfArc,
         shadowTintAt;
+export 'domain/light_share.dart' show effectLightAt;
 export 'domain/light_rules.dart'
     show
         FocusHint,
@@ -91,8 +93,7 @@ export 'domain/practical_choice.dart'
         choosePracticals,
         contourGlowOf,
         firePracticalPrefix,
-        lightLevelAt,
-        shareFireLight;
+        lightLevelAt;
 export 'domain/sprite_geometry.dart' show SpriteBox, SpriteView;
 export 'domain/stage_detail.dart'
     show
