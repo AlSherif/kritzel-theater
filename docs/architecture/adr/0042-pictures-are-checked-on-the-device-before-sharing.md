@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0042: Pictures are checked on the device before sharing"
-description: "Accepted 2026-12-30 with plan image-check (revision 1; the owner: 'image check plan: approved as recommended'). Before a family exports a .story or uploads a story, the pictures it would send are checked on the device by Marqo's nsfw-image-detection-384 (ViT-Tiny, Apache-2.0, fp32 unchanged, 22.5 MB, bundled as a pinned pack). The check lives in a seventh part image_check of drawings: CheckPictures takes encoded bytes with the caller's ids and any number of checkers, ScoreChecker flags at 0.8 for every audience, decideShare is the one rule (export: warn, a grown-up may share anyway behind the parent gate; upload: block; not checked: export goes on with a note at the gate, upload is blocked). The result is never stored, logged or sent, and the check never runs before an AI send, at scan time or in the background. It catches explicit nudity, misses graphic violence and a child's crude drawing; the model's training data is proprietary. Apple's SensitiveContentAnalysis and Android's ContentSafetyManager can join later as further checkers."
+description: "Accepted 2026-12-30 with plan image-check (revision 1; the owner: 'image check plan: approved as recommended'). Before a family exports a .story or uploads a story, the pictures it would send are checked on the device by Marqo's nsfw-image-detection-384 (ViT-Tiny, Apache-2.0, bundled as a pinned pack; 11.3 MB at half precision since plan app-size, ADR-0045). The check lives in a seventh part image_check of drawings: CheckPictures takes encoded bytes with the caller's ids and any number of checkers, ScoreChecker flags at 0.8 for every audience, decideShare is the one rule (export: warn, a grown-up may share anyway behind the parent gate; upload: block; not checked: export goes on with a note at the gate, upload is blocked). The result is never stored, logged or sent, and the check never runs before an AI send, at scan time or in the background. It catches explicit nudity, misses graphic violence and a child's crude drawing; the model's training data is proprietary. Apple's SensitiveContentAnalysis and Android's ContentSafetyManager can join later as further checkers."
 tags: [adr, drawings, image-check, nsfw, onnx, model, licence, privacy, sharing, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-30T22:00:00Z }
 ---
@@ -93,3 +93,9 @@ cut-out model.
 - Storing a verdict or an "already allowed" mark: would store the result and raise a format question; the check takes
   about a second for a story's pictures.
 - Placing the rule in `stories`: the upload may not live there; one table in the part that checks serves both.
+
+## Amendment (2027-01-02, plan app-size, [ADR-0045](0045-models-come-with-the-app.md)): the model at half precision
+The file is no longer the unchanged export: its 32-bit weights are stored with 16 bits (11.3 MB instead of 22.5 MB) and
+turned back into 32 bits when it is loaded. On the 170 committed pictures no score moved by more than 0.0007 and none
+crossed 0.8. It comes from the release `half-precision-models-v1` (the licence texts still from the export's revision), its
+credits name the change, and the pack's version is 2. It stays in the app; there is no download path to move it to.

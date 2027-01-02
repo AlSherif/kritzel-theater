@@ -55,6 +55,8 @@ python3 scripts/fdroid_prepare.py . --check       # the closure, and pubspec.loc
 python3 scripts/fetch_assets.py                   # the own voices, the cut-out and image check models (not in git)
 flutter build apk --release --flavor fdroid -t lib/main_fdroid.dart
 python3 scripts/check_fdroid_apk.py build/app/outputs/flutter-apk/app-fdroid-release.apk
+python3 scripts/check_release_bundle.py --fdroid build/app/outputs/flutter-apk/app-fdroid-release.apk  # a missing model is only a note
+python3 scripts/check_app_size.py --store fdroid build/app/outputs/flutter-apk/app-fdroid-release.apk  # the table, no mark
 ```
 
 ## Open before a submission
@@ -64,6 +66,7 @@ python3 scripts/check_fdroid_apk.py build/app/outputs/flutter-apk/app-fdroid-rel
   follow-up builds it from source for this flavour or leaves the features out
   ([ADR-0021](../docs/architecture/adr/0021-spoken-lines-clips-voice-packs.md),
   [ADR-0025](../docs/architecture/adr/0025-cut-assist-on-device-model.md)).
-- `scripts/fetch_assets.py` downloads the voices and the two models at build time; F-Droid's recipe has to allow that
+- `scripts/fetch_assets.py` downloads the voices and the two models at build time (about 155 MB, the same half-precision
+  files as the store builds, [ADR-0045](../docs/architecture/adr/0045-models-come-with-the-app.md)); F-Droid's recipe has to allow that
   or bundle them another way. A build without the image check's model still shares: an export goes on with the note
   that the pictures could not be checked, an online upload is blocked (plan image-check).

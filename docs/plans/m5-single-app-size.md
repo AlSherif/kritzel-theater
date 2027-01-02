@@ -517,3 +517,6 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - Merged `origin/main` at 258db57f (own lines, #334), no conflict, packages unchanged. On the merge commit 507b8d40: the full `flutter test` run
   6788 passed, 422 skipped; analyze, format, boundaries (0 violations), SPDX, licences and the docs validator fine. T6 waits for
   the coordinator's go (no native build or emulator yet).
+- T7 (2027-01-02), before T6 by the coordinator's order: ADR-0045 written, ADR-0021, 0025 and 0042 amended, architecture, module pages,
+  `fdroid/README.md`, `TASKS.md` and the log updated; docs validator conformant (5 known warnings). Left: `CLAUDE.md`'s "Build & test" lines, handed
+  to the coordinator as a patch, because an agent doesn't change that file on another agent's word; `FIRST_DRAFT.md`, once the owner has listened.
