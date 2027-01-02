@@ -7,6 +7,20 @@
 /// it exports only `domain/` files.
 library;
 
+export 'domain/own_line.dart'
+    show
+        AnyoneSpeaks,
+        FigureSpeaks,
+        LineSpeaker,
+        NarratorSpeaks,
+        OneOfSpeaks,
+        OtherSpeaker,
+        OwnLine,
+        goneSpeakers,
+        namedNow,
+        narratorWords,
+        ownLinesOf,
+        parseOwnLines;
 export 'domain/playable_story.dart' show PlayableStories, PlayableStory;
 export 'domain/sample_stories.dart' show SampleStories;
 export 'domain/story.dart'

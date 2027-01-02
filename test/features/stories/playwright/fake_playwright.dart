@@ -70,8 +70,9 @@ class FakePlaywright implements Playwright {
         const PlayLine(null, 'Once upon a time.'),
         if (hero != null) PlayLine(hero, 'Where is my ball?'),
         if (!loseOwnLines)
+          // The first of a line's speakers says it; a line for anyone, the hero.
           for (final line in commission.ownLines)
-            PlayLine(line.speaker, line.text),
+            PlayLine(line.anyone ? hero : line.speakers.firstOrNull, line.text),
       ],
       [
         const StageBusiness('Evening; the lamp glows'),

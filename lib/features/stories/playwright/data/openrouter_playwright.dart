@@ -82,8 +82,9 @@ final class OpenRouterPlaywright implements Playwright {
   Future<Played> revise(PlayCommission commission, StoryPlan? plan, Play play,
       List<String> requests) async {
     final prompts = PlayPrompts(await _deck(), commission);
-    final (play: revised, before: _, :result, :problems) =
-        await _play(commission, prompts, prompts.revise(plan, play, requests));
+    final (play: revised, before: _, :result, :problems) = await _play(
+        commission, prompts, prompts.revise(plan, play, requests),
+        revising: true);
     return Played(revised, _receipt(result), problems: problems);
   }
 
@@ -145,15 +146,15 @@ final class OpenRouterPlaywright implements Playwright {
   /// Asks for a play with [first] and reads it: the play, what stood before it in the answer
   /// (the plan, an edit's findings), and what its check still finds.
   Future<({Play play, String before, AiResult result, List<String> problems})>
-      _play(PlayCommission commission, PlayPrompts prompts,
-          StepMessages first) async {
+      _play(PlayCommission commission, PlayPrompts prompts, StepMessages first,
+          {bool revising = false}) async {
     // What the play's check finds in an answer's play part, the reader's guesses included.
     List<String>? problemsOf(String playText) {
       final ranOn = <String>[];
       final play = readPlay(playText, ranOn: ranOn);
       if (play == null) return null;
       return [
-        ...playProblems(play, commission),
+        ...playProblems(play, commission, revising: revising),
         if (ranOnProblem(ranOn) case final problem?) problem,
       ];
     }

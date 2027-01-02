@@ -166,7 +166,8 @@ void main() {
   Future<void> openMaker(WidgetTester tester, Size size,
           {String preset = 'kids',
           Locale locale = const Locale('en'),
-          double textScale = 1}) =>
+          double textScale = 1,
+          List<OwnLine>? ownLines}) =>
       pumpOpened(
           tester,
           size,
@@ -178,7 +179,22 @@ void main() {
                   inputs: MakerInputs(
                       stageSets: const [StageSetId('garden')],
                       figures: [FigureRef(h.figures['Ball']!.id.value)],
+                      ownLinesMode: ownLines != null,
+                      ownLines: ownLines ?? const [],
                       language: locale.languageCode)))));
+
+  /// The family's own lines with every kind of speaker (ADR-0044): Mia, the narrator, one of
+  /// Mia and the fox, anyone.
+  List<OwnLine> ownLines() {
+    FigureSpeaks speaks(String name) =>
+        FigureSpeaks(name, ref: FigureRef(h.figures[name]!.id.value));
+    return [
+      OwnLine(speaks('Mia'), 'Where is my ball?'),
+      const OwnLine(NarratorSpeaks(), 'And then it began to rain.'),
+      OwnLine(OneOfSpeaks([speaks('Mia'), speaks('Fox')]), 'I found it!'),
+      const OwnLine(AnyoneSpeaks(), 'Hooray!'),
+    ];
+  }
 
   Future<void> openEditor(WidgetTester tester, Size size,
       {Locale locale = const Locale('en'), double textScale = 1}) async {
@@ -243,6 +259,28 @@ void main() {
       await _settle(tester, h);
       expect(find.byKey(const ValueKey('storyReview')), findsOneWidget);
       await expectScreenGolden(tester, 'screen_story_review_kids_$name');
+    });
+
+    testWidgets('"My own lines" and the speaker picker, kids, $name',
+        (tester) async {
+      await fill(tester);
+      await openMaker(tester, size, ownLines: ownLines());
+      // The rows from the first one down.
+      await scrollTo(tester, 'ownLineSpeaker-0');
+      // The rows from the first one down, below the screen's heading.
+      await tester.runAsync(() => Scrollable.ensureVisible(
+          tester.element(find.byKey(const ValueKey('ownLineSpeaker-0'))),
+          alignment: 0.2));
+      await _settle(tester, h);
+      expect(find.byKey(const ValueKey('ownLineSpeaker-0')), findsOneWidget);
+      await expectScreenGolden(tester, 'screen_own_lines_kids_$name');
+
+      await tap(tester, 'ownLineSpeaker-2');
+      expect(find.byKey(const ValueKey('speakerPickerList')), findsOneWidget);
+      await expectScreenGolden(tester, 'screen_speaker_picker_kids_$name');
+      await tap(tester, 'speakerOneOf');
+      expect(find.byKey(const ValueKey('speakerOneOfDone')), findsOneWidget);
+      await expectScreenGolden(tester, 'screen_speaker_one_of_kids_$name');
     });
 
     testWidgets(
@@ -381,6 +419,42 @@ void main() {
         await tap(tester, 'makerAddFigures');
         await expectTargets(tester, ['makerChooseDone', 'makerChooserClose']);
         expect(tester.takeException(), isNull, reason: 'the chooser');
+      });
+
+      testWidgets('"My own lines" and the speaker picker fit ($name)',
+          (tester) async {
+        await fill(tester);
+        await openMaker(tester, size,
+            locale: locale, textScale: scale, ownLines: ownLines());
+        await expectTargets(tester, [
+          for (var i = 0; i < 4; i++) ...[
+            'ownLineSpeaker-$i',
+            'ownLineUp-$i',
+            'ownLineDown-$i',
+            'ownLineDelete-$i',
+            'ownLineText-$i',
+          ],
+          'ownLineAdd',
+          'makerWrite',
+        ]);
+        expect(tester.takeException(), isNull, reason: 'the rows');
+        await tap(tester, 'ownLineAdd');
+        expect(find.byKey(const ValueKey('speakerPickerList')), findsOneWidget);
+        await expectTargets(tester, ['speakerPickerClose']);
+        expect(tester.takeException(), isNull, reason: 'the picker');
+        final list = find.descendant(
+            of: find.byKey(const ValueKey('speakerPickerList')),
+            matching: find.byType(Scrollable));
+        await tester.scrollUntilVisible(
+            find.byKey(const ValueKey('speakerOneOf')), 80,
+            scrollable: list);
+        await tap(tester, 'speakerOneOf');
+        for (final key in const ['speakerOneOfBack', 'speakerOneOfDone']) {
+          final target = tester.getSize(find.byKey(ValueKey(key)));
+          expect(target.width >= 48 && target.height >= 48, isTrue,
+              reason: '$key is $target');
+        }
+        expect(tester.takeException(), isNull, reason: 'one of these');
       });
 
       testWidgets(

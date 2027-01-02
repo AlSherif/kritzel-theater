@@ -9,10 +9,10 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 
 const _fixtures = 'test/fixtures/stories';
 
-/// Good fixtures of the current version (7): valid storage documents in the encoder's canonical
-/// form. `every_feature_v7` is [everyTypeStory] (every field of the format); `unknown_parts`
-/// holds what this version doesn't know at every level (ADR-0026: an unknown mark, mood, step
-/// and keys). Until the public release there are no fixtures of older versions: they are not
+/// Good fixtures of the current version (8): valid storage documents in the encoder's canonical
+/// form. `every_feature_v8` is [everyTypeStory] (every field of the format); `unknown_parts`
+/// holds what this version doesn't know at every level (ADR-0026: an unknown mark, mood, step,
+/// speaker kind and keys). Until the public release there are no fixtures of older versions: they are not
 /// read (owner, 2026-12-30; `older_version.json` among the bad ones).
 const goodFixtures = [
   'minimal.json',
@@ -22,17 +22,17 @@ const goodFixtures = [
   'every_feature_v3.json',
   'unknown_parts.json',
   'every_feature_v5.json',
-  'every_feature_v7.json',
+  'every_feature_v8.json',
 ];
 
-/// A document of a newer version (8) whose known parts read: unknown keys, a mark, a style, an
+/// A document of a newer version (9) whose known parts read: unknown keys, a mark, a style, an
 /// unknown step, a known step that doesn't read here, an unknown change kind and audience
 /// (ADR-0026, rule 2).
 const newerFixture = 'newer_version.json';
 
 const _scene0 = r'$.story.content.script.scenes[0]';
 
-/// Bad fixtures of the current version (7), one defect each, with the problem and path
+/// Bad fixtures of the current version (8), one defect each, with the problem and path
 /// [decodeStory] must report.
 final badFixtures = <String, (StoryFormatProblem, String)>{
   'not_an_object.json': (StoryFormatProblem.notAStory, r'$'),
@@ -150,15 +150,48 @@ final badFixtures = <String, (StoryFormatProblem, String)>{
     StoryFormatProblem.invalid,
     r'$.story.brief.leftOut'
   ),
+  // Format v8 (ADR-0044): every own line is an object with its speaker.
+  'line_without_speaker.json': (
+    StoryFormatProblem.invalid,
+    r'$.story.brief.ownLines[0]'
+  ),
+  'line_missing_speaker.json': (
+    StoryFormatProblem.invalid,
+    r'$.story.brief.ownLines[0].speaker'
+  ),
+  'one_of_one_figure.json': (
+    StoryFormatProblem.invalid,
+    r'$.story.brief.ownLines[0].speaker.figures'
+  ),
+  'figure_two_figures.json': (
+    StoryFormatProblem.invalid,
+    r'$.story.brief.ownLines[0].speaker.figures'
+  ),
+  'narrator_with_figure.json': (
+    StoryFormatProblem.invalid,
+    r'$.story.brief.ownLines[0].speaker.figures'
+  ),
+  'bad_speaker_kind.json': (
+    StoryFormatProblem.invalid,
+    r'$.story.brief.ownLines[0].speaker.kind'
+  ),
+  'speaker_without_name.json': (
+    StoryFormatProblem.invalid,
+    r'$.story.brief.ownLines[0].speaker.figures[0].name'
+  ),
+  'speaker_missing_ref.json': (
+    StoryFormatProblem.invalid,
+    r'$.story.brief.ownLines[0].speaker.figures[0].ref'
+  ),
   // An older version is not read until the public release (owner, 2026-12-30).
   'older_version.json': (StoryFormatProblem.olderVersion, r'$.version'),
 };
 
 /// The parsed JSON of a good fixture.
-Object? good(String name) => _read('$_fixtures/v7/good/$name');
+Object? good(String name) => _read('$_fixtures/v8/good/$name');
 
 /// The parsed JSON of a bad fixture.
-Object? bad(String name) => _read('$_fixtures/v7/bad/$name');
+Object? bad(String name) => _read('$_fixtures/v8/bad/$name');
 
 Object? _read(String path) => jsonDecode(File(path).readAsStringSync());
 
@@ -180,7 +213,18 @@ Story everyTypeStory() => Story(
       audience: const StoryAudience('family'),
       brief: StoryBrief(
         prompt: 'A cat and a dog find a rainbow.',
-        ownLines: const ['Cat: Meow.', 'Narrator: The end.'],
+        // Format v8 (ADR-0044): every kind of speaker.
+        ownLines: [
+          const OwnLine(FigureSpeaks('Cat', ref: FigureRef('f-cat')), 'Meow.'),
+          OwnLine(
+              OneOfSpeaks(const [
+                FigureSpeaks('Cat', ref: FigureRef('f-cat')),
+                FigureSpeaks('Dog'),
+              ]),
+              'Look, a rainbow!'),
+          const OwnLine(AnyoneSpeaks(), 'Hooray!'),
+          const OwnLine(NarratorSpeaks(), 'The end.'),
+        ],
         tone: 'funny',
         genre: 'fairyTale',
         seed: 'aNewFriend',

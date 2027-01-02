@@ -68,25 +68,48 @@ Set<String> madeUpDrawings() => {
     };
 
 /// A run's story document [json] in the current story format: the clean-inputs runs wrote
-/// format 6, and format 7 only adds the brief's `everyonePlays` and `leftOut` (a brief without
-/// them keeps every figure in: `false` and none), so a format 6 document is rebuilt in format 7
-/// as the committed fixtures were (no migrations before the release; the app itself reads no
-/// older format). Anything else is returned as it is.
+/// format 6 and later runs format 7. Format 7 only adds the brief's `everyonePlays` and
+/// `leftOut` (a brief without them keeps every figure in: `false` and none), and format 8
+/// writes each own line with its speaker (ADR-0044: a run's `Name: words` row is that figure's
+/// line by name, a row without a name the narrator's), so such a document is rebuilt in the
+/// current format as the committed fixtures were (no migrations before the release; the app
+/// itself reads no older format). Anything else is returned as it is.
 Object? asCurrentStoryFormat(Object? json) {
   if (json is! Map<String, Object?> ||
       json['format'] != 'kritzel-theater.story' ||
-      json['version'] != 6) {
+      (json['version'] != 6 && json['version'] != 7)) {
     return json;
   }
+  Object? row(Object? line) => line is! String
+      ? line
+      : switch (ownLinesOf([line]).firstOrNull) {
+          null => line,
+          OwnLine(:final speaker, :final text) => {
+              'speaker': {
+                'kind': speaker.kind,
+                'figures': [
+                  for (final figure in speaker.figures)
+                    {'name': figure.name, 'ref': null},
+                ],
+              },
+              'text': text,
+            },
+        };
   final story = json['story'];
   return {
     ...json,
-    'version': 7,
+    'version': 8,
     if (story is Map<String, Object?>)
       'story': {
         ...story,
         if (story['brief'] case final Map<String, Object?> brief)
-          'brief': {'everyonePlays': false, 'leftOut': <String>[], ...brief},
+          'brief': {
+            'everyonePlays': false,
+            'leftOut': <String>[],
+            ...brief,
+            if (brief['ownLines'] case final List<Object?> lines)
+              'ownLines': [for (final line in lines) row(line)],
+          },
       },
   };
 }
