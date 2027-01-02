@@ -2,13 +2,10 @@
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
+import '../../library/library_model.dart' show SentTextKind, StoryAudience;
 import '../../script/script.dart';
-import '../domain/script_author.dart' show AuthorAiProblem;
 import '../domain/story_translator.dart';
-import 'llm/translation_format.dart';
-import 'openrouter_script_author.dart'
-    show authorFailureOf, flaggedTextsOf, outgoingOf, storyAudienceOf;
-import '../domain/sent_texts.dart';
+import 'translation_format.dart';
 
 /// The translator on `ai_access`'s gateway (plan versions-and-translation, Decisions 5 and 6),
 /// on the `story` slot with its model and reasoning effort from the settings. The gateway checks
@@ -47,8 +44,11 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
       // Beyond the gateway's limits: nothing was sent.
       throw const TranslationTooLong();
     } on AiUnsuitableInput catch (failure) {
-      throw TranslationUnsuitableRequest(flaggedTextsOf(failure),
-          audience: failure.audience.id);
+      // The places are [SentTextKind]'s; one `ai_access` found itself keeps its own kind.
+      throw TranslationUnsuitableRequest([
+        for (final f in failure.findings)
+          (kind: f.origin.kind, ref: f.origin.ref, words: f.words),
+      ], audience: failure.audience.id);
     } on AiUnsuitableContent catch (failure) {
       // Kept (paid for, never dropped), for a parent who chooses to see it.
       throw TranslationUnsuitableAnswer(failure.words,
@@ -59,15 +59,15 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
     } on AiInvalidOutput catch (failure) {
       final answer = failure.answer;
       if (answer == null || failure.problems.isEmpty) {
-        throw TranslationAiFailed(AuthorAiProblem.invalidOutput,
+        throw TranslationAiFailed(TranslationAiProblem.invalidOutput,
             costUsd: failure.costUsd, sends: failure.sends);
       }
       throw TranslationInvalid(failure.problems,
           answer: answer, costUsd: failure.costUsd, sends: failure.sends);
     } on AiFailure catch (failure) {
-      final f = authorFailureOf(failure);
-      throw TranslationAiFailed(f.problem,
-          dailyLimitResetsAt: f.dailyLimitResetsAt,
+      final (problem, dailyLimitResetsAt) = _problemOf(failure);
+      throw TranslationAiFailed(problem,
+          dailyLimitResetsAt: dailyLimitResetsAt,
           costUsd: failure.costUsd,
           sends: failure.sends);
     }
@@ -88,7 +88,8 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
       model: result.model,
       costUsd: result.usage.costUsd,
       sends: result.sends,
-      audience: storyAudienceOf(result),
+      // The audience whose rules the gateway sent under, as the story's own type.
+      audience: StoryAudience(result.audience.id),
       extraRules: result.hasExtraRules,
     );
   }
@@ -109,16 +110,46 @@ final class OpenRouterStoryTranslator implements StoryTranslator {
               from: from, to: to, task: repairTranslationTask),
           repairTranslationInputOf(texts, title, answer, problems,
               from: from, to: to),
-          outgoing: outgoingOf(_sent(texts, title))),
-      outgoing: outgoingOf(_sent(texts, title)),
+          outgoing: translationOutgoing(texts, title)),
+      outgoing: translationOutgoing(texts, title),
     );
   }
 
-  /// The story's texts this translation sends, each by its id, and the title.
-  static Iterable<SentText> _sent(List<ScriptText> texts, String title) sync* {
-    for (final t in texts) {
-      yield (kind: SentTextKind.storyLine, ref: t.id, text: t.text);
-    }
-    yield (kind: SentTextKind.storyTitle, ref: null, text: title);
-  }
+  /// What went wrong, one to one, with a free model's reset time.
+  static (TranslationAiProblem, DateTime?) _problemOf(AiFailure failure) =>
+      switch (failure) {
+        AiNotConnected() => (TranslationAiProblem.notConnected, null),
+        AiNoConsent() => (TranslationAiProblem.noConsent, null),
+        AiInvalidKey() => (TranslationAiProblem.invalidKey, null),
+        AiNoCredit() => (TranslationAiProblem.noCredit, null),
+        AiRateLimited(freeModelBusy: true, dailyLimitResetsAt: null) => (
+            TranslationAiProblem.freeModelBusy,
+            null
+          ),
+        AiRateLimited(:final dailyLimitResetsAt) => (
+            TranslationAiProblem.rateLimited,
+            dailyLimitResetsAt
+          ),
+        AiOffline() => (TranslationAiProblem.offline, null),
+        AiProviderUnavailable() => (
+            TranslationAiProblem.providerUnavailable,
+            null
+          ),
+        AiModelUnsupported() => (TranslationAiProblem.modelUnsupported, null),
+        AiInvalidOutput() => (TranslationAiProblem.invalidOutput, null),
+        AiUnsuitableInput() || AiUnsuitableContent() => (
+            TranslationAiProblem.unsuitable,
+            null
+          ),
+      };
 }
+
+/// The story's [texts], each by its id, and its [title] as the gateway's labelled outgoing
+/// text: what the language check reads before a translation is sent.
+List<AiTextPart> translationOutgoing(List<ScriptText> texts, String title) => [
+      for (final t in texts)
+        if (t.text.trim().isNotEmpty)
+          AiTextPart(t.text, AiTextOrigin(SentTextKind.storyLine, t.id)),
+      if (title.trim().isNotEmpty)
+        AiTextPart(title, const AiTextOrigin(SentTextKind.storyTitle)),
+    ];

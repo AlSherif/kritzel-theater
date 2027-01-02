@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import '../../library/library_model.dart' show StoryAudience;
+import '../../library/library_model.dart'
+    show FlaggedText, SentTextKind, StoryAudience;
 import '../../script/script.dart';
-import 'script_author.dart' show AuthorAiProblem;
-import 'sent_texts.dart';
 
 /// Translates a story's texts (plan versions-and-translation, Decision 6): the port in
-/// `writing/domain`, its adapter on `ai_access`'s gateway in `writing/data` (the `story` slot,
+/// `translation/domain`, its adapter on `ai_access`'s gateway in `translation/data` (the `story` slot,
 /// text only). Nothing is sent without the family's tap: the caller asks `ensureAiSend` with
 /// [estimateCostUsd] first. Throws a [TranslationProblem].
 abstract interface class StoryTranslator {
@@ -74,13 +73,31 @@ final class TranslationAiFailed extends TranslationProblem {
   const TranslationAiFailed(this.problem,
       {this.dailyLimitResetsAt, super.costUsd, super.sends});
 
-  final AuthorAiProblem problem;
+  final TranslationAiProblem problem;
 
-  /// When a free model's daily limit resets (UTC), for [AuthorAiProblem.rateLimited].
+  /// When a free model's daily limit resets (UTC), for
+  /// [TranslationAiProblem.rateLimited].
   final DateTime? dailyLimitResetsAt;
 
   @override
   String toString() => 'TranslationAiFailed(${problem.name})';
+}
+
+/// What went wrong with the AI request: `ai_access`'s problems, one to one and by the same
+/// names (the domain imports no other module; the screen maps them to `AiProblem` for the
+/// message).
+enum TranslationAiProblem {
+  notConnected,
+  noConsent,
+  invalidKey,
+  noCredit,
+  rateLimited,
+  freeModelBusy,
+  offline,
+  providerUnavailable,
+  modelUnsupported,
+  invalidOutput,
+  unsuitable,
 }
 
 /// The answer still misses texts, or has empty or too long ones, after the repair round

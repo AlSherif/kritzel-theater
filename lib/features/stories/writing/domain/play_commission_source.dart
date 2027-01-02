@@ -13,12 +13,17 @@ import '../../playwright/playwright_model.dart'
         matchFacts,
         playName;
 import '../../library/library_model.dart'
-    show AnyoneSpeaks, FigureSpeaks, NarratorSpeaks, OneOfSpeaks, OtherSpeaker;
+    show
+        AnyoneSpeaks,
+        FigureSpeaks,
+        NarratorSpeaks,
+        OneOfSpeaks,
+        OtherSpeaker,
+        SentText;
 import '../../script/script.dart' show FigureRef, skyTimeHint;
 import '../../stage_sets/stage_sets_model.dart' show StageRole;
 import 'own_lines.dart';
 import 'required_cast.dart';
-import 'sent_texts.dart';
 import 'story_request.dart';
 
 /// How each figure of [request] is called in a play, by its alias: its name (the library's,
