@@ -91,7 +91,8 @@ const _looksAutoDefine = String.fromEnvironment('LOOKS_LAB_AUTO');
 /// Runs the lights' benchmark on the built stage at once (`1`; plan lights-and-toolkit), or the
 /// effects of plan effects-round-2 there (`round2`), the shadows of plan shadows (`shadows`), or the
 /// light sources of plan light-sources-and-shapes (`sources`: practicals, pitch black, stars), or
-/// the effect looks of plan effect-looks (`materials`: fire, trails, lit paper, the cap case).
+/// the effect looks of plan effect-looks (`materials`: fire, trails, lit paper, the cap
+/// case) and the forms of every material of plan effect-forms (`forms1`, `forms2`).
 const _lightsBenchDefine = String.fromEnvironment('STORY_PLAYER_LIGHTS_BENCH');
 
 /// `bench-all` runs "Measure all" at once (plan tablet-effects).
@@ -183,13 +184,18 @@ class _StoryListState extends State<_StoryList> {
     if (_kritzelLabDefine == 'bench-all') {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openMeasureAll());
     } else if (_lightsBenchDefine.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(
-          Navigator.of(context).push(MaterialPageRoute<void>(
+      WidgetsBinding.instance.addPostFrameCallback(
+          (_) => unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => LightsBench(
                   round2: _lightsBenchDefine == 'round2',
                   shadows: _lightsBenchDefine == 'shadows',
                   sources: _lightsBenchDefine == 'sources',
-                  materials: _lightsBenchDefine == 'materials')))));
+                  materials: _lightsBenchDefine == 'materials',
+                  forms: switch (_lightsBenchDefine) {
+                    'forms1' => 1,
+                    'forms2' => 2,
+                    _ => null,
+                  })))));
     } else if (_labDefine.isNotEmpty || _autoDefine.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openLab());
     } else if (_lightingDefine.isNotEmpty || _lightingAutoDefine.isNotEmpty) {

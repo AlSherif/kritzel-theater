@@ -40,13 +40,16 @@ Closed menus hid wishes, so counts of missing things are lower bounds.
 ## Summary
 - **Exists:** 13 groups: 51 stage effect ids, 14 figure effect ids, 13 figure actions, 7 lighting steps, 8
   weathers, 14 times of day (with `darkRoom` and `pitchBlack`) and their scene-look words and states, 9 mood looks, 5 seasons, 38 effect variants (9 rows, one per
-  renderer), 10 toolkit presets, 7 scene-change kinds and the travel, 6 stage-wide light and sky rules, 5 staging tag
+  renderer), 13 toolkit presets, 7 scene-change kinds and the travel, 6 stage-wide light and sky rules, 5 staging tag
   groups, 6 prop-like capabilities, 4 stage settings.
 - **Built by [effects round 2](plans/m4-single-effects-round-2.md) (2026-12-24):** 42 rows moved from Wanted to
   [What exists](#built-by-effects-round-2-format-v6-writer-llm-format-3); the effect tables above are generated from
   `effects.json` (51 stage effect ids in 5 categories plus the `time`/`dark` states, 14 figure effect ids).
 - **Built by plan [effect-looks](plans/m5-effect-pieces-props-1-effect-looks.md) (2027-01-01):** 17 ids in six
   new categories, not offered to the writer yet; lit paper, fireflies, stars and magic as light replaced the paper and crayon cut-outs.
+- **Built by plan [effect-forms](plans/m5-single-effect-forms.md) (2027-01-02):** every of twelve materials in five
+  forms, 60 pairs (17 under an id of before, 43 new), from two lists; water, snow and bubbles are new, dust and sparks
+  have a new look ([table](#materials-and-forms-plan-effect-forms)). Not offered to the writer yet.
 - **Wanted:** 15 rows: 8 in plan B (pieces and props; one of them how models use pieces and props), 7 ideas (some
   rows group several ids).
 - **Biggest gaps by demand:** pieces from the family's figures (747 stories, plan B), props (48, plan B); effect
@@ -59,7 +62,7 @@ Closed menus hid wishes, so counts of missing things are lower bounds.
 settings)`, ended by `StageEffectEnd(effect | category)` (neither: every lasting one;
 [ADR-0030](architecture/adr/0030-effects-are-open-hierarchical-ids.md)). The ids are open and hierarchical; the stage
 resolves each with `resolveEffect` (`stories/script/domain/effect_resolution.dart`) over the definitions in
-`assets/theater/looks/effects.json` (categories `weather`, `light`, `transition`, `magic`, `figure`, `shadow`, `time`, `dark` and, not offered to the writer yet, `fire`, `dust`, `smoke`, `sparks`, `impact`, `trail`; `time` and `dark` are the steady
+`assets/theater/looks/effects.json` (categories `weather`, `light`, `transition`, `magic`, `figure`, `shadow`, `time`, `dark` and, not offered to the writer yet, `fire`, `dust`, `smoke`, `sparks`, `impact`, `trail`, `lasting`, `once`, `burst`; `time` and `dark` are the steady
 states built from `times.json`, see [Scene looks](#scene-looks-each-scenes-look)) and plays the definition's renderer
 parts: `StageEffectPlayer` (`theater/stage/presentation/stage_effect_player.dart`, planned by `effect_plays.dart`) on
 `StageEffects`, `SceneLookLayer` and `LightingSteps`. The writer's strength (field or words soft 0.3 / strong 0.9),
@@ -114,11 +117,11 @@ stage. Rows generated from the shipped `effects.json` (aliases: the first few En
 | `transition:lights-out` | The lights go out: the room turns dark (an unlit room). | lights out, the lights go out, light goes out, lamp goes out, licht aus, das licht geht aus, die lichter gehen aus | – | a path over 0.6 s | timeChange (to darkRoom) |
 | `transition:lights-on` | The lights go on: back from the dark room. | lights on, the lights go on, light goes on, switch on the light, licht an, das licht geht an, die lichter gehen an | – | a path over 0.6 s | timeChange (to back) |
 | `magic` | Something magical happens. | – | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | sparkle |
-| `magic:sparkle` | A sparkle burst (around who, or the stage). | sparkle, sparkles, glitter, twinkle, funkeln, glitzern, funkeln und glitzern | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | burst (2.4 s) | sparkle |
-| `magic:hearts` | Little hearts float up. | hearts, love hearts, herzen, herzchen | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.hearts) |
+| `magic:sparkle` | Sparkles twinkle once about who, or over the stage, with a soft light; coloured by day, light in the dark (also `once:sparkles`). | sparkle, sparkles, glitter, twinkle, funkeln, glitzern, funkeln und glitzern | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | burst (2.4 s) | sparkle |
+| `magic:hearts` | One lot of little hearts floats up and is gone (also `once:hearts`; hearts that keep coming: `lasting:hearts`). | hearts, love hearts, herzen, herzchen | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.hearts) |
 | `magic:fireflies` | Fireflies glow and drift. | fireflies, glow-worms, glühwürmchen, leuchtkäfer | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.fireflies) |
-| `magic:confetti` | Confetti bursts and falls. | confetti, party confetti, konfetti | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.confetti) |
-| `magic:rising-stars` | Little stars rise and fade. | rising stars, stars rise, little stars, aufsteigende sterne, sterne steigen auf | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.risingStars) |
+| `magic:confetti` | One burst of confetti that falls (also `burst:paper`; confetti that rains on: `lasting:paper`). | confetti, party confetti, konfetti | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.confetti) |
+| `magic:rising-stars` | Little stars of light keep rising and fading, with a soft light (also `lasting:stars`). | rising stars, stars rise, little stars, aufsteigende sterne, sterne steigen auf | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.risingStars) |
 | `shadow` | A shadow on the stage. | – | – | until ended or replaced | wash (blend shade) |
 | `shadow:area` | A darkened area around who, at x and y, or on the ground, the sky or the stage. | shadow, shadows, dark area, shade, schatten, schattenfläche, schattig | region: ground, sky, stage | until ended or replaced | wash (blend shade) |
 | `shadow:cast` | The figures' own shadows (who, or every figure) from a placed light (source), else soft under the feet; they come by themselves from a placed light. | cast shadow, casts a shadow, own shadow, long shadows, schattenwurf, wirft einen schatten, eigener schatten | source: a word; length: short, normal, long; edge: soft, hard; details long, short | until ended or replaced | castShadow |
@@ -138,7 +141,7 @@ trail at once (these parts key by where they are); any other step of the same id
 | `fire:flames` | Flames burn on who, or at x and y. | flame, burning flames, flamme, lodernde flammen | size: small, normal, big; sparks: off, on; smoke: off, on | until ended or replaced | fire (flames) |
 | `fire:breath` | Who breathes fire toward a side or a character. | fire breath, breathes fire, spits fire, dragon fire, dragon's breath, feueratem, speit feuer, spuckt feuer, drachenfeuer | size: small, normal, big; to: left, right, up or a character's id | 1.4 s | fire (breath) |
 | `fire:burst` | A ball of fire blows outward and dies down. | fire burst, fireburst, fireball, burst of fire, burst of flames, explosion, feuerball, feuerstoß, stichflamme, explosion | size: small, normal, big | 1.2 s | fire (burst) |
-| `dust` | A cloud of dust puffs up and settles. | dust cloud, cloud of dust, dusty, staubwolke, wolke aus staub, staubig | size: small, normal, big | 1.6 s | dust |
+| `dust` | Many tiny beige and brown clouds puff up, low at the ground, and are gone within a second (also `burst:dust`). | dust cloud, cloud of dust, dusty, staubwolke, wolke aus staub, staubig | size: small, normal, big | 1 s | dust |
 | `smoke` | Smoke rises from who, or at x and y. | smoking, smoke rises, cloud of smoke, raucht, rauchwolke, rauch steigt auf, qualmt | size: small, normal, big | until ended or replaced | smoke |
 | `sparks` | Hot sparks fly. | sparks fly, flying sparks, shower of sparks, funken fliegen, funkenregen, funkenflug | – | 1 s | sparks |
 | `impact` | Something hits: paper scraps fly. | hit, crash, bang, bump, thud, schlag, krach, knall, rums, zusammenstoß | – | 0.8 s | impact (paper) |
@@ -156,9 +159,56 @@ trail at once (these parts key by where they are); any other step of the same id
   (2000 K, a 25 % flicker, as wide as the fire); sparks and a spark impact flash one for their length; a trail of
   sparks glows softly. A burst's light stays within the audience's flash limit. Dust, smoke and paper give no light:
   the rig lights them.
-- **Trails** are left only while the figure moves; a figure that stands or jumps to a new place leaves none.
+- **Trails** are left only while the figure moves; a figure that stands or jumps to a new place leaves none. Fire
+  leaves small flames standing on the ground where the figure went; they burn on for 1.5 to 2 s, the oldest go out first
+  with a few embers, also after the trail's end or once the figure has left, and their faint light goes with them. Only
+  behind a figure that flies (well above its foot line, or its feet above 0.6 of the picture's height) the flames stay in
+  the air (owner, 2027-01-02).
 - **Code.** `StageEffectPlayer._playMaterial`, `weather/presentation/` `Fire`, `Trail`, `materials.dart`,
   `weather/domain/fire.dart`; the bursts' lengths for the script `StageEffectStep.burstLengths`.
+
+#### Materials and forms (plan effect-forms)
+Built by plan [effect-forms](plans/m5-single-effect-forms.md) (2027-01-02; owner, 2027-01-01: every basic particle
+effect also as a trail, an impact and a stationary effect). An id is `<form>:<material>`; `effects.json` holds the two
+lists (`forms`, `materials`) with their words, and the 60 pairs are crossed from them. A pair that had an effect keeps
+its id, written in brackets below. **Not offered to the writer yet.**
+
+- **Forms.** `lasting` stays until it is ended (bare: sparkles); `once` is one soft lot that comes and goes (1 s;
+  stars); `burst` blows outward (1.2 s; `sparks` and `dust` 1 s; stars); `impact` is a hit along its `direction`, without one up and
+  to both sides (0.8 s; paper); `trail` is left behind by who moves (dust).
+- **Place.** On who (it follows, and ends when who leaves) or at x and y. Without either, `lasting` and `once` of the
+  light materials fill the stage; fire, smoke, sparks, dust and water play low in the middle.
+- **Settings.** `size` small, normal, big; strength is the share of the pieces; a tint where the material has colours.
+
+| Material | `lasting` | `once` | `burst` | `impact` | `trail` | Light |
+| --- | --- | --- | --- | --- | --- | --- |
+| `fire` | flames (`fire`) | flames flare up and die, a few embers | a ball of fire (`fire:burst`) | tongues and sparks, then a wisp of dark smoke | small flames on the ground that burn down, in the air behind who flies (`trail:fire`) | as the source `fire` |
+| `smoke` | a rising column (`smoke`) | one wisp | a big round ball | a puff (`impact:smoke`) | puffs (`trail:smoke`) | – |
+| `sparks` | a sparkler | a short spray | all around and up (`sparks`) | along the hit (`impact:sparks`) | `trail:sparks` | warm, 0.3 to 0.8 |
+| `dust` | tiny clouds at the feet | a few | low, to both sides (`dust`) | low, where it hits (`impact:dust`) | behind the feet (`trail:dust`) | – |
+| `hearts` | keep rising | one lot rises (`magic:hearts`) | fly to all sides | a few large ones | float behind | glow softly in the dark |
+| `stars` | rising stars (`magic:rising-stars`) | a handful rises | stars of light to all sides | paper stars and a few sparkles (a bump on the head) | a comet's tail | soft, 0.2 to 0.35 |
+| `sparkles` | twinkle about who | a twinkle (`magic:sparkle`) | shoot out | spray | fairy dust that sinks | soft, 0.15 to 0.3 |
+| `paper` | confetti rain | a handful falls | confetti (`magic:confetti`) | scraps (`impact:paper`) | scraps whirl up | – |
+| `leaves` | fall and circle | a handful falls | a heap thrown up | a heap hit | whirl up behind the feet | – |
+| `water` | who drips; at a place a fountain | a few drops well up | drops to all sides | a puddle's crown and wide rings | drops from the heels | – |
+| `snow` | white flakes of several sizes swirl down | a few flakes | a spray of fine white grains and a few clumps; some lie on the ground for a moment | a snowball: the same spray, upward | kicked up behind the feet | – |
+| `bubbles` | rise, sway and pop | a few | rush out | large ones, most pop at once | rise behind (a diver) | – |
+
+- **Dust is not smoke** (owner, 2027-01-01): sand, beige and brown, tiny clouds with a darker soft rim,
+  apart from each other, that come up from the ground line, the last ones lingering low over it, gone in about a
+  second; smoke is grey, one large soft cloud that rises for two to three.
+- **Sparks by day** are bright yellow to pale gold with a nearly white core and a thin golden rim, a touch of orange only
+  as they die; at night they are light, as before (owner, 2027-01-02: "too orange by day").
+- **Snow is white** (owner, 2027-01-02: no "grey smoke cloud"): no powder puffs; a thin cool shade on a flake's lower
+  side shows it on light paper, flakes melt instead of turning see-through, and a few tiny cold glints sparkle at the
+  full level, ice-blue by day. The weather's snow (`weather:snow`) is another recipe and unchanged.
+- **Light.** A burst's or a hit's light stays within the audience's flash limit; the soft lights are candidates for the
+  practicals like a fire's (ADR-0036).
+- **Code.** `weather/domain/material_looks.dart` (`materialLayers`, `materialGlow`), `material_recipes.dart`,
+  `weather/presentation/materials.dart` (`MaterialField`), `trail.dart`, `particles/presentation/material_pieces.dart`;
+  `stage/presentation/material_plays.dart` plays a pair from plain values, with or without a story step;
+  `looks/domain/effect_materials.dart` crosses the lists.
 
 ### Figure effects (the `effect` step on a role; format v6)
 `FigureEffectStep(role, effect: EffectId, strength 0..1 default 0.6, direction left/right or null = where it looks,
@@ -313,6 +363,9 @@ Writers rarely use them: 0 washes in the 72 writer-looks jobs and the 30 test st
 | `particles.sparksTo` | Golden sparks flying from one character to another | built-in |
 | `particles.spriteConfetti` | Little copies of a figure bursting out like confetti | figure |
 | `particles.flakesFromLeft` | Snowflakes blown in from the left edge | built-in |
+| `particles.fireflies` | Glowing points that wander about a place | light |
+| `particles.confetti` | One burst of paper confetti | built-in |
+| `particles.risingStars` | Little stars of light that keep rising | light |
 
 ### Scene changes (between scenes, the opening and the closing)
 `SceneTransition` (`backdrop.dart`): `Cut`, `Pan` or a `Change`; played by `SceneChange` over `StageTransition`
@@ -370,7 +423,8 @@ does at each level here.
 | Blurred glow passes | on | on | off (plan weather-renderers) |
 | Practical lights | 6 | 4 | 3 (plan light-sources-and-shapes) |
 | Flames | tongues, embers, bloom | tongues, bloom | tongues (plan effect-looks; asked-for sparks and smoke play at every level, thinned) |
-| Fire breath, fire burst, dust, smoke, sparks, trails | ×1, bloom on fire | ×0.6, bloom on fire | ×0.35 (plan effect-looks) |
+| Fire breath, fire burst, dust, smoke, sparks, trails (flames on the ground too: farther apart) | ×1, bloom on fire | ×0.6, bloom on fire | ×0.35 (plan effect-looks) |
+| Drops, snow clumps, bubbles | ×1, a drop's ring on the ground, a bubble's pop, snow's glints | ×0.6, no rings, pops or glints | ×0.35, no rings, pops or glints (plan effect-forms) |
 | Lit paper | 8 frames a half turn, glints | 4 frames | 2 frames (plan effect-looks) |
 | Contour glows (pitch black) | baked at a quarter of the figure's size | an eighth | an eighth |
 | Asked-for stars | on (breathing) | on | on |
@@ -507,7 +561,7 @@ id it knows, trims unknown words from the right, and keeps and reports what it c
 ### Magic and particles
 | Wanted | What it would do | Evidence | Status | Suggested id / settings |
 | --- | --- | --- | --- | --- |
-| Light trails and glowing paths | Particles that follow a moving figure (built as `trail:` by plan effect-looks: dust, sparks, smoke, fire); a glowing path from one place to another | 5 stories | Idea | `magic:trail`, `magic:path` |
+| Light trails and glowing paths | Particles that follow a moving figure (built as `trail:` by plans effect-looks and effect-forms, in every material); a glowing path from one place to another | 5 stories | Idea | `magic:trail`, `magic:path` |
 
 ### Darkness and shadows
 None open: cast, looming and passing shadows were built by plan "Shadows"

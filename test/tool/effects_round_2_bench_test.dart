@@ -16,6 +16,9 @@ void main() {
     expect(benchShow(sources: true).script.scenes, hasLength(4));
     // Plan effect-looks: a case per new renderer and the cap case.
     expect(benchShow(materials: true).script.scenes, hasLength(6));
+    // Plan effect-forms: the materials' forms in two shows.
+    expect(benchShow(forms: 1).script.scenes, hasLength(6));
+    expect(benchShow(forms: 2).script.scenes, hasLength(5));
     expect(sourcesTourShow().script.scenes, hasLength(5));
   });
 }

@@ -92,6 +92,10 @@ abstract final class EffectIds {
   static const flungSparks = EffectId(sparks);
   static const anImpact = EffectId(impact);
 
+  /// The forms that end by themselves (plan effect-forms): any material bursts, or comes once.
+  static const aBurst = EffectId(burst);
+  static const comesOnce = EffectId(once);
+
   /// The figure effects of format v5, as the migration writes them, with their own lengths.
   static const figureBow = EffectId('figure:bow');
   static const figureStretch = EffectId('figure:stretch');
@@ -121,6 +125,11 @@ abstract final class EffectIds {
   static const sparks = 'sparks';
   static const impact = 'impact';
   static const trail = 'trail';
+
+  /// The forms of a material (plan effect-forms) beside [impact] and [trail].
+  static const lasting = 'lasting';
+  static const once = 'once';
+  static const burst = 'burst';
 }
 
 /// Named settings of an effect beyond the step's own fields (format v6): a name (lower camel, at

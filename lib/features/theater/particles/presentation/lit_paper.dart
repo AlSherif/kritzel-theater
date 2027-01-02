@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../effects/effects.dart';
 import '../domain/lit_paper.dart';
-import '../domain/weather_recipes.dart';
+import '../domain/particle_light.dart';
 import 'lit_field.dart';
 
 /// The side of a piece an edge shines on.
@@ -321,6 +321,8 @@ class LitPaper extends PositionComponent implements LitField {
     this.duration,
     this.pace = 1,
     this.ownsAtlas = false,
+    this.emitter,
+    this.startsEmpty = false,
     ui.Rect? bounds,
     int seed = 0,
     super.priority,
@@ -352,6 +354,13 @@ class LitPaper extends PositionComponent implements LitField {
   /// stays in seconds.
   final double pace;
 
+  /// Where the next piece starts and what it is carried along with (stage units, a second);
+  /// null: none starts now. It overrides [area].
+  final ({ui.Offset at, ui.Offset carried})? Function()? emitter;
+
+  /// Whether a stream starts with nothing in the air (a material that begins).
+  final bool startsEmpty;
+
   /// Whether the atlas is this field's own (a sprite's), to dispose with it.
   final bool ownsAtlas;
   final LitPaperAtlas Function() _atlasOf;
@@ -374,8 +383,14 @@ class LitPaper extends PositionComponent implements LitField {
   late final Float32List _transforms, _rects;
   late final Int32List _colours;
   int _drawn = 0;
-  double _clock = 0, _debt = 0, _stopClock = 0;
-  bool _stopping = false, _spawned = false;
+  double _clock = 0, _stopClock = 0;
+
+  /// What a stream owes: a material that begins shows its first piece at once.
+  late double _debt = startsEmpty ? 1 : 0;
+  bool _stopping = false;
+
+  /// How many of a burst's pieces have started.
+  int _started = 0;
 
   /// [duration] on the field's own clock.
   double? get _ends => duration == null ? null : duration! * pace;
@@ -416,7 +431,7 @@ class LitPaper extends PositionComponent implements LitField {
     _transforms = Float32List(n * _cells * 4);
     _rects = Float32List(n * _cells * 4);
     _colours = Int32List(n * _cells);
-    if (!recipe.burst && !reduceMotion) {
+    if (!recipe.burst && !reduceMotion && emitter == null && !startsEmpty) {
       for (var i = 0; i < (n * 0.6).round(); i++) {
         _spawn(prewarm: true);
       }
@@ -436,6 +451,8 @@ class LitPaper extends PositionComponent implements LitField {
   double _either(double amount) => (_random.nextDouble() * 2 - 1) * amount;
 
   bool _spawn({bool prewarm = false}) {
+    final emitted = emitter?.call();
+    if (emitter != null && emitted == null) return false;
     final i = _alive.indexOf(false);
     if (i < 0 || !budget.take()) return false;
     _alive[i] = true;
@@ -445,6 +462,12 @@ class LitPaper extends PositionComponent implements LitField {
     _y[i] = area.top + _random.nextDouble() * area.height;
     _vx[i] = math.cos(a) * speed;
     _vy[i] = math.sin(a) * speed;
+    if (emitted != null) {
+      _x[i] = emitted.at.dx;
+      _y[i] = emitted.at.dy;
+      _vx[i] += emitted.carried.dx;
+      _vy[i] += emitted.carried.dy;
+    }
     _size[i] = _between(recipe.size);
     _life[i] = _between(recipe.life);
     _age[i] = 0;
@@ -458,6 +481,7 @@ class LitPaper extends PositionComponent implements LitField {
     if (reduceMotion) {
       _vx[i] = _vy[i] = _spin[i] = _turnV[i] = 0;
       _turn[i] = _either(0.7);
+      if (emitted != null) return true;
       // Still where they can be seen: spread around the start, on the stage.
       const stage =
           ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);
@@ -481,12 +505,16 @@ class LitPaper extends PositionComponent implements LitField {
   void _advance(double dt) {
     _clock += dt;
     if (!_stopping) {
-      if (recipe.burst || reduceMotion) {
-        if (!_spawned) {
-          _spawned = true;
-          while (_alive.contains(false) && _spawn()) {}
+      if (recipe.burst || (reduceMotion && emitter == null)) {
+        final window = reduceMotion ? 0 : recipe.window;
+        final due = window <= 0
+            ? _target
+            : math.min(_target, (_clock / window * _target).ceil());
+        while (_started < due) {
+          _started++;
+          _spawn();
         }
-        final ends = _ends ?? (recipe.burst ? recipe.life.$2 : null);
+        final ends = _ends ?? (recipe.burst ? window + recipe.life.$2 : null);
         if (ends != null && _clock >= ends) _stopping = true;
       } else {
         _debt = math.min(
@@ -514,7 +542,7 @@ class LitPaper extends PositionComponent implements LitField {
         _turn[i] += _turnV[i] * dt;
       }
       final s = _size[i];
-      final gone = !reduceMotion &&
+      final gone = (!reduceMotion || emitter != null) &&
           (_age[i] >= _life[i] ||
               _y[i] - s > bounds.bottom + 40 ||
               _x[i] - s > bounds.right + 200 ||
@@ -547,7 +575,7 @@ class LitPaper extends PositionComponent implements LitField {
           : colours[(_pick[i] ~/ 7) % colours.length];
       final age = _age[i];
       var alpha = math.min(1.0, age / (recipe.burst ? 0.12 : _fade));
-      if (!reduceMotion) {
+      if (!reduceMotion || emitter != null) {
         // A burst thins out; a stream's piece stays opaque paper to its last moment.
         final out = recipe.burst ? _life[i] * 0.3 : _fade;
         alpha *= ((_life[i] - age) / out).clamp(0.0, 1.0);
@@ -611,6 +639,13 @@ class LitPaper extends PositionComponent implements LitField {
   List<double> get debugRects => _rects.sublist(0, _drawn * 4);
   @visibleForTesting
   List<int> get debugColours => _colours.sublist(0, _drawn);
+
+  /// The pieces' places now (for tests).
+  @visibleForTesting
+  List<ui.Offset> get debugPieces => [
+        for (var i = 0; i < _alive.length; i++)
+          if (_alive[i]) ui.Offset(_x[i], _y[i]),
+      ];
 
   static final ui.Paint _paint = ui.Paint()
     ..filterQuality = ui.FilterQuality.low;

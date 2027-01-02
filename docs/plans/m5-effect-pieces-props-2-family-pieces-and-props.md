@@ -537,3 +537,10 @@ Each task ends with its checks green, a line in the execution notes and a commit
 None open. Revision 1's five questions and the owner's addition are answered in "The owner's answers".
 
 ## Execution notes (nonbinding)
+- Input from plan [effect-forms](m5-single-effect-forms.md) (built 2027-01-02, before this plan starts):
+  - a material names the piece word it draws: `hearts` → `heart`, `stars` → `star`, `water` → `drop`, `snow` → `flake`,
+    `leaves` → `leaf`, `paper` → `scrap`; a family's piece then plays in every form of its material. `bubbles` → `bubble` is
+    a new piece word for this plan's `pieces.json`. A star the family drew plays as lit paper, not as light;
+  - today paper pieces come from `PaperPiece` (`heart`, `leaf`, `scrap`, `star`, `dot`) and drops, clumps and bubbles are
+    drawn as light from `WeatherAtlas`: a family's drop needs the paper path for `water`, `snow` and `bubbles`, too;
+  - `weather` has 6,926 of its 7,000 lines: **the named cut, the engine as a part of its own, comes first**.

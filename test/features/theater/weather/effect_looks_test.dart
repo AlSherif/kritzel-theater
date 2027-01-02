@@ -8,11 +8,14 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_field.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_particles.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/lit_recipe.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/particle_light.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_field.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_particles.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/materials.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/variant_recipes.dart';
@@ -22,16 +25,23 @@ import 'package:kritzel_theater/features/theater/weather/presentation/variant_re
 const _night = ParticleLight(sky: 0xFF2B3870, darkness: 0.85);
 const _day = ParticleLight(sky: 0xFFDDE6F5, key: 0xFFFFF3E9, keyStrength: 0.16);
 
+/// The materials that hit something.
+final _hitting = [
+  for (final m in EffectMaterial.values)
+    if (materialLayers(m, EffectForm.impact).isNotEmpty) m,
+];
+
 void main() {
   test('fireflies, stars, dust, smoke and embers stay within the caps', () {
     for (final recipe in [
       LitRecipes.fireflies(count: 150),
       LitRecipes.risingStars(count: 150),
-      LitRecipes.dust(scale: 1.6),
-      LitRecipes.smoke(),
-      LitRecipes.smoke(burst: true),
+      for (final form in EffectForm.values)
+        MaterialRecipes.dust(form, scale: 1.6),
+      MaterialRecipes.smoke(),
+      MaterialRecipes.smoke(burst: true),
       LitRecipes.embers(count: 30),
-      LitRecipes.hotSparks(),
+      MaterialRecipes.hotSparks(),
     ]) {
       var last = 1 << 30;
       for (final level in StageDetail.values) {
@@ -135,7 +145,7 @@ void main() {
 
     // The same burst, played twice as fast for half the time, lies where the other lies.
     List<LitPaper> burst(double pace) => [
-          effects.litPaper(PaperRecipes.impact(0.6),
+          effects.litPaper(MaterialRecipes.scraps(0.6),
               area: const ui.Rect.fromLTWH(800, 400, 10, 10),
               bounds: const ui.Rect.fromLTWH(0, 0, 1600, 900),
               pace: pace,
@@ -166,17 +176,20 @@ void main() {
     await game.ensureAdd(magic);
     expect(magic.children.whereType<LitParticles>().single.pace, 1.4);
     for (final field in [
-      for (final material in EffectMaterial.values)
+      for (final material in _hitting)
         materialBurst(effects, material, const ui.Offset(800, 700), pace: 1.4),
       smokeColumn(effects, const ui.Rect.fromLTWH(700, 600, 80, 40), pace: 1.4),
     ]) {
-      expect(
-          switch (field) {
-            final LitPaper p => p.pace,
-            final LitParticles p => p.pace,
-            _ => null,
-          },
-          1.4);
+      await game.ensureAdd(field);
+      for (final f in field.fields) {
+        expect(
+            switch (f) {
+              final LitPaper p => p.pace,
+              final LitParticles p => p.pace,
+              _ => null,
+            },
+            1.4);
+      }
     }
     effects.dispose();
   });
@@ -255,15 +268,17 @@ void main() {
   });
 
   testWithFlameGame('an impact of every material plays and ends', (game) async {
-    for (final material in EffectMaterial.values) {
+    for (final material in _hitting) {
       for (final reduce in [false, true]) {
         final effects = StageEffects()..reduceMotion = reduce;
         final p = materialBurst(effects, material, const ui.Offset(800, 700));
         await game.ensureAdd(p);
         game.update(1 / 60);
-        expect((p as LitField).alive, greaterThan(3), reason: '$material');
+        expect(p.alive, greaterThan(3), reason: '$material');
         for (var i = 0; i < 60; i++) {
           game.update(0.05);
+          // A layer that starts later loads first.
+          await Future<void>.value();
         }
         expect(p.isMounted, isFalse, reason: '$material, still: $reduce');
         expect(effects.budget.used, 0);

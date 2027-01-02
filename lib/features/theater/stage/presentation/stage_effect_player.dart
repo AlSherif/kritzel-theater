@@ -3,7 +3,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flame/components.dart' show Component;
 import 'package:kritzel_theater/features/stories/stories_model.dart'
     show
         AmbientSource,
@@ -30,6 +29,7 @@ import '../../scene_look/scene_look.dart' show SceneLookLayer;
 import '../../weather/weather.dart';
 import 'effect_plays.dart';
 import 'figure_component.dart';
+import 'material_plays.dart';
 
 /// One lasting part playing: the effect that started it (as resolved and as written) and how
 /// it stops.
@@ -44,8 +44,8 @@ typedef _Lasting = ({EffectId id, EffectId written, void Function() stop});
 ///   `fog`, `thunder`, `rainbow` and `timeChange` (a change of light): the scene looks
 ///   ([SceneLookLayer]); `light`, `stars` (the night's stars of light), `wash` (a shadow area),
 ///   `particles` and `leaves`: the lighting layer ([StageLighting]); the figure moves: the
-///   figure's [FigureEffectLayer]; `fire`, `dust`, `smoke`, `sparks`, `impact` and `trail`:
-///   the light and the materials of plan effect-looks (`_playMaterial`);
+///   figure's [FigureEffectLayer]; `fire` and `material` (every material in every form):
+///   [MaterialPlays];
 /// - a new lasting part replaces the one playing under its key (one stream per weather kind,
 ///   one light effect, one change of light, a shadow area per place, at most three);
 /// - an end ends the parts of the effect it names (and of its deeper ids), of its category, or
@@ -203,9 +203,11 @@ final class StageEffectPlayer {
     if (part.renderer == 'float' && part.params['away'] == true) {
       return leave(step.role, step.duration);
     }
-    if (part.renderer == 'trail') {
+    if (part.renderer == 'material' && part.word('form') == 'trail') {
       _stopKey(part.key);
-      _keepLasting(part.key, plan!.id, step.effect, _trail(part, step.role));
+      if (_playMaterial(part, plan!, who: step.role) case final stop?) {
+        _keepLasting(part.key, plan.id, step.effect, stop);
+      }
       return wait(step.duration);
     }
     final kind = EffectKind.values
@@ -291,6 +293,8 @@ final class StageEffectPlayer {
       case 'sparkle':
         effects.play(look(EffectKind.sparkle, tint: _tintColours(plan)),
             area: area ?? _pointArea(step));
+        materials.magicLight((area ?? _pointArea(step))?.center,
+            step.colour ?? _tintColours(plan).firstOrNull);
       case 'wind':
         effects.play(look(EffectKind.wind));
         keep(() => effects.stop(EffectKind.wind));
@@ -342,10 +346,23 @@ final class StageEffectPlayer {
             at: area?.center ?? _pointArea(step)?.center,
             colours: tint.isEmpty ? null : tint);
         if (particles != null) {
-          keep(() => lighting.steps.stopParticles(particles));
+          final light = preset == 'particles.risingStars' ? part.key : null;
+          if (light != null) materials.starLight(particles, light, tint);
+          keep(() {
+            lighting.steps.stopParticles(particles);
+            if (light != null) lighting.steps.endEffectWash(light);
+          });
         }
-      case 'fire' || 'dust' || 'smoke' || 'sparks' || 'impact' || 'trail':
-        final stop = _playMaterial(part, plan, step);
+      case 'fire' || 'material':
+        final stop = _playMaterial(part, plan,
+            who: step.target,
+            at: switch (step.at) {
+              final at? => ui.Offset(
+                  at.x * StageGeometry.width, at.y * StageGeometry.height),
+              null => null,
+            },
+            direction: step.direction,
+            colour: step.colour);
         if (stop != null) keep(stop);
     }
   }
@@ -354,204 +371,57 @@ final class StageEffectPlayer {
           String key, EffectId id, EffectId written, void Function() stop) =>
       _lasting[key] = (id: id, written: written, stop: stop);
 
-  // --- Fire, dust, smoke, sparks, impacts and trails (plan effect-looks, T3) ---------------------
-
-  int _fields = 0;
-
-  /// Plays a part of the renderers fire, dust, smoke, sparks, impact and trail: at the step's
-  /// target or point, else low in the middle of the stage. Fire and sparks light the stage
-  /// while they burn, a burst's flash within the audience's limit; the rig lights dust, smoke
-  /// and paper. Returns the stop of a lasting one, null for a burst.
-  void Function()? _playMaterial(
-      EffectPart part, EffectPlan plan, StageEffectStep step) {
-    final steps = lighting.steps;
-    final role = step.target;
-    ui.Rect? figure() => role == null ? null : onStage()[role]?.stageBounds;
-    final box = figure();
-    final at = step.at;
-    final ui.Rect place = box ??
-        ui.Rect.fromCenter(
-            center: at == null
-                ? const ui.Offset(
-                    StageGeometry.width / 2, StageGeometry.height * 0.8)
-                : ui.Offset(
-                    at.x * StageGeometry.width, at.y * StageGeometry.height),
-            width: 120,
-            height: 40);
-    final size = FireSize.of(plan.settings.word('size'));
-    final seed = _fields++;
-    final flash = math.min(0.9, looks.limits.maxFlash);
-    void Function() stopping(Component field, [String? light]) => () {
-          steps.stopParticles(field);
-          if (light != null) steps.endEffectWash(light);
-        };
-
-    switch (part.renderer) {
-      case 'fire':
-        final form = part.word('form');
-        final fire = switch (form) {
-          'breath' => _breath(plan, step, size, place, seed),
-          'burst' => Fire.burst(
-              effects, box?.center ?? place.center - const ui.Offset(0, 40),
-              size: size, seed: seed),
-          _ => Fire.flames(effects,
-              place: role == null ? () => place : figure,
-              size: size,
-              figure: role != null,
-              sparks: plan.settings.word('sparks') == 'on',
-              smoke: plan.settings.word('smoke') == 'on',
-              seed: seed),
-        };
-        steps.playField(fire);
-        final burst = form == 'breath' || form == 'burst';
-        final light = burst ? 'fire#$seed' : part.key;
-        steps.fireLight(light, () => fire.isRemoved ? null : fire.glow,
-            strongest: burst ? flash : 0.55 + 0.4 * part.strength);
-        if (!burst) return stopping(fire, light);
-        // The burst is over: its light goes with it.
-        fire.removed.then((_) => steps.endEffectWash(light));
-        return null;
-      case 'smoke':
-        final field = smokeColumn(effects, box == null ? place : _middleOf(box),
-            scale: size.scale,
-            strength: part.strength,
-            driftDeg: step.direction,
-            colours: [if (step.colour case final colour?) colour],
-            follow: role == null
-                ? null
-                : () => switch (figure()) {
-                      final now? => _middleOf(now),
-                      null => null,
-                    },
-            seed: seed);
-        steps.playField(field);
-        return stopping(field);
-      case 'trail':
-        return role == null ? null : _trail(part, role);
-      default:
-        final material = part.renderer == 'impact'
-            ? _materialOf(part.word('material'))
-            : _materialOf(part.renderer);
-        // Dust rises from the floor; an impact and sparks from the middle of who was hit.
-        final from = box == null
-            ? place.center
-            : part.renderer == 'dust'
-                ? ui.Offset(box.center.dx, box.bottom - box.height * 0.04)
-                : material == EffectMaterial.dust
-                    ? ui.Offset(box.center.dx, box.bottom - box.height * 0.1)
-                    : box.center;
-        steps.playField(materialBurst(effects, material, from,
-            directionDeg: step.direction,
-            strength: part.strength,
-            scale: size.scale,
-            colours: [if (step.colour case final colour?) colour],
-            seed: seed));
-        if (material == EffectMaterial.sparks) {
-          steps.burstLight(from,
-              strength: math.min(0.8, flash),
-              seconds: (plan.length ?? step.stepDuration).inMicroseconds / 1e6);
-        }
-        return null;
+  /// Plays a part of the renderers `fire` and `material` with its step's place, direction,
+  /// strength and settings (`MaterialPlays`). Returns the stop of a lasting one, null for one
+  /// that ends by itself.
+  void Function()? _playMaterial(EffectPart part, EffectPlan plan,
+      {RoleId? who, ui.Offset? at, double? direction, int? colour}) {
+    final tint = _tintColours(plan);
+    final settings = plan.settings;
+    final size = FireSize.of(settings.word('size')).scale;
+    final colours = [if (colour != null) colour else ...tint];
+    if (part.renderer == 'fire') {
+      return materials.fire(part.word('form'),
+          key: part.key,
+          who: who,
+          at: at,
+          directionDeg: direction,
+          strength: part.strength,
+          scale: size,
+          sparks: settings.word('sparks') == 'on',
+          smoke: settings.word('smoke') == 'on',
+          to: settings.word('to'));
     }
-  }
-
-  /// The upper half of a figure's [box], where smoke leaves it.
-  static ui.Rect _middleOf(ui.Rect box) =>
-      ui.Rect.fromLTWH(box.left, box.top, box.width, box.height * 0.7);
-
-  static EffectMaterial _materialOf(String? word) => switch (word) {
-        'dust' => EffectMaterial.dust,
-        'smoke' => EffectMaterial.smoke,
-        'sparks' => EffectMaterial.sparks,
-        'fire' => EffectMaterial.fire,
-        _ => EffectMaterial.paper,
-      };
-
-  /// A breath of fire from the target's mouth (else its head's side) toward the setting `to`:
-  /// a role on stage, or left, right or up; without one along the step's direction, else the
-  /// way the figure looks.
-  Fire _breath(EffectPlan plan, StageEffectStep step, FireSize size,
-      ui.Rect place, int seed) {
-    final figure = step.target == null ? null : onStage()[step.target!];
-    final word = plan.settings.word('to');
-    final aimed = onStage()
-        .entries
-        .where((e) =>
-            e.key.value.toLowerCase() == word?.toLowerCase() &&
-            e.key != step.target)
-        .firstOrNull
-        ?.value
-        .stageBounds;
-    final mouth = figure?.mouthPoint;
-    final rough = place.topCenter + ui.Offset(0, place.height * 0.35);
-    final way = switch (word) {
-      'left' => const ui.Offset(-1, 0),
-      'right' => const ui.Offset(1, 0),
-      'up' => const ui.Offset(0, -1),
-      _ when step.direction != null =>
-        ui.Offset.fromDirection(step.direction! * math.pi / 180),
-      _ => ui.Offset(figure?.look == Facing.left ? -1 : 1, 0),
-    };
-    final towards = aimed == null ? way : aimed.center - rough;
-    final from = mouth != null
-        ? ui.Offset(mouth.x, mouth.y)
-        : figure == null
-            ? place.center
-            : rough +
-                ui.Offset(
-                    towards.dx.sign * place.width * 0.4,
-                    towards.dy.abs() > towards.dx.abs() * 2
-                        ? -place.height * 0.3
-                        : 0);
-    // Without a role it flies half the stage, and stays in the picture.
-    final reach = way.dy.abs() > 0.7 ? 380.0 : 560.0;
-    final to = aimed?.center ??
-        ui.Offset(
-            (from.dx + way.dx * reach).clamp(30.0, StageGeometry.width - 30),
-            (from.dy + way.dy * reach).clamp(30.0, StageGeometry.height - 30));
-    return Fire.breath(effects,
-        from: from,
-        to: (to - from).distance < 60 ? from + way * 60 : to,
+    final material = EffectMaterial.of(part.word('material'));
+    final form = EffectForm.of(part.word('form'));
+    if (material == null || form == null) {
+      // Kept and reported, never played as something else (ADR-0026).
+      unknownMaterials.add('${part.word('form')}:${part.word('material')}');
+      return null;
+    }
+    return materials.play(material, form,
+        who: who,
+        at: at,
+        directionDeg: direction,
+        strength: part.strength,
         size: size,
-        seed: seed);
+        colours: colours,
+        key: part.key,
+        seconds: plan.length);
   }
 
-  /// The trail of [part]'s material behind [role] while it moves; it ends with its stop, or by
-  /// itself once the role has left the stage. Returns its stop.
-  void Function() _trail(EffectPart part, RoleId role) {
-    final steps = lighting.steps;
-    final key = part.key;
-    late final Trail trail;
-    void stop() {
-      steps
-        ..stopParticles(trail)
-        ..endEffectWash(key);
-    }
+  /// The pairs of a form and a material the definitions name and the stage doesn't know: they
+  /// play nothing (for the labs and the tests).
+  final Set<String> unknownMaterials = {};
 
-    trail = Trail(effects, material: _materialOf(part.word('material')),
-        figure: () {
-      final figure = onStage()[role];
-      return figure == null
-          ? null
-          : (
-              box: figure.stageBounds,
-              foot: ui.Offset(figure.position.x, figure.position.y)
-            );
-    }, onGone: () {
-      if (_lasting[key]?.stop == stop) _lasting.remove(key);
-      stop();
-    }, seed: _fields++);
-    steps.playField(trail);
-    // Fire lights the stage where it burns, sparks a little.
-    if (trail.material == EffectMaterial.fire ||
-        trail.material == EffectMaterial.sparks) {
-      steps.fireLight(key, () => trail.glow,
-          strongest: trail.material == EffectMaterial.fire
-              ? 0.55 + 0.4 * part.strength
-              : 0.4);
-    }
-    return stop;
-  }
+  /// The materials and fire on the stage.
+  late final MaterialPlays materials = MaterialPlays(
+      effects: effects,
+      lighting: lighting,
+      onStage: onStage,
+      maxFlash: () => looks.limits.maxFlash,
+      pace: mood.speed,
+      onGone: _lasting.remove);
 
   /// How long a change of light takes (its length, else 2 s).
   static double _seconds(EffectPlan plan) =>

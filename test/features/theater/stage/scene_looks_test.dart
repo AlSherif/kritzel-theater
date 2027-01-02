@@ -18,7 +18,9 @@ import 'package:kritzel_theater/features/theater/stage/presentation/theater_game
 
 import 'theater_game_test.dart' show MapImages, Tracked, advance, cast;
 import 'package:kritzel_theater/features/theater/weather/weather.dart'
-    show LightBow, LitParticles;
+    show LightBow;
+import 'package:kritzel_theater/features/theater/particles/particles.dart'
+    show LitParticles;
 
 /// The scene looks on the stage (plan scene-looks, T2; plan light-rig): each scene's look sets
 /// the grade and its light rig, the weather streams and the storm; a look step crossfades;

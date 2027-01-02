@@ -47,6 +47,20 @@
         "type": "string",
         "maxLength": 40
       }
+    },
+    "forms": {
+      "type": "array",
+      "description": "The effect materials' forms (effects.json; plan effect-forms): crossed with 'materials' into one definition per pair, '<form>:<material>'.",
+      "items": {
+        "$ref": "#/$defs/effectForm"
+      }
+    },
+    "materials": {
+      "type": "array",
+      "description": "The effect materials (effects.json; plan effect-forms).",
+      "items": {
+        "$ref": "#/$defs/effectMaterial"
+      }
     }
   },
   "$defs": {
@@ -1553,6 +1567,130 @@
       "required": [
         "colour"
       ]
+    },
+    "effectForm": {
+      "type": "object",
+      "required": [
+        "id",
+        "labels",
+        "writerHint",
+        "default",
+        "lasting"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "labels": {
+          "$ref": "#/$defs/labels"
+        },
+        "writerHint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "default": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "The material the bare form plays."
+        },
+        "on": {
+          "enum": [
+            "stage",
+            "figure"
+          ]
+        },
+        "lasting": {
+          "type": "boolean"
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "pattern": {
+          "$ref": "#/$defs/labels",
+          "description": "The labels of its pairs; {one}, {many}, {of} are the material's words, a capital capitalises."
+        },
+        "phrases": {
+          "$ref": "#/$defs/aliases",
+          "description": "Phrases that name a pair, filled the same way."
+        },
+        "few": {
+          "$ref": "#/$defs/aliases",
+          "description": "Phrases for a few of the material (left out where the material says 'few': false)."
+        }
+      }
+    },
+    "effectMaterial": {
+      "type": "object",
+      "required": [
+        "id",
+        "labels",
+        "writerHint"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "labels": {
+          "$ref": "#/$defs/labels"
+        },
+        "writerHint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "words": {
+          "type": "object",
+          "description": "Its words per language.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "one": {
+                "type": "string"
+              },
+              "many": {
+                "type": "string"
+              },
+              "of": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "few": {
+          "type": "boolean"
+        },
+        "settings": {
+          "type": "object",
+          "description": "The settings its effects take: the name and the definition that declares it.",
+          "additionalProperties": {
+            "$ref": "#/$defs/effectId"
+          }
+        },
+        "cells": {
+          "type": "object",
+          "description": "What is special to its pair with a form: 'is' names the definition that plays it already.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "is": {
+                "$ref": "#/$defs/effectId"
+              },
+              "aliases": {
+                "$ref": "#/$defs/aliases"
+              },
+              "labels": {
+                "$ref": "#/$defs/labels"
+              },
+              "writerHint": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

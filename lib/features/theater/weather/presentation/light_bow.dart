@@ -7,11 +7,12 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart';
 
 import '../../effects/effects.dart';
+import '../../particles/particles.dart';
 import '../domain/light_bow.dart';
-import 'weather_atlas.dart';
+import 'bow_ramps.dart';
 
 /// A rainbow of light (plan weather-renderers, T5, revision 4): the bow's soft colour ramp
-/// (`bowRamp`, built once in the [atlas]) drawn along its arc as a triangle mesh
+/// (`bowRamp`, built once in the [ramps]) drawn along its arc as a triangle mesh
 /// (`Canvas.drawVertices` with the ramp as an image shader), opposite the rig's key
 /// (`bowOf`). Four rings at 0.60, 0.90, 1.00 and 1.42 R with 48 segments at the full level, two
 /// rings with 24 (lean) or 16 (minimal) segments.
@@ -32,6 +33,7 @@ class LightBow extends PositionComponent {
   LightBow({
     required BowLook look,
     required this.atlas,
+    required this.ramps,
     required LightRig Function() rig,
     required ui.Rect Function() picture,
     this.detail = DetailBudget.full,
@@ -47,6 +49,7 @@ class LightBow extends PositionComponent {
 
   final BowLook look;
   final WeatherAtlas atlas;
+  final BowRamps ramps;
   final LightRig Function() _rig;
   final ui.Rect Function() _picture;
   final DetailBudget detail;
@@ -188,7 +191,7 @@ class LightBow extends PositionComponent {
     );
     final place = bowOf(rig.key.arc, rect);
     final ramp =
-        atlas.ramp(look, detail.level, moon: rig.key.moon, second: bows == 2);
+        ramps.ramp(look, detail.level, moon: rig.key.moon, second: bows == 2);
     final still = reduceMotion;
     // The legs: from where the outer ring leaves the fade to the other side.
     final low = ((place.cy - place.fadeTo) / (place.radius * BowRamp.outer))
@@ -241,7 +244,7 @@ class LightBow extends PositionComponent {
                   across *
                   legs *
                   stripAlpha /
-                  WeatherAtlas.rampHeadroom)
+                  BowRamps.rampHeadroom)
               .clamp(0.0, 1.0);
           _colours[v] = (a * 255).round() << 24 | 0x00FFFFFF;
         }

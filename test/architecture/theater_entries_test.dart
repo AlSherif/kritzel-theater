@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'gateway_entry_test.dart' show exportsOf;
 
 /// The guard of the trimmed part entries of `theater` (review "Lights & stage" H3): the entries
-/// of `effects` (`effects.dart`, `effects_model.dart`) and of `weather` (`weather.dart`) show
-/// only what the other parts of `theater` use. Every `export` carries a `show` list, and every
+/// of `effects` (`effects.dart`, `effects_model.dart`), of `particles` (`particles.dart`,
+/// `particles_model.dart`) and of `weather` (`weather.dart`) show only what the other parts of `theater` use. Every `export` carries a `show` list, and every
 /// name it shows is named in the code of at least one file of another part that imports (or
 /// re-exports) that entry, a `part of` file counting with its library. Tests, tools and the
 /// labs reach anything else through the part's own files. The boundary checker sees import
@@ -18,6 +18,8 @@ import 'gateway_entry_test.dart' show exportsOf;
 const entries = {
   'lib/features/theater/effects/effects.dart': 'effects',
   'lib/features/theater/effects/effects_model.dart': 'effects',
+  'lib/features/theater/particles/particles.dart': 'particles',
+  'lib/features/theater/particles/particles_model.dart': 'particles',
   'lib/features/theater/weather/weather.dart': 'weather',
 };
 

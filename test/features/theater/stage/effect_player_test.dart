@@ -14,7 +14,9 @@ import 'package:kritzel_theater/features/theater/stage/presentation/theater_game
 import 'scene_looks_test.dart' show catalog, lookGame, lookScene;
 import 'theater_game_test.dart' show Tracked, advance, fox;
 import 'package:kritzel_theater/features/theater/weather/weather.dart'
-    show LitKind, LitParticles, LitRecipes;
+    show LitRecipes;
+import 'package:kritzel_theater/features/theater/particles/particles.dart'
+    show LitKind, LitParticles;
 
 /// The stage plays resolved effects with their parameters (plan effects-round-2, T8): each
 /// step's id resolves over the shipped definitions, its parts play with the step's strength,

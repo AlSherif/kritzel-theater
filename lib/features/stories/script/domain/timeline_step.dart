@@ -308,7 +308,8 @@ final class StageEffectStep extends TimelineStep {
   final EffectSettings settings;
 
   /// Whether the script knows it as a burst ([burstLengths]: a sparkle, thunder, a passing
-  /// shadow, fire's breath and burst, dust, sparks, an impact, and their deeper ids): it takes
+  /// shadow, fire's breath and burst, dust, sparks, an impact, a material that bursts or comes
+  /// once, and their deeper ids): it takes
   /// its own length in the timeline and can't be ended.
   bool get isBurst => isBurstEffect(effect);
 
@@ -327,9 +328,36 @@ final class StageEffectStep extends TimelineStep {
     (EffectIds.dustCloud, TimingDefaults.dust),
     (EffectIds.flungSparks, TimingDefaults.sparks),
     (EffectIds.anImpact, TimingDefaults.impact),
+    (EffectIds.aBurst, TimingDefaults.materialBurst),
+    (EffectIds.comesOnce, TimingDefaults.materialOnce),
   ];
 
+  /// The categories that are no material: `light:burst` is a light with a word it doesn't know (a
+  /// test holds them against the theater's definitions).
+  static const _noMaterials = {
+    EffectIds.weather, EffectIds.transition, EffectIds.figure, //
+    EffectIds.shadow, 'light', 'magic', 'time', 'dark',
+  };
+
   static Duration? _burstLength(EffectId effect) {
+    for (final (id, length) in burstLengths) {
+      if (effect == id) return length;
+    }
+    // A pair's words in the other order (`sparks:lasting`, `hearts:burst`): the form says how
+    // long it takes, whatever the material's bare word is.
+    if (effect.segments.length == 2 &&
+        !_noMaterials.contains(effect.category)) {
+      switch (effect.word) {
+        case EffectIds.lasting || EffectIds.trail:
+          return null;
+        case EffectIds.burst:
+          return TimingDefaults.materialBurst;
+        case EffectIds.impact:
+          return TimingDefaults.impact;
+        case EffectIds.once:
+          return TimingDefaults.materialOnce;
+      }
+    }
     for (final (id, length) in burstLengths) {
       if (effect.startsWith(id)) return length;
     }

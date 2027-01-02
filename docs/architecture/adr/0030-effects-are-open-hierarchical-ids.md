@@ -140,6 +140,18 @@ amendment, not a new ADR.
   offered ancestor in the writer's vocabulary ("torch", "flashlight", "Taschenlampe": a bare `light`), so they still
   play a light. Plan writer-lights (2026-12-28) offered them all; the mechanism stays for later definitions.
 
+## Amendment "Materials and forms" (2027-01-02, plan effect-forms)
+Plan [effect-forms](../../plans/m5-single-effect-forms.md): what an effect is made of and how it plays are two lists in
+`effects.json`, `materials` and `forms`, each with its words per language; the sixty pairs are crossed from them
+(`crossMaterials`), not written out.
+- **The id is the form first:** `<form>:<material>` (`burst:hearts`), since a category says how an effect ends and keys,
+  and `impact:` and `trail:` were built that way. `lasting`, `once` and `burst` are new categories.
+- **A pair that had an effect is an alias of its id** (`once:hearts` is `magic:hearts`): stored stories keep playing the
+  same definition, and there is one definition a look. Seventeen pairs are such.
+- **The pair's words are the stage's only** (`pairAliases`) until the writer is offered the two lists; its vocabulary and
+  its request are unchanged.
+- A pair the stage doesn't know plays nothing and is reported, never another material.
+
 ## Consequences
 - A new effect, alias, preset, detail or tint rule is a definition: no format bump, no migration. An older app keeps
   and stores a newer id and plays its nearest known ancestor or nothing.

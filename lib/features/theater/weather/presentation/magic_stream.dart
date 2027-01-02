@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import '../../particles/particles.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 
 import '../domain/weather_recipes.dart';
-import 'lit_field.dart';
-import 'lit_particles.dart';
 import 'stage_effects.dart';
 
 /// The magic stream between two places as light (plan effect-looks, T2): a comet of glints that

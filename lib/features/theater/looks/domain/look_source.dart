@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'effect_definitions.dart';
+import 'effect_materials.dart';
 import 'look_definition.dart';
 
 /// One definition file as read (plan scene-looks, Decision 2): its [name], the [version] it
 /// declares, the definitions that read (broken ones are left out) and what the reader noticed
 /// ([notes]: unknown keys, a newer version, skipped definitions; shown in debug builds only)
-/// and the effect [categories] it declares (`effects.json`; plan effects-round-2, T7).
+/// and the effect [categories], [forms] and [materials] it declares (`effects.json`; plans
+/// effects-round-2, T7, and effect-forms).
 final class LookFile {
   LookFile({
     required this.name,
@@ -16,17 +18,26 @@ final class LookFile {
     List<EffectCategoryDefinition> categories = const [],
     Map<String, Map<String, Object?>> sources = const {},
     List<String> indoorWords = const [],
+    List<EffectFormDefinition> forms = const [],
+    List<EffectMaterialDefinition> materials = const [],
   })  : definitions = List.unmodifiable(definitions),
         notes = List.unmodifiable(notes),
         categories = List.unmodifiable(categories),
         sources = Map.unmodifiable(sources),
-        indoorWords = List.unmodifiable(indoorWords);
+        indoorWords = List.unmodifiable(indoorWords),
+        forms = List.unmodifiable(forms),
+        materials = List.unmodifiable(materials);
 
   final String name;
   final int version;
   final List<LookDefinition> definitions;
   final List<String> notes;
   final List<EffectCategoryDefinition> categories;
+
+  /// The effect materials' forms and the materials (`forms`, `materials`): the catalog crosses
+  /// them into one definition per pair ([crossMaterials]).
+  final List<EffectFormDefinition> forms;
+  final List<EffectMaterialDefinition> materials;
 
   /// The light sources it declares by word (`toolkit.json`'s `sources`, plan
   /// light-sources-and-shapes), as read; checked by `lightSourceFrom`.

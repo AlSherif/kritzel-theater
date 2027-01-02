@@ -3,7 +3,8 @@
 import 'dart:ui' as ui;
 
 import '../../scene_look/scene_look.dart' show CloudWeather;
-import '../../weather/weather.dart' show LitKind, LitParticles;
+import '../../particles/particles.dart' show LitKind, LitParticles;
+import '../../weather/weather.dart' show MaterialField;
 import 'theater_game.dart';
 
 /// What the stage shows now, read for the probe and the tests (review "Lights & stage" H1:
@@ -56,6 +57,7 @@ extension StageReadouts on TheaterGame {
     Iterable<LitParticles> fields(LitKind kind) => [
           ...effects.litOf(kind),
           ...lighting.steps.particles
+              .expand((f) => f is MaterialField ? f.fields : [f])
               .whereType<LitParticles>()
               .where((f) => f.recipe.kind == kind && !f.stopping),
         ];

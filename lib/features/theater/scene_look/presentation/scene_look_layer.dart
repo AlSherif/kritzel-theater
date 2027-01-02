@@ -10,6 +10,7 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
 
 import '../../effects/effects.dart';
 import '../../looks/looks.dart';
+import '../../particles/particles.dart';
 import '../../weather/weather.dart';
 import '../domain/stage_cloud.dart';
 
@@ -189,7 +190,7 @@ class SceneLookLayer {
     _apply(fadeSeconds: fadeSeconds, streams: true);
   }
 
-  /// Builds every rainbow ramp of [catalog] in the effects' atlas: each variant's bow (the
+  /// Builds every rainbow ramp of [catalog] in the effects' [BowRamps]: each variant's bow (the
   /// renderer's default without one) and each as the bow by itself after rain.
   void _warmRainbows(LookCatalog catalog) {
     final variants = catalog.variantIds('rainbow');
@@ -202,7 +203,7 @@ class SceneLookLayer {
       for (final id in catalog.ids(DefinitionAxis.weather))
         if (catalog.weather(id, night: false).afterRain case final a?) a,
     };
-    effects.atlas.warm([
+    effects.ramps.warm([
       ...bows,
       for (final bow in bows)
         for (final a in afterRain) bow.byItself(a),
@@ -532,6 +533,7 @@ class SceneLookLayer {
     final bow = LightBow(
       look: look,
       atlas: effects.atlas,
+      ramps: effects.ramps,
       // The shown rig: a drawn sun's arc places the bow (plan light-sources-and-shapes).
       rig: () => grade.shownRig,
       picture: () => grade.picture,

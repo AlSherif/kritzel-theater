@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:math' as math;
-
-import 'weather_recipes.dart';
+import '../../particles/particles_model.dart';
 
 // Fire in its three forms (plan effect-looks, T3; FIRST_DRAFT.md, "Fire, impacts, dust and
 // trails"): flames that burn on a figure or a spot, a breath from a figure toward a direction or
@@ -25,6 +23,13 @@ enum FireSize {
         'big' => big,
         _ => normal,
       };
+
+  /// The size nearest to [scale] times the normal one.
+  static FireSize near(double scale) => scale < 0.8
+      ? small
+      : scale > 1.3
+          ? big
+          : normal;
 }
 
 /// How high normal flames burn on a spot, and how wide (stage units).
@@ -117,84 +122,3 @@ abstract final class FireBurst {
 /// The light a fire gives now: its centre (stage units), its [radius] (stage units) and its
 /// strength (0..1).
 typedef FireGlow = ({double x, double y, double radius, double strength});
-
-/// The colour of a flame tongue [age] (0..1 of its life): yellow, orange, red; the inner ones
-/// ([core]) from nearly white to orange.
-int flameColourAt(double age, {bool core = false}) {
-  final k = age.clamp(0.0, 1.0);
-  int mix(int a, int b, double from, double to) =>
-      ParticleLight.mixed(a, b, ((k - from) / (to - from)).clamp(0.0, 1.0));
-  if (core) {
-    return k < 0.45
-        ? mix(0xFFFFF7C9, 0xFFFFD84A, 0, 0.45)
-        : mix(0xFFFFD84A, 0xFFFF9A2E, 0.45, 1);
-  }
-  return k < 0.4
-      ? mix(0xFFFFB733, 0xFFFF7E1E, 0, 0.4)
-      : mix(0xFFFF7E1E, 0xFFD42A12, 0.4, 0.9);
-}
-
-/// What a trail leaves behind a figure [scale] times the normal height.
-LitRecipe trailRecipe(LitKind kind, double scale) {
-  final s = math.max(0.45, math.min(1.7, scale));
-  return switch (kind) {
-    LitKind.dust => LitRecipe(
-        kind: LitKind.dust,
-        count: 34,
-        layers: const [LitLayer(share: 1)],
-        speed: (10 * s, 80 * s),
-        spread: 130,
-        gravity: 14,
-        drag: const (2.4, 2.4),
-        size: (16 * s, 38 * s),
-        life: (0.6, 1.2),
-        alpha: 0.8,
-        grow: 1.4,
-        blend: LitBlend.over,
-      ),
-    LitKind.smoke => LitRecipe(
-        kind: LitKind.smoke,
-        count: 32,
-        layers: const [LitLayer(share: 1)],
-        speed: (30 * s, 80 * s),
-        spread: 60,
-        gravity: -20,
-        drag: const (1.4, 0.6),
-        size: (20 * s, 40 * s),
-        life: (1, 2),
-        sway: (4, 12),
-        swayHz: (0.15, 0.35),
-        alpha: 0.8,
-        grow: 1.7,
-        blend: LitBlend.over,
-      ),
-    LitKind.flame => LitRecipe(
-        kind: LitKind.flame,
-        count: 40,
-        layers: const [
-          LitLayer(share: 0.6),
-          LitLayer(share: 0.4, size: 0.6),
-        ],
-        speed: (20 * s, 90 * s),
-        spread: 70,
-        gravity: -60,
-        size: (26 * s, 48 * s),
-        life: (0.35, 0.8),
-        blend: LitBlend.over,
-        grow: -0.6,
-      ),
-    _ => LitRecipe(
-        kind: LitKind.sparks,
-        count: 44,
-        layers: const [LitLayer(share: 1)],
-        speed: (60 * s, 320 * s),
-        spread: 120,
-        gravity: 700,
-        drag: const (0.8, 0.4),
-        size: (1.8, 3.4),
-        streak: 0.045,
-        life: (0.3, 0.8),
-        blend: LitBlend.glow,
-      ),
-  };
-}

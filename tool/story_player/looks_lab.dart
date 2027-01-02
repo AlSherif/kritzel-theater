@@ -502,6 +502,7 @@ class _LooksLabState extends State<LooksLab> {
           LightBow(
               look: _lib.rainbowOf(_variantDef('rainbow')),
               atlas: _effects.atlas,
+              ramps: _effects.ramps,
               rig: () => _game.grade.shownRig,
               picture: () => _game.grade.picture,
               reduceMotion: _reduceMotion,
