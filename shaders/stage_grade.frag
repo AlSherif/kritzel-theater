@@ -88,7 +88,7 @@ const float SHARE_BLOOM = 0.4; // the hot core over the drawing, in the middle
 const float DAY_TINT = 0.45;
 
 // The share of the light at [p] in [c] (its hue squared, times its strength); adds its colour to
-// [tone] and its core to [bloom].
+// [tone] and its core's fourth power to [bloom].
 float shareOf(vec4 p, vec4 c, vec2 uv, inout vec3 tone, inout vec3 bloom) {
   float s = brightest(c.rgb);
   if (s <= 0.0 || p.z <= 0.0 || p.w <= 0.0) return 0.0;
@@ -102,7 +102,9 @@ float shareOf(vec4 p, vec4 c, vec2 uv, inout vec3 tone, inout vec3 bloom) {
     float q = (1.0 - r2) * (1.0 - r2);
     float core = 1.0 / (1.0 + SHARE_CORE * r2);
     share = s * (1.0 + SHARE_GAIN) / (1.0 + SHARE_GAIN * s) * q * mix(core, 1.0, SHARE_BODY);
-    bloom += c.rgb * (SHARE_BLOOM * q * core * core);
+    vec3 hot = c.rgb * (SHARE_BLOOM * q * core * core);
+    hot *= hot;
+    bloom += hot * hot;
   }
   tone += c.rgb * (share * share / s);
   return share;
@@ -124,6 +126,10 @@ vec3 withPracticals(vec3 own, vec2 uv, out vec3 bloom) {
   tone /= max(brightest(tone), 1e-6);
   vec3 e = tone * tone;
   vec3 lit = sqrt(tone / sqrt(sqrt(dot(e, e))));
+  // The cores meet by a soft maximum too, so lamps at one place wash out no more than one does;
+  // by day, where the drawing is bright already, there is none.
+  float dark = clamp((0.9 - dot(own, vec3(0.2126, 0.7152, 0.0722))) * 2.0, 0.0, 1.0);
+  bloom = sqrt(sqrt(bloom)) * dark;
   float share = 1.0 - left;
   // Its own colour where it shines fully, deeper further out (golden against the blue night; in
   // the dark there is no blue to stand against).
@@ -160,7 +166,7 @@ void main() {
   light *= uSkyAmb.a;
   if (uBand.x > 0.0) light *= 1.0 - uBand.x * (1.0 - smoothstep(0.02, 0.22, pic.y));
   rgb = clamp(rgb * light, 0.0, 1.0);
-  rgb = 1.0 - (1.0 - rgb) * (1.0 - min(bloom, 1.0));
+  rgb = 1.0 - (1.0 - rgb) * (1.0 - bloom);
 
   // The weather's and the mood's air: saturation, contrast, a tint that keeps the brightness.
   float l0 = dot(rgb, lum);

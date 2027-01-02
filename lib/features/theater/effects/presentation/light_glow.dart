@@ -24,7 +24,7 @@ import 'stage_light.dart' show Fading;
 ///
 /// A lamp's, a window's or a moon's middle is never burnt out to white (ADR-0036 "Amendment: a
 /// light takes its share"): its core is screened over the drawing in a deeper tone, near white
-/// only in its very middle, and a cut-out is drawn itself over its halo, so its strokes stay
+/// only in its very middle, and a cut-out's halo leaves its shape out, so its strokes stay
 /// seen. The sun and the stars keep the light added.
 ///
 /// A smooth glow: no crayon strokes since plan lights-quick-wins, and
@@ -294,46 +294,33 @@ class LightGlow extends PositionComponent with Fading {
       layer(reach * 0.6, 0.8 * s, ui.BlendMode.srcOver);
       layer(reach * 0.25, 0.8 * s, ui.BlendMode.plus);
     } else {
+      // The halo goes round the shape and leaves it out, so the drawing in the scenery, and a
+      // figure in front of it, stay seen; the light inside is screened over them. All of it is
+      // soft: the drawing's outline must not show on a figure.
+      canvas.saveLayer(box.inflate(reach * 3), ui.Paint());
       layer(reach, 0.95 * s, ui.BlendMode.srcOver);
       layer(reach * 0.5, 0.9 * s, ui.BlendMode.srcOver);
-      _litArt(canvas, image, colour, s);
+      layer(reach * 0.12, s, ui.BlendMode.dstOut);
+      canvas.restore();
+      if (look.kind == LightSourceKind.moon) {
+        // No lamp of the stage lights the moon: its own drawing shines, a little soft.
+        canvas.drawImageRect(
+            image,
+            ui.Offset.zero &
+                ui.Size(image.width.toDouble(), image.height.toDouble()),
+            box,
+            ui.Paint()
+              ..color = ui.Color.fromRGBO(0, 0, 0, s.clamp(0.0, 1.0))
+              ..colorFilter = ui.ColorFilter.mode(colour, ui.BlendMode.modulate)
+              ..imageFilter = ui.ImageFilter.blur(
+                  sigmaX: reach * 0.03 + 0.3, sigmaY: reach * 0.03 + 0.3)
+              ..blendMode = ui.BlendMode.screen
+              ..filterQuality = ui.FilterQuality.medium);
+      } else {
+        layer(reach * 0.12, 0.3 * s, ui.BlendMode.screen);
+      }
     }
     if (mirrored) canvas.restore();
-  }
-
-  /// The cut-out [image] itself over its halo, lit in the glow's [colour], with a small soft core
-  /// inside its shape.
-  void _litArt(ui.Canvas canvas, ui.Image image, ui.Color colour, double s) {
-    final source = ui.Offset.zero &
-        ui.Size(image.width.toDouble(), image.height.toDouble());
-    final r = math.max(1.0, sourceRadius * 0.9);
-    canvas
-      ..drawImageRect(
-          image,
-          source,
-          box,
-          ui.Paint()
-            ..color = ui.Color.fromRGBO(0, 0, 0, s.clamp(0.0, 1.0))
-            ..colorFilter = ui.ColorFilter.mode(colour, ui.BlendMode.modulate)
-            ..filterQuality = ui.FilterQuality.medium)
-      ..saveLayer(box, ui.Paint()..blendMode = ui.BlendMode.screen)
-      ..drawCircle(
-          box.center,
-          r,
-          ui.Paint()
-            ..shader = ui.Gradient.radial(box.center, r, [
-              ui.Color.lerp(colour, const ui.Color(0xFFFFFFFF), 0.5)!
-                  .withValues(alpha: (0.75 * s).clamp(0.0, 1.0)),
-              colour.withValues(alpha: (0.5 * s).clamp(0.0, 1.0)),
-              colour.withValues(alpha: (0.3 * s).clamp(0.0, 1.0)),
-            ], const [
-              0,
-              0.4,
-              1
-            ]))
-      ..drawImageRect(
-          image, source, box, ui.Paint()..blendMode = ui.BlendMode.dstIn)
-      ..restore();
   }
 
   /// A star's tight four-pointed sparkle.

@@ -658,7 +658,8 @@ class StageLights extends PositionComponent {
   /// Moves each sun or moon layer along the key's arc while the time changes (Decision 7: one
   /// painted on the plate only dims); the layer of the other body keeps its place and fades.
   void _travel() {
-    final key = grade.shownRig.key;
+    // A drawn moon that is the key itself gives its place, it doesn't follow it.
+    final key = grade.litByDrawnMoon ? grade.timeKey : grade.shownRig.key;
     final picture = _sources.picture;
     final at = placeOfArc(key.arc);
     final to = ui.Offset(picture.left + at.x * picture.width,
@@ -884,8 +885,9 @@ class StageLights extends PositionComponent {
           arc: rig.key.arc,
           shown: shining / full));
     }
-    // A moon that is the key casts as the key only, not as a lamp in the sky too.
-    final moonIsKey = lights.isNotEmpty && rig!.key.moon;
+    // Where the moon is the time's key, or a drawn one is as it shines, it casts as the key
+    // only, not as a lamp in the sky too: not while it fades in nor behind clouds either.
+    final moonIsKey = rig != null && (rig.key.moon || rig.drawnMoon != null);
     final offset = _sources.offset;
     if (_now.look.night) {
       for (final s in _sources.all) {

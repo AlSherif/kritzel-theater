@@ -71,8 +71,11 @@ void main() {
       'if (left >= 1.0) return own; '
           'tone /= max(brightest(tone), 1e-6); '
           'vec3 e = tone * tone; '
-          'vec3 lit = sqrt(tone / sqrt(sqrt(dot(e, e)))); '
-          'float share = 1.0 - left; '
+          'vec3 lit = sqrt(tone / sqrt(sqrt(dot(e, e))));',
+      // The hot cores by a soft maximum, none by day.
+      'hot *= hot; bloom += hot * hot;',
+      'bloom = sqrt(sqrt(bloom)) * dark;',
+      'float share = 1.0 - left; '
           'if (uDark.x <= 0.0) lit *= mix(lit, vec3(1.0), 1.0 - SHARE_DEPTH * left); '
           'return max(mix(own, lit, share), own * mix(vec3(1.0), lit, DAY_TINT * share * share));',
     ]) {

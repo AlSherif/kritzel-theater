@@ -117,6 +117,9 @@ class StageGrade extends PositionComponent {
   /// has no key, it is what its windows let in.
   KeyLight get outsideKey => withDrawnMoon(_rigTo, drawnMoon).key;
 
+  /// The time's own key now (eased), without a drawn moon or a light effect.
+  KeyLight get timeKey => _rig.key;
+
   /// Whether the key shown is a drawn moon's in a time without one of its own.
   bool get litByDrawnMoon =>
       keyEffect == null && !identical(withDrawnMoon(_rig, drawnMoon), _rig);

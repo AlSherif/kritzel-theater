@@ -1188,6 +1188,58 @@ void main() {
       expect(faded.where((s) => s > 0.1 && s < 0.9), isNotEmpty);
     });
 
+    test('it never casts as a lamp too: not as it comes, nor behind clouds',
+        () async {
+      final scenes = [
+        at('night'),
+        lightScene('cloudy',
+            SceneLook(time: LookIds.night, weather: const LookId('cloudy'))),
+      ];
+      final game = await stage(scenes, sources: [moon(0.15, 0.2, 0.3)]);
+      bool lamp() => game.lights.castLights().any((l) => l.owner == 'moon');
+      await play(game, 0, scenes[0]);
+      game.lights.claimSky('sun', SkyClaim.sunshine);
+      await advance(game, const Duration(seconds: 2));
+      game.lights.endSkyClaim('sun');
+      for (var i = 0; i < 30; i++) {
+        game.update(0.05);
+        expect(lamp(), isFalse);
+      }
+      expect(keys(game).single.shown, 1);
+      await play(game, 1, scenes[1]);
+      expect(lamp(), isFalse);
+    });
+
+    test('a change of time leaves it in its place, and its key with it',
+        () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: [moon(0.15, 0.2, 0.3)]);
+      await play(game, 0, scenes[0]);
+      final home = game.grade.drawnMoon!;
+      final arc = game.grade.shownRig.key.arc;
+      game.effect(StageEffectStep(const EffectId('transition:night-to-day'),
+          settings: EffectSettings(const {'seconds': 6})));
+      for (var i = 0; i < 10; i++) {
+        game.update(0.1);
+        if (!game.grade.litByDrawnMoon) break;
+        expect(game.grade.drawnMoon!.x, closeTo(home.x, 1e-9));
+        expect(game.grade.drawnMoon!.y, closeTo(home.y, 1e-9));
+        expect(game.grade.shownRig.key.arc, closeTo(arc, 1e-9));
+      }
+    });
+
+    test('a moonlight effect comes from it', () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: [moon(0.85, 0.2, 0.3)]);
+      await play(game, 0, scenes[0]);
+      final arc = game.grade.shownRig.key.arc;
+      game.effect(StageEffectStep(const EffectId('light:moon'),
+          settings: EffectSettings(const {})));
+      await advance(game, const Duration(milliseconds: 300));
+      expect(game.grade.shownRig.key.strength, greaterThan(0.3));
+      expect(game.grade.shownRig.key.arc, closeTo(arc, 1e-9));
+    });
+
     test('beside a lamp a figure has one shadow, the lamp\'s', () async {
       final scenes = [at('night')];
       final game = await stage(scenes, sources: [

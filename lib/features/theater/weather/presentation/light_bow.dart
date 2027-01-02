@@ -103,8 +103,11 @@ class LightBow extends PositionComponent {
 
   double get _night {
     final rig = _rig();
-    // No key shining (a night, a room), but not the picture as drawn.
-    return !rig.isAsDrawn && rig.key.shining < 0.05 && !rig.key.moon ? 1.5 : 1;
+    // No key of the time's shining (a night, also with a drawn moon's gentle light; a room), but
+    // not the picture as drawn.
+    final dark =
+        rig.keyIsDrawnMoon || (rig.key.shining < 0.05 && !rig.key.moon);
+    return !rig.isAsDrawn && dark ? 1.5 : 1;
   }
 
   double get _factor {
@@ -187,8 +190,8 @@ class LightBow extends PositionComponent {
       height: picture.height
     );
     final place = bowOf(rig.key.arc, rect);
-    final ramp =
-        atlas.ramp(look, detail.level, moon: rig.key.moon, second: bows == 2);
+    final ramp = atlas.ramp(look, detail.level,
+        moon: rig.key.moon && !rig.keyIsDrawnMoon, second: bows == 2);
     final still = reduceMotion;
     // The legs: from where the outer ring leaves the fade to the other side.
     final low = ((place.cy - place.fadeTo) / (place.radius * BowRamp.outer))

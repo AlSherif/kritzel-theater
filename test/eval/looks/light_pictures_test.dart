@@ -203,6 +203,12 @@ final _cases = <String, _Case>{
   ], lights: [
     _moonLayer
   ]),
+  // A cut-out lamp and a cut-out moon behind figures: their glow lies over the figures.
+  'behind-figures': _case(_night, const [], lights: [
+    LayerLight(const FigureRef('demo-tree'), LightWords('lamp'),
+        x: 0.62, y: 0.72, scale: 0.9),
+    LayerLight(_moon, LightWords('moon'), x: 0.27, y: 0.72, scale: 0.5),
+  ]),
   'moonlit-night': _case(
       SceneLook(time: const LookId('moonlitNight'), weather: LookIds.clear),
       const [],

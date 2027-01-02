@@ -220,6 +220,10 @@ final class LightRig {
 
   /// This rig with [key], [practicals] or [sky] and [ground] replaced (a `side` light, the key
   /// from a drawn sun, a light wash).
+  /// Whether the key is only a drawn moon's gentle light ([withDrawnMoon]), not a moonlit night's.
+  bool get keyIsDrawnMoon =>
+      key.moon && drawnMoon != null && key.strength <= drawnMoon!.strength;
+
   LightRig copyWith(
           {KeyLight? key,
           List<Practical>? practicals,
