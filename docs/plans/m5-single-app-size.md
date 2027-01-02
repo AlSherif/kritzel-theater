@@ -509,3 +509,8 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - T4 (2027-01-02): `check_release_bundle.py` checks the 23 pinned files and the three locks; `dev_build.py` checks the files before a
   build and has a `--self-test` of its own now (it had none), run in CI with T5. Both self-tests pass. Decision: the locks themselves
   count as pinned, because the app reads them. Tried on the `Runner.app` of 2026-12-25: each old or missing file is named.
+- T5 (2027-01-02): `check_app_size.py` and its marks, in `android-release` (table in the job summary) and with its self-test in `ci.yml`;
+  `classify_changes.sh` builds the release APK for locks, samples, `fetch_assets.py`, the check and its marks. All self-tests pass. Tried on
+  existing builds with the old models: `Runner.app` of 2026-12-25 281.0 MB packed (this plan's number), 327 with the code
+  unpacked; the lab's profile APK of 2026-12-28 293.4 (arm64), 297.2 (x86_64). Open: CI's APK and a new `Runner.app`
+  (need builds: T6, T8).

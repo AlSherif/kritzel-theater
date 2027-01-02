@@ -37,9 +37,9 @@ check 'code=true device=true release=true'   'android/app/build.gradle.kts\n'
 check 'code=true device=true release=false'   'ios/Runner/AppDelegate.swift\n'
 check 'code=true device=true release=false'   'shaders/stage_grade.frag\n'
 # The on-device models.
-check 'code=true device=true release=false'   'assets/cut_out/cut_out.lock.json\n'
-check 'code=true device=true release=false'   'assets/voices/voices.lock.json\nassets/image_check/image_check.lock.json\n'
-check 'code=true device=true release=false'   'scripts/fetch_assets.py\n'
+check 'code=true device=true release=true'    'assets/cut_out/cut_out.lock.json\n'
+check 'code=true device=true release=true'    'assets/voices/voices.lock.json\nassets/image_check/image_check.lock.json\n'
+check 'code=true device=true release=true'    'scripts/fetch_assets.py\n'
 check 'code=true device=false release=false'  'assets/themes/looks.json\nassets/stories/playwright/cards.json\n'
 # The device tests.
 check 'code=true device=true release=false'   'integration_test/app_test.dart\n'
@@ -55,6 +55,10 @@ check 'code=true device=true release=true'   '.github/workflows/platform.yml\n'
 check 'code=true device=true release=true'   '.github/scripts/android_build.sh\n'
 check 'code=true device=true release=true'   '.github/scripts/check_release_start.py\n'
 check 'code=true device=false release=true'  'scripts/check_release_bundle.py\n'
+# The app's size: its check, the marks and the sample pack.
+check 'code=true device=false release=true'  'scripts/check_app_size.py\n'
+check 'code=true device=false release=true'  'scripts/app_size_limits.json\n'
+check 'code=true device=false release=true'  'assets/samples/drawings/sample-boats-0.png\n'
 check 'code=true device=true release=true'   'docs/log.md\nandroid/app/proguard-rules.pro\n'
 # Mixed: one device path is enough.
 check 'code=true device=true release=true'   'docs/index.md\nlib/main.dart\nandroid/gradle.properties\n'
