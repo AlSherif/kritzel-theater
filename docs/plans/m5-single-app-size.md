@@ -506,3 +506,6 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
   cut-out model's adapter had no test and got one. Changed behaviour, as planned: after a full storage the cut-out and the picture check's
   model are tried again at the next call (before: once per app run). `test/core`, the voices and `test/features/drawings`:
   1767 passed, 1 skipped; boundary check 0 violations.
+- T4 (2027-01-02): `check_release_bundle.py` checks the 23 pinned files and the three locks; `dev_build.py` checks the files before a
+  build and has a `--self-test` of its own now (it had none), run in CI with T5. Both self-tests pass. Decision: the locks themselves
+  count as pinned, because the app reads them. Tried on the `Runner.app` of 2026-12-25: each old or missing file is named.
