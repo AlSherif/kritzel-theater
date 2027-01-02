@@ -303,7 +303,7 @@ Flutter 3.50 (stable), Python 3 for the repository checks. All of these run in C
 
 ```bash
 flutter pub get                                              # also generates l10n (lib/core/l10n, gitignored)
-python3 scripts/fetch_assets.py                              # own voices + cut-out model (~260 MB, not in git; --check verifies only)
+python3 scripts/fetch_assets.py                              # own voices + cut-out and image check models (~155 MB, not in git; --check verifies only)
 dart run build_runner build                                  # drift code (*.g.dart, committed; CI checks it is current)
 dart format --output=none --set-exit-if-changed lib test integration_test test_driver
 flutter analyze
@@ -325,6 +325,9 @@ flutter run --flavor play                                    # Android device or
 flutter run                                                  # iOS device or simulator: one build, no flavour
 python3 scripts/dev_build.py run|apk|ios [--mode release] [-d <device>]   # developer build (KRITZEL_DEV), never for store builds
 python3 scripts/dev_build.py run|apk|ios --lab [-d <device>]             # the developer lab (story player, flavour lab, own app id)
+                                                             #   both check the models first (--without-models skips it)
+python3 scripts/check_app_size.py --store play|ios|fdroid <apk|aab|ipa|Runner.app>   # the estimated download against
+                                                             #   scripts/app_size_limits.json (raising a mark: the owner)
 python3 scripts/fdroid_prepare.py <copy>                     # F-Droid build: on a copy, then flutter pub get and
                                                              #   flutter build apk --flavor fdroid -t lib/main_fdroid.dart
 ```
@@ -362,12 +365,13 @@ or the label `device-tests`, also added to an open pull request; a run started b
 nothing), on `workflow_dispatch`, never on a push to `main`; `platform` passes when they were skipped by design.
 The job `android-release (play)` builds a release APK (`--release --flavor play`, x86_64, the debug key, no secrets,
 no store), because R8 breaks things only there: `scripts/check_release_bundle.py --without-impressum` checks it for
-developer code and test material, and `.github/scripts/check_release_start.py` (self-test in `checks`) starts it on an
+developer code, test material and the pinned voices and models (ADR-0045), `scripts/check_app_size.py` estimates its
+download size (warns at 300 MB, fails at 330), and `.github/scripts/check_release_start.py` (self-test in `checks`) starts it on an
 emulator, answers the first-start question with "Later" and passes only when the home's spoken hint was rendered by the
 own voice (the ONNX Runtime ran), the process lives on and logcat shows no crash or hang of the app (Android's dialog
 about another app that hangs is sent away); a change to the first start or the
 home's hint adapts it. It runs nightly, on `workflow_dispatch`, and on a pull request that changes `android/`,
-`pubspec.*`, `platform.yml` or the job's scripts (`release` in `classify_changes.sh`) or carries `device-tests`. Only
+`pubspec.*`, `platform.yml`, the pinned models' locks, `assets/samples/` or the job's scripts (`release` in `classify_changes.sh`) or carries `device-tests`. Only
 the nightly run (03:00 Berlin) runs the full matrix with iOS; a failed nightly run opens or
 updates the issue "Nightly platform run failed" and can be rerun with `gh run rerun` (it keeps the schedule event).
 When only jobs that never got a runner failed, `nightly-followup.yml` reruns them once by itself instead of reporting
@@ -425,7 +429,7 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   follow-up 3). Parts have `<part>.dart`, `<part>_model.dart` and `<part>_data.dart`. Other modules' `domain/` code
   imports a model entry, their `presentation/` code the barrel; a model entry is pure by its compile closure (every
   import and export, whatever `show` names; only the reader named in `modelEntryReaders` may be a `data/` file) and
-  shows only names its barrel shows, checked by the boundary check and `test/architecture/model_entries_test.dart`. The theater's stage parts (`stage`, `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`) import other
+  shows only names its barrel shows, checked by the boundary check and `test/architecture/model_entries_test.dart`. The theater's stage parts (`stage`, `captions`, `lighting`, `scene_look`, `effects`, `looks`, `particles`, `weather`) import other
   modules only through model entries; what the stage needs from the device to make sound comes through its port
   `StageSound` (`stageSoundProvider`, unwired it throws), filled by `stageSoundOverrides()` in
   `lib/app/stage_wiring.dart` (tests that build a stage themselves: `test/support/stage_sound.dart`). The stage entry
@@ -439,17 +443,18 @@ integration_test/suite_entry.dart`, then `APP_BINARY=build/ios/iphonesimulator/R
   too (`script`, the bottom part: the script model and its validation, domain only; `ai_wishes`, a bottom part beside it:
   what the writer's AI asked for, ADR-0029; `playwright` → `script`: the craft cards (tones, genres, story ideas) as
   data in `assets/stories/playwright/cards.json` and the pure deal, ADR-0038; `stage_sets` → `script`, with the one database and its data entry `stage_sets/stage_sets_data.dart`; `library` → `script`, `stage_sets`;
-  `writing` → `script`, `library`, `stage_sets`, `ai_wishes`, `playwright`: the writer and the translator, no screens; `maker` →
-  `writing`, `library`, `stage_sets`, `script`, `playwright`: "Make a story" and the review, the doors, the library trip, "Translate
+  `writing` → `script`, `library`, `stage_sets`, `ai_wishes`, `playwright`: the writer, no screens; `translation` →
+  `script`, `library`: the translator (`StoryTranslator`, `TranslateStory`), no screens; `maker` → `writing`, `translation`, `library`, `stage_sets`, `script`, `playwright`: "Make a story" and the review, the doors, the library trip, "Translate
   this story"'s screen, review "Lighting & looks" F1; `one_tap` → `maker`, `writing`, `library`, `stage_sets`, `script`, `playwright`: the "Create a
   story" chooser, the one-tap ways and the library tabs' story doors, review E1; later `sharing` → `script`, `library`,
   `stage_sets`, created by its first file) along `parts.stories`; see `docs/modules/stories.md`, "Structure (level 2)" (ADR-0018, ADR-0023).
-  `theater` has enforced parts too (`effects`; `weather` → `effects`: the weather renderers, their recipes and the
-  stage effects player, review "Lights & stage" H3; `looks` → `effects`; `scene_look` → `effects`, `looks`,
-  `weather`: the scene look layer and the drawn clouds, review of the lighting code S1; `lighting` → `scene_look` (the
-  cloud values only), `effects`, `looks`, `weather`: the lights, the lighting steps and the shadows behind the ports
+  `theater` has enforced parts too (`effects`; `particles` → `effects`: the engine that moves and draws particles of
+  light and of lit paper, plan effect-forms; `weather` → `particles`, `effects`: the weather renderers, the materials,
+  their recipes and the stage effects player, review "Lights & stage" H3; `looks` → `effects`; `scene_look` → `effects`, `looks`,
+  `particles`, `weather`: the scene look layer and the drawn clouds, review of the lighting code S1; `lighting` → `scene_look` (the
+  cloud values only), `effects`, `looks`, `particles`, `weather`: the lights, the lighting steps and the shadows behind the ports
   `LitSprite` and `LitBackdrop`; `captions` → `effects`: the caption rules, the overlay and the port `StageDress`
-  (ADR-0043); `stage` → `captions`, `lighting`, `scene_look`, `effects`, `looks`, `weather`; `performance` → `stage`, `lighting`, `effects`, `looks`) along
+  (ADR-0043); `stage` → `captions`, `lighting`, `scene_look`, `effects`, `looks`, `particles`, `weather`; `performance` → `stage`, `lighting`, `effects`, `looks`) along
   `parts.theater`; see `docs/modules/theater.md`, "Structure (level 2)" (ADR-0023).
   `ai_access` has enforced parts too (`safety`, the bottom part, pure domain: the audiences and their preambles;
   `gateway` → `safety`: the gateway, the provider port and its definitions, consent, cost gate, the audience setting's
