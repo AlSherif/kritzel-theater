@@ -244,7 +244,9 @@ The frames are in [effects](effects.md#the-lights-that-take-a-share-on-the-andro
   times the pixels a third). Switched off one by one, the shader and the moon's light cost nearly nothing; the glows over
   the lamp, the window and the moon did, because they were drawn with `BlendMode.screen`. Where the GPU can't read the
   picture back, Impeller copies the whole of it for each such draw. The same light in two plain draws (`modulate`, then
-  `plus`) needs no copy, and the blurs of a cut-out light are now drawn once instead of in every frame.
+  `plus`) needs no copy, and the blurs of a cut-out light are now drawn once instead of in every frame (and
+  anew in small steps only while its strength changes; that part came after the measurement, with pixel-equal pictures
+  once it has settled).
 - **The picture stayed the same:** 30 scenes before and after that change differ by at most 0.3 of 255 on average, and by
   3 to 14 in a handful of pixels inside a moon or a lamp. No step back to variant B was needed.
 - **Same look as on the host.** Four night scenes, photographed on the tablet and in the picture test: the two without a
