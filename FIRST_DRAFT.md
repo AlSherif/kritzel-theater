@@ -3205,6 +3205,11 @@ everything in between. so that we can decide where stars go, where flying or swi
   before a download on mobile data. It is tried on a slower device first, because of its memory and its seconds per
   picture. It doesn't get worse: it was measured at half precision from the start.
 - The smaller model files go into a new release of the public repository.
+- **How LaMa behaves** (owner, the same day, on the plan [lama-fill](docs/plans/m5-single-lama-fill.md): "Lama plan and deleting
+  recreatable files as recommended"): today's fill is painted first and a new background may get better on its own a little
+  later; backgrounds families already have stay as they are; it goes into the app even if the slow tablet can't do it, and
+  such a device keeps today's fill.
+- **The order** ("Okay sounds good"): app-size, lama-fill, figure roles, stage set editor.
 
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):

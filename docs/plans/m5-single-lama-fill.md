@@ -8,8 +8,8 @@ contract_version: 3
 plan_id: lama-fill
 milestone: M5
 batch: single
-revision: 1
-approval: pending
+revision: 2
+approval: 'approved by the owner 2027-01-02 as recommended ("Lama plan and deleting recreatable files as recommended"): Q1 A, Q2 A, Q3 A'
 mode: detailed
 baseline: dcd826ca
 ---
@@ -23,8 +23,7 @@ merged**: it uses that plan's `PinnedPack`, bundle check and size check.
 
 Mode detailed: a model that needs a lot of memory, background work, and pictures a family already has.
 
-**Approval: pending.** That LaMa goes into the app is decided. How it behaves is this plan; three questions for the owner are at
-"Questions for the owner".
+**Approval:** approved by the owner on 2027-01-02 as recommended ("The owner's answers"). No further approval is needed.
 
 ## In short
 
@@ -38,22 +37,20 @@ Mode detailed: a model that needs a lot of memory, background work, and pictures
 - **The slow tablet decides first.** Task 1 measures it there before anything is built into the app.
 - The app grows by about 98 MB, to about 286 MB on Android and 279 MB on iPhones. Everything stays on the device.
 
-## Questions for the owner
+## The owner's answers (2027-01-02)
 
-**Q1. May a new background get better on its own, a little after it was made?** A family makes a stage set from a picture. They see
-today's fill; a few seconds to minutes later it is replaced by the better one.
-- A. Yes. *(Recommended: only the filled spots change, nothing moves, and nobody waits.)*
-- B. No: the app waits for LaMa before it shows a background. It never changes afterwards, but a slow device waits long.
+To revision 1 and its three questions, verbatim:
+> Lama plan and deleting recreatable files as recommended
 
-**Q2. What about backgrounds families already have?**
-- A. They stay. One gets better only when the family changes something in that picture, because it is painted again then anyway.
-  *(Recommended: nothing changes that a family chose, and nothing more to build.)*
-- B. As A, with a button "Paint the background again" on the picture's page. It can also follow later.
-- C. The app improves all of them in the background once.
+So all three recommendations hold:
+1. **Q1, a new background may get better on its own**, a little after it was made. Only the filled spots change, nothing moves,
+   nobody waits.
+2. **Q2, backgrounds families already have stay as they are.** One gets better only when the family changes something in that
+   picture, because it is painted again then anyway. No button and no run over old pictures.
+3. **Q3, LaMa goes into the app even if the slow tablet can't do it.** Such devices keep today's fill.
 
-**Q3. What if your slow tablet can't do it?**
-- A. LaMa goes into the app all the same. Such devices keep today's fill, other devices get the better one. *(Recommended.)*
-- B. Then it stays out of the app, because a family with such a device would download 98 MB for nothing.
+The order he agreed to the same day ("Okay sounds good"): app-size, this plan,
+[figure roles](m5-single-figure-roles.md), the [stage set editor](m5-single-stage-set-editor.md).
 
 ## Outcome and scope
 
@@ -184,9 +181,9 @@ picture or an id.
 | LaMa in the app, before the beta | yes, bundled, about 286 MB | the better fill from the first scan on | owner, 2027-01-02 |
 | The model | big-lama with 16-bit weights, 106.2 MB | equal to the original at half the size | spike, owner 2026-12-20 |
 | Training data (Places) | accepted, recorded in the notice | – | owner, 2026-12-20 |
-| Order | today's fill first, LaMa replaces it later | nobody waits | coordinator's brief; Q1, pending |
-| Older backgrounds | unchanged, no mark for them | no automatic change of what a family chose | coordinator's brief; Q2, pending |
-| A device that can't | keeps today's fill, no message | there is nothing a family could do about it | Q3, pending |
+| Order | today's fill first, LaMa replaces it later | nobody waits | owner, 2027-01-02 (Q1) |
+| Older backgrounds | unchanged, no mark for them | no automatic change of what a family chose | owner, 2027-01-02 (Q2) |
+| A device that can't | keeps today's fill, no message | there is nothing a family could do about it | owner, 2027-01-02 (Q3) |
 | One after another | one model of `drawings` at a time | two at once would need about 2 GB | measured memory |
 | The app's own voice | not in the turn; the window is closed while something speaks | `audio` must not know `drawings` | module rules |
 | Preview in "make a stage set" | today's fill | it changes with every tap | this plan |
@@ -195,7 +192,7 @@ picture or an id.
 ## ADR draft
 
 Written by T8 as `docs/architecture/adr/<next free>-the-better-fill-replaces-the-quick-one.md` (0046 expected, after app-size's).
-Proposed until the owner approves this plan.
+Status: accepted with the owner's approval of 2027-01-02.
 
 > **Title:** The better fill replaces the quick one in place
 >
@@ -223,13 +220,16 @@ One branch `feat/lama-fill`, one pull request. Order as numbered; T6 may run bes
   memory pool (Android); today's fill on the same holes for comparison.
 - Devices: the slow Android tablet (about 3.8 GB memory), an Android emulator with 2 GB and one with 4 GB, iPhone and iPad
   simulators. A real iPhone if one is connected (a simulator has no memory limit).
+- **Nothing of the owner's on the tablet is touched:** the bench is an app of its own ("Kritzel Bench", application id ending in
+  `.bench`, set only for this build), beside the app and Kritzel Lab, whose ids it never uses. Files go only into its own
+  folder. Afterwards only this one app is removed, with its id named in the command; never `flutter install` or `flutter run`.
 - On the tablet also: a spoken hint while LaMa runs (does it stutter?), and whether `/proc/meminfo` can be read.
 - If the tablet is over the limits: an own export with stored DFT matrices (`scripts/inpainting_export.py`, 25 to 30 % faster for its sister
   model, 5.7 MB more, higher peak on iOS). Only from weights that load with `weights_only=True`.
 - Writes into the evaluation: seconds per hole, needed memory; from these "need" and "reserve" (at least 300 MB) and the time limit.
 - Check: numbers in `docs/evaluations/inpainting-models.md`, "On a slow device".
-- **Stop if:** the tablet can't do it within 30 s per hole, or the app is closed by the system. Then Q3's answer decides: with A
-  the plan goes on and the tablet becomes the test for the guards; with B it ends here.
+- **If** the tablet can't do it within 30 s per hole, or the app is closed by the system, the plan goes on all the same (Q3): the
+  tablet keeps today's fill and becomes the test for the guards. The owner gets the numbers either way.
 - Needs the tablet connected to the Mac. Without it, T2 to T6 may be built, but nothing is merged.
 
 ### T2 — The pack
@@ -335,7 +335,7 @@ Going back: remove the pack from the build. Every background stays a normal pict
   - the branch, commits, pushes, one PR and its merge by the pipeline's rules, after the owner's yes.
 - Not authorized: a new dependency of the app, a network access of the app, raising the size marks, a change of the
   stories' or the database's format, money.
-- Blocking questions: Q1 to Q3.
+- Blocking questions: none.
 
 ## Architecture check
 
@@ -354,3 +354,7 @@ Going back: remove the pack from the build. Every background stays a normal pict
 
 - Revision 1 (2027-01-02): self-review (stranger test) done. Not run: no build, no measurement on a device. The iPhone's memory
   limit and the tablet's speed are unknown until T1.
+- Revision 2 (2027-01-02): the owner's answers worked in, approved with them as recommended; T1 says how the bench stays apart
+  from the owner's apps on the tablet. Nothing else changed.
+
+## Execution notes (nonbinding)
