@@ -241,3 +241,9 @@ order with "Themes & design" and builds none of its components. Approved by the 
 - Remote writes, intent 2026-12-29: push `feat/playbill` (with the two notes commits of plan eval-inputs) and open
   the pull request `feat(stories): the playbill, the wait while a story is written`. Not merged by this session: the
   coordinator watches CI and merges; the `Done` line follows the merge.
+- Remote writes, result 2026-12-29: pushed `feat/playbill` at `4f713181`; pull request
+  https://github.com/AlSherif/kritzel-theater/pull/275 opened; runs CI 52605341270, Platform 52605341390, CLA
+  52605341285. This line is committed locally only (no notes-only push); handed back to the coordinator, not merged.
+- Remote writes, result: PR #275 (https://github.com/AlSherif/kritzel-theater/pull/275), head `4f713181`, CI
+  52605341270 and Platform 52605341390 green; merged by the coordinator on 2026-12-29 as `4667c529`.
+- Done: the playbill is built and merged (PR #275, 2026-12-29); the owner's device check is listed in `TASKS.md`. Not to be resumed.

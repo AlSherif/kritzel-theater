@@ -5,7 +5,7 @@ import '../../library/library_model.dart' show StoryAudience;
 import '../../playwright/playwright_model.dart'
     show Play, PlayLength, StepReceipt, isStagingRequest;
 import '../../script/script.dart';
-import 'own_lines.dart';
+import '../../library/library_model.dart' show OwnLine;
 import 'sent_texts.dart';
 import 'story_request.dart';
 
@@ -209,21 +209,25 @@ final class AuthorInvalid extends AuthorProblem {
   String toString() => 'AuthorInvalid(${issues.length} issues, $problems)';
 }
 
-/// The family's own [lost] lines are not in the story word for word after the repair round;
-/// [story] is the valid story without them (the caller may offer to keep it).
+/// The family's own [lost] lines are not in the story word for word after the repair round, or
+/// its [misgiven] ones are said by somebody they were not given to (ADR-0044); [story] is the
+/// valid story as it is (the caller may offer to keep it).
 final class AuthorOwnLinesLost extends AuthorProblem {
-  AuthorOwnLinesLost(List<OwnLine> lost, {this.story})
+  AuthorOwnLinesLost(List<OwnLine> lost,
+      {List<OwnLine> misgiven = const [], this.story})
       : lost = List.unmodifiable(lost),
+        misgiven = List.unmodifiable(misgiven),
         super(
             answer: story?.answer,
             costUsd: story?.costUsd,
             sends: story?.sends ?? 0);
 
   final List<OwnLine> lost;
+  final List<OwnLine> misgiven;
   final AuthoredStory? story;
 
   @override
-  String toString() => 'AuthorOwnLinesLost($lost)';
+  String toString() => 'AuthorOwnLinesLost($lost, misgiven: $misgiven)';
 }
 
 /// The request held words not suitable for the [audience] (an audience id: `child`, `teen`;
@@ -241,19 +245,23 @@ final class AuthorUnsuitableRequest extends AuthorProblem {
 
 /// The answer still held words not suitable for the [audience] after the gateway's one word
 /// retry ([words]); [story] is the story it makes when it is valid, kept so a parent may still
-/// choose to see it (paid for, never dropped).
+/// choose to see it (paid for, never dropped); [misgiven] are the family's own lines it gives
+/// to somebody else.
 final class AuthorUnsuitableAnswer extends AuthorProblem {
   AuthorUnsuitableAnswer(List<String> words,
       {required this.audience,
       this.story,
+      List<OwnLine> misgiven = const [],
       super.answer,
       super.costUsd,
       super.sends})
-      : words = List.unmodifiable(words);
+      : words = List.unmodifiable(words),
+        misgiven = List.unmodifiable(misgiven);
 
   final List<String> words;
   final String audience;
   final AuthoredStory? story;
+  final List<OwnLine> misgiven;
 
   @override
   String toString() => 'AuthorUnsuitableAnswer($words)';

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/widgets/parent_gate.dart';
+import '../../library/library.dart' show OwnLine;
+import 'speaker_picker.dart';
 import 'story_maker_controller.dart';
 
 /// The widest the maker and the review lay their content out (centred on a tablet).
@@ -125,6 +127,12 @@ class WritingProblemCard extends StatelessWidget {
   /// the parent gate).
   final VoidCallback? onShowAnyway;
 
+  /// Own [lines], each with who was to say it.
+  static String _linesOf(AppLocalizations l10n, List<OwnLine> lines) => [
+        for (final line in lines)
+          '${speakerLabel(l10n, line.speaker)}: ${line.text}',
+      ].join(' / ');
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -138,19 +146,26 @@ class WritingProblemCard extends StatelessWidget {
                 dailyLimitResetsAt: dailyLimitResetsAt,
                 allowance: aiUsesAllowance(context)),
           MakerInvalid() => l10n.makerInvalid,
-          MakerOwnLinesLost(:final lost) => l10n.makerOwnLinesLost([
-              for (final line in lost)
-                line.speaker == null
-                    ? line.text
-                    : '${line.speaker}: ${line.text}',
-            ].join(' / ')),
+          MakerOwnLinesLost(:final lost, :final misgiven) => [
+              if (lost.isNotEmpty) l10n.makerOwnLinesLost(_linesOf(l10n, lost)),
+              if (misgiven.isNotEmpty)
+                l10n.makerOwnLinesMisgiven(_linesOf(l10n, misgiven)),
+            ].join(' '),
           MakerNotSaved() => l10n.makerNotSaved,
           MakerFailed() => l10n.actionFailed,
           MakerUnsuitableRequest(:final audience) =>
             l10n.unsuitableInputSummary(unsuitableAudienceName(l10n, audience)),
-          MakerUnsuitableAnswer(:final audience, :final words) =>
-            '${l10n.unsuitableAnswerTitle(unsuitableAudienceName(l10n, audience))}. '
-                '${l10n.unsuitableAnswerText(words.join(', '))}',
+          MakerUnsuitableAnswer(
+            :final audience,
+            :final words,
+            :final misgiven
+          ) =>
+            [
+              '${l10n.unsuitableAnswerTitle(unsuitableAudienceName(l10n, audience))}.',
+              l10n.unsuitableAnswerText(words.join(', ')),
+              if (misgiven.isNotEmpty)
+                l10n.makerOwnLinesMisgiven(_linesOf(l10n, misgiven)),
+            ].join(' '),
         };
     final retry = switch (problem) {
       MakerTooMuch() || MakerUnsuitableRequest() => false,
@@ -218,7 +233,10 @@ class WritingProblemCard extends StatelessWidget {
                       key: const ValueKey('writingKeepWithout'),
                       rank: ActionRank.secondary,
                       onPressed: onKeep,
-                      label: l10n.makerKeepWithout,
+                      // Nothing is missing when a line only went to somebody else.
+                      label: problem.lost.isEmpty
+                          ? l10n.makerKeepAsIs
+                          : l10n.makerKeepWithout,
                     ),
                   if (settings)
                     KritzelButton(

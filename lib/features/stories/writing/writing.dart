@@ -17,7 +17,7 @@
 library;
 
 export 'domain/own_lines.dart'
-    show OwnLine, lostOwnLines, narratorNames, ownLinesOf, parseOwnLines;
+    show AskedLine, AskedSpeaker, lostOwnLines, misgivenOwnLines;
 export 'domain/script_author.dart'
     show
         AuthorAiFailed,
@@ -81,7 +81,9 @@ export 'domain/story_session.dart'
         speakerName,
         storyWith,
         takenOutOfBackground,
-        withinMakerLimits;
+        withinMakerLimits,
+        onOneLine,
+        ownLineTooLong;
 export 'domain/story_request_source.dart' show StoryRequestSource;
 export 'domain/story_translator.dart'
     show

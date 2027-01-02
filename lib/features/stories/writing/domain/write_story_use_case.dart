@@ -8,6 +8,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
 import '../../ai_wishes/ai_wishes_model.dart' show AiWishLog;
 import '../../library/library_model.dart'
     show
+        OwnLine,
         ScriptedStory,
         Story,
         StoryBrief,
@@ -277,8 +278,10 @@ final class WriteStory {
               : null);
       paid?.add(
           pw.StepReceipt(costUsd: repaired.costUsd, sends: repaired.sends));
+      // No figure comes on stage by taking somebody's own line.
       final better =
-          missingCast(request, repaired.script).length < missing.length;
+          missingCast(request, repaired.script).length < missing.length &&
+              _misgivenIn(repaired, request).isEmpty;
       final receipt =
           pw.StepReceipt(costUsd: repaired.costUsd, sends: repaired.sends);
       if (!better) return authored.after(receipt);
@@ -378,7 +381,8 @@ final class WriteStory {
 
   /// [run]'s play staged by [stage], as one story: the steps' sends and costs summed, the
   /// play's left problems in its needs. A family's own line the play lost is reported with the
-  /// story the family may keep ([AuthorOwnLinesLost]).
+  /// story the family may keep ([AuthorOwnLinesLost]), and so is one said by somebody it was
+  /// not given to.
   Future<AuthoredStory> _staged(StoryRequest request,
       pw.PlayCommission commission, pw.Play play, pw.PlayRun run,
       {required Future<AuthoredStory> Function() stage,
@@ -390,6 +394,16 @@ final class WriteStory {
       staged = await stage();
     } on AuthorProblem catch (problem) {
       paid.add(pw.StepReceipt(costUsd: problem.costUsd, sends: problem.sends));
+      if (problem case AuthorUnsuitableAnswer(story: final flagged?)) {
+        // A parent may still choose to see it, and is told who says the family's lines.
+        throw AuthorUnsuitableAnswer(problem.words,
+            audience: problem.audience,
+            story: flagged,
+            misgiven: _misgivenIn(flagged, request),
+            answer: problem.answer,
+            costUsd: problem.costUsd,
+            sends: problem.sends);
+      }
       rethrow;
     }
     progress?.call(const pw.ProgressStaged());
@@ -399,12 +413,24 @@ final class WriteStory {
       if (shortened) 'a short play (no room for a full one)': 1,
     });
     paid.add(pw.StepReceipt(costUsd: staged.costUsd, sends: staged.sends));
+    // The play holds the lines (its check); who says them is checked on the staged script,
+    // by the figures themselves (ADR-0044).
     final lost = pw.lostOwnLines(play, commission);
-    if (lost.isEmpty) return story;
+    final asked = askedLines(request);
+    final misgiven = _misgivenIn(story, request);
+    if (lost.isEmpty && misgiven.isEmpty) return story;
     throw AuthorOwnLinesLost([
-      for (final line in lost) OwnLine(line.speaker, line.text),
-    ], story: story);
+      for (final (i, line) in commission.ownLines.indexed)
+        if (lost.contains(line)) asked[i].line,
+    ], misgiven: misgiven, story: story);
   }
+
+  /// The family's own lines [story] gives to somebody else than [request] asks for.
+  static List<OwnLine> _misgivenIn(AuthoredStory story, StoryRequest request) =>
+      [
+        for (final line in misgivenOwnLines(story.script, askedLines(request)))
+          line.line,
+      ];
 
   static AuthorProblem _authorProblemOf(pw.PlaywrightProblem problem) {
     final pw.StepReceipt(:costUsd, :sends) = problem.receipt;
@@ -525,7 +551,8 @@ final class WriteStory {
   /// The change round on [story]: every change in [changes], sent as one round with [request]
   /// (built from the story's brief and what its script uses). The answer is applied and stored
   /// ([applyChange]); when [waiting] says the caller stopped waiting, it is returned
-  /// ([ChangedLate]) for the caller to place.
+  /// ([ChangedLate]) for the caller to place. The family's own lines are asked for as the story
+  /// says them now ([ownLinesAsSaid]): a speaker the family accepted is no mistake again.
   Future<ChangeEnd> change(Story story, List<ChangeRequest> changes,
       {required Future<StoryRequestBuild> request,
       bool Function()? waiting}) async {
@@ -533,7 +560,8 @@ final class WriteStory {
     try {
       switch (await request) {
         case StoryRequestReady(:final request):
-          ready = await _forAudience(request);
+          ready = await _forAudience(request.withOwnLines(
+              ownLinesAsSaid(_scriptOf(story), askedLines(request))));
         case StoryRequestTooMuch():
           return const ChangeFailed(WriteFailure.tooMuch);
       }
@@ -577,8 +605,11 @@ final class WriteStory {
     }
     final play = pw.playOf(current, title: title);
     if (isStagingChange(changes)) {
-      return _author.change(request, current, changes,
+      final staged = await _author.change(request, current, changes,
           title: title, play: play);
+      final misgiven = _misgivenIn(staged, request);
+      if (misgiven.isEmpty) return staged;
+      throw AuthorOwnLinesLost(const [], misgiven: misgiven, story: staged);
     }
     final number = {for (final (i, s) in current.scenes.indexed) s.id: i + 1};
     // Without facts: the play is written, and a fact that comes late would only be added.

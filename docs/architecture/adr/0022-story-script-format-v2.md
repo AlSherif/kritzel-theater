@@ -288,3 +288,15 @@ Under [ADR-0035](0035-what-the-family-asked-everyone-plays.md).
    What a version doesn't know is still kept (the amendment "v4"), and a newer document is still read as far as
    understood.
 4. From the public release on a format change carries its migration again, as this ADR decided.
+
+## Amendment: format v8, every own line has a speaker (2026-12-31, plan [own-lines-speakers](../../plans/m5-single-own-lines-speakers.md))
+Under [ADR-0044](0044-every-own-line-has-a-speaker.md).
+1. **The brief's `ownLines` change their shape:** each item is an object with its `speaker` (an open `kind` and its
+   `figures`) and its `text` instead of one string `Name: words`. The script itself is unchanged.
+2. **No migration, no reader for v7** (the rule of the amendment "v7"): `decodeStory` rejects a document of version 1
+   to 7 as `olderVersion`. The committed fixtures and the sample pack (pack 5) were rebuilt, the same words in the
+   same order.
+3. Schema `story.v8.schema.json`; fixtures `test/fixtures/stories/v8/` (the "newer version" fixtures are v9,
+   `older_version.json` is a v7 document).
+4. Plan [story-keeps-its-making](../../plans/m5-story-quality-10-story-keeps-its-making.md) adds optional keys to this
+   same v8 as long as no build that writes v8 was released in between, otherwise it takes v9.

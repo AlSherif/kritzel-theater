@@ -286,9 +286,9 @@ void main() {
           language: 'de',
           length: PlayLength.full,
           onePlaceNoWish: true,
-          ownLines: const [
-            (speaker: null, text: 'Es war einmal.'),
-            (speaker: 'Mimi', text: 'Wo ist er?'),
+          ownLines: [
+            CommissionLine('Es war einmal.'),
+            CommissionLine('Wo ist er?', speakers: const ['Mimi']),
           ]);
       final written = await _playwright(gateway).planAndWrite(commission);
       final request = gateway.requests.first;
@@ -316,8 +316,9 @@ void main() {
         _text('$_play\nMimi: Again!'),
       ]);
       final playwright = _playwright(gateway);
-      final commission =
-          _commission(own: [(speaker: 'Mimi', text: 'Hold on!')]);
+      final commission = _commission(own: [
+        CommissionLine('Hold on!', speakers: const ['Mimi'])
+      ]);
       final planned = await playwright.plan(commission);
       expect(planned.plan.beats, ['Up.', 'BUT down.']);
       final played = await playwright.write(commission, planned.plan);
@@ -385,8 +386,9 @@ void main() {
       // Own lines: the play is as long as the family's lines make it.
       const lost = 'TITLE: T\nNarrator: Windy.';
       final gateway = ScriptedGateway([_text(lost), _text(lost)]);
-      final written = await _playwright(gateway).planAndWrite(
-          _commission(own: [(speaker: 'Mimi', text: 'Hold on!')]));
+      final written = await _playwright(gateway).planAndWrite(_commission(own: [
+        CommissionLine('Hold on!', speakers: const ['Mimi'])
+      ]));
       expect(written.play.lines.single.text, 'Windy.');
       expect(written.problems.single, contains('"Hold on!" (Mimi) is missing'));
       expect(written.receipt.sends, 2);

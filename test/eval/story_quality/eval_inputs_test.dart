@@ -16,7 +16,6 @@ import 'package:kritzel_theater/features/stories/playwright/data/prompts/play_pr
 import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart'
     show CastPart, CraftDeck;
 import 'package:kritzel_theater/features/stories/stories.dart';
-import 'package:kritzel_theater/features/stories/writing/domain/own_lines.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart'
     show commissionOf, speakerNames;
 import 'package:kritzel_theater/features/stories/writing/writing.dart'
@@ -334,10 +333,12 @@ Map<String, int> ownLinesBySpeaker(
     }
     at = found + 1;
     final by = said[found].figure;
-    final wanted = line.narrator ? null : figureOf[line.speaker!.toLowerCase()];
+    final speaker = line.speaker;
+    final wanted =
+        speaker is FigureSpeaks ? figureOf[speaker.name.toLowerCase()] : null;
     // A speaker the drawing has no figure for is no narrator's line: counted apart, never as
     // said right.
-    if (!line.narrator && wanted == null) {
+    if (speaker is FigureSpeaks && wanted == null) {
       counts['unknownSpeaker'] = counts['unknownSpeaker']! + 1;
       continue;
     }

@@ -521,7 +521,7 @@ Future<List<CheckResult>> runPipelineCheck({
     final build = requestOf(inputOf?.call(job) ?? byId[job.input]!, prompt);
     final brief = StoryBrief(
       prompt: job.prompt.isEmpty ? null : job.prompt,
-      ownLines: job.ownLines,
+      ownLines: ownLinesOf(job.ownLines),
       tone: job.tone,
       genre: job.genre,
       seed: job.idea,

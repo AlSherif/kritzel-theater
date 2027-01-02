@@ -15,7 +15,7 @@ import 'package:kritzel_theater/features/stories/script/script.dart'
 const storyFormatId = 'kritzel-theater.story';
 
 /// The version `encodeStory` writes and the newest one `decodeStory` reads.
-const storyFormatVersion = 7;
+const storyFormatVersion = 8;
 
 /// Why `decodeStory` rejected a document.
 enum StoryFormatProblem {

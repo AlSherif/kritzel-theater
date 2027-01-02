@@ -16,9 +16,9 @@ void main() {
           'lib/features/stories/library/data/schema/story.v$version.schema.json')
       .readAsStringSync()) as Object);
 
-  group('version 7', () {
+  group('version 8', () {
     late JsonSchema schema;
-    setUpAll(() => schema = load(7));
+    setUpAll(() => schema = load(8));
 
     test('the schema loads as draft 2020-12', () {
       expect(schema.schemaVersion, SchemaVersion.draft2020_12);
@@ -71,11 +71,26 @@ void main() {
     });
 
     test('the brief needs its two v7 keys; an unknown one is kept', () {
-      final json = good('every_feature_v7.json') as Map<String, Object?>;
+      final json = good('every_feature_v8.json') as Map<String, Object?>;
       final brief = (json['story'] as Map)['brief'] as Map;
       brief['understudies'] = ['f-owl'];
       expect(schema.validate(json).isValid, isTrue);
       brief.remove('everyonePlays');
+      expect(schema.validate(json).isValid, isFalse);
+    });
+
+    test('an own line needs its speaker; an unknown kind of speaker is kept',
+        () {
+      final json = good('every_feature_v8.json') as Map<String, Object?>;
+      final lines =
+          ((json['story'] as Map)['brief'] as Map)['ownLines'] as List;
+      lines.add({
+        'speaker': {'kind': 'together', 'loud': true},
+        'text': 'Hooray!',
+        'mood': 'shy',
+      });
+      expect(schema.validate(json).isValid, isTrue);
+      lines.add({'text': 'Nobody says this.'});
       expect(schema.validate(json).isValid, isFalse);
     });
 
@@ -108,7 +123,7 @@ void main() {
       expect(schema.validate(json).isValid, isFalse);
     });
 
-    test('a newer document is not a version 7 document', () {
+    test('a newer document is not a version 8 document', () {
       expect(schema.validate(good(newerFixture)).isValid, isFalse);
     });
   });

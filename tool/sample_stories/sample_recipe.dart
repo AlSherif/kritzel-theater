@@ -10,7 +10,7 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 /// The sample pack's version: raise it when samples are added (a newer pack installs only its
 /// new ids; a sample already installed is never replaced). Pack 3: the stage sets and stories
 /// balanced (plan figure-balancing).
-const samplePackVersion = 3;
+const samplePackVersion = 5;
 
 /// When the samples were made (their creation time in the libraries).
 final sampleDate = DateTime.utc(2026, 12, 23);
@@ -108,6 +108,7 @@ final class StoryRecipe {
     this.seed,
     this.prompts = const {},
     this.ownLines = const {},
+    this.speakers = const {},
     this.showcases = const [],
   });
 
@@ -123,6 +124,10 @@ final class StoryRecipe {
   /// The family's own lines per language (the own lines mode), `Name: line` each.
   final Map<String, List<String>> ownLines;
 
+  /// The figure behind a speaker's name in [ownLines] (the picker's pick, ADR-0044): name →
+  /// figure id.
+  final Map<String, String> speakers;
+
   /// What it is meant to show (for the report).
   final List<String> showcases;
 
@@ -133,7 +138,16 @@ final class StoryRecipe {
 
   StoryBrief brief(String language) => StoryBrief(
         prompt: prompts[language],
-        ownLines: ownLines[language] ?? const [],
+        // `Name: words` each, the speaker with the figure picked for the name.
+        ownLines: [
+          for (final line in ownLinesOf(ownLines[language] ?? const []))
+            switch (line.speaker) {
+              FigureSpeaks(:final name) when speakers[name] != null =>
+                line.withSpeaker(
+                    FigureSpeaks(name, ref: FigureRef(speakers[name]!))),
+              _ => line,
+            },
+        ],
         tone: tone,
         genre: genre,
         // A seed only without a prompt (the maker's rule).
@@ -328,6 +342,12 @@ const storyRecipes = [
           'Crab: I will help you look.',
           'Octopus: There it is, next to the castle!',
         ],
+      },
+      speakers: {
+        'der orange Oktopus': 'sample-tanks-0',
+        'Octopus': 'sample-tanks-0',
+        'der rote Krebs': 'sample-tanks-3',
+        'Crab': 'sample-tanks-3',
       },
       showcases: [
         'the family\'s own lines'
