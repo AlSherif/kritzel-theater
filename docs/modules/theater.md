@@ -453,8 +453,8 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   `FocusMarker`, `MagicGlow` and `ColourWash` since plan lights-and-toolkit): `StageGrade` (the image-filter shader
   `shaders/stage_grade.frag` over the scenery and the figures: since plan
   [light-rig](../plans/m5-lights-stage-2-light-rig.md) the scene's light rig in one pass (drawing × (the ambient pair
-  mixed by height + the key by its side falloff + up to six practicals, the night's pools among them, softly limited where they
-  overlap, `withPracticals`) × level, then
+  mixed by height + the key by its side falloff), of whose dark each of up to six practicals, the night's pools among
+  them, takes its share (`withPracticals`) × level, then
   the rig's and the look's saturation and contrast, the mood tint, hue bands, split tone, the weather's fog veil and
   sky band, the edge glow from the key's side, the shade around the speaker or a focus, the vignette; 114 floats of
   uniforms, `StageGrade.uniformFloats`); a change of rig eases over `fadeSeconds` through `mixRigs`; a multiply,
@@ -498,9 +498,8 @@ and after are in the [comparison](../evaluations/effect-looks.md).
 - **The new effects.** `StageEffectPlayer._playMaterial` plays the renderers `fire` (by `form`), `dust`, `smoke`,
   `sparks`, `impact` and `trail` (by `material`), as fields of the lighting layer (`LightingSteps.playField`). Fires,
   smokes and trails key by their role or point. `LightingSteps.fireLight` gives a fire's light: one more candidate for
-  the practicals (`choosePracticals`: the strongest stay), read each frame from `Fire.glow` or `Trail.glow`. The grade adds its
-  lights up, so fires beside each other share theirs (`shareFireLight`): a lone fire keeps its strength, several
-  together light about as much as one. Where any practicals overlap, the shader limits their sum softly
+  the practicals (`choosePracticals`: the strongest stay), read each frame from `Fire.glow` or `Trail.glow`. Lights that
+  overlap never bleach the picture: each takes a share of the dark
   ([ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md), "Amendment (2027-01-02)").
 - **Movement** comes only from `update`, so the player's pause holds every one of them. A `Trail` reads its figure's
   box and foot each frame, emits from a speed of 40 units a second, ignores a jump and ends by itself 0.2 s after the
@@ -520,7 +519,8 @@ plan [scene-looks](../plans/m4-lighting-looks-4-scene-looks.md)); the renderers 
   `{"format": "kritzel-theater.looks", "version": 2, "definitions": [...]}` with the schema
   `looks/data/schema/looks.v2.schema.json` (version 2 since plan [light-rig](../plans/m5-lights-stage-2-light-rig.md),
   ADR-0028 amendment "the rig": a time is a rig definition with `ambient` sky and ground, `key` (`kelvin` or `colour`,
-  `strength`, `arc`), `glow`, `night`, `sky`, `order`, `moon`, `offered` and `aliasOf`; a weather the rig's
+  `strength`, `arc`), `glow`, `night`, `sky`, `order`, `moon`, `drawnMoon` (the light a drawn moon gives a time without a key),
+  `offered` and `aliasOf`; a weather the rig's
   multipliers, `saturation`, `contrast`, `shadows`, `fog`, `skyBand` and the drawn clouds' `cloudDark` and `cloudDrift` (plan drawn-clouds); a version 1 time or weather is read through
   `rigFromVersion1` and `weatherFromVersion1`, noted on the catalog). Fourteen times: `noon` (the neutral one, the
   default), `day` (its alias), `dawn`, `sunrise` (dawn's alias with a stronger, higher key), `morning`, `afternoon`,
@@ -682,6 +682,11 @@ The drawn lights and the lighting steps of format v5 (plan
   - **Whether a body shows** is one question with one answer, `DrawnSource.shows` (at least half visible; a painted
     one by its cover): the key from a drawn sun or moon, the mild sun and `TheaterProbe.suns` all ask it, so a
     painted sun under its cover counts for none of them (review of the lighting code S4).
+  - **A drawn moon lights a plain night** (owner, 2027-01-02). `night` and `dusk` have no key of their own; while a
+    drawn moon glows (plate, layer, canvas item or cast figure; `StageLights._drawnMoon`) it is their key from its
+    place, with a halo round it, by the time's `drawnMoon` values and the one rule `withDrawnMoon`
+    (`effects/domain/light_rig.dart`). The picture, the figures, the cast shadows and a room's windows
+    (`StageGrade.outsideKey`) read it. It comes and goes in 1.2 s; `lightOn` lays no pool from it.
   - **Sunshine and night exclude each other** (owner, 2026-12-31: "if we add sunshine to a scene we should hide moon
     and stars and vice versa"). While a light effect of the sun lasts (`light:sun` and its details, or a light whose
     source is a drawn sun) the drawn sun shows, at night too, with the glow of its day, and the drawn moon and stars,
@@ -714,10 +719,11 @@ The drawn lights and the lighting steps of format v5 (plan
 - **Practicals.** The picture's own lights are the rig's practicals (`StageGrade.lights`, stage fractions): each frame
   `StageLights` chooses (`choosePracticals`, `effects/domain/practical_choice.dart`) the steps' pools, the light
   effects' practicals (`LightingSteps.effectPracticals`), `lightOn`'s spot, the drawn lights and, in a room, the
-  windows' patches; the strongest by strength × area light the picture (`DetailBudget.practicals`: 6, 4, 3), the rest
+  windows' patches; the strongest by their light over their area light the picture (`DetailBudget.practicals`: 6, 4, 3), the rest
   keep their halo and are named (`StageLights.haloOnly`, `litNames`). A drawn lamp, candle, fire, magic or other light
   that glows lifts its box to "as drawn" in the dark (strength one minus the ambient's luminance, its source's colour,
-  reach and flicker). The grade adds them in the pass (`uDark` makes a point practical fade by `darkFade` in the dark).
+  reach and flicker). In the pass each takes its share of the dark (`practicalShare`, `light_share.dart`; `uDark` makes a point practical fade
+  by `darkFade` in the dark).
 - **Light effects as the rig** (`StageEffectPlayer._light`): `wash` lifts the ambient pair (`StageGrade.skyLift`,
   `groundLift`), `glow` is a practical at its source (with a `LightGlow` halo on a placed source), `pool` an ellipse
   on the floor under its target, `beam` a spot on its target (a torch's 0.17 × 0.26, hard edge 0.5; the

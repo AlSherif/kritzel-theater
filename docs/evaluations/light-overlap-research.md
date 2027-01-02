@@ -1,7 +1,7 @@
 ---
 type: Evaluation
 title: "Overlapping lights: how engines keep them from burning out, and four ways for our stage"
-description: "Research and prototypes (M5, 2027-01-02, 0 USD) after the owner found the soft light limit better but not quite right: what 3D and 2D engines do with many lights, what is wrong in our shader and where it comes from, and four variants photographed with the real shader in the same scenes. Recommended after round 2: variant D, a small hot core with a long soft tail, as bright near the light as an engine's falloff, with the white cores of the glow sprites capped too."
+description: "Research and prototypes (M5, 2027-01-02, 0 USD) after the owner found the soft light limit better but not quite right: what 3D and 2D engines do with many lights, what is wrong in our shader and where it comes from, and four variants photographed with the real shader in the same scenes. Built with the owner's yes: variant D, each light takes a share of the dark, with a small hot core and a wide soft body; a drawn moon lights a plain night."
 tags: [evaluation, theater, lighting, shader, research, m5]
 generated: { by: claude-code/claude-opus-5-6, at: 2027-01-02T02:30:00Z }
 ---
@@ -16,8 +16,8 @@ enginrs with live lighting."
 bend the sum softly to the screen's white at the very end. Our shader does none of the three: it adds screen (sRGB)
 values, its lamps are flat discs, and until now the sum was cut off. The soft limit repaired only the third point.
 Round 1 recommended variant B, which does all three in the same pass.
-**Round 2 recommends variant D** ([below](#round-2-variant-d)): C's golden lamp with nearly B's brightness. The owner
-decides; nothing is merged, and D lives in the picture test only.
+Round 2 recommended variant D ([below](#round-2-variant-d)): C's golden lamp with nearly B's brightness. **The owner said
+yes (2027-01-02), and D is built** with three changes ([as built](#as-built)).
 
 ![Eight scenes, five columns: now, soft limit, A, B, C](light-overlap-research/variants.jpg)
 
@@ -195,6 +195,43 @@ OpenGL ES, OpenGL ES 3 and SkSL. Two savings are open: the squared colours can c
 can use fourth instead of eighth powers. The sprites: a lamp draws the same two images; a cut-out moon has two blurred
 layers instead of three, plus one picture and one unblurred layer.
 
+## As built
+The owner, 2027-01-02: "1. yes", with three changes: coloured lights kept apart as in B, the lamp's middle a little
+brighter, the glow in the sky smaller. The rules are in
+[ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md), "Amendment (2027-01-02)".
+
+![Now and as built: lamp, fire, four colours, two fires, moon, moon and lamp, kitchen, pitch black](light-overlap-research/as-built.jpg)
+
+Each pair: left now, right as built.
+
+| Measured | Now | B | C | D | As built |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One lamp: fox | 83 | 65 | 56 | 67 | 61 |
+| Room: boy / shelf | 69 / 158 | 54 / 119 | 47 / 93 | 56 / 111 | 51 / 102 |
+| Campfire: owl / hedgehog | 85 / 118 | 75 / 109 | 64 / 91 | 75 / 100 | 69 / 97 |
+| One fire: fox | 105 | 95 | 78 | 87 | 84 |
+| One strong glow: fox and owl | 120 | 89 | 70 | 82 | 75 |
+| Sky visibly lit by one lamp | 36 % | 33 % | 28 % | 37 % | 32 % |
+| Largest flicker step above a fire | 6.4 | 5.4 | 3.6 | 2.6 | 2.0 |
+| Arithmetic per pixel, six lights | 333 | 544 | 426 | 662 | 484 |
+
+- Sunset and the sunny day change by one step of 255 at most, pitch black by 1.0 on average (28 at most, in the lamp's
+  disc). Practically no white (250 and more) is left in the night scenes: at most
+  31 of 1.44 million pixels.
+- The smaller glow costs brightness: figures beside a light are 6 to 16 % darker than in B, and brighter than in C.
+- The lamp's very middle is a little brighter than D's and still paler than C's (253, 239, 198). More would wash out the
+  strokes of a drawn lamp, which are fainter than today already.
+- The drawn window is warm now: its glow is deeper, so the blue night no longer turns it green.
+- The arithmetic fell because the squared colours come from Dart, the soft maximum uses fourth powers, and the spots' and
+  the dark's falloff share one function. It is a count; the frame rate on a tablet is still to be measured.
+
+**The drawn moon.** The owner: "I noticed that the moon was glowing on one pic but didnt really spread light and was also
+not the source of the shadow." A plain night had no moonlight at all: the moon's halo was a picture of its own, and the
+shadow came from the lamp. A drawn moon now gives a plain night a gentle cool light (0.15, a moonlit night has 0.34),
+soft shadows away from it and a wide halo. At dusk it gives 0.10 and only a faint shadow under the feet. In the blue hour
+the sky is still too light for it. A figure has one shadow, its strongest light's. A fire of the effects lights figures
+but casts no shadow, as before, so beside it the moon's faint shadow shows.
+
 ## Recommendation: D
 
 D has no disc, no rim and no white core, it keeps the figures about as readable as B, and its fire is the calmest. The
@@ -236,14 +273,14 @@ golden shows a glowing lamp, window or moon.
 **Open for the owner:** D or B; whether the golden moon is right; whether the faint glow of a lamp by day is enough.
 
 ## Not checked
-No device or emulator run and no frame rate. The pictures are stills; the flicker of a fire was looked at frame by
+These notes are of round 2; the same holds as built. No device or emulator run and no frame rate. The pictures are stills; the flicker of a fire was looked at frame by
 frame, not as a film. All numbers are set by eye on made-up drawings; the grey paper is a made-up photo too. D's sprites
 were not tried with a story's other glows (a magic glow on a figure is not changed).
 
 ## How to repeat it
-`python3 test/eval/looks/light_variants/light_variants.py <folder>` swaps each variant's `.glsl` into the shader
-(for D also the sprites' drawing in `light_glow.dart`), runs
-`test/eval/looks/light_pictures_test.dart` with the real shader and puts both files back. Made-up drawings only.
+As built: `KRITZEL_LIGHT_PICTURES=<folder> flutter test --enable-impeller test/eval/looks/light_pictures_test.dart`. The
+variants' shader texts and the script that swapped them in (`test/eval/looks/light_variants/`) are in the history at commit
+`8a96995e`. Made-up drawings only.
 
 ## Sources
 1. NVIDIA, [GPU Gems 3, chapter 24, "The Importance of Being Linear"](https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-24-importance-being-linear)
