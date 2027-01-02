@@ -49,6 +49,7 @@ export 'domain/light_rig.dart'
         mixRigs,
         placeOfArc,
         shadowTintAt;
+export 'domain/light_share.dart' show effectLightAt;
 export 'domain/light_rules.dart'
     show
         FocusHint,

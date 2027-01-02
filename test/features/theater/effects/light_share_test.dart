@@ -169,4 +169,13 @@ void main() {
       expect(practicalShare(spot, 1, falloff: falloff), 0);
     }
   });
+
+  test('an effect\'s light is whole at night and only a hint by day', () {
+    expect(effectLightAt(0), 0.125);
+    expect(effectLightAt(0.5), 1);
+    expect(effectLightAt(0.85), 1);
+    for (var d = 0.0; d < 1; d += 0.05) {
+      expect(effectLightAt(d + 0.05), greaterThanOrEqualTo(effectLightAt(d)));
+    }
+  });
 }

@@ -513,7 +513,9 @@ and after are in the [comparison](../evaluations/effect-looks.md).
   smokes and trails key by their role or point. `LightingSteps.fieldLight` gives a fire's or a material's light: one more candidate for
   the practicals (`choosePracticals`: the strongest stay), read each frame from `Fire.glow` or `Trail.glow`. Lights that
   overlap never bleach the picture: each takes a share of the dark
-  ([ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md), "Amendment (2027-01-02)").
+  ([ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md), "Amendment (2027-01-02)"). Stars and sparkles
+  only shimmer, in a pale tone (`materialGlow`, `materialShine`); by day every effect's light keeps an eighth of its
+  strength (`effectLightAt`), a hint on the paper.
 - **Movement** comes only from `update`, so the player's pause holds every one of them. A `Trail` reads its figure's
   box and foot each frame, emits from a speed of 40 units a second, ignores a jump and ends by itself 0.2 s after the
   role has left. Under reduced motion the tongues stand and fade. Fire's trail leaves its flames on the ground (`_flame`,

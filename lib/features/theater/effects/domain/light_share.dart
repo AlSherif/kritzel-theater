@@ -43,6 +43,12 @@ double pointShare(double r, double strength) {
       (core + (1 - core) * LightShare.body);
 }
 
+/// How much of its strength the light of a fire, of sparks or of stars that an effect plays keeps
+/// at a stage's [darkness] (`LightRig.darkness`): all of it from dusk on, an eighth by day, where
+/// it can only tint the paper.
+double effectLightAt(double darkness) =>
+    0.125 + 0.875 * (darkness * 2).clamp(0.0, 1.0);
+
 /// The hue of [argb] at full brightness, squared per channel (0..1): what the shader mixes the
 /// lights' colours in (its `uC`, times the strength).
 ({double r, double g, double b}) lightHueSquared(int argb) {

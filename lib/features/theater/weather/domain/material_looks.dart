@@ -113,7 +113,8 @@ final class MaterialLayer {
 }
 
 /// The light a cell gives the stage: its [colour] (null: the source `fire`'s) and how strong it
-/// gets at most; null for a material the scene's light falls on.
+/// gets at most; null for a material the scene's light falls on. Stars and sparkles only shimmer:
+/// a light takes a share of the dark (ADR-0036), and a small strength takes a good part of it.
 ({int? colour, double strongest})? materialGlow(
         EffectMaterial material, EffectForm form) =>
     switch (material) {
@@ -127,14 +128,30 @@ final class MaterialLayer {
         ),
       EffectMaterial.stars => (
           colour: 0xFFFFE27A,
-          strongest: const [0.2, 0.2, 0.35, 0.3, 0.2][form.index]
+          strongest: const [0.06, 0.06, 0.1, 0.09, 0.06][form.index]
         ),
       EffectMaterial.sparkles => (
           colour: 0xFFFFD36B,
-          strongest: const [0.15, 0.15, 0.3, 0.3, 0.15][form.index]
+          strongest: const [0.045, 0.045, 0.09, 0.09, 0.045][form.index]
         ),
       _ => null,
     };
+
+/// The colour [material] lights its surroundings in when it is played in [colour] (null: its own):
+/// stars and sparkles in a pale tone of it, or a gold one turns the night's blue to mustard.
+int? materialShine(EffectMaterial material, EffectForm form, int? colour) {
+  final shine = colour ?? materialGlow(material, form)?.colour;
+  if (shine == null ||
+      material != EffectMaterial.stars && material != EffectMaterial.sparkles) {
+    return shine;
+  }
+  int pale(int shift) {
+    final c = (shine >> shift) & 0xFF;
+    return (c + (255 - c) * 0.7).round() << shift;
+  }
+
+  return 0xFF000000 | pale(16) | pale(8) | pale(0);
+}
 
 /// The layers of [material] in [form], [scale] times the normal size, as strong as [strength]
 /// (0..1); [directed] when the story says where it flies to. On a figure ([who]) flames burn

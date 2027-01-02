@@ -303,7 +303,8 @@ void main() {
           game.lightingSteps.effectPracticals
               .map((p) => p.practical.strength)
               .fold(0.0, math.max),
-          greaterThan(0.1),
+          greaterThan(
+              materialGlow(material, EffectForm.trail)!.strongest * 0.5),
           reason: material.name);
       await _clear(game);
     }
@@ -374,8 +375,11 @@ void main() {
     game.effect(const StageEffectStep(EffectIds.magicSparkle,
         target: fox, colour: 0xFF3060FF));
     await advance(game, const Duration(milliseconds: 200));
-    expect(game.lightingSteps.effectPracticals.map((p) => p.practical.colour),
-        contains(0xFF3060FF));
+    expect(
+        game.lightingSteps.effectPracticals.map((p) => p.practical.colour),
+        // In a pale tone of it: a sparkle only shimmers.
+        contains(materialShine(
+            EffectMaterial.sparkles, EffectForm.once, 0xFF3060FF)));
     await _clear(game);
   });
 }

@@ -184,6 +184,8 @@ limit of the sum did not convince the owner ("they look better but not quitr rig
 - **One rule.** `practicalShare` (pure Dart) is the falloff of the fallback without shader filters, of the choice of the
   six lights and of `lightLevelAt`. A test holds its numbers and code against the shader. The rule that made fires beside
   each other share their strength (`shareFireLight`) is gone: shares cannot add up past the whole.
+- A small strength takes a good part of the dark, so a light that should only shimmer (the effects' stars and sparkles)
+  is very weak and pale, and an effect's light keeps an eighth of its strength by day (`effectLightAt`).
 - The glow sprites above the grade (`LightGlow`) are screened in a deeper tone, and a cut-out light's halo leaves its
   shape out, so the drawing and a figure in front of it stay seen; the moon's own drawing shines over its halo. The sun and the stars keep their added light.
 

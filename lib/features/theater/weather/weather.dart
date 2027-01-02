@@ -23,7 +23,7 @@ export 'domain/light_bow.dart'
         bowFadeOutSeconds,
         bowShimmer;
 export 'domain/material_looks.dart'
-    show EffectForm, EffectMaterial, materialGlow;
+    show EffectForm, EffectMaterial, materialGlow, materialShine;
 export 'domain/material_recipes.dart' show sparkleColours;
 export 'domain/scene_weather.dart' show moodLook;
 export 'domain/weather_recipes.dart' show LitRecipes;
