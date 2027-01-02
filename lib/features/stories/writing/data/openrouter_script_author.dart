@@ -5,11 +5,12 @@ import 'dart:convert';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../ai_wishes/ai_wishes_model.dart';
-import '../../library/library.dart' show StoryAudience;
+import '../../library/library.dart' show OwnLine, StoryAudience;
 import '../../playwright/playwright_model.dart'
-    show Play, PlayLength, playOf, spokenLinesKept;
+    show Play, PlayLength, misgivenProblem, playOf, saidByOf, spokenLinesKept;
 import '../../script/script.dart';
 import '../domain/own_lines.dart';
+import '../domain/play_commission_source.dart' show askedLines;
 import '../domain/script_author.dart';
 import '../domain/sent_texts.dart';
 import '../domain/story_request.dart';
@@ -249,12 +250,14 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       final kept = failure.result;
       final checked = _check(request, kept.json, map, current, lines: lines);
       // Offered only when it keeps the family's own lines: "Show anyway" would otherwise store a
-      // story without them and nobody would be told (the answer stays in the failure).
+      // story without them and nobody would be told (the answer stays in the failure). Lines
+      // said by somebody else are all there: the family is told with the offer.
       final valid = checked.issues.isEmpty &&
           checked.mapped.problems.isEmpty &&
           checked.lost.isEmpty;
       throw AuthorUnsuitableAnswer(failure.words,
           audience: kept.audience.id,
+          misgiven: valid ? checked.misgiven : const [],
           story: valid
               ? _authored(request, checked, kept,
                   title: title,
@@ -317,8 +320,10 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       throw AuthorInvalid(checked.issues, checked.mapped.problems,
           answer: answer, costUsd: cost, sends: sends);
     }
-    // The writer's own repair: the family's lines lost; taken only when it breaks no rule.
-    if (checked.lost.isNotEmpty) {
+    // The writer's own repair: the family's lines lost or said by somebody else; taken only
+    // when it breaks no rule. Who says a line costs no repair in a change round: the family may
+    // have asked for it, and is told below.
+    if (current == null ? checked.missed : checked.lost.isNotEmpty) {
       try {
         final again = await _gateway.complete(repair(answer, checked.problems));
         sends += again.sends;
@@ -365,8 +370,9 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
         model: model,
         costUsd: cost,
         sends: sends);
-    if (checked.lost.isNotEmpty) {
-      throw AuthorOwnLinesLost(checked.lost, story: story);
+    if (checked.missed) {
+      throw AuthorOwnLinesLost(checked.lost,
+          misgiven: checked.misgiven, story: story);
     }
     return story;
   }
@@ -427,6 +433,9 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
     final lost = resolved == null
         ? lostOwnLines(script, request.ownLines)
         : const <OwnLine>[];
+    // Who says them is the staged story's check (`WriteStory`); here, the single answer's.
+    final asked = resolved == null ? askedLines(request) : const <AskedLine>[];
+    final misgiven = misgivenOwnLines(script, asked);
     bool answered(UnknownLookId unknown) => switch ((current, unknown.scene)) {
           (null, _) => true,
           (final current?, null) => script.look != current.look ||
@@ -439,14 +448,26 @@ final class OpenRouterScriptAuthor implements ScriptAuthor {
       for (final u in unknownLookIds(script, request.looks))
         if (answered(u)) u
     ];
-    List<String> problems(List<OwnLine> lost) => [
-          ...describeProblems(issues, mapped.problems, script, lost),
+    List<String> problems({required bool own}) => [
+          ...describeProblems(
+              issues, mapped.problems, script, own ? lost : const []),
+          if (own && current == null)
+            for (final line in misgiven)
+              misgivenProblem(
+                  line.text, saidByOf(line.names, line.anyone, 'narrator')),
           ...?resolved?.problems,
           ...mapped.hints,
           for (final u in unknownLooks) describeUnknownLook(u),
         ];
-    return _Checked(script, mapped, issues, lost, unknownLooks, problems(lost),
-        problems(const []));
+    return _Checked(
+        script,
+        mapped,
+        issues,
+        lost,
+        [for (final line in misgiven) line.line],
+        unknownLooks,
+        problems(own: true),
+        problems(own: false));
   }
 }
 
@@ -481,17 +502,23 @@ List<AiWish> _askedOf(StoryRequest request, List<_Checked> checks,
 typedef _Lines = ResolvedLines Function(Map<String, Object?> answer);
 
 final class _Checked {
-  _Checked(this.script, this.mapped, this.issues, this.lost, this.unknownLooks,
-      this.problems, this.problemsBesideLost);
+  _Checked(this.script, this.mapped, this.issues, this.lost, this.misgiven,
+      this.unknownLooks, this.problems, this.problemsBesideLost);
 
   final StoryScript script;
   final MappedAnswer mapped;
   final List<ScriptIssue> issues;
   final List<OwnLine> lost;
+
+  /// The own lines said word for word by somebody they were not given to.
+  final List<OwnLine> misgiven;
+
+  /// Whether an own line is lost or said by somebody else: the writer's own repair.
+  bool get missed => lost.isNotEmpty || misgiven.isNotEmpty;
   final List<UnknownLookId> unknownLooks;
   final List<String> problems;
 
-  /// [problems] without the lost own lines: what the gateway's check reports.
+  /// [problems] without the lost and misgiven own lines: what the gateway's check reports.
   final List<String> problemsBesideLost;
 }
 
@@ -740,7 +767,7 @@ List<String> describeProblems(List<ScriptIssue> issues, List<String> problems,
   }
   for (final line in lost) {
     out.add('the family\'s line "${line.text}" '
-        '(${line.speaker ?? 'narrator'}) is missing or changed: say it word '
+        '(${line.speaker}) is missing or changed: say it word '
         'for word, in its order');
   }
   return out;

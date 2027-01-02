@@ -412,7 +412,7 @@
  },
  "script": {
   "format": "kritzel-theater.story",
-  "version": 7,
+  "version": 8,
   "story": {
    "id": "test-muse-dog-ball",
    "title": "Der kleine Hund und sein Ball",

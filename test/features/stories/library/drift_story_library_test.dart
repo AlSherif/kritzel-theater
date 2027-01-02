@@ -160,7 +160,7 @@ void main() {
       basedOn: const StoryId('s0'),
       brief: StoryBrief(
         prompt: 'A fox goes on a trip.',
-        ownLines: const ['Fox: Hello.'],
+        ownLines: ownLinesOf(const ['Fox: Hello.']),
         tone: 'calm',
         seed: 'aJourney',
         stageSets: const [StageSetId('set-1')],
@@ -172,7 +172,7 @@ void main() {
     expect(jsonEncode(encodeStory(loaded)), jsonEncode(encodeStory(saved)));
     expect(loaded.marks, [SystemMark.draft]);
     expect(loaded.basedOn, const StoryId('s0'));
-    expect(loaded.brief!.ownLines, ['Fox: Hello.']);
+    expect(loaded.brief!.ownLines, ownLinesOf(['Fox: Hello.']));
     expect(loaded.brief!.genre, isNull);
     expect(loaded.brief!.stageSets, const [StageSetId('set-1')]);
   });
@@ -290,7 +290,7 @@ void main() {
     expect(summary.problem, isNull);
     expect(summary.madeByNewerVersion, isTrue);
     final loaded = (await library.story(const StoryId('s-newer')))!;
-    expect(loaded.newerFormatVersion, 8);
+    expect(loaded.newerFormatVersion, storyFormatVersion + 1);
 
     final copy = await library.save(loaded.copyWith(title: 'Mine'));
     expect(copy.id, const StoryId('copy-1'));
@@ -299,10 +299,10 @@ void main() {
       for (final row in await db.select(db.stories).get()) row.id: row
     };
     expect(jsonDecode(rows['s-newer']!.documentJson), newer);
-    expect(rows['s-newer']!.formatVersion, 8);
+    expect(rows['s-newer']!.formatVersion, storyFormatVersion + 1);
     // The copy keeps what this version doesn't know and the newer version; this app wrote it.
     final written = jsonDecode(rows['copy-1']!.documentJson) as Map;
-    expect(written['version'], 8);
+    expect(written['version'], storyFormatVersion + 1);
     expect(written['signature'], 'abc');
     expect(rows['copy-1']!.formatVersion, storyFormatVersion);
     expect((await library.story(const StoryId('copy-1')))!.madeByNewerVersion,

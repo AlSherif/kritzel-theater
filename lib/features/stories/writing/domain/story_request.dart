@@ -3,7 +3,7 @@
 import 'package:kritzel_theater/features/resources/resources.dart'
     show LightTags;
 
-import '../../library/library_model.dart' show StoryBrief;
+import '../../library/library_model.dart' show OwnLine, StoryBrief;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets_model.dart'
     show
@@ -19,11 +19,18 @@ import '../../stage_sets/stage_sets_model.dart'
         screenRefOf;
 import 'effect_menu_text.dart';
 import 'look_choices_text.dart';
-import 'own_lines.dart';
+import 'play_commission_source.dart' show askedLines;
 import 'required_cast.dart';
 import 'sent_texts.dart';
 import '../../playwright/playwright_model.dart'
-    show CardPicks, CraftCard, CraftDeck, FactDeck, ToneLooks, dealCards;
+    show
+        CardPicks,
+        CraftCard,
+        CraftDeck,
+        FactDeck,
+        ToneLooks,
+        dealCards,
+        saidByOf;
 
 part 'story_request_text.dart';
 
@@ -246,6 +253,25 @@ final class StoryRequest {
     return told.inputText.length <= limit ? told : this;
   }
 
+  /// This request with [ownLines] instead of the brief's (a change round's, as the story says
+  /// them now).
+  StoryRequest withOwnLines(List<OwnLine> ownLines) => StoryRequest._(
+        brief: brief,
+        language: language,
+        ownLines: ownLines,
+        tone: tone,
+        genre: genre,
+        seed: seed,
+        places: places,
+        figures: figures,
+        plates: _plates,
+        looks: looks,
+        effects: effects,
+        deck: _deck,
+        factDeck: factDeck,
+        factSeed: factSeed,
+      );
+
   final StoryBrief brief;
 
   /// The story's language (`de` or `en`, Decision 12): every text is written in it.
@@ -312,8 +338,8 @@ final class StoryRequest {
           ...facts.glow,
         ].nonNulls;
     if (brief.prompt case final prompt?) yield prompt;
-    for (final line in ownLines) {
-      if (line.speaker case final speaker?) yield speaker;
+    for (final line in askedLines(this)) {
+      yield* line.writtenNames;
       yield line.text;
     }
     for (final figure in figures) {
@@ -355,11 +381,11 @@ final class StoryRequest {
     if (brief.prompt case final prompt?) {
       yield (kind: SentTextKind.prompt, ref: null, text: prompt);
     }
-    for (final (i, line) in ownLines.indexed) {
+    for (final (i, line) in askedLines(this).indexed) {
       yield (
         kind: SentTextKind.ownLine,
         ref: '$i',
-        text: [line.speaker, line.text].nonNulls.join(': '),
+        text: [...line.writtenNames, line.text].join(': '),
       );
     }
     for (final figure in figures) {
@@ -517,7 +543,7 @@ StoryRequestBuild buildStoryRequest(
     return StoryRequest._(
       brief: brief,
       language: language,
-      ownLines: ownLinesOf(brief.ownLines),
+      ownLines: brief.ownLines,
       tone: dealt.tone,
       genre: dealt.genre,
       seed: dealt.idea,

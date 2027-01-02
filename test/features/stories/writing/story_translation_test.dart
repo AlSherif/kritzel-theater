@@ -343,7 +343,7 @@ void main() {
       library.storiesById[const StoryId('orig')] = meadowStory().copyWith(
           brief: () => StoryBrief(
               prompt: 'Hoppel findet einen Ball',
-              ownLines: const ['Hoppel: Schau, Igel! Ein Ball!'],
+              ownLines: parseOwnLines('Hoppel: Schau, Igel! Ein Ball!'),
               tone: 'funny',
               stageSets: const [StageSetId('wiese')]));
       final translated = await translateWith([_answer('translate_complete')])

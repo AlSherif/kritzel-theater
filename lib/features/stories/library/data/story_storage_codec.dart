@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /// The versioned storage format of a [Story] (ADR-0006, ADR-0022, ADR-0026): the JSON of saved
-/// stories and of the story inside a `.story` bundle. Schema: `schema/story.v7.schema.json`.
+/// stories and of the story inside a `.story` bundle. Schema: `schema/story.v8.schema.json`.
 ///
 /// Rules: every known key is written and required on read (nullable ones as `null`), no model
 /// defaults are filled in. An unknown key is kept in its object's `extras` and written back

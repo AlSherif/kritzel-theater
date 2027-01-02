@@ -542,7 +542,7 @@ void main() {
       () async {
     final written = await FakeScriptAuthor().write(meadowRequest());
     author.failNext = AuthorOwnLinesLost(
-        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        const [OwnLine(FigureSpeaks('Hoppel'), 'Wo ist mein Ball?')],
         story: written);
     expect(await writer().write(onMeadow(), waiting: () => false),
         isA<WrittenLate>());
@@ -552,7 +552,7 @@ void main() {
   test('own lines lost while waiting: the problem carries the story', () async {
     final written = await FakeScriptAuthor().write(meadowRequest());
     author.failNext = AuthorOwnLinesLost(
-        const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+        const [OwnLine(FigureSpeaks('Hoppel'), 'Wo ist mein Ball?')],
         story: written);
     final end = await writer().write(onMeadow()) as WriteFailed;
     expect(end.problem, isA<AuthorOwnLinesLost>());
@@ -726,7 +726,7 @@ void main() {
       expect(
           await w.write(onMeadow(), waiting: () => false), isA<WrittenLate>());
       author.failNext = AuthorOwnLinesLost(
-          const [OwnLine('Hoppel', 'Wo ist mein Ball?')],
+          const [OwnLine(FigureSpeaks('Hoppel'), 'Wo ist mein Ball?')],
           story: await author.write(meadowRequest()));
       expect(await w.write(onMeadow()), isA<WriteFailed>());
       await pumpEventQueue();

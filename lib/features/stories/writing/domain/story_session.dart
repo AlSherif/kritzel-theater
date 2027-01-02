@@ -4,6 +4,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 
 import '../../library/library_model.dart'
     show
+        OwnLine,
         ScriptedStory,
         Story,
         StoryBrief,
@@ -37,7 +38,7 @@ final class MakerInputs {
     List<FigureRef> figures = const [],
     List<DrawingRef> pictures = const [],
     this.prompt = '',
-    this.ownLines = '',
+    List<OwnLine> ownLines = const [],
     this.ownLinesMode = false,
     this.tone,
     this.genre,
@@ -48,7 +49,8 @@ final class MakerInputs {
     this.everyonePlays = false,
     List<FigureRef> leftOut = const [],
     List<SystemMark> keptMarks = const [],
-  })  : stageSets = List.unmodifiable(stageSets),
+  })  : ownLines = List.unmodifiable(ownLines),
+        stageSets = List.unmodifiable(stageSets),
         figures = List.unmodifiable(figures),
         pictures = List.unmodifiable(pictures),
         leftOut = List.unmodifiable(leftOut),
@@ -62,9 +64,9 @@ final class MakerInputs {
   final List<DrawingRef> pictures;
   final String prompt;
 
-  /// The family's own lines as typed: one per row, `Name: line` (a row without a name is the
-  /// narrator's).
-  final String ownLines;
+  /// The family's own lines as rows (ADR-0044): each with the speaker picked for it and its
+  /// words as typed; a row's words may still be empty.
+  final List<OwnLine> ownLines;
 
   /// Whether the family writes its own lines instead of an idea.
   final bool ownLinesMode;
@@ -102,7 +104,7 @@ final class MakerInputs {
     List<FigureRef>? figures,
     List<DrawingRef>? pictures,
     String? prompt,
-    String? ownLines,
+    List<OwnLine>? ownLines,
     bool? ownLinesMode,
     String? Function()? tone,
     String? Function()? genre,
@@ -144,7 +146,7 @@ final class MakerInputs {
         figures: brief.figures,
         pictures: sources,
         prompt: brief.prompt ?? '',
-        ownLines: brief.ownLines.join('\n'),
+        ownLines: brief.ownLines,
         ownLinesMode: brief.ownLines.isNotEmpty,
         tone: brief.tone,
         genre: brief.genre,
@@ -159,11 +161,21 @@ final class MakerInputs {
       );
 }
 
-/// The rows of [text] that hold a line: trimmed, empty rows left out.
-List<String> ownLineRows(String text) => [
-      for (final row in text.split('\n'))
-        if (row.trim().isNotEmpty) row.trim(),
+/// The [rows] that hold a line, their words on one line ([onOneLine]) and trimmed; rows without
+/// words left out.
+List<OwnLine> ownLineRows(List<OwnLine> rows) => [
+      for (final row in rows)
+        if (onOneLine(row.text).trim() case final words when words.isNotEmpty)
+          row.withText(words),
     ];
+
+/// [text] with a blank for each line break: a play has one line per spoken text, so words with
+/// a break in them could never be found in it again.
+String onOneLine(String text) => text.replaceAll(RegExp(r'\s*[\r\n]\s*'), ' ');
+
+/// Whether own line [text] has more characters than a line may have.
+bool ownLineTooLong(String text) =>
+    onOneLine(text).trim().runes.length > maxMakerLineLength;
 
 /// The brief [inputs] make (what the writer is asked and the story keeps): the prompt in the
 /// idea mode, the own lines in the own lines mode (each word for word), a seed only where it
@@ -196,7 +208,7 @@ bool withinMakerLimits(MakerInputs inputs) {
   if (inputs.ownLinesMode) {
     final rows = ownLineRows(inputs.ownLines);
     return rows.length <= maxMakerOwnLines &&
-        rows.every((r) => r.runes.length <= maxMakerLineLength);
+        !rows.any((r) => ownLineTooLong(r.text));
   }
   return inputs.prompt.trim().runes.length <= maxMakerPromptLength;
 }

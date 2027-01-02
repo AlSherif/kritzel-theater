@@ -355,6 +355,16 @@ view switch and "Play" in one row so the lines keep the height. The record sheet
 bar in the look's colour. Layouts are chosen by the screen's shape, never by the room the keyboard leaves. No new
 sound.
 
+**"My own lines"** (plan [own-lines-speakers](plans/m5-single-own-lines-speakers.md), ADR-0044; no new component):
+each line is a paper note (`SurfaceKind.note`) with its speaker as a chip in the top row (the figure's cut-out or a
+drawn icon: `stories` for the narrator, `group` for "one of", `surprise` for anyone), then `up`, `down`
+and `delete` as `IconAction`s of 48 points: an arrow moves the line one place (greyed out at the list's ends) and
+dragging by the arrows moves it anywhere; below, the words in a Material field (step 6) beside the row's dictation sticker. "Add a line" is a secondary `KritzelButton`. The
+speaker picker is a paper sheet (`showPaperSheet`: from below on a phone, at the side on a tablet) with a written
+title and `DrawnTile`s in the library's grid, the title scrolling with the tiles so a low sheet keeps room for
+them; "One of these …" ticks tiles in place, with "Back" and "Done" kept in view. A row whose figure left the story
+says so in the error colour beside the warning icon. No new sound.
+
 **The settings and the theater's frame, as built** (plan
 [design-settings-theater](plans/m5-themes-design-13-design-settings-theater.md)): the hub and every page behind the
 parent gate are `ParentPage`s, so they always wear the grown-ups' look with graphite as line; the hub's entries are
