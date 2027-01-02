@@ -10,19 +10,22 @@ import '../../library/library_model.dart'
     show
         OwnLine,
         ScriptedStory,
+        SentText,
+        SentTextKind,
         Story,
         StoryBrief,
         StoryId,
         StoryLibrary,
         StoryMarks,
-        newStoryId;
+        newStoryId,
+        newVersionOf,
+        withAudience;
 import '../../playwright/playwright_model.dart' as pw;
 import '../../script/script.dart' show DrawingRef, StoryScript, storyTexts;
 import 'own_lines.dart';
 import 'play_commission_source.dart';
 import 'required_cast.dart';
 import 'script_author.dart';
-import 'sent_texts.dart';
 import 'story_making.dart';
 import 'story_request.dart';
 import 'story_request_source.dart';

@@ -8,9 +8,10 @@ import '../../library/library_model.dart'
         StoryId,
         StoryLibrary,
         newStoryId,
-        translationTargetOf;
+        newVersionOf,
+        translationTargetOf,
+        withAudience;
 import '../../script/script.dart';
-import 'story_session.dart' show newVersionOf, withAudience;
 import 'story_translator.dart';
 
 /// "Translate this story" (plan versions-and-translation, Decisions 2–4): the story's texts

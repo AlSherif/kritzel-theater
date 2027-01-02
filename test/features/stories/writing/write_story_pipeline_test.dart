@@ -11,6 +11,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/drawings/drawings.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show SentTextKind;
 import 'package:kritzel_theater/features/stories/library/data/drift_story_library.dart';
 import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/stories_database.dart';

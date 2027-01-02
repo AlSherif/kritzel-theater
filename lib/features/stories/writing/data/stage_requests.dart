@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
+import '../../library/library_model.dart' show SentText, SentTextKind;
 import '../../playwright/playwright_model.dart'
     show
         Play,
@@ -16,7 +17,6 @@ import '../../playwright/playwright_model.dart'
 import '../../script/script.dart';
 import '../domain/play_commission_source.dart' show speakerNames;
 import '../domain/script_author.dart';
-import '../domain/sent_texts.dart';
 import '../domain/story_request.dart';
 import 'llm/story_llm_instructions.dart';
 import 'llm/story_llm_mapping.dart' show scriptAsAnswer;

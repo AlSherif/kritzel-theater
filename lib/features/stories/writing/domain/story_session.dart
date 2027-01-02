@@ -9,7 +9,6 @@ import '../../library/library_model.dart'
         Story,
         StoryBrief,
         StoryBriefLimits,
-        StoryAudience,
         StoryId,
         StoryMarks;
 import '../../script/script.dart';
@@ -234,7 +233,7 @@ Story draftOf(AuthoredStory authored,
       language: authored.language,
       createdAt: now,
       updatedAt: now,
-      marks: _fitting([
+      marks: StoryMarks.fitting([
         SystemMark.draft,
         making.mark,
         if (authored.extraRules) StoryMarks.extraAudienceRules,
@@ -247,33 +246,6 @@ Story draftOf(AuthoredStory authored,
       content: ScriptedStory(authored.script),
       audience: authored.audience,
     );
-
-/// [story] marked as written under [audience]'s rules (plan audience-setting, Decision 5: a new
-/// text records the rules that made it), with the `extra-audience-rules` mark when the parent's
-/// [extraRules] were in force and without it otherwise. Its other marks all stay (ADR-0026:
-/// nothing the story holds is dropped): on a story that already holds [SystemMark.maxCount]
-/// other marks the new mark gives way.
-Story withAudience(Story story, StoryAudience audience,
-    {required bool extraRules}) {
-  final others = [
-    for (final m in story.marks.toSet())
-      if (m != StoryMarks.extraAudienceRules && m != SystemMark.draft) m,
-  ];
-  final draft = story.marks.contains(SystemMark.draft);
-  final room = SystemMark.maxCount - others.length - (draft ? 1 : 0);
-  return story.copyWith(
-    audience: audience,
-    marks: [
-      if (draft) SystemMark.draft,
-      if (extraRules && room > 0) StoryMarks.extraAudienceRules,
-      ...others,
-    ],
-  );
-}
-
-/// [marks] without repeats, at most [SystemMark.maxCount] (the first ones win).
-List<SystemMark> _fitting(Iterable<SystemMark> marks) =>
-    marks.toSet().take(SystemMark.maxCount).toList();
 
 /// [story] with the fields given changed (the rest kept): after a change round its [script]
 /// and [title], a rename, or its [marks].
@@ -294,25 +266,6 @@ Story finishedOf(Story story) => storyWith(story, marks: [
       for (final m in story.marks)
         if (m != SystemMark.draft) m
     ]);
-
-/// "Make a new story from this" (Decision 12): a copy of [story] under [id], based on it, with
-/// the `draft` mark (and no `sample` mark: the copy is the family's), the same brief, sources
-/// and script, and what this version doesn't know (ADR-0026). It keeps the original's other
-/// marks, the way it was made included (it is the same story; plan one-tap-story). The original
-/// is never changed.
-Story newVersionOf(Story story, {required StoryId id, required DateTime now}) =>
-    story.copyWith(
-      id: id,
-      createdAt: now,
-      updatedAt: now,
-      marks: _fitting([
-        SystemMark.draft,
-        for (final m in story.marks)
-          if (m != SystemMark.draft && m != SystemMark.sample) m,
-      ]),
-      origin: ResourceOrigin.madeHere,
-      basedOn: () => story.id,
-    );
 
 /// The change round's requests from what the family typed (Decision 4): one per scene with
 /// text, in [sceneOrder], then the whole story's ([whole]); empty texts left out.

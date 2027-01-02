@@ -23,6 +23,7 @@ export 'domain/own_line.dart'
         parseOwnLines;
 export 'domain/playable_story.dart' show PlayableStories, PlayableStory;
 export 'domain/sample_stories.dart' show SampleStories;
+export 'domain/sent_texts.dart' show FlaggedText, SentText, SentTextKind;
 export 'domain/story.dart'
     show
         ScriptedStory,
@@ -41,4 +42,11 @@ export 'domain/picture_stories.dart'
     show picturesOfStories, usersOfPictureThings;
 export 'domain/story_fields.dart' show StoryListing;
 export 'domain/story_versions.dart'
-    show StoryChain, StoryVersion, rebaseAfterDelete, storyChains, versionOf;
+    show
+        StoryChain,
+        StoryVersion,
+        newVersionOf,
+        rebaseAfterDelete,
+        storyChains,
+        versionOf,
+        withAudience;

@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/maker/maker.dart';
-import 'package:kritzel_theater/features/stories/writing/writing.dart';
+import 'package:kritzel_theater/features/stories/translation/translation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
