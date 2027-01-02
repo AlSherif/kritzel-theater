@@ -514,3 +514,6 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
   existing builds with the old models: `Runner.app` of 2026-12-25 281.0 MB packed (this plan's number), 327 with the code
   unpacked; the lab's profile APK of 2026-12-28 293.4 (arm64), 297.2 (x86_64). Open: CI's APK and a new `Runner.app`
   (need builds: T6, T8).
+- Merged `origin/main` at 258db57f (own lines, #334), no conflict, packages unchanged. On the merge commit 507b8d40: the full `flutter test` run
+  6788 passed, 422 skipped; analyze, format, boundaries (0 violations), SPDX, licences and the docs validator fine. T6 waits for
+  the coordinator's go (no native build or emulator yet).
