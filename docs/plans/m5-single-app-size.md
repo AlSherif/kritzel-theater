@@ -526,3 +526,7 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - T6, Android size (2027-01-02): release APK, arm64, `play`: **184.8 MB packed** (the plan's estimate: 188); `main` (258db57f) built the
   same way with the old models: 308.5 (estimate: 311). Models 138.3 instead of 262.0. The APK files: 282.3 and 405.9 MB (libraries unpacked).
   `check_release_bundle.py --without-impressum` passes. The size is well below the stop mark of 230.
+- T6, update on a phone emulator (API 34, release APKs, 2027-01-02): `main` played the sample show with the old voice; this branch installed
+  over it (`adb install -r`), sample show again: 18 new lines from the new voice, no crash, only `…-v2` left (50.7 instead of
+  81.2 MB). First new line 2.6 s after the tap with the copy (2.1 before), peak memory 531 MB (542 before), at a load of 13 to 21. Found: the old copy is
+  deleted when the own voice first speaks after the update, not at the update itself; as designed since ADR-0021.
