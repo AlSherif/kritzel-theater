@@ -533,3 +533,15 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - `/code-review` (medium, 2027-01-02): one finding, confirmed and fixed: the old copies were deleted only after the new ones were written, so
   a full Android device could keep 287 MB of dead files and lose the models; they are deleted first now (`pinned_assets.dart`, with a test).
   Nothing left unfixed.
+- T6, Android emulators (API 34, debug, phone and tablet, commit b56a1707, 2027-01-02): `own_voice_test`, `voice_settings_test`, `cut_out_model_test`,
+  `ai_scan_test`, `review_test` and `image_check_test` pass on both at the first try. Phoneme error 0.0 to 0.7 % as before; cut-out model 11 of 18,
+  as before, peak memory 1,627 and 1,593 MB; picture check 99 pictures, highest score 0.229, 0.26 to 0.29 s each; voices load in 0.7 to 1.4 s,
+  real-time factor 0.08 to 0.14 at a Mac load of 20 to 34 (0.05 to 0.07 on 2026-12-19, load not noted).
+- T6, iOS simulators (iOS 27.2, debug, iPhone 18 Pro and iPad Pro 13", with the review's fix, 2027-01-02): the same six files pass on both at the
+  first try. Voices load in 0.6 to 0.8 s, real-time factor 0.05 to 0.06, as on 2026-12-19; cut-out model 11 of 18, as on Android; picture check
+  0.06 to 0.08 s each, highest score 0.229; Mac load 5 to 37.
+- T6, memory: the cut-out's peak on the iPad was 1,807 MB against 1,660 in December, so the same app was run with the old and the new
+  files in turn: old 1,753 and 1,777 MB, new 1,784 and 1,824 MB, loading times alike. The new files take about 2 % more; the rest of the
+  rise isn't theirs. Not the stop case ("clearly more memory").
+- T6 done; the emulators, simulators and build outputs made for it are deleted. Not run: the update test again after the review's fix (the order
+  of deleting and copying is covered by unit tests), and a real phone.
