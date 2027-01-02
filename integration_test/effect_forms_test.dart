@@ -166,6 +166,8 @@ StoryScript _formsShow(StoryScript sample) {
               MoveStep(_child, StagePoint(n.isEven ? 0.8 : 0.2, 0.85),
                   duration: const Duration(milliseconds: 1500)),
             ],
+            // A trail stays with who leaves it until it is ended or the next scene begins.
+            const StageEffectEnd(category: 'trail'),
             const WaitStep(Duration(seconds: 1)),
           ],
           time: LookIds.night),

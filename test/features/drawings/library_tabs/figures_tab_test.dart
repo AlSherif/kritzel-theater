@@ -216,6 +216,7 @@ void main() {
       expect(await tester.runAsync(() => h.library.figure(mia)), isNotNull);
       await h.answerGate(tester);
       expect(find.byKey(const ValueKey('parentGate')), findsNothing);
+      await h.figureDeleted(tester, h.figures['Mia']!);
       expect(await tester.runAsync(() => h.library.figure(mia)), isNull);
       await h.settle(tester);
       expect(find.text('Mia'), findsNothing);
