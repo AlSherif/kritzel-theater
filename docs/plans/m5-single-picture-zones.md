@@ -462,3 +462,8 @@ Adjacent tests, fixtures, schemas, goldens, generated l10n and `*.g.dart` files 
 
 Revision 1 — self-review (stranger test) done; architecture check with `isaqb-software-architect` done; submitted
 with Q1 to Q7 for the owner's answers and approval.
+
+Input for revision 2 (owner, 2027-01-02, verbatim): "for the zones and weather: moon, star, clouds, sun may only be
+placed in empty skyzone. boats and swimming things can only be placed on water zones. flying things however can fly
+above everything. make sure the plan researches sensible defaults for everything and logical rules following my given
+examples." Scope and open points: `TASKS.md`, the plans by Fable from 2027-01-03.
