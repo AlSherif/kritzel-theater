@@ -59,11 +59,16 @@ abstract final class MaterialRecipes {
     final s = scale;
     final thrown = form.throws;
     final (count, speed, size, life) = switch (form) {
-      EffectForm.lasting => (36, (20.0, 66.0), (8 * s, 14 * s), (0.7, 1.2)),
-      EffectForm.once => (22, (20.0, 66.0), (8 * s, 14 * s), (0.7, 1.2)),
-      EffectForm.burst => (34, (70 * s, 360 * s), (8 * s, 16 * s), (.35, .65)),
-      EffectForm.impact => (26, (70 * s, 360 * s), (8 * s, 16 * s), (.35, .65)),
-      EffectForm.trail => (38, (10 * s, 70 * s), (7 * s, 13 * s), (0.35, 0.7)),
+      EffectForm.lasting => (36, (30.0, 80.0), (10 * s, 18 * s), (0.8, 1.3)),
+      EffectForm.once => (22, (30.0, 80.0), (10 * s, 18 * s), (0.8, 1.3)),
+      EffectForm.burst => (36, (90 * s, 440 * s), (10 * s, 19 * s), (.8, 1.08)),
+      EffectForm.impact => (
+          28,
+          (90 * s, 440 * s),
+          (10 * s, 19 * s),
+          (.8, 1.08)
+        ),
+      EffectForm.trail => (44, (20 * s, 90 * s), (8 * s, 15 * s), (0.5, 0.9)),
     };
     return LitRecipe(
       kind: LitKind.dust,
@@ -74,14 +79,14 @@ abstract final class MaterialRecipes {
           : thrown
               ? 176
               : 140,
-      lift: thrown ? 0.3 : 0.9,
+      lift: thrown ? 0.34 : 1,
       gravity: thrown ? 70 : 45,
       drag: thrown ? (3.4, 3.4) : (1.6, 1.6),
       size: size,
       life: life,
-      alpha: 0.95,
-      grow: 1.6,
-      growsFor: 0.5,
+      alpha: 1,
+      grow: 1.5,
+      growsFor: 0.45,
       apart: 1.2,
       puff: dustLook,
       burst: thrown || form == EffectForm.once,
@@ -93,8 +98,12 @@ abstract final class MaterialRecipes {
   /// Sand, beige and brown, with a little warm light on the bright side; at night a puff keeps
   /// a third of its own colour, so it stays brown.
   static const PuffLook dustLook = PuffLook(
-      [0xFFD9B36C, 0xFFC79A57, 0xFFA67C47],
-      edge: 0xFFFFE9B8, edgeShare: 0.25, keeps: 0.35, dense: true);
+      [0xFFE3C27A, 0xFFC9A565, 0xFFA48452],
+      edge: 0xFFFFE9B8,
+      edgeShare: 0.25,
+      keeps: 0.5,
+      dense: true,
+      rim: 0xFF8A6A3A);
 
   /// Smoke rising, [scale] times the normal one; [burst] one puff (an impact, a fire burst) of
   /// [count] puffs.

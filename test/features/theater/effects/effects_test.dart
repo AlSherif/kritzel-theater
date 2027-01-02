@@ -357,9 +357,12 @@ void main() {
       await game.ensureAddAll([effects.back, effects.front]);
       final added = effects.play(EffectLook(kind: EffectKind.sparkle));
       final field = added.single as LitParticles;
-      expect(field.blendMode, ui.BlendMode.plus);
+      // By day it has a colour of its own, in the dark it is added light.
+      expect(field.blendMode, ui.BlendMode.srcOver);
+      effects.light = const ParticleLight(darkness: 0.9);
       await run(game, 0.3);
       renderOnce(game);
+      expect(field.blendMode, ui.BlendMode.plus);
       expect(field.alive, greaterThan(0));
       expect(effects.bursting, isTrue);
       await run(game, 3);

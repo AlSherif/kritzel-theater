@@ -14,6 +14,7 @@ import 'package:kritzel_theater/features/theater/weather/presentation/lit_partic
 import 'package:kritzel_theater/features/theater/weather/presentation/materials.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/trail.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/weather_atlas.dart';
 
 import '../../../support/colour_distance.dart';
 
@@ -36,7 +37,7 @@ const double _ground = 720;
 /// to the nearest other puff then, how high the highest one came and the most alive at once.
 typedef _Run = ({
   double size,
-  double life,
+  double longest,
   double top,
   int most,
   double nearest,
@@ -101,7 +102,7 @@ Future<_Run> _run(
   effects.dispose();
   return (
     size: (recipe.size.$1 + recipe.size.$2) / 2,
-    life: (recipe.life.$1 + recipe.life.$2) / 2,
+    longest: recipe.life.$2,
     top: top,
     most: most,
     nearest: nearest,
@@ -118,9 +119,13 @@ void main() {
         final dust = await _run(game, EffectMaterial.dust, form);
         final smoke = await _run(game, EffectMaterial.smoke, form);
         expect(dust.size, lessThanOrEqualTo(smoke.size * 0.45));
-        expect(dust.life, lessThanOrEqualTo(smoke.life * 0.5));
+        // What is thrown stays long enough to be seen, and still goes before the smoke.
+        final thrown = form == EffectForm.burst || form == EffectForm.impact;
+        expect(dust.longest,
+            lessThanOrEqualTo(smoke.longest * (thrown ? 0.85 : 0.5)));
+        if (thrown) expect(dust.longest, inInclusiveRange(0.8, 1.1));
         expect(dust.most, greaterThan(smoke.most));
-        expect(dust.top, lessThanOrEqualTo(45));
+        expect(dust.top, lessThanOrEqualTo(60));
         final share =
             form == EffectForm.lasting || form == EffectForm.once ? 1 / 3 : 0.5;
         expect(dust.top, lessThanOrEqualTo(smoke.top * share));
@@ -150,6 +155,48 @@ void main() {
           }
         }
       });
+    }
+  });
+
+  test('the rim of a little cloud shows on paper and on grass', () {
+    const look = MaterialRecipes.dustLook;
+    final day = _lights['day']!;
+    final rim = day.puff(look.rim!, look);
+    for (final ground in [_paper, 0xFF78C850, 0xFFFF8C3A]) {
+      expect(colourDistance(rim, ground), greaterThanOrEqualTo(40),
+          reason: ground.toRadixString(16));
+    }
+    for (final own in look.colours) {
+      expect(ui.Color(rim).computeLuminance(),
+          lessThan(ui.Color(day.puff(own, look)).computeLuminance()));
+    }
+  });
+
+  testWithFlameGame(
+      'a magic sparkle is coloured on light paper, added light in the dark, and '
+      'hangs where it starts', (game) async {
+    for (final MapEntry(key: name, value: light) in _lights.entries) {
+      final field = LitParticles(
+          recipe: LitRecipes.sparkle(),
+          area: _who,
+          atlas: WeatherAtlas.build(),
+          tint: sparkleColours,
+          light: () => light,
+          seed: 3);
+      await game.ensureAdd(field);
+      game.update(0.5);
+      final cells = field.debugRects(0).length ~/ 4;
+      final day = name == 'day';
+      expect(field.blendMode, day ? ui.BlendMode.srcOver : ui.BlendMode.plus,
+          reason: name);
+      expect(cells, field.alive * (day ? 2 : 1), reason: name);
+      expect(
+          field.debugPuffs
+              .every((p) => _who.inflate(25).contains(p.at) && p.way.dy <= 0),
+          isTrue,
+          reason: name);
+      field.removeFromParent();
+      await game.ready();
     }
   });
 

@@ -792,14 +792,18 @@ class LitParticles extends PositionComponent implements LitField {
           final grown = math.min(1.0, k / recipe.growsFor);
           final eased = 1 - (1 - grown) * (1 - grown);
           scale = _size[i] * (1 + recipe.grow * eased) / cell.width * 1.5;
-          alpha *= (1 - k) * (recipe.burst ? 1 : 1 - 0.3 * k);
+          final puff = recipe.puff, rim = puff.rim;
+          alpha *= rim != null
+              ? _outAt(age, life, 0.5)
+              : (1 - k) * (recipe.burst ? 1 : 1 - 0.3 * k);
           angle =
               _phase[i] + (reduceMotion ? 0 : (i.isEven ? 0.4 : -0.4) * age);
-          final puff = recipe.puff;
           final own = _tint(i, puff.colours[i % puff.colours.length]);
           for (var n = puff.dense ? 2 : 1; n > 0; n--) {
-            _put(layer, cell, anchor, x, y, angle, scale, light.puff(own, puff),
-                alpha * born);
+            // The dark rim lies under it, a little wider.
+            final under = n > 1 && rim != null;
+            _put(layer, cell, anchor, x, y, angle, under ? scale * 1.3 : scale,
+                light.puff(under ? rim : own, puff), alpha * born);
           }
           // The side toward the light.
           cell = atlas.rectOf(WeatherSprite.puffEdge);

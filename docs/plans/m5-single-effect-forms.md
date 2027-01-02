@@ -225,20 +225,21 @@ since story format v6.
 - **Reduced motion:** each layer shows at most eight still pieces that fade (`stillCount`), no spray and no pops.
 
 ### The dust beside the smoke (binding)
-Colours: `#D9B36C`, `#C79A57` and `#A67C47` mixed per puff (sand, beige, brown). The light edge takes 25 % of a warm light
-`#FFE9B8`, not 75 % white; at night a puff keeps 35 % of its own colour against the blue light, so it stays brown.
+Colours: `#E3C27A`, `#C9A565` and `#A48452` mixed per puff (sand, beige, brown), each over a darker soft rim (`#8A6A3A`) a
+third wider. The light edge takes 25 % of a warm light `#FFE9B8`, not 75 % white; at night a puff keeps half of its own
+colour against the blue light, so it stays brown. (Numbers of 2027-01-02, after the first sheets; see the execution notes.)
 
 | | Smoke (as today; "once" is new) | Dust (new) | Dust against smoke |
 | --- | --- | --- | --- |
-| Puff at birth, stays and once | 26–46 units | 8–14 | about a third |
-| Puff at birth, burst and impact | 26–46 | 8–16 | about a third |
-| Puff at birth, trail | 20–40 | 7–13 | about a third |
-| Puffs alive: stays, once, burst, impact, trail | 30, 15, 16, 16, 32 | 36, 22, 34, 26, 38 | more |
-| Life, stays and once | 2.2–3.6 s | 0.7–1.2 s | a third |
-| Life, burst and impact | 0.8–1.4 s | 0.35–0.65 s | under a half |
-| Life, trail | 1–2 s | 0.35–0.7 s | about a third |
-| Spreading | 2.2 to 2.8 times its size over its whole life | 2.6 times in the first half of it, thinning as it grows | faster |
-| Rise | climbs all its life | at most 45 units above the ground, then sinks | staying and once: under a third; the other forms: under a half |
+| Puff at birth, stays and once | 26–46 units | 10–18 | under a half |
+| Puff at birth, burst and impact | 26–46 | 10–19 | under a half |
+| Puff at birth, trail | 20–40 | 8–15 | under a half |
+| Puffs alive: stays, once, burst, impact, trail | 30, 15, 16, 16, 32 | 36, 22, 36, 28, 44 | more |
+| Life, stays and once | 2.2–3.6 s | 0.8–1.3 s | under a half |
+| Life, burst and impact | 0.8–1.4 s | 0.8–1.08 s, seen for about 0.9 | ends sooner |
+| Life, trail | 1–2 s | 0.5–0.9 s | under a half |
+| Spreading | 2.2 to 2.8 times its size over its whole life | 2.5 times in the first half of it, thinning in the second | faster |
+| Rise | climbs all its life | at most 60 units above the ground, then sinks | staying and once: under a third; the other forms: under a half |
 | Joined up | puffs overlap into one column | puffs start at least 1.2 widths apart, so gaps show | separate |
 
 Smoke keeps its grey `#9C9B9B`, its size, its rise and its slowness.
@@ -518,3 +519,11 @@ plan's materials and forms and on the seam under "The stage".
 - Sheets for the owner ready (twelve materials, dust beside smoke, dust and sparks before and after: "before" rendered
   again from `main` with the same crop, which now shows the ground). Waiting for the owner's look.
 - Open: T6's device runs (phone and tablet) and "Measure all", T9's full gates, T7's evaluation page after the owner's yes.
+- After the first sheets (coordinator, 2027-01-02; the owner's words on the dust stay binding): **dust** looked orange and
+  was nearly lost on grass and by the fox's legs, and its burst was gone at 0.5 s. Now sandier, over a darker soft rim
+  (`PuffLook.rim`), a little larger, at full strength for the first half of its life; a burst and an impact are seen for
+  about 0.9 s, smoke's for longer. "The dust beside the smoke" has the new numbers; the tests follow them (thrown dust ends
+  by 0.85 of smoke's longest life instead of half of it, rises at most 60 units instead of 45, still under half or a third
+  of the smoke's) and check the rim on paper, grass and fox. **`magic:sparkle`** has the coloured look of the other
+  sparkles by day; its night frames are the same pixel for pixel. This goes for every magic sparkle, a figure's change
+  (transform) included. `weather`: 6,970 lines. Sheets rendered again, the first ones kept as `*-v1.png`.

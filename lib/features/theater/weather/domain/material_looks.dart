@@ -235,12 +235,12 @@ List<MaterialLayer> materialLayers(EffectMaterial material, EffectForm form,
           MaterialLayer.light(recipe, intensity: 1)
         else if (stays)
           MaterialLayer.light(recipe,
-              start: LayerStart.ground, wide: 190 * s, high: 40)
+              start: LayerStart.ground, wide: 210 * s, high: 46)
         else
           MaterialLayer.light(recipe,
               start: LayerStart.middle,
-              wide: (form == EffectForm.burst ? 230 : 170) * s,
-              high: 40 * s),
+              wide: (form == EffectForm.burst ? 250 : 190) * s,
+              high: 42 * s),
       ];
     case EffectMaterial.hearts:
       return [

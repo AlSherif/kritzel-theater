@@ -117,7 +117,7 @@ stage. Rows generated from the shipped `effects.json` (aliases: the first few En
 | `transition:lights-out` | The lights go out: the room turns dark (an unlit room). | lights out, the lights go out, light goes out, lamp goes out, licht aus, das licht geht aus, die lichter gehen aus | – | a path over 0.6 s | timeChange (to darkRoom) |
 | `transition:lights-on` | The lights go on: back from the dark room. | lights on, the lights go on, light goes on, switch on the light, licht an, das licht geht an, die lichter gehen an | – | a path over 0.6 s | timeChange (to back) |
 | `magic` | Something magical happens. | – | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | sparkle |
-| `magic:sparkle` | Sparkles twinkle once about who, or over the stage, with a soft light (also `once:sparkles`). | sparkle, sparkles, glitter, twinkle, funkeln, glitzern, funkeln und glitzern | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | burst (2.4 s) | sparkle |
+| `magic:sparkle` | Sparkles twinkle once about who, or over the stage, with a soft light; coloured by day, light in the dark (also `once:sparkles`). | sparkle, sparkles, glitter, twinkle, funkeln, glitzern, funkeln und glitzern | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | burst (2.4 s) | sparkle |
 | `magic:hearts` | One lot of little hearts floats up and is gone (also `once:hearts`; hearts that keep coming: `lasting:hearts`). | hearts, love hearts, herzen, herzchen | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.hearts) |
 | `magic:fireflies` | Fireflies glow and drift. | fireflies, glow-worms, glühwürmchen, leuchtkäfer | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.fireflies) |
 | `magic:confetti` | One burst of confetti that falls (also `burst:paper`; confetti that rains on: `lasting:paper`). | confetti, party confetti, konfetti | tint: warm, cold, neutral, golden, white, silver, blue, green, pink, purple, red, yellow, orange, changing, colourful | until ended or replaced | particles (preset particles.confetti) |
@@ -141,7 +141,7 @@ trail at once (these parts key by where they are); any other step of the same id
 | `fire:flames` | Flames burn on who, or at x and y. | flame, burning flames, flamme, lodernde flammen | size: small, normal, big; sparks: off, on; smoke: off, on | until ended or replaced | fire (flames) |
 | `fire:breath` | Who breathes fire toward a side or a character. | fire breath, breathes fire, spits fire, dragon fire, dragon's breath, feueratem, speit feuer, spuckt feuer, drachenfeuer | size: small, normal, big; to: left, right, up or a character's id | 1.4 s | fire (breath) |
 | `fire:burst` | A ball of fire blows outward and dies down. | fire burst, fireburst, fireball, burst of fire, burst of flames, explosion, feuerball, feuerstoß, stichflamme, explosion | size: small, normal, big | 1.2 s | fire (burst) |
-| `dust` | Many tiny beige and brown clouds puff up, low at the ground, and are gone at once (also `burst:dust`). | dust cloud, cloud of dust, dusty, staubwolke, wolke aus staub, staubig | size: small, normal, big | 1 s | dust |
+| `dust` | Many tiny beige and brown clouds puff up, low at the ground, and are gone within a second (also `burst:dust`). | dust cloud, cloud of dust, dusty, staubwolke, wolke aus staub, staubig | size: small, normal, big | 1 s | dust |
 | `smoke` | Smoke rises from who, or at x and y. | smoking, smoke rises, cloud of smoke, raucht, rauchwolke, rauch steigt auf, qualmt | size: small, normal, big | until ended or replaced | smoke |
 | `sparks` | Hot sparks fly. | sparks fly, flying sparks, shower of sparks, funken fliegen, funkenregen, funkenflug | – | 1 s | sparks |
 | `impact` | Something hits: paper scraps fly. | hit, crash, bang, bump, thud, schlag, krach, knall, rums, zusammenstoß | – | 0.8 s | impact (paper) |
@@ -191,8 +191,8 @@ its id, written in brackets below. **Not offered to the writer yet.**
 | `snow` | flakes swirl down | a few flakes | clumps and powder | a snowball: clumps and powder | powder and clumps behind the feet | – |
 | `bubbles` | rise, sway and pop | a few | rush out | large ones, most pop at once | rise behind (a diver) | – |
 
-- **Dust is not smoke** (owner, 2027-01-01): sand, beige and brown, tiny clouds apart from each other, low at the
-  ground, gone in half a second to a second; smoke is grey, one large soft cloud that rises for two to three.
+- **Dust is not smoke** (owner, 2027-01-01): sand, beige and brown, tiny clouds with a darker soft rim,
+  apart from each other, low at the ground, gone in about a second; smoke is grey, one large soft cloud that rises for two to three.
 - **Light.** A burst's or a hit's light stays within the audience's flash limit; the soft lights are candidates for the
   practicals like a fire's (ADR-0036).
 - **Code.** `weather/domain/material_looks.dart` (`materialLayers`, `materialGlow`), `material_recipes.dart`,

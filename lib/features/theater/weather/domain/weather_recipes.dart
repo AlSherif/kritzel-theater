@@ -194,9 +194,9 @@ final class LitRecipe {
   final PuffLook puff;
 
   /// Whether its particles start in the field's area or where an emitter says and fly along a
-  /// direction: every material's do, the magic sparkle's hang in the air.
+  /// direction: every material's do, the magic sparkle's (a burst without drag) hang in the air.
   bool get emitted =>
-      kind.emitted || (kind == LitKind.sparkle && blend == LitBlend.glow);
+      kind.emitted || (kind == LitKind.sparkle && (!burst || drag.$1 > 0));
 
   /// Whether its drops start as rings on the ground (a puddle that was hit).
   bool get onlyRings => kind == LitKind.drop && speed.$2 == 0;
@@ -299,7 +299,11 @@ final class LitRecipe {
 /// much of its own colour it keeps against the night's blue ([keeps]).
 final class PuffLook {
   const PuffLook(this.colours,
-      {this.edge, this.edgeShare = 0.75, this.keeps = 0, this.dense = false});
+      {this.edge,
+      this.edgeShare = 0.75,
+      this.keeps = 0,
+      this.dense = false,
+      this.rim});
 
   final List<int> colours;
   final int? edge;
@@ -307,6 +311,10 @@ final class PuffLook {
 
   /// Whether it is drawn twice: a small puff would look too thin to keep its colour.
   final bool dense;
+
+  /// The darker colour about a dense puff (dust), so each little cloud stands out from paper and
+  /// grass alike; such a puff keeps its full strength longer.
+  final int? rim;
 
   /// Smoke: one grey, white toward the light.
   static const PuffLook smoke = PuffLook([0xFF9C9B9B]);
@@ -401,7 +409,7 @@ abstract final class LitRecipes {
         life: (1.4, 2.4),
         glint: 0.6,
         burst: true,
-        blend: LitBlend.plus,
+        blend: LitBlend.glow,
       );
 
   /// Fireflies: [count] pulsing points that wander about where they start.
