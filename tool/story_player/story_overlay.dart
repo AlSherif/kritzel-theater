@@ -17,12 +17,10 @@ import 'bundle.dart';
 /// How the story overlay plays a story's requested effects.
 final class OverlayOptions {
   const OverlayOptions({
-    this.style = EffectStyle.paper,
     this.mood = EffectMood.cheerful,
     this.wishes = true,
   });
 
-  final EffectStyle style;
   final EffectMood mood;
 
   /// Whether the scenes' stage wishes play too (at the scene start).
@@ -169,7 +167,6 @@ class StoryOverlayGame extends FlameGame {
       if (cue.stops && !kind.isLight && kind != EffectKind.sparkle) continue;
       effects.play(EffectLook(
         kind: kind,
-        style: options.style,
         mood: options.mood,
         // A sparkle on a figure plays over the stage: the overlay doesn't know where the
         // figure stands.

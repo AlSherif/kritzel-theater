@@ -123,6 +123,7 @@ EffectPlan? planStageEffect(StageEffectStep step, LookCatalog catalog) => _plan(
 /// What the figure effect [step] plays by [catalog]'s definitions; null for none.
 EffectPlan? planFigureEffect(FigureEffectStep step, LookCatalog catalog) =>
     _plan(step.effect, step.settings,
+        target: RoleTarget(step.role),
         strength: step.strength,
         duration: step.writtenDuration,
         catalog: catalog,
@@ -147,8 +148,11 @@ EffectPlan? _plan(
   // The words nothing could read when the story was written may name a setting a later
   // definition knows (ADR-0030: "a later definition improves an old story").
   final more = stored.word(EffectSettings.more);
-  final resolved = resolveEffect(
-      more == null ? written.id : '${written.id} $more', vocabulary);
+  final tail = more == null ? '' : ' $more';
+  // A category that shares its name with a setting (`smoke`, `sparks`): its deeper ids read as
+  // a setting's value, so an unknown one (`smoke:thick`) is read as words and plays its parent.
+  final resolved = resolveEffect('${written.id}$tail', vocabulary) ??
+      resolveEffect('${written.segments.join(' ')}$tail', vocabulary);
   final entry = resolved?.entry;
   if (resolved == null || entry == null) return null;
   final lineage = vocabulary.lineage(entry.id);
@@ -263,6 +267,14 @@ EffectPart _part(Map<String, Object?> part,
     key = '$key@${switch (where) {
       RoleTarget(:final role) => 'role:${role.value}',
       _ => 'all',
+    }}';
+  }
+  // Fires, smokes and trails key by where they are: two figures may burn at once.
+  if (renderer == 'fire' || renderer == 'smoke' || renderer == 'trail') {
+    key = '$key@${switch (where) {
+      RoleTarget(:final role) => 'role:${role.value}',
+      PointTarget(:final at) => 'point:${at.x},${at.y}',
+      _ => 'stage',
     }}';
   }
   // A shadow area keys by where it lies, so up to three lie at once (isaqb H3).

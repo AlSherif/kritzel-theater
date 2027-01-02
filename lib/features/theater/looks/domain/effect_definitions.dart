@@ -58,6 +58,14 @@ const Map<String, Set<String>> effectRenderers = {
   'castShadow': {'source', 'length', 'edge', 'off'},
   'loomingShadow': {'size', 'shape'},
   'passingShadow': {'shape', 'height'},
+  // Fire and the materials (plan effect-looks): fire by its `form` (flames, breath, burst),
+  // an impact and a trail by their `material`.
+  'fire': {'size', 'sparks', 'smoke', 'to'},
+  'dust': {'size'},
+  'smoke': {'size'},
+  'sparks': {},
+  'impact': {},
+  'trail': {},
   // The figure moves (`FigureEffectLayer`).
   'bow': {},
   'stretch': {},
@@ -212,6 +220,12 @@ EffectVocabulary effectVocabularyFrom(List<EffectCategoryDefinition> categories,
       break;
     }
   }
+  // A definition's own bare id wins over another one's alias of the same word: a stored `fire`
+  // plays the flames, not `light:fire`, whose alias it is where the flames aren't offered.
+  final bare = {
+    for (final d in definitions)
+      if (!d.id.contains(':')) d.id
+  };
   final stateCategories = {
     for (final c in categories)
       if (c.states) c.id
@@ -222,7 +236,10 @@ EffectVocabulary effectVocabularyFrom(List<EffectCategoryDefinition> categories,
           aliases: c.aliases, defaultId: EffectId(c.defaultId)),
   ], entries: [
     for (final d in definitions)
-      _entry(d, offeredOnly: offeredOnly, moreAliases: inherited[d.id]),
+      _entry(d,
+          offeredOnly: offeredOnly,
+          moreAliases: inherited[d.id],
+          taken: bare.difference({d.id})),
     for (final t in times)
       for (final (i, tag) in _words(t.json['tags']).indexed)
         if (EffectId(tag).wellFormed &&
@@ -236,7 +253,9 @@ EffectVocabulary effectVocabularyFrom(List<EffectCategoryDefinition> categories,
 }
 
 EffectEntry _entry(LookDefinition d,
-    {bool offeredOnly = false, Map<String, List<String>>? moreAliases}) {
+    {bool offeredOnly = false,
+    Map<String, List<String>>? moreAliases,
+    Set<String> taken = const {}}) {
   final j = d.json;
   bool offered(Map<String, Object?> setting) =>
       !offeredOnly || setting['offered'] != false;
@@ -246,14 +265,16 @@ EffectEntry _entry(LookDefinition d,
     EffectId(d.id),
     labels: d.labels,
     writerHint: d.writerHint,
-    aliases: moreAliases == null
-        ? _aliases(j['aliases'])
-        : {
-            for (final MapEntry(:key, :value) in _aliases(j['aliases']).entries)
-              key: [...value, ...?moreAliases[key]],
-            for (final MapEntry(:key, :value) in moreAliases.entries)
-              if (!_map(j['aliases']).containsKey(key)) key: value,
-          },
+    aliases: {
+      for (final key in {..._map(j['aliases']).keys, ...?moreAliases?.keys})
+        key: [
+          for (final word in [
+            ...?_aliases(j['aliases'])[key],
+            ...?moreAliases?[key],
+          ])
+            if (!taken.contains(word)) word
+        ],
+    },
     on: j['on'] == 'figure' ? EffectPlace.figure : EffectPlace.stage,
     settings: {
       for (final MapEntry(:key, :value) in _map(j['settings']).entries)

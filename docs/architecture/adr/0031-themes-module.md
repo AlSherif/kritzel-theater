@@ -82,7 +82,7 @@ drawing must stay smooth on tablets; golden tests must be stable; the level-1 pi
   not switch.
 - **Figures stay with `drawings`.** `CutOutFrame` takes an image and a cache key from its caller and makes the
   sticker edge in memory. `themes` knows no figure, drawing or story.
-- **`Crayon` stays in `lib/core`** for the stage's paper effects; the new painter lives in `themes/media`. The
+- **`Crayon` stays in `lib/core`** for the stage's paper effects (since plan effect-looks only the focus pointer's arrow); the new painter lives in `themes/media`. The
   stage is not themed.
 - **Golden tests** live in `test/features/themes/`: every component in every preset at a phone and a tablet size,
   with fixed seeds and the bundled fonts loaded, compared with a tolerance so macOS and Linux agree. Screens get

@@ -12,7 +12,6 @@ import 'package:kritzel_theater/features/stories/stories_model.dart' as script
 
 import '../../effects/effects.dart'
     show
-        DirectedKind,
         FocusHint,
         ParticleSource,
         ToolkitShape,
@@ -25,6 +24,9 @@ import '../../effects/effects.dart'
 // default, so a value added on the script's side fails the theater's build, not the show.
 // `lighting_steps.dart` plays the lighting steps through them;
 // test/features/theater/stage/twin_enums_test.dart maps every value.
+
+/// The built-in particles between two places of a particles step.
+enum DirectedKind { magic, impact, smoke }
 
 /// The focus look a focus step's [hint] asks for.
 FocusHint focusHintOf(script.FocusKind hint) => switch (hint) {

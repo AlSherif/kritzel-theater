@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The nine script enums the theater mirrors (review "Lighting & looks", F8): every value maps
+// The eight script enums the theater mirrors (review "Lighting & looks", F8): every value maps
 // to the theater's twin of the same name, through the exhaustive switches of script_twins.dart
-// (the seven lighting enums since plan review-fixes-lighting-looks; mood and style since plan
-// editor-scene-looks). A value added on the script's side fails the theater's build; this test
+// (the seven lighting enums since plan review-fixes-lighting-looks; the mood since plan
+// editor-scene-looks; the style is no longer read, plan effect-looks). A value added on the script's side fails the theater's build; this test
 // guards that each maps to the twin of its name. The effect kinds left the script with format
 // v6 (plan effects-round-2): the stage resolves effect ids (effect_plays_test.dart).
 
@@ -64,13 +64,8 @@ void main() {
     });
   });
 
-  group('the mood and the style (exhaustive switches)', () {
-    test('mood and style, the style both ways', () {
-      sameNames(script.StoryMood.values, effectMoodOf);
-      sameNames(script.StoryStyle.values, effectStyleOf);
-      sameNames(EffectStyle.values, storyStyleOf);
-      expect(EffectMood.values, hasLength(script.StoryMood.values.length));
-      expect(EffectStyle.values, hasLength(script.StoryStyle.values.length));
-    });
+  test('the mood (an exhaustive switch)', () {
+    sameNames(script.StoryMood.values, effectMoodOf);
+    expect(EffectMood.values, hasLength(script.StoryMood.values.length));
   });
 }

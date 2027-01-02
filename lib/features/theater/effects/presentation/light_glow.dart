@@ -22,7 +22,7 @@ import 'stage_light.dart' show Fading;
 ///   [mirrored] for a figure looking left). The glow owns the [mask] and disposes it when
 ///   removed, unless [ownsMask] is false (a sprite the stage holds).
 ///
-/// A smooth glow in every effect style: no crayon strokes since plan lights-quick-wins, and
+/// A smooth glow: no crayon strokes since plan lights-quick-wins, and
 /// no rays around a sun (owner, 2026-12-30: its glow alone). Stars twinkle slowly (0.3 Hz),
 /// flames breathe (0.8 Hz, never a flicker), in steps of 1/12 s; nothing moves under
 /// [reduceMotion].
@@ -91,7 +91,7 @@ class LightGlow extends PositionComponent with Fading {
     _strength = _strength < 0
         ? look.strength
         : _strength + (look.strength - _strength) * math.min(1, dt / 0.8);
-    // It moves in steps of 1/12 s, like the paper particles.
+    // It moves in steps of 1/12 s.
     if (_clock - _shownClock >= 1 / 12) {
       _shownClock = _clock;
     }

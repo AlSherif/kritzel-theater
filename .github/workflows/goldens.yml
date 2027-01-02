@@ -16,6 +16,7 @@ on:
       - 'lib/features/themes/**'
       - 'assets/themes/**'
       - 'test/features/theater/stage/lit_figures_golden_test.dart'
+      - 'test/features/theater/stage/effect_looks_golden_test.dart'
       - 'test/features/theater/goldens/**'
       - '.github/workflows/goldens.yml'
 
@@ -81,9 +82,9 @@ jobs:
           key: native-linux-test-${{ runner.os }}-${{ runner.arch }}-flutter-3.50.2-${{ hashFiles('pubspec.lock', 'pubspec.yaml') }}
           restore-keys: native-linux-test-
       - name: Write the goldens
-        run: flutter test --update-goldens test/features/theater/stage/lit_figures_golden_test.dart
+        run: flutter test --update-goldens test/features/theater/stage/lit_figures_golden_test.dart test/features/theater/stage/effect_looks_golden_test.dart
       - name: Compare them once (the run that reads them back, exactly)
-        run: flutter test test/features/theater/stage/lit_figures_golden_test.dart
+        run: flutter test test/features/theater/stage/lit_figures_golden_test.dart test/features/theater/stage/effect_looks_golden_test.dart
       - name: What changed
         run: git status --short -- test/features/theater/goldens
       - name: Upload the goldens

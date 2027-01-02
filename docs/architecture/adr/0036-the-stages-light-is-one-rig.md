@@ -114,7 +114,7 @@ combinations at 28–40 ms raster p90 ([effects](../../evaluations/effects.md#a-
   ([ADR-0037](0037-stage-detail-by-measured-speed.md)).
 - **L7 The crayon style** (`StoryStyle.crayon`, the setting "Effects look") stays in the format and the settings and
   no longer changes light, darkness, rain, snow, sparks, lightning or the rainbow; what it still changes is listed in the effects
-  catalog.
+  catalog. (Retired on 2027-01-01, see the note below.)
 
 ## Consequences
 - A new time of day, weather or source is a definition. The six old times stay as ids (`day` an alias of
@@ -128,11 +128,11 @@ combinations at 28–40 ms raster p90 ([effects](../../evaluations/effects.md#a-
 ## Note (2026-12-27): the crayon style after plan weather-renderers
 L7 is built for the weather: since plan [weather-renderers](../../plans/m5-lights-stage-5-weather-renderers.md)
 `StoryStyle.crayon` draws rain, snow, hail, fog, sparks, sparkles, lightning and the rainbow exactly as `paper`
-(light, not paper or crayon strokes; the crayon paths in the weather are gone). What the style still changes: the
-paper particles (hearts, confetti, leaves, fireflies, rising stars, wind's leaves) and the focus marker, listed in the
-[effects catalog](../../effects-catalog.md). Whether the style is retired for those too (they would play their paper
-look, the setting "Effects look" would go, the story's `style` field would stay and be ignored) is the owner's
-question after the device check (the plan's Decision 6). The clouds the stage drew are gone: a clouds variant
+(light, not paper or crayon strokes; the crayon paths in the weather are gone). What the style still changed then: the
+paper particles (hearts, confetti, leaves, fireflies, rising stars, wind's leaves) and the focus marker. Whether the style was retired for those too (they would play their paper
+look, the setting "Effects look" would go, the story's `style` field would stay and be ignored) was the owner's
+question after the device check (the plan's Decision 6); he said yes on 2026-12-28, and plan
+[effect-looks](../../plans/m5-effect-pieces-props-1-effect-looks.md) retired it (2027-01-01). The clouds the stage drew are gone: a clouds variant
 darkens the sky's top through the grade.
 
 ## Note (2026-12-26): the picture in stage-set screens

@@ -808,7 +808,8 @@ class StageLights extends PositionComponent {
         if (lit.contains('pool:$i')) p,
     ];
     grade.lights = [
-      for (final c in chosen.lit)
+      for (final c in shareFireLight(chosen.lit,
+          falloff: grade.shownRig.practicalFalloff))
         if (!c.name.startsWith('pool:')) c.practical,
     ];
     litNames = [for (final c in chosen.lit) c.name];
