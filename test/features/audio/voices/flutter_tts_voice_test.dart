@@ -320,6 +320,25 @@ void main() {
       expect(tts.methods.last, 'speak');
     });
 
+    test('when the engine never ends the line, which it is then told to stop',
+        () async {
+      tts.speakAnswer = null;
+      final voice =
+          FlutterTtsVoice(lineLimit: (_) => const Duration(milliseconds: 50));
+      await expectLater(speak(voice).timeout(const Duration(seconds: 5)),
+          throwsA(isA<VoiceUnavailable>()));
+      expect(tts.methods.last, 'stop');
+    });
+
+    test('but not before the slowest voice could have spoken the line', () {
+      const words = 40; // 200 letters and spaces
+      final text = 'word ' * words;
+      // Half the normal rate of 150 words a minute.
+      const slowest = Duration(seconds: 60 * words ~/ 75);
+      expect(FlutterTtsVoice.longestLine(text),
+          greaterThan(slowest + const Duration(seconds: 30)));
+    });
+
     test('when the plugin is missing', () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);

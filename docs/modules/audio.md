@@ -241,6 +241,8 @@ The voice is set after the language (iOS `setLanguage` clears it), by name and l
 engine refuses it, the default voice speaks. Network voices and voices whose data isn't installed are never chosen or
 listed ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)). The family tempo (slower 0.8, normal 1.0,
 faster 1.2) multiplies the role's speed, kept within `VoiceLimits.minSpeed`..`maxSpeed` (`applyTempo`).
+An engine that never reports a line's end is given up 30 s after the slowest voice could have ended it (`longestLine`;
+a pause doesn't count), and the show goes on with captions.
 
 `VoiceCatalog` maps the plugin's string values: iOS quality `default` → normal, `enhanced`, `premium`; Android `very
 high` → premium, `high` → enhanced, `normal`/`unknown` → normal, `low`/`very low` → compact; Android `network_required`
