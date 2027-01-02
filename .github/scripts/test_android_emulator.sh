@@ -17,7 +17,8 @@ cleanup() {
 trap cleanup EXIT
 mkdir -p "$work/bin"
 
-# The device answers while $FAKE/answers exists.
+# The device answers while $FAKE/answers exists. Asked to quit, its emulator does so, unless $FAKE/hangs exists: then it
+# only says so, as in Platform run 53235686044.
 cat > "$work/bin/adb" <<'FAKE'
 #!/usr/bin/env bash
 echo "$*" >> "$FAKE/adb.calls"
@@ -28,20 +29,27 @@ esac
 case "$*" in
   *"getprop sys.boot_completed") printf '1\r\n' ;;
   *"cat /proc/loadavg") echo "0.50 0.40 0.30 1/100 1" ;;
+  *"emu kill")
+    echo "OK: killing emulator, bye bye"
+    # Only the fake of this port, in this test's own folder.
+    # shellcheck disable=SC2046 # one argument per process
+    [ -e "$FAKE/hangs" ] || kill -KILL $(ps -A -ww -o pid=,args= | awk -v fake="$FAKE/qemu-system-fake" \
+      -v port="${2#emulator-}" 'index($2, fake) == 1 && index($0 " ", " -port " port " ") { print $1 }')
+    ;;
 esac
 FAKE
-# Boots at once, or ends at once with $FAKE/ends_with.
+# Boots at once, or ends at once with $FAKE/ends_with. TERM doesn't end it while $FAKE/hangs exists.
 cat > "$work/bin/emulator" <<'FAKE'
 #!/usr/bin/env bash
 echo "$*" >> "$FAKE/emulator.calls"
 echo "INFO | fake emulator"
 if [ -e "$FAKE/ends_with" ]; then exit "$(cat "$FAKE/ends_with")"; fi
 : > "$FAKE/answers"
-exec -a "$FAKE/qemu-system-fake" perl -e 'sleep 300' -- "$@"
+exec -a "$FAKE/qemu-system-fake" perl -e '$SIG{TERM} = sub { exit 0 unless -e "$ENV{FAKE}/hangs" }; sleep 1 for 1 .. 300' -- "$@"
 FAKE
 chmod +x "$work/bin/adb" "$work/bin/emulator"
 export FAKE="$work" PATH="$work/bin:$PATH" EMULATOR_BINARY="$work/bin/emulator" EMULATOR_LOG="$work/logs/emulator.log" \
-  EMULATOR_OPTIONS="-no-window -camera-back none" EMULATOR_AVD=test EMULATOR_ANSWER=3 EMULATOR_BOOT=6
+  EMULATOR_OPTIONS="-no-window -camera-back none" EMULATOR_AVD=test EMULATOR_ANSWER=3 EMULATOR_BOOT=6 EMULATOR_QUIT=2
 
 failures=0
 fail() {
@@ -96,6 +104,33 @@ run 0 evidence
 expect '^has ended$'
 expect '^emulator ended, exit status 139$'
 expect '^INFO \| fake emulator$'
+
+# Stopping after a green run (`run` checks that it always exits 0): one line says what was needed, and the emulator of
+# another port with the same AVD lives on, whatever this one needs.
+rm "$work/ends_with"
+"$work/bin/emulator" -port 5997 -avd test > /dev/null 2>&1 &
+disown
+sleep 1
+other="$(processes)"
+if [ "$(echo "$other" | grep -c .)" != 1 ]; then fail "stop: the other emulator doesn't run: $other"; fi
+# stopped <regex>: one line that matches, and only the other emulator is left.
+stopped() {
+  run 0 stop
+  expect "$1"
+  if [ "$(echo "$out" | wc -l)" -ne 1 ]; then fail "stop: more than one line: $out"; fi
+  if [ "$(processes)" != "$other" ]; then fail "stop: left '$(processes)' instead of the other emulator '$other'"; fi
+}
+stopped '^the emulator was already gone$'
+run 0 start
+stopped '^the emulator quit by itself after [0-9]+s$'
+# It no longer answers adb, but TERM ends it.
+run 0 start
+rm "$work/answers"
+stopped "^the emulator didn't quit within 2s and was ended with TERM after [0-9]+s: [0-9]+$"
+# It says it quits, but hangs, for TERM too.
+run 0 start
+: > "$work/hangs"
+stopped "^the emulator didn't quit within 2s and was ended with KILL after [0-9]+s: [0-9]+$"
 
 # The memory log needs Linux' /proc.
 if [ -r /proc/meminfo ]; then
