@@ -6,9 +6,9 @@ import 'dart:math' as math;
 // round, 2026-12-25, section 4.1): one rig per scene, computed in the grade's one pass, so light
 // multiplies the drawing instead of being painted over it:
 //
-//   colour = drawing × (mix(sky, ground, y) + key × sideFalloff + Σ practicals), clamped,
+//   colour = drawing × light, light = mix(sky, ground, y) + key × sideFalloff, clamped,
 //
-// (practicals that overlap softly limited, `withPracticals` in `stage_grade.frag`),
+// of whose dark each practical takes its share (`withPracticals` in `stage_grade.frag`),
 // then the rig's saturation and contrast, the fog veil and the edge glow as a screen term. The
 // times of day give the ambient pair and the key (the sun or the moon on its arc), the weathers
 // scale them ([rigOf]); a change of time mixes two rigs ([mixRigs]). Pure Dart.

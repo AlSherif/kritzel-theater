@@ -26,12 +26,14 @@ import 'support/stage_orientation.dart' show takeFreshScreenshot;
 /// The moving sun of plan light-rig: a code-built two-scene story on the sample pack's kitchen
 /// (installed from the app's assets, offline). The first scene is a `morning` and plays
 /// `transition:day-to-night`: the key light travels through the times of the day between, so
-/// the probe's key arc rises without going back from the morning's to beyond 180°, a figure's
-/// cast shadow changes its side once (from the key's left to its right) and the stage ends at
-/// the night's rig. The second scene is a night. The arcs and the sides seen go into the job
+/// the probe's key arc rises without going back from the morning's to the evening's, a figure's
+/// cast shadow changes its side once (from the key's left to its right), and then the moon
+/// drawn in the kitchen's window takes over as the night's key (ADR-0036, amendment of
+/// 2027-01-02; the show plays without the room's words, so as outdoors). The second scene is a
+/// night. The arcs and the sides seen go into the job
 /// summary. It plays twice, at the pinned detail levels full and lean (plan
 /// lit-figures-and-shadows): the probe reports the level and the child lit from the left in the
-/// morning, unlit at night. Then a light a chosen plate kept painted (review H4) and the pitch
+/// morning and by the moon at night. Then a light a chosen plate kept painted (review H4) and the pitch
 /// black room (plan light-sources-and-shapes).
 void main() {
   final (:binding, :report) = lightsTestSetUp();
@@ -107,7 +109,10 @@ void main() {
       final arcs = <double>[];
       final sides = <int>[];
       await waitFor('night', () {
-        final arc = stage.rig.key.arc;
+        final key = stage.rig.key;
+        // The sun has gone: the light is the drawn moon's now.
+        if (key.moon) return stage.sceneIndex == 0;
+        final arc = key.arc;
         if (arcs.isEmpty || arc != arcs.last) arcs.add(arc);
         final shadow = [
           for (final s in game.shadows.shadows)
@@ -118,7 +123,7 @@ void main() {
           final side = shear.sign.toInt();
           if (sides.isEmpty || sides.last != side) sides.add(side);
         }
-        return stage.sceneIndex == 0 && arc >= 199.5;
+        return false;
       });
       report(
           '${level.name}: arcs (${arcs.length}): ${arcs.first.toStringAsFixed(1)} … '
@@ -128,23 +133,28 @@ void main() {
             reason: 'the arc never goes back (${arcs[i - 1]} → ${arcs[i]})');
       }
       expect(arcs.first, lessThan(90));
-      expect(arcs.last, greaterThan(180));
+      expect(arcs.last, greaterThan(170));
       expect(arcs.length, greaterThanOrEqualTo(5), reason: 'it travelled');
       expect(sides, [1, -1], reason: 'the shadow changes its side once');
 
       // The night's rig once the change has arrived: the same rig the second scene, a night,
-      // starts with (both resolved by the theater from the definitions), no key above the
-      // horizon. Colours within a step of rounding.
+      // starts with (both resolved by the theater from the definitions), with the drawn moon,
+      // on the left, as its gentle key. Colours within a step of rounding.
       bool near(int a, int b) => [16, 8, 0]
           .every((s) => (((a >> s) & 0xFF) - ((b >> s) & 0xFF)).abs() <= 2);
-      // The key passed 199.5° in the travel's last moments; the scene waits nine seconds more.
-      final settled = game.played + 1.5;
+      // The moon took over in the travel's last seconds; the scene waits nine seconds more.
+      final settled = game.played + 5;
       await waitFor('the night settled', () => game.played >= settled);
       expect(stage.sceneIndex, 0);
       final night = stage.rig;
       report('${level.name}: night: $night');
-      expect(stage.figureLights, isEmpty, reason: 'no key at night');
-      expect(night.key.shining, 0);
+      report('${level.name}: night: the child\'s light '
+          '${stage.figureLights[_child]}');
+      expect(night.key.moon, isTrue, reason: 'the drawn moon lights the night');
+      expect(night.key.strength, closeTo(0.15, 0.01));
+      expect(night.key.arc, lessThan(90), reason: 'it hangs on the left');
+      // At 73° it stands high enough to light the child from above.
+      expect(stage.figureLights[_child]?.side, 'above');
       expect(night.darkness, greaterThan(0.3));
       expect(stage.suns.length, lessThanOrEqualTo(1));
 
@@ -156,6 +166,7 @@ void main() {
           reason: '${night.sky} / ${second.sky}');
       expect(near(night.ground, second.ground), isTrue,
           reason: '${night.ground} / ${second.ground}');
+      expect(second.key.arc, closeTo(night.key.arc, 0.5));
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(milliseconds: 300));
     }

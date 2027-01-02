@@ -360,6 +360,84 @@ void main() {
           closeTo(colour.r, 0.05));
     });
 
+    /// A lamp's or a moon's glow at its full strength, as a plate light or with a cut-out.
+    Future<LightGlow> lit(FlameGame game, LightSourceKind kind,
+        {bool cutOut = false}) async {
+      ui.Image? mask;
+      if (cutOut) {
+        final recorder = ui.PictureRecorder();
+        ui.Canvas(recorder).drawCircle(const ui.Offset(20, 20), 18,
+            ui.Paint()..color = const ui.Color(0xFFFFE080));
+        mask = recorder.endRecording().toImageSync(40, 40);
+      }
+      final glow = LightGlow(
+          look: glowFor(kind, time: SkyTime.night), box: _box, mask: mask);
+      await game.ensureAdd(glow);
+      await run(game, 1.5);
+      return glow;
+    }
+
+    for (final cutOut in const [false, true]) {
+      testWithGame<FlameGame>(
+          'a lamp, a window and a moon draw only what every GPU blends directly '
+          '(${cutOut ? 'a cut-out' : 'on the plate'})',
+          newGame, (game) async {
+        for (final kind in const [
+          LightSourceKind.lamp,
+          LightSourceKind.window,
+          LightSourceKind.moon,
+        ]) {
+          final glow = await lit(game, kind, cutOut: cutOut);
+          final canvas = _SpyCanvas();
+          glow.render(canvas);
+          expect(
+              canvas.modes,
+              [
+                ui.BlendMode.srcOver,
+                ui.BlendMode.modulate,
+                ui.BlendMode.plus,
+              ],
+              reason: '$kind: BlendMode.screen copies the whole picture');
+          expect(canvas.layers, 0, reason: '$kind: its blurs are drawn ahead');
+          final first = canvas.images;
+          final again = _SpyCanvas();
+          glow.render(again);
+          for (final (i, image) in again.images.indexed) {
+            expect(identical(image, first[i]), isTrue, reason: '$kind $i');
+          }
+        }
+      });
+    }
+
+    testWithGame<FlameGame>(
+        'a lamp lightens like a screen and leaves a see-through layer alone',
+        newGame, (game) async {
+      final glow = await lit(game, LightSourceKind.lamp);
+      Future<List<int>> at(ui.Offset place, ui.Color? under) async {
+        final recorder = ui.PictureRecorder();
+        final canvas = ui.Canvas(recorder)
+          ..translate(-_box.center.dx + 200, -_box.center.dy + 200);
+        if (under != null) canvas.drawPaint(ui.Paint()..color = under);
+        glow.render(canvas);
+        final image = recorder.endRecording().toImageSync(400, 400);
+        final data = (await image.toByteData())!;
+        image.dispose();
+        final i =
+            ((200 + place.dy).round() * 400 + (200 + place.dx).round()) * 4;
+        return [for (var k = 0; k < 4; k++) data.getUint8(i + k)];
+      }
+
+      final night = await at(ui.Offset.zero, const ui.Color(0xFF2B3870));
+      expect(night[0], greaterThan(200));
+      expect(night[2], lessThan(night[0]), reason: 'warm, not white');
+      // White paper stays white but for the halo's tone: no light is taken from it.
+      final paper = await at(ui.Offset.zero, const ui.Color(0xFFFFFFFF));
+      expect(paper[0], greaterThanOrEqualTo(253));
+      // The corner of the light's picture, outside its circle.
+      final r = glow.outerRadius * 0.6 * 0.95;
+      expect((await at(ui.Offset(r, r), null))[3], lessThan(12));
+    });
+
     testWithGame<FlameGame>(
         'the grade eases toward its rig and shade, flat without shaders',
         newGame, (game) async {
@@ -549,4 +627,23 @@ void main() {
       expect(done, 1, reason: 'done once, not every frame after');
     });
   });
+}
+
+/// Notes the blend modes, the images and the layers of what is drawn on it.
+class _SpyCanvas implements ui.Canvas {
+  final List<ui.BlendMode> modes = [];
+  final List<ui.Image> images = [];
+  int layers = 0;
+
+  @override
+  void drawImageRect(ui.Image image, ui.Rect src, ui.Rect dst, ui.Paint paint) {
+    images.add(image);
+    modes.add(paint.blendMode);
+  }
+
+  @override
+  void saveLayer(ui.Rect? bounds, ui.Paint paint) => layers++;
+
+  @override
+  void noSuchMethod(Invocation invocation) {}
 }
