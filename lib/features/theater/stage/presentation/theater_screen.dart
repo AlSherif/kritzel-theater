@@ -63,7 +63,7 @@ final class ShowEndAction {
 /// the last touch (never with a screen reader, never at the end) and comes back with any
 /// touch, and its place takes a tap all the while. The frame and the captions are drawn by the
 /// stage's dress ([stageDressProvider], ADR-0043). The speaker cue and caption styles, the
-/// caption font and background and the effects look are read from the stage settings once when
+/// caption font and background and the weather looks are read from the stage settings once when
 /// the screen opens; a show doesn't change style mid-run.
 class TheaterScreen extends ConsumerStatefulWidget {
   const TheaterScreen({
@@ -78,7 +78,6 @@ class TheaterScreen extends ConsumerStatefulWidget {
     this.captionStyle,
     this.captionBackground,
     this.captionFont,
-    this.effectsLook,
     this.weatherLooks,
     this.looks,
     this.audience,
@@ -123,9 +122,6 @@ class TheaterScreen extends ConsumerStatefulWidget {
   /// The caption font's family, when [captionBackground] is given too (tests); null = "As the
   /// look", or the stage settings' when [captionBackground] is null.
   final String? captionFont;
-
-  /// The effects look over the story's style; null = the stage settings' (tests).
-  final EffectsLook? effectsLook;
 
   /// Whether the scene looks colour the stage; null = the stage settings' (tests).
   final WeatherLooks? weatherLooks;
@@ -179,7 +175,6 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     scenes: widget.script.script.scenes,
     images: widget.images,
     mood: widget.script.script.mood,
-    style: widget.script.script.style,
     look: widget.script.script.look,
     opening: widget.script.script.opening,
   );
@@ -276,7 +271,6 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
     final font = widget.captionBackground != null
         ? widget.captionFont
         : await preferences.captionFont();
-    final look = widget.effectsLook ?? await preferences.effectsLook();
     final weatherLooks =
         widget.weatherLooks ?? await preferences.weatherLooks();
     final kept = widget.detail == null ? await preferences.detail() : null;
@@ -302,8 +296,6 @@ class _TheaterScreenState extends ConsumerState<TheaterScreen> {
         onLevel: (level) => _game.detail = level,
       );
     }
-    await _game.useStyle(look.styleFor(widget.script.script.style));
-    if (!mounted) return;
     final audience = await showAudience ?? StoryAudience.little;
     if (!mounted) return;
     _game.useLooks(looks,

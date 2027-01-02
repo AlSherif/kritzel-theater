@@ -122,7 +122,6 @@ void main() {
       StoryStyle style = StoryStyle.paper,
       SceneTransition second = const Cut(),
       bool reduceMotion = false,
-      EffectsLook? effectsLook,
       double textScale = 1,
       List<ShowEndAction> endActions = const []}) async {
     tester.view.physicalSize = size;
@@ -165,7 +164,6 @@ void main() {
                       images: const NoImages(),
                       voice: voice,
                       cueStyle: cueStyle,
-                      effectsLook: effectsLook,
                       endActions: endActions,
                       onProbe: probes.add,
                     ),
@@ -580,26 +578,17 @@ void main() {
       await pumpUntil(tester, find.byKey(const ValueKey('replay')));
     });
 
-    // The effects look (plan script-author, Decision 14): the story's style unless the stage
-    // setting says paper or crayon; the story itself is not changed.
-    for (final (story, stored, given, shown) in [
-      (StoryStyle.crayon, null, null, StoryStyle.crayon),
-      (StoryStyle.paper, 'crayon', null, StoryStyle.crayon),
-      (StoryStyle.crayon, 'paper', null, StoryStyle.paper),
-      (StoryStyle.crayon, 'paper', EffectsLook.automatic, StoryStyle.crayon),
-    ]) {
-      testWidgets(
-          'a ${story.name} story with the look ${given?.name ?? stored ?? 'unset'} '
-          'plays its effects in ${shown.name}', (tester) async {
-        SharedPreferences.setMockInitialValues(
-            {if (stored != null) 'theater.effectsLook': stored});
-        await pumpHome(tester, style: story, effectsLook: given);
-        await openTheater(tester);
-        expect(probes.single.effectsStyle, shown);
-        final screen = tester.widget<TheaterScreen>(find.byType(TheaterScreen));
-        expect(screen.script.script.style, story);
-      });
-    }
+    testWidgets(
+        'a story with the style crayon plays; its style and the retired '
+        'setting change nothing (plan effect-looks)', (tester) async {
+      SharedPreferences.setMockInitialValues({'theater.effectsLook': 'paper'});
+      await pumpHome(tester, style: StoryStyle.crayon);
+      await openTheater(tester);
+      expect(probes.single.sceneIndex, 0);
+      final screen = tester.widget<TheaterScreen>(find.byType(TheaterScreen));
+      expect(screen.script.script.style, StoryStyle.crayon);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('a stage set screen\'s plate is the stage opening (plan lighting-part)',

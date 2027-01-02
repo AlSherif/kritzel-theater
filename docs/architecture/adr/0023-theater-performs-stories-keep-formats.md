@@ -204,3 +204,9 @@ a writer, a review that plays a draft, and a story editor that edits lines and r
   decision, 2027-01-01).
 - **Unchanged outside:** `theater.dart` and `theater_stage.dart` export the same names; the stage entry (ADR-0040) now
   exports from seven stage parts. A pure move: no behaviour changed.
+
+**Amendment (2026-12-31, plan [effect-looks](../../plans/m5-effect-pieces-props-1-effect-looks.md)):** `weather` holds
+more than the weather: every renderer of light and lit pieces the stage's rig lights (lit paper, fire, dust, smoke,
+sparks, trails, the magic stream). Its dependency stays `effects` only, and its mark is 7,000 lines (the owner's
+decision, 2026-12-30). What a fire lights is `lighting`'s, which `stage` wires: `weather` only says where a fire is and
+how strongly it burns (`FireGlow`).

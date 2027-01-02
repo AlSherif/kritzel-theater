@@ -8,13 +8,15 @@ import 'package:flame/components.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../effects/effects.dart';
+import '../domain/fire.dart';
 import '../domain/weather_recipes.dart';
+import 'lit_field.dart';
 import 'weather_atlas.dart';
 
 /// A field of particles of light (plan weather-renderers, T2 and T3): rain as streaks that take
 /// the sky's colour, hail as pellets that bounce once, snow as soft discs that sway and sparkle,
 /// sparks that cool from white to red, a sparkle's glints, fog's large soft drifts. Like
-/// `PaperParticles` it keeps its particles in arrays and draws each of its depth layers in one
+/// `LitPaper` it keeps its particles in arrays and draws each of its depth layers in one
 /// `drawRawAtlas` call from the [atlas], blended by the recipe ([LitBlend]: screen, plus or over;
 /// never through a colour filter, which Impeller would draw source-over).
 ///
@@ -26,7 +28,7 @@ import 'weather_atlas.dart';
 ///
 /// [piece], when given, is a family's own sprite (plan B "Effect pieces and props") every
 /// particle shows in place of the atlas's cells.
-class LitParticles extends PositionComponent {
+class LitParticles extends PositionComponent implements LitField {
   LitParticles({
     required this.recipe,
     required this.area,
@@ -41,6 +43,8 @@ class LitParticles extends PositionComponent {
     this.directionDeg,
     this.fromArea = false,
     this.duration,
+    this.pace = 1,
+    this.emitter,
     this.piece,
     ui.Rect? bounds,
     int seed = 0,
@@ -79,6 +83,15 @@ class LitParticles extends PositionComponent {
 
   /// How long a stream runs or a burst spawns (seconds; null: until [stop], or the burst's own).
   final double? duration;
+
+  /// How fast it plays (the story's mood: 1.4 an exciting story, 0.7 a calm one; the weather
+  /// keeps 1); [duration] stays in seconds.
+  final double pace;
+
+  /// Where a stream's next particle starts and what it is carried along with (stage units, a
+  /// second); null: none starts now (a trail behind a figure that stands). It overrides [from]
+  /// and [area].
+  final ({ui.Offset at, ui.Offset carried})? Function()? emitter;
   final ({ui.Image image, ui.Rect source})? piece;
   final math.Random _random;
 
@@ -86,7 +99,22 @@ class LitParticles extends PositionComponent {
   static const int stillCount = 8;
 
   /// A particle's fade in and out (seconds; fog's 2).
-  double get _fade => recipe.kind == LitKind.fog ? 2 : 0.35;
+  double get _fade => switch (recipe.kind) {
+        LitKind.fog => 2,
+        LitKind.dust || LitKind.smoke when recipe.burst => 0.12,
+        LitKind.sparks when recipe.blend == LitBlend.glow => 0.05,
+        LitKind.flame when !reduceMotion => 0.08,
+        _ => 0.35,
+      };
+
+  /// The most atlas cells one particle draws: a sparkling flake two, a puff and its edge two, a
+  /// firefly or star with its bloom three.
+  int get _cells => switch (recipe.kind) {
+        LitKind.snow => _glints ? 2 : 1,
+        LitKind.dust || LitKind.smoke => 2,
+        LitKind.fireflies || LitKind.risingStars => 3,
+        _ => 1,
+      };
 
   late final int _target;
   late final int _capacity;
@@ -112,8 +140,12 @@ class LitParticles extends PositionComponent {
 
   static const int _drop = 0, _splash = 1, _bounced = 2;
 
+  /// [duration] on the field's own clock.
+  double? get _ends => duration == null ? null : duration! * pace;
+
   /// The particles alive now (splashes included).
-  int get alive => _alive.where((a) => a).length;
+  @override
+  int get alive => isLoaded ? _alive.where((a) => a).length : 0;
 
   /// The particles it keeps alive at most.
   int get target => _target;
@@ -122,6 +154,7 @@ class LitParticles extends PositionComponent {
   int get layers => recipe.layers.length;
 
   /// Whether it is fading out.
+  @override
   bool get stopping => _stopping;
 
   /// The splashes alive now (for tests).
@@ -134,6 +167,7 @@ class LitParticles extends PositionComponent {
   }
 
   /// Stops spawning; the particles alive fade out, then the field removes itself.
+  @override
   void stop() => _stopping = true;
 
   @override
@@ -160,14 +194,18 @@ class LitParticles extends PositionComponent {
     _layer = Int8List(n);
     _what = Int8List(n);
     _alive = List.filled(n, false);
-    final glintRoom = _glints && recipe.kind == LitKind.snow ? 2 : 1;
+    final glintRoom = _cells;
     _transforms = [
       for (final _ in recipe.layers) Float32List(n * 4 * glintRoom)
     ];
     _rects = [for (final _ in recipe.layers) Float32List(n * 4 * glintRoom)];
     _colours = [for (final _ in recipe.layers) Int32List(n * glintRoom)];
     _drawn = List.filled(recipe.layers.length, 0);
-    if (!recipe.burst && !reduceMotion) {
+    if (!recipe.burst &&
+        !reduceMotion &&
+        emitter == null &&
+        recipe.kind != LitKind.smoke &&
+        recipe.kind != LitKind.flame) {
       // A stream starts with the stage already filled (rain doesn't start at the top only).
       final prefill =
           recipe.kind == LitKind.fog ? _target : (_target * 0.8).round();
@@ -203,6 +241,8 @@ class LitParticles extends PositionComponent {
   }
 
   bool _spawn({bool prewarm = false}) {
+    final emitted = emitter?.call();
+    if (emitter != null && emitted == null) return false;
     final slot = _freeSlot();
     if (slot < 0 || !budget.take()) return false;
     final layer = _pickLayer();
@@ -219,10 +259,12 @@ class LitParticles extends PositionComponent {
     final speed = _between(recipe.speed) * l.speed;
     _life[slot] = _between(recipe.life);
     final h = area.height;
-    final at = fromArea
-        ? ui.Offset(area.left + _random.nextDouble() * area.width,
-            area.top + _random.nextDouble() * area.height)
-        : from;
+    final at = emitted != null
+        ? emitted.at
+        : fromArea || (from == null && recipe.kind.emitted)
+            ? ui.Offset(area.left + _random.nextDouble() * area.width,
+                area.top + _random.nextDouble() * area.height)
+            : from;
     if (at != null &&
         recipe.kind != LitKind.fog &&
         recipe.kind != LitKind.sparkle) {
@@ -241,6 +283,10 @@ class LitParticles extends PositionComponent {
       _vx[slot] = math.cos(a) * speed;
       _vy[slot] =
           math.sin(a) * speed - (recipe.kind == LitKind.sparks ? 80 : 0);
+      if (emitted != null) {
+        _vx[slot] += emitted.carried.dx;
+        _vy[slot] += emitted.carried.dy;
+      }
       _land[slot] = bounds.bottom + 40;
     } else {
       switch (recipe.kind) {
@@ -278,7 +324,13 @@ class LitParticles extends PositionComponent {
                   _random.nextDouble() < recipe.glint
               ? 1
               : 0;
-        case LitKind.sparks:
+        case LitKind.sparks ||
+              LitKind.fireflies ||
+              LitKind.risingStars ||
+              LitKind.dust ||
+              LitKind.smoke ||
+              LitKind.ember ||
+              LitKind.flame:
           // Without a point: from the area's centre, upward.
           final a = -math.pi / 2 +
               (_random.nextDouble() * 2 - 1) * (math.pi / 2 + 0.3);
@@ -305,7 +357,7 @@ class LitParticles extends PositionComponent {
     if (reduceMotion) {
       _vx[slot] = 0;
       _vy[slot] = 0;
-      if (recipe.kind != LitKind.sparks) {
+      if (recipe.kind != LitKind.sparks && emitted == null) {
         // Still where they can be seen (an edge strip lies outside the stage).
         final box = fromArea
             ? const ui.Rect.fromLTWH(
@@ -315,7 +367,15 @@ class LitParticles extends PositionComponent {
         _y[slot] = box.top + _random.nextDouble() * box.height;
       }
     }
-    if (prewarm && recipe.kind != LitKind.fog) _age[slot] = _fade;
+    if (prewarm && recipe.kind.emitted) {
+      // Somewhere along its life already; the whole field fades in.
+      final t = _random.nextDouble() * _life[slot] * 0.9;
+      _age[slot] = t;
+      _x[slot] += _vx[slot] * t;
+      _y[slot] += _vy[slot] * t + recipe.gravity * t * t / 2;
+    } else if (prewarm && recipe.kind != LitKind.fog) {
+      _age[slot] = _fade;
+    }
     _alive[slot] = true;
     return true;
   }
@@ -332,9 +392,11 @@ class LitParticles extends PositionComponent {
   }
 
   @override
-  void update(double dt) {
+  void update(double dt) => _advance(dt * pace);
+
+  void _advance(double dt) {
     _clock += dt;
-    final burst = recipe.burst || reduceMotion;
+    final burst = recipe.burst || (reduceMotion && emitter == null);
     if (!_stopping) {
       if (burst) {
         if (!_burstDone) {
@@ -343,11 +405,13 @@ class LitParticles extends PositionComponent {
             if (!_spawn()) break;
           }
         }
-        final ends = duration ?? (recipe.burst ? recipe.life.$2 : null);
+        final ends = _ends ?? (recipe.burst ? recipe.life.$2 : null);
         if (ends != null && _clock >= ends) _stopping = true;
       } else {
         // A steady stream: new drops as fast as they leave, never more than the target.
         final emitted = from != null ||
+            emitter != null ||
+            recipe.kind.emitted ||
             recipe.kind == LitKind.sparks ||
             recipe.kind == LitKind.sparkle;
         final fall = recipe.kind == LitKind.fog
@@ -369,7 +433,7 @@ class LitParticles extends PositionComponent {
           drops++;
         }
         if (_spawnDebt > 1) _spawnDebt = 1;
-        if (duration != null && _clock >= duration!) _stopping = true;
+        if (_ends case final ends? when _clock >= ends) _stopping = true;
       }
     }
     if (_stopping) _stopClock += dt;
@@ -423,6 +487,8 @@ class LitParticles extends PositionComponent {
           gone = _age[i] >= _life[i] &&
                   (recipe.burst ||
                       from != null ||
+                      emitter != null ||
+                      recipe.kind.emitted ||
                       recipe.kind == LitKind.sparkle ||
                       recipe.kind == LitKind.sparks) ||
               _y[i] - _size[i] > bounds.bottom + 60 ||
@@ -431,7 +497,7 @@ class LitParticles extends PositionComponent {
               (_age[i] >= _life[i] && recipe.kind == LitKind.hail);
         }
       } else {
-        gone = recipe.burst && _age[i] >= _life[i];
+        gone = (recipe.burst || emitter != null) && _age[i] >= _life[i];
       }
       if (gone || (_stopping && _stopClock >= _fade)) {
         _alive[i] = false;
@@ -462,6 +528,13 @@ class LitParticles extends PositionComponent {
       LitKind.sparkle =>
         _glintT[i] > 0 ? WeatherSprite.glint : WeatherSprite.dot,
       LitKind.fog => WeatherSprite.fog,
+      LitKind.fireflies || LitKind.ember => WeatherSprite.disc,
+      LitKind.risingStars => WeatherSprite.glint,
+      LitKind.flame =>
+        WeatherSprite.values[WeatherSprite.tongue0.index + i % 3],
+      LitKind.dust ||
+      LitKind.smoke =>
+        i.isEven ? WeatherSprite.puff0 : WeatherSprite.puff1,
     };
   }
 
@@ -469,10 +542,14 @@ class LitParticles extends PositionComponent {
   void _rebuild() {
     final light = _light();
     final rain = light.rain, snow = light.snow, fog = light.fog;
+    final dark = _dark = light.darkness > LitBlend.glowDark;
     for (var l = 0; l < _drawn.length; l++) {
       _drawn[l] = 0;
     }
     final piece = this.piece;
+    // Under reduced motion a stream stands still and its particles aren't replaced: they stay
+    // in the first third of their life instead of dying away.
+    final stands = reduceMotion && !recipe.burst && emitter == null;
     for (var i = 0; i < _capacity; i++) {
       if (!_alive[i]) continue;
       final layer = _layer[i];
@@ -504,7 +581,10 @@ class LitParticles extends PositionComponent {
       var angle = 0.0;
       var scale = 1.0;
       int colour;
-      final age = _age[i], life = _life[i];
+      final life = _life[i];
+      final age = stands ? math.min(_age[i], life * 0.3) : _age[i];
+      // The fade in at birth and out when the field stops.
+      final born = math.min(1.0, math.min(_age[i], _clock) / _fade) * _stopFade;
       switch (recipe.kind) {
         case LitKind.rain:
           if (_what[i] == _splash) {
@@ -549,9 +629,86 @@ class LitParticles extends PositionComponent {
           scale = _size[i] * 2 / cell.width;
           alpha *= intensity;
           colour = fog;
+        case LitKind.fireflies:
+          _wander(i, (dx, dy) {
+            x += dx;
+            y += dy;
+          });
+          // A firefly glows up and dims again, each at its own pace.
+          final beat = reduceMotion
+              ? 0.7
+              : 0.5 +
+                  0.5 * math.sin(_phase[i] + _clock * (2.2 + _swayHz[i] * 6));
+          final own = _tint(i, 0xFFE8FF7A);
+          alpha *= _outAt(age, life, 0.35) * (0.25 + 0.75 * beat * beat);
+          scale = _size[i] * (0.9 + 0.3 * beat) / cell.width;
+          _bloom(layer, x, y, _size[i] * 5.5, own,
+              alpha * born * (dark ? 0.5 : 0.6));
+          colour = ParticleLight.mixed(own, 0xFFFFFFFF, dark ? 0.35 : 0.25);
+          if (!dark) {
+            // By day a lit body under the core, so the pale point keeps an outline.
+            _put(layer, cell, anchor, x, y, 0, scale * 1.9, dayHalo(own),
+                alpha * born * 0.8);
+          }
+        case LitKind.risingStars:
+          _wander(i, (dx, dy) => x += dx);
+          final twinkle = reduceMotion
+              ? 0.8
+              : 0.7 + 0.3 * math.sin(_phase[i] + _clock * 2 * math.pi * 0.9);
+          final own = _tint(i, 0xFFFFE27A);
+          alpha *= _outAt(age, life, 0.4);
+          _bloom(layer, x, y, _size[i] * 2.1, own,
+              alpha * born * (dark ? 0.22 : 0.3));
+          if (dark) {
+            scale = _size[i] * 1.5 * twinkle / cell.width;
+            colour = ParticleLight.mixed(own, 0xFFFFFFFF, 0.35);
+          } else {
+            // On a pale picture: a golden star with a light heart.
+            cell = atlas.rectOf(WeatherSprite.star);
+            anchor = WeatherAtlas.anchorOf(WeatherSprite.star);
+            scale = _size[i] * 1.25 * twinkle / cell.width;
+            _put(layer, cell, anchor, x, y, 0, scale, dayHalo(own),
+                alpha * born);
+            scale *= 0.62;
+            colour = ParticleLight.mixed(own, 0xFFFFFFFF, 0.45);
+          }
+        case LitKind.dust || LitKind.smoke:
+          _wander(i, (dx, dy) => x += dx * (age / life));
+          final k = (age / life).clamp(0.0, 1.0);
+          final eased = 1 - (1 - k) * (1 - k);
+          scale = _size[i] * (1 + recipe.grow * eased) / cell.width * 1.5;
+          alpha *= (1 - k) * (recipe.burst ? 1 : 1 - 0.3 * k);
+          angle =
+              _phase[i] + (reduceMotion ? 0 : (i.isEven ? 0.4 : -0.4) * age);
+          final own =
+              _tint(i, recipe.kind == LitKind.dust ? 0xFFCDB591 : 0xFF9C9B9B);
+          _put(layer, cell, anchor, x, y, angle, scale, light.puff(own),
+              alpha * born);
+          // The side toward the light.
+          cell = atlas.rectOf(WeatherSprite.puffEdge);
+          anchor = WeatherAtlas.anchorOf(WeatherSprite.puffEdge);
+          angle = light.towardLight + math.pi / 2;
+          colour = light.puffEdge(own);
+          alpha *= 0.8;
+        case LitKind.flame:
+          _wander(i, (dx, dy) => x += dx * math.min(1.0, age / life * 2));
+          final k = (age / life).clamp(0.0, 1.0);
+          scale = _size[i] * (1 + recipe.grow * k) / cell.width;
+          // Thin out at the very end rather than blink off.
+          if (k > 0.7) scale *= 1 - 0.5 * (k - 0.7) / 0.3;
+          alpha *= 0.95 * _outAt(age, life, 0.4);
+          angle = reduceMotion
+              ? 0.15 * math.sin(_phase[i])
+              : math.atan2(_vy[i], _vx[i]) + math.pi / 2;
+          colour = flameColourAt(k, core: layer > 0);
+        case LitKind.ember:
+          _wander(i, (dx, dy) => x += dx);
+          final k = (age / life).clamp(0.0, 1.0);
+          scale = _size[i] * (1 - 0.5 * k) / cell.width;
+          alpha *= 1 - k * k;
+          colour = sparkColourAt(0.2 + 0.7 * k);
       }
-      alpha *= math.min(1.0, age / _fade);
-      if (_stopping) alpha *= (1 - _stopClock / _fade).clamp(0.0, 1.0);
+      alpha *= born;
       _put(layer, cell, anchor, x, y, angle, scale, colour, alpha);
       // A flake's sparkle: a glint in the key's colour for a tenth of a second.
       if (recipe.kind == LitKind.snow && _glintT[i] > 0 && piece == null) {
@@ -561,6 +718,35 @@ class LitParticles extends PositionComponent {
             (7 + _size[i] * 2.4) * 2 / g.width, light.sparkle, q);
       }
     }
+  }
+
+  /// Whether the stage is dark enough that a glow is added light ([LitBlend.glow]).
+  bool _dark = false;
+
+  double get _stopFade =>
+      _stopping ? (1 - _stopClock / _fade).clamp(0.0, 1.0) : 1;
+
+  /// How much of a particle is left at [age] of [life]: it fades over the last [share].
+  static double _outAt(double age, double life, double share) =>
+      ((1 - age / life) / share).clamp(0.0, 1.0);
+
+  int _tint(int i, int own) => tint.isEmpty ? own : tint[i % tint.length];
+
+  /// Particle [i]'s wander about its way (stage units).
+  void _wander(int i, void Function(double dx, double dy) move) {
+    if (reduceMotion || _sway[i] == 0) return;
+    final w = _phase[i] + _clock * 2 * math.pi * _swayHz[i];
+    move(math.sin(w) * _sway[i], math.cos(w * 0.8) * _sway[i] * 0.6);
+  }
+
+  /// A soft bloom [width] wide, where the detail level blurs glows; under the particle's own
+  /// cell.
+  void _bloom(
+      int layer, double x, double y, double width, int colour, double alpha) {
+    if (!detail.blurredGlow) return;
+    final c = atlas.rectOf(WeatherSprite.fog);
+    _put(layer, c, WeatherAtlas.anchorOf(WeatherSprite.fog), x, y, 0,
+        width / c.width, _dark ? colour : dayHalo(colour), alpha);
   }
 
   void _put(int layer, ui.Rect cell, ui.Offset anchor, double x, double y,
@@ -612,15 +798,15 @@ class LitParticles extends PositionComponent {
         LitBlend.screen => ui.BlendMode.plus,
         LitBlend.plus => ui.BlendMode.plus,
         LitBlend.over => ui.BlendMode.srcOver,
+        LitBlend.glow => _dark ? ui.BlendMode.plus : ui.BlendMode.srcOver,
       };
 
-  late final ui.Paint _paint = ui.Paint()
-    ..filterQuality = ui.FilterQuality.low
-    ..blendMode = blendMode;
+  final ui.Paint _paint = ui.Paint()..filterQuality = ui.FilterQuality.low;
 
   @override
   void render(ui.Canvas canvas) {
     final image = piece?.image ?? atlas.image;
+    _paint.blendMode = blendMode;
     for (var l = 0; l < _drawn.length; l++) {
       final n = _drawn[l];
       if (n == 0) continue;

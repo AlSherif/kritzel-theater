@@ -36,6 +36,43 @@ typedef PracticalCandidate = ({String name, Practical practical});
   );
 }
 
+/// What a fire's practical is called: `fire:` and its key.
+const String firePracticalPrefix = 'fire:';
+
+/// [lit] with the fires sharing their light where others already shine (plan effect-looks, T5):
+/// the grade adds the practicals up, so two fires beside each other, or a fire at a lamp, would
+/// burn the picture out to white. Each fire keeps `1 ÷ (1 + the others' level at its place)` of
+/// its strength: a lone fire all of it, and any number of fires at one place together at most
+/// 1. Every other light stays as it is.
+List<PracticalCandidate> shareFireLight(List<PracticalCandidate> lit,
+    {double falloff = 0}) {
+  bool isFire(PracticalCandidate c) => c.name.startsWith(firePracticalPrefix);
+  if (lit.length < 2 || !lit.any(isFire)) return lit;
+  return [
+    for (final c in lit)
+      if (!isFire(c))
+        c
+      else
+        (
+          name: c.name,
+          practical: Practical(
+            x: c.practical.x,
+            y: c.practical.y,
+            rx: c.practical.rx,
+            ry: c.practical.ry,
+            colour: c.practical.colour,
+            inner: c.practical.inner,
+            strength: c.practical.strength /
+                (1 +
+                    lightLevelAt([
+                      for (final o in lit)
+                        if (!identical(o, c) && o.name != c.name) o.practical,
+                    ], c.practical.x, c.practical.y, falloff: falloff)),
+          ),
+        ),
+  ];
+}
+
 /// Whether [p] is a point practical (a glow, a pool, a patch, a drawn light): its falloff starts
 /// before 0.5. Spots (a torch, `lightOn`, a beam: 0.5 and more) keep their size and edge in the
 /// dark.

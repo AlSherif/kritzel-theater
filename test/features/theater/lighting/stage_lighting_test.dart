@@ -9,7 +9,6 @@ import 'package:kritzel_theater/features/theater/effects/effects.dart'
         AudienceLimits,
         BowLook,
         EffectMood,
-        EffectStyle,
         ParticleBudget,
         StageDetail,
         StageGrade,
@@ -153,15 +152,11 @@ void main() {
     expect(lighting.figureLight(const FigureRef('stone')), isNull);
   });
 
-  test(
-      'reduced motion and the catalog reach the lights and the steps, the style the steps',
-      () {
+  test('reduced motion and the catalog reach the lights and the steps', () {
     final lighting = _lighting()
-      ..style = EffectStyle.crayon
       ..reduceMotion = true
       ..use(catalog);
 
-    expect(lighting.steps.style, EffectStyle.crayon);
     expect(lighting.lights.reduceMotion, isTrue);
     expect(lighting.steps.reduceMotion, isTrue);
     expect(lighting.steps.catalog, same(catalog));

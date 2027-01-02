@@ -70,12 +70,6 @@ enum EffectMood {
 /// (light tints, falling particles in front), or on one figure.
 enum EffectLayer { behindFigures, overEverything, onFigure }
 
-/// The two looks tried where the style question is open: paper cut-outs moving in steps like a
-/// stop-motion puppet show ([paper]), or crayon strokes moving smoothly with a wobble
-/// ([crayon]). Lights, glows and the grade look the same in both (smooth, no crayon hatching:
-/// plan lights-quick-wins); the style shapes the particles, the weather and the focus marker.
-enum EffectStyle { paper, crayon }
-
 /// One effect as the stage plays it.
 final class EffectLook {
   EffectLook({
@@ -83,7 +77,6 @@ final class EffectLook {
     this.intensity = 0.6,
     this.palette = const [],
     this.mood = EffectMood.cheerful,
-    this.style = EffectStyle.paper,
     this.duration,
     this.directionDeg,
     this.at,
@@ -106,7 +99,6 @@ final class EffectLook {
   final List<int> palette;
 
   final EffectMood mood;
-  final EffectStyle style;
 
   /// How long it plays; null = the kind's own length for a one-shot (sparkle, the figure
   /// effects), until stopped for a lasting one (lights, weather).
@@ -138,7 +130,6 @@ final class EffectLook {
     double? intensity,
     List<int>? palette,
     EffectMood? mood,
-    EffectStyle? style,
     Duration? duration,
   }) =>
       EffectLook(
@@ -146,7 +137,6 @@ final class EffectLook {
         intensity: intensity ?? this.intensity,
         palette: palette ?? this.palette,
         mood: mood ?? this.mood,
-        style: style ?? this.style,
         duration: duration ?? this.duration,
         directionDeg: directionDeg,
         at: at,

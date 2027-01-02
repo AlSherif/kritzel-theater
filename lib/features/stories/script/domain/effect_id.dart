@@ -84,6 +84,14 @@ abstract final class EffectIds {
   /// A shape or silhouette sweeping across the stage (plan shadows): a burst.
   static const shadowPassing = EffectId('shadow:passing');
 
+  /// Fire's bursts and the materials' (plan effect-looks): a breath, a ball of flame, a cloud
+  /// of dust, flung sparks and an impact of any material.
+  static const fireBreath = EffectId('fire:breath');
+  static const fireBurst = EffectId('fire:burst');
+  static const dustCloud = EffectId(dust);
+  static const flungSparks = EffectId(sparks);
+  static const anImpact = EffectId(impact);
+
   /// The figure effects of format v5, as the migration writes them, with their own lengths.
   static const figureBow = EffectId('figure:bow');
   static const figureStretch = EffectId('figure:stretch');
@@ -105,6 +113,14 @@ abstract final class EffectIds {
 
   /// Shadows (plan shadows): their target may be a cast role off stage.
   static const shadow = 'shadow';
+
+  /// Fire, the materials, an impact and a trail (plan effect-looks).
+  static const fire = 'fire';
+  static const dust = 'dust';
+  static const smoke = 'smoke';
+  static const sparks = 'sparks';
+  static const impact = 'impact';
+  static const trail = 'trail';
 }
 
 /// Named settings of an effect beyond the step's own fields (format v6): a name (lower camel, at

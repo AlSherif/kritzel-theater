@@ -10,13 +10,11 @@ import 'package:flame/game.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_look.dart';
-import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/scene_weather.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/directed_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/focus_marker.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/light_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
@@ -285,21 +283,19 @@ void main() {
   });
 
   group('components', () {
-    for (final style in EffectStyle.values) {
-      for (final kind in LightSourceKind.values) {
-        testWithGame<FlameGame>('$kind glow ($style) fades in and out', newGame,
-            (game) async {
-          final glow =
-              LightGlow(look: glowFor(kind, time: SkyTime.night), box: _box);
-          await game.ensureAdd(glow);
-          await run(game, 1.5);
-          expect(glow.level, 1);
-          renderOnce(game);
-          glow.stop();
-          await run(game, 1.5);
-          expect(glow.isMounted, isFalse);
-        });
-      }
+    for (final kind in LightSourceKind.values) {
+      testWithGame<FlameGame>('$kind glow fades in and out', newGame,
+          (game) async {
+        final glow =
+            LightGlow(look: glowFor(kind, time: SkyTime.night), box: _box);
+        await game.ensureAdd(glow);
+        await run(game, 1.5);
+        expect(glow.level, 1);
+        renderOnce(game);
+        glow.stop();
+        await run(game, 1.5);
+        expect(glow.isMounted, isFalse);
+      });
     }
 
     testWithGame<FlameGame>('a mask glow draws from the art', newGame,
@@ -449,63 +445,18 @@ void main() {
       expect(alphaAt(data, 2, 2), closeTo(128, 4));
     });
 
-    for (final style in EffectStyle.values) {
-      testWithGame<FlameGame>('directed light ($style)', newGame, (game) async {
-        final light = DirectedLight(
-            origin: const ui.Offset(100, 60),
-            target: const ui.Rect.fromLTWH(900, 400, 200, 360),
-            colour: 0xFFFF7FC8);
-        await game.ensureAdd(light);
-        expect(light.direction, inExclusiveRange(0, math.pi / 2));
-        await run(game, 1);
-        renderOnce(game);
-        light.stop();
-        await run(game, 1);
-        expect(light.isMounted, isFalse);
-      });
-    }
-
-    for (final kind in DirectedKind.values) {
-      for (final reduce in [false, true]) {
-        testWithGame<FlameGame>(
-            '$kind particles share the budget and end'
-            '${reduce ? ' (reduced motion)' : ''}',
-            newGame, (game) async {
-          final budget = ParticleBudget();
-          final p = DirectedParticles(
-              kind: kind,
-              from: const ui.Offset(300, 600),
-              to: const ui.Offset(1200, 500),
-              strength: LightStrength.strong,
-              budget: budget,
-              reduceMotion: reduce);
-          await game.ensureAdd(p);
-          var peak = 0;
-          for (var i = 0; i < 60; i++) {
-            await run(game, 0.1);
-            peak = math.max(peak, budget.used);
-            if (!p.isMounted) break;
-            if (i == 3) renderOnce(game);
-          }
-          expect(peak, greaterThan(0));
-          expect(peak, lessThanOrEqualTo(ParticleBudget.perEffect));
-          await run(game, 4);
-          expect(p.isMounted, isFalse);
-          expect(budget.used, 0, reason: 'every particle given back');
-        });
-      }
-    }
-
-    testWithGame<FlameGame>('a full budget stops new particles', newGame,
-        (game) async {
-      final budget = ParticleBudget(total: 5);
-      final p = DirectedParticles(
-          kind: DirectedKind.impact,
-          from: const ui.Offset(800, 450),
-          budget: budget);
-      await game.ensureAdd(p);
-      await run(game, 0.05);
-      expect(budget.used, 5);
+    testWithGame<FlameGame>('directed light', newGame, (game) async {
+      final light = DirectedLight(
+          origin: const ui.Offset(100, 60),
+          target: const ui.Rect.fromLTWH(900, 400, 200, 360),
+          colour: 0xFFFF7FC8);
+      await game.ensureAdd(light);
+      expect(light.direction, inExclusiveRange(0, math.pi / 2));
+      await run(game, 1);
+      renderOnce(game);
+      light.stop();
+      await run(game, 1);
+      expect(light.isMounted, isFalse);
     });
 
     for (final hint in FocusHint.values) {
@@ -542,18 +493,15 @@ void main() {
       expect(flashes.last, 0, reason: 'the grade gets its flash back to 0');
     });
 
-    for (final style in EffectStyle.values) {
-      testWithGame<FlameGame>('golden shimmer in $style', newGame,
-          (game) async {
-        final shimmer = GoldenShimmer(style: style);
-        await game.ensureAdd(shimmer);
-        await run(game, 2.1);
-        renderOnce(game);
-        shimmer.stop();
-        await run(game, 2.1);
-        expect(shimmer.isMounted, isFalse);
-      });
-    }
+    testWithGame<FlameGame>('golden shimmer', newGame, (game) async {
+      final shimmer = GoldenShimmer();
+      await game.ensureAdd(shimmer);
+      await run(game, 2.1);
+      renderOnce(game);
+      shimmer.stop();
+      await run(game, 2.1);
+      expect(shimmer.isMounted, isFalse);
+    });
 
     for (final kind in TransitionKind.values) {
       testWithGame<FlameGame>('transition $kind between scenes', newGame,

@@ -77,7 +77,8 @@ the batch "Story spike" asked that a scene can stand on a stage set's screen wit
     the LLM format.
 13. **Story metadata.** `StoryScript.mood` (`StoryMood {calm, cheerful, exciting, spookyButKind}`, default cheerful)
     and `StoryScript.style` (`StoryStyle {paper, crayon}`, default paper) set how the effects play, per story (the
-    theater gets only the script). `Story.sources: List<DrawingRef>` (the pictures it came from) and `Story.origin`
+    theater gets only the script). Since plan effect-looks (2027-01-01) the stage has one
+    look and ignores the style ([ADR-0028](0028-looks-are-data.md)). `Story.sources: List<DrawingRef>` (the pictures it came from) and `Story.origin`
     (`ResourceOrigin {madeHere, imported, demo}` in `resources`, [ADR-0020](0020-resources-share-a-vocabulary.md)).
 14. **Palette.** `TheaterImages.palette(DrawingRef) → Future<List<int>?>`: a drawing's main colours as ARGB, or null.
     `stories` answers from the drawings library's measured colours, and for a resolved screen from its plate's drawing

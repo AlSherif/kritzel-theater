@@ -113,9 +113,16 @@ final class LookCatalog {
 
   /// The effects the writer is offered (its menu and its mapper; plan light-sources-and-shapes):
   /// without the definitions, settings and setting values marked `offered: false` (`effects.json`)
-  /// and without the unoffered times' steady states; plan writer-lights offers them.
+  /// and without the unoffered times' steady states and the categories nothing is offered of.
   late final EffectVocabulary writerEffects = effectVocabularyFrom(
-      effectCategories,
+      [
+        // A category none of whose effects is offered yet stays out, too (plan effect-looks).
+        for (final c in effectCategories)
+          if (c.states ||
+              definitions(DefinitionAxis.effect)
+                  .any((d) => d.offered && EffectId(d.id).category == c.id))
+            c
+      ],
       [
         for (final d in definitions(DefinitionAxis.effect))
           if (d.offered) d

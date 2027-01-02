@@ -69,12 +69,13 @@ class LightingSteps extends PositionComponent {
 
   /// The scene drawing's main colours (the built-in particles' palette).
   final List<int> Function() palette;
+
+  /// The story's mood: how fast the built-in magic, impact and smoke play.
   final EffectMood mood;
 
   /// The look definitions (the toolkit's presets, the glow colours); the empty catalog until
   /// the stage's `useLooks` gives them.
   LookCatalog catalog = LookCatalog.empty();
-  EffectStyle style = EffectStyle.paper;
   bool reduceMotion = false;
 
   FocusMarker? _focus;
@@ -253,10 +254,8 @@ class LightingSteps extends PositionComponent {
       ];
       for (final particles in ending) {
         switch (particles) {
-          case PaperParticles():
-            particles.stop();
-          case LitParticles():
-            particles.stop();
+          case final LitField field:
+            field.stop();
           default:
             particles.removeFromParent();
         }
@@ -398,13 +397,8 @@ class LightingSteps extends PositionComponent {
       burst: preset.burst,
       duration: preset.duration,
     );
-    final Component particles = isLitShape(spec.shape)
-        ? customLitParticles(spec, effects, seed: _particles.length)
-        : customParticles(spec,
-            budget: budget,
-            style: style,
-            reduceMotion: reduceMotion,
-            seed: _particles.length);
+    final particles =
+        customLitLook(spec, effects, preset: id, seed: _particles.length);
     _particles.add(particles);
     _particleTargets[particles] = const {};
     add(particles);
@@ -415,13 +409,16 @@ class LightingSteps extends PositionComponent {
 
   /// A burst's light (plan weather-renderers, T3: sparks and sparkles light the stage for a
   /// moment): a practical at [at] (stage units) in [colour] (default the sparks' `#FFB262`),
-  /// 0.8 strong and fading out over 0.4 s.
-  void burstLight(ui.Offset at, {int colour = 0xFFFFB262}) {
+  /// 0.8 strong and fading out over 0.4 s unless told otherwise.
+  void burstLight(ui.Offset at,
+      {int colour = 0xFFFFB262,
+      double strength = 0.8,
+      double seconds = burstSeconds}) {
     final key = 'burst#${_bursts++}';
     final start = _clock;
     effectLight(key, at: () {
       final t = _clock - start;
-      if (t >= burstSeconds) return null;
+      if (t >= seconds) return null;
       return (
         name: key,
         practical: Practical(
@@ -430,13 +427,13 @@ class LightingSteps extends PositionComponent {
           rx: 0.5,
           ry: 0.5,
           colour: colour,
-          strength: 0.8 * (1 - t / burstSeconds),
+          strength: strength * (1 - t / seconds),
           inner: 0.1,
         ),
       );
     });
     add(TimerComponent(
-        period: burstSeconds,
+        period: seconds,
         removeOnFinish: true,
         onTick: () => endEffectWash(key)));
   }
@@ -444,12 +441,47 @@ class LightingSteps extends PositionComponent {
   /// How long a burst's light lasts.
   static const double burstSeconds = 0.4;
 
+  /// Plays the field [field] (fire, dust, smoke, sparks, an impact, a trail; plan
+  /// effect-looks) with the steps' particles. A lighting end of the particles ends it too.
+  void playField(Component field) {
+    _particles.add(field);
+    _particleTargets[field] = const {};
+    add(field);
+  }
+
+  /// The light a fire [glow]s under [key] (plan effect-looks, T3): a practical of the source
+  /// `fire` (its Kelvin and flicker), as wide as the fire and at most [strongest] strong, read
+  /// each frame; none while [glow] is null.
+  void fireLight(String key, FireGlow? Function() glow,
+      {double strongest = 0.9}) {
+    final fire = catalog.lightSource('fire');
+    // The same in every run (a string's hash need not be).
+    final seed = key.codeUnits.fold(0, (a, c) => (a * 31 + c) & 0xff);
+    effectLight(key, at: () {
+      final g = glow();
+      if (g == null || g.strength <= 0) return null;
+      final r = g.radius / StageGeometry.height;
+      return (
+        name: '$firePracticalPrefix$key',
+        practical: Practical(
+          x: g.x / StageGeometry.width,
+          y: g.y / StageGeometry.height,
+          rx: r,
+          ry: r,
+          colour: fire.colour,
+          strength: strongest *
+              g.strength *
+              (reduceMotion ? 1 : fire.flickerAt(_clock, seed: seed)),
+          inner: 0.15,
+        ),
+      );
+    });
+  }
+
   /// Stops the particles [particles] (one [presetParticles] gave).
   void stopParticles(Component particles) {
-    if (particles is PaperParticles) {
-      particles.stop();
-    } else if (particles is LitParticles) {
-      particles.stop();
+    if (particles case final LitField field) {
+      field.stop();
     } else {
       particles.removeFromParent();
     }
@@ -491,8 +523,8 @@ class LightingSteps extends PositionComponent {
       target: box,
       hint: hint,
       strength: strength,
-      style: style,
       reduceMotion: reduceMotion,
+      dark: effects.lightNow.darkness > 0.35,
     );
     add(_focus!);
   }
@@ -532,81 +564,76 @@ class LightingSteps extends PositionComponent {
     if (strength == null) return;
     final from = step.from == null ? null : lights.boundsOf(step.from!);
     final to = step.to == null ? null : lights.boundsOf(step.to!);
-    final Component particles;
     if (step.kind == ParticlesKind.custom) {
       final spec = step.spec;
       if (spec == null) return;
       final custom = _custom(spec, from: from?.center, to: to?.center);
       final image = spec.sprite == null ? null : sprite(spec.sprite!);
-      if (image == null && isLitShape(custom.shape)) {
-        particles =
-            customLitParticles(custom, effects, seed: _particles.length);
-        _particles.add(particles);
-        _particleTargets[particles] = {
-          if (step.from case final from?) from,
-          if (step.to case final to?) to,
-        };
-        add(particles);
-        return;
-      }
-      particles = customParticles(
-        custom,
-        budget: budget,
-        style: style,
-        sprite: image == null
-            ? null
-            : (
-                image: image,
-                source: ui.Rect.fromLTWH(
-                    0, 0, image.width.toDouble(), image.height.toDouble())
-              ),
-        reduceMotion: reduceMotion,
-        seed: _particles.length,
-      );
+      _keepParticles(
+          step,
+          customLitLook(custom, effects,
+              preset: spec.preset?.id,
+              sprite: image == null
+                  ? null
+                  : (
+                      image: image,
+                      source: ui.Rect.fromLTWH(
+                          0, 0, image.width.toDouble(), image.height.toDouble())
+                    ),
+              seed: _particles.length));
     } else {
       final at = from?.center ??
           const ui.Offset(StageGeometry.width / 2, StageGeometry.height / 2);
       final kind = directedKindOf(step.kind);
-      if (kind == DirectedKind.impact) {
-        // Sparks (plan weather-renderers, T3): hot streaks flung out along the direction, and
-        // the burst's light on the stage for a moment.
-        final direction =
-            step.directionDeg ?? (to == null ? -90.0 : _degrees(at, to.center));
-        particles = effects.lit(
-            LitRecipes.sparks(scale: 0.6 + 0.4 * strength.value),
-            area: ui.Rect.fromCenter(center: at, width: 40, height: 40),
-            bounds: ui.Rect.fromLTWH(0, -StageGeometry.height * 0.5,
-                StageGeometry.width, StageGeometry.height * 1.5),
-            from: at,
-            directionDeg: direction,
-            seed: _particles.length);
-        burstLight(at);
-      } else {
-        particles = DirectedParticles(
-          kind: kind,
-          from: at,
-          to: to?.center,
-          directionDeg: step.directionDeg ??
-              switch (step.kind) {
-                ParticlesKind.smoke => 0,
-                _ => to == null ? 0 : _degrees(at, to.center),
-              },
-          palette: palette(),
-          strength: strength,
-          style: style,
-          mood: mood,
-          budget: budget,
-          reduceMotion: reduceMotion,
-          seed: _particles.length,
-        );
-      }
+      _keepParticles(step, _directed(step, kind, at, to, strength));
     }
+  }
+
+  /// Mounts [particles] as [step]'s, ended with its targets.
+  void _keepParticles(ParticlesStep step, Component particles) {
     _particles.add(particles);
     _particleTargets[particles] = {
       if (step.from case final from?) from,
       if (step.to case final to?) to,
     };
     add(particles);
+  }
+
+  /// The built-in magic, impact and smoke (plan effect-looks): a comet of glints, a burst of
+  /// [builtInImpact] and lit smoke.
+  Component _directed(ParticlesStep step, DirectedKind kind, ui.Offset at,
+          ui.Rect? to, LightStrength strength) =>
+      switch (kind) {
+        DirectedKind.magic => effects.magic(
+            at,
+            to?.center ??
+                at +
+                    ui.Offset.fromDirection(
+                        (step.directionDeg ?? 0) * math.pi / 180, 500),
+            tint: palette(),
+            strength: strength.value,
+            pace: mood.speed),
+        DirectedKind.impact => _impact(step, at, to, strength),
+        DirectedKind.smoke => smokeColumn(
+            effects, ui.Rect.fromCenter(center: at, width: 80, height: 40),
+            strength: strength.value,
+            driftDeg: step.directionDeg,
+            seconds: 3,
+            pace: mood.speed,
+            seed: _particles.length),
+      };
+
+  /// The built-in impact in [builtInImpact]'s material; sparks light the stage for a moment.
+  Component _impact(
+      ParticlesStep step, ui.Offset at, ui.Rect? to, LightStrength strength) {
+    if (builtInImpact == EffectMaterial.sparks) burstLight(at);
+    return materialBurst(effects, builtInImpact, at,
+        directionDeg:
+            step.directionDeg ?? (to == null ? -90 : _degrees(at, to.center)),
+        strength: strength.value,
+        pace: mood.speed,
+        colours: palette(),
+        seed: _particles.length);
   }
 
   static double _degrees(ui.Offset from, ui.Offset to) =>

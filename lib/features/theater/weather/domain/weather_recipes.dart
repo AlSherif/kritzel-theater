@@ -28,6 +28,34 @@ enum LitKind {
 
   /// Three very large soft discs drifting over the rig's fog veil.
   fog,
+
+  /// Pulsing points of light with a bloom that wander (plan effect-looks).
+  fireflies,
+
+  /// Four-point glints with a bloom, rising.
+  risingStars,
+
+  /// Lit puffs that are thrown up and settle.
+  dust,
+
+  /// Lit puffs that rise, drift and grow.
+  smoke,
+
+  /// Glowing dots that rise from a fire and cool.
+  ember,
+
+  /// Tongues of flame along their way, the second layer their pale core.
+  flame;
+
+  /// Whether its particles always start in the field's area and live their life (none falls
+  /// through the picture).
+  bool get emitted =>
+      this == fireflies ||
+      this == risingStars ||
+      this == dust ||
+      this == smoke ||
+      this == ember ||
+      this == flame;
 }
 
 /// How a lit field blends onto the stage.
@@ -38,8 +66,14 @@ enum LitBlend {
   /// Added light (sparks, glints).
   plus,
 
-  /// Drawn over (hail's pellets).
+  /// Drawn over (hail's pellets, dust and smoke).
   over,
+
+  /// Light that shows on pale paper too: drawn over by day, added in the dark (from a darkness
+  /// of [glowDark] on). Added light is invisible on a white picture.
+  glow;
+
+  static const double glowDark = 0.35;
 }
 
 /// One depth layer of a field: its [share] of the particles, factors on their [speed], [size]
@@ -69,8 +103,9 @@ final class LitLayer {
 /// it leaves the picture or lands), [sway] and [swayHz] the sideways sway, [gravity] and [drag]
 /// (per second, sparks), [glint] the share that glints (snow: the sparkles a flake a second),
 /// [splash] whether the near and middle drops splash where they land, [burst] one burst instead
-/// of a stream (a stream emitted from a point spawns as fast as its particles live), [bounce] the share of a pellet's speed kept on its one bounce (0: none),
-/// [blend] how it draws, [layers] its depth layers.
+/// of a stream (a stream emitted from a point spawns as fast as its particles live), [bounce]
+/// the share of a pellet's speed kept on its one bounce (0: none), [blend] how it draws,
+/// [layers] its depth layers.
 final class LitRecipe {
   const LitRecipe({
     required this.kind,
@@ -92,6 +127,7 @@ final class LitRecipe {
     this.alpha = 1,
     this.blend = LitBlend.screen,
     this.spread = 0,
+    this.grow = 0,
   });
 
   final LitKind kind;
@@ -116,6 +152,10 @@ final class LitRecipe {
   /// How far a field emitted from a point fans out (degrees; 0: the kind's own: sparks over
   /// the upper half, ± 50° along a direction).
   final double spread;
+
+  /// How much larger a particle is at the end of its life (a share of its size; puffs;
+  /// negative: it shrinks, a flame).
+  final double grow;
 
   /// The particles alive at [detail] and [intensity] (0..1): the count × the level's particle
   /// factor, a quarter at intensity 0, within [ParticleBudget.perEffect]; glints and splashes
@@ -179,6 +219,7 @@ final class LitRecipe {
       alpha: alpha,
       blend: blend,
       spread: spread,
+      grow: grow,
     );
   }
 }
@@ -264,20 +305,6 @@ abstract final class LitRecipes {
 
   /// A burst of sparks: hot streaks flung out (upward, or along [directionDeg] ± 50°), falling
   /// under gravity with drag, cooling from white to red.
-  static LitRecipe sparks({double scale = 1}) => LitRecipe(
-        kind: LitKind.sparks,
-        count: (70 * scale).round(),
-        layers: const [LitLayer(share: 1)],
-        speed: (185, 780),
-        size: (1.2, 2.6),
-        streak: 0.036,
-        life: (0.5, 1.3),
-        gravity: 900,
-        drag: (0.9, 0.5),
-        burst: true,
-        blend: LitBlend.plus,
-      );
-
   /// A magic sparkle: four-point glints and points of light rising slowly and twinkling, in
   /// the effect's tint.
   static LitRecipe sparkle({double scale = 1}) => LitRecipe(
@@ -290,6 +317,117 @@ abstract final class LitRecipes {
         glint: 0.6,
         burst: true,
         blend: LitBlend.plus,
+      );
+
+  /// Hot streaks that show by day as well (the effect `sparks`, a spark impact, a
+  /// breath's landing).
+  static LitRecipe hotSparks({double scale = 1, double spread = 0}) =>
+      LitRecipe(
+        kind: LitKind.sparks,
+        count: (64 * scale).round(),
+        layers: const [LitLayer(share: 1)],
+        speed: (185, 780),
+        size: (2, 4),
+        streak: 0.045,
+        life: (0.4, 1),
+        gravity: 900,
+        drag: (0.9, 0.5),
+        burst: true,
+        blend: LitBlend.glow,
+        spread: spread,
+      );
+
+  /// Fireflies: [count] pulsing points that wander about where they start.
+  static LitRecipe fireflies(
+          {int count = 30, double size = 14, double life = 5}) =>
+      LitRecipe(
+        kind: LitKind.fireflies,
+        count: count,
+        layers: const [LitLayer(share: 1)],
+        speed: (6, 30),
+        spread: 360,
+        gravity: -2,
+        size: (size * 0.7, size * 1.2),
+        life: (life * 0.8, life * 1.2),
+        sway: (18, 46),
+        swayHz: (0.12, 0.3),
+        blend: LitBlend.glow,
+      );
+
+  /// Rising stars: four-point glints that climb slowly and twinkle; [burst] all at once.
+  static LitRecipe risingStars(
+          {int count = 40,
+          double size = 26,
+          double speed = 80,
+          double life = 4,
+          double spread = 40,
+          double gravity = -10,
+          bool burst = false}) =>
+      LitRecipe(
+        kind: LitKind.risingStars,
+        count: count,
+        layers: const [LitLayer(share: 1)],
+        speed: (speed * 0.75, speed * 1.2),
+        spread: spread <= 0 ? 1 : spread,
+        gravity: gravity,
+        size: (size * 0.75, size * 1.6),
+        life: (life * 0.8, life * 1.1),
+        sway: (4, 14),
+        swayHz: (0.2, 0.45),
+        burst: burst,
+        blend: LitBlend.glow,
+      );
+
+  /// A cloud of dust [scale] times the normal one, thrown up and settling. [spread] degrees
+  /// around its direction (upward without one).
+  static LitRecipe dust({double scale = 1, double spread = 170}) => LitRecipe(
+        kind: LitKind.dust,
+        count: (26 * (0.6 + 0.4 * scale)).round(),
+        layers: const [LitLayer(share: 1)],
+        speed: (40 * scale, 330 * scale),
+        spread: spread,
+        gravity: 26,
+        drag: (3.2, 3.6),
+        size: (26 * scale, 58 * scale),
+        life: (0.9, 1.6),
+        alpha: 0.85,
+        grow: 1.1,
+        burst: true,
+        blend: LitBlend.over,
+      );
+
+  /// Smoke rising, [scale] times the normal one; [burst] one puff (an impact, a fire burst).
+  static LitRecipe smoke({double scale = 1, bool burst = false}) => LitRecipe(
+        kind: LitKind.smoke,
+        count: burst ? 16 : 30,
+        layers: const [LitLayer(share: 1)],
+        speed: burst ? (30 * scale, 240 * scale) : (60, 105),
+        spread: burst ? 200 : 26,
+        gravity: burst ? -60 : -8,
+        drag: burst ? (2.4, 2.2) : (0.2, 0.1),
+        size: (26 * scale, 46 * scale),
+        life: burst ? (0.8, 1.4) : (2.2, 3.6),
+        sway: (6, 18),
+        swayHz: (0.12, 0.3),
+        alpha: 0.85,
+        grow: burst ? 1.2 : 1.8,
+        burst: burst,
+        blend: LitBlend.over,
+      );
+
+  /// Embers rising from a fire: [count] glowing dots.
+  static LitRecipe embers({int count = 10, double speed = 150}) => LitRecipe(
+        kind: LitKind.ember,
+        count: count,
+        layers: const [LitLayer(share: 1)],
+        speed: (speed * 0.6, speed * 1.3),
+        spread: 36,
+        gravity: -30,
+        size: (5, 10),
+        life: (0.8, 1.7),
+        sway: (6, 20),
+        swayHz: (0.5, 1.1),
+        blend: LitBlend.glow,
       );
 
   /// Fog of [amount] (0..1): three very large soft discs drifting sideways (none at the
@@ -316,6 +454,7 @@ final class ParticleLight {
     this.keyStrength = 0,
     this.darkness = 0,
     this.flash = 0,
+    this.arc = 90,
   });
 
   /// The picture as drawn: white light.
@@ -328,6 +467,7 @@ final class ParticleLight {
         keyStrength: rig.key.shining,
         darkness: rig.darkness,
         flash: flash,
+        arc: rig.key.arc,
       );
 
   final int sky;
@@ -336,16 +476,23 @@ final class ParticleLight {
   final double darkness;
   final double flash;
 
+  /// Where the key stands (degrees along its arc: 0 left, 90 above, 180 right).
+  final double arc;
+
   /// This light with lightning's flash [flash].
   ParticleLight withFlash(double flash) => ParticleLight(
       sky: sky,
       key: key,
       keyStrength: keyStrength,
       darkness: darkness,
-      flash: flash);
+      flash: flash,
+      arc: arc);
 
   /// How much of the light is left in the darkest dark (pitch black keeps 0.07).
   double get _dim => 1 - 0.93 * ((darkness - 0.85) / 0.15).clamp(0.0, 1.0);
+
+  /// What a lifted, unlit thing (paper, a puff) keeps of its light in the darkest dark.
+  double get inTheDark => 0.45 + 0.55 * _dim;
 
   /// Rain's colour: the sky lifted toward white (a drop refracts the sky), dimmed in the dark,
   /// brightened by a flash.
@@ -361,6 +508,30 @@ final class ParticleLight {
   /// Fog's colour: the sky lifted toward a pale grey.
   int get fog => _lit(_mix(sky, 0xFFE4E7EB, 0.6), 0.4 + 0.6 * _dim, 0.2);
 
+  /// The colour of a puff of [colour] (dust, smoke) in this light: the sky's light on it, lifted
+  /// (a cloud scatters light), dimmed in the dark.
+  int puff(int colour) {
+    final a = _mix(sky, 0xFFFFFFFF, 0.75 - 0.5 * darkness.clamp(0.0, 1.0));
+    int ch(int shift) =>
+        (((colour >> shift) & 0xFF) * ((a >> shift) & 0xFF) / 255).round();
+    return _lit(
+        0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0), inTheDark, 0.25);
+  }
+
+  /// The colour of a puff's side toward the light: the key's (the moon's cool one in the dark).
+  int puffEdge(int colour) => _mix(
+      puff(colour),
+      keyStrength > 0.05
+          ? _mix(key, 0xFFFFFFFF, 0.4)
+          : darkness > 0.5
+              ? 0xFFB9CCF5
+              : 0xFFFFFFFF,
+      0.75);
+
+  /// Which way the light comes from, as an angle in the picture (radians, y down).
+  double get towardLight =>
+      (keyStrength > 0.05 ? arc : 80.0) * math.pi / 180 + math.pi;
+
   int _lit(int argb, double keep, double flashShare) {
     int ch(int shift) {
       final v = ((argb >> shift) & 0xFF) * keep + 255 * flash * flashShare;
@@ -369,6 +540,9 @@ final class ParticleLight {
 
     return 0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0);
   }
+
+  /// Between [a] and [b] ([t] 0..1), opaque.
+  static int mixed(int a, int b, double t) => _mix(a, b, t);
 
   static int _mix(int a, int b, double t) {
     int ch(int shift) {
@@ -386,10 +560,22 @@ final class ParticleLight {
       other.key == key &&
       other.keyStrength == keyStrength &&
       other.darkness == darkness &&
-      other.flash == flash;
+      other.flash == flash &&
+      other.arc == arc;
 
   @override
-  int get hashCode => Object.hash(sky, key, keyStrength, darkness, flash);
+  int get hashCode => Object.hash(sky, key, keyStrength, darkness, flash, arc);
+}
+
+/// [colour] as a light's halo by day: deeper and warmer, so a pale light shows on pale paper.
+int dayHalo(int colour) {
+  int ch(int shift) {
+    final v = (colour >> shift) & 0xFF;
+    return v * v ~/ 255;
+  }
+
+  return ParticleLight._mix(
+      0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0), 0xFFF08A1E, 0.45);
 }
 
 /// The colour of a spark [age] (0..1 of its life): white hot, then yellow, orange, red.

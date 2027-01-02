@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 /// A small seeded crayon toolkit for childlike drawings on a [Canvas]: wobbly strokes and
-/// scribble fills (the demo drawings in `lib/app/demo/` and the theater's paper effects).
+/// scribble fills (the demo drawings in `lib/app/demo/` and the arrow of the theater's focus pointer).
 ///
 /// Deterministic: the same seed and the same calls give the same picture. All lengths are in
 /// the canvas's current units, so a painter can scale the canvas to a design box first.

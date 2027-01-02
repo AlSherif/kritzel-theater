@@ -14,8 +14,8 @@ import 'stage_settings_section.dart';
 
 /// The family's stage settings ("Stage", in the settings hub next to `audio`'s "Voices"): the
 /// speaker cue style (none plus five), the caption style (band or bubble), the caption font ("As
-/// the look" or a bundled reading font) and background (soft, solid, text only) and the effects
-/// look (as the story says, always paper, always crayon) as big choice tiles,
+/// the look" or a bundled reading font) and background (soft, solid, text only) and the weather
+/// looks (as the story says or off) as big choice tiles,
 /// with a live preview stage; phone portrait in one column, wider screens with tiles and preview
 /// side by side. Choices are saved at once. Behind the parent gate, in the parents' area's look
 /// (`ParentAreaScope`); the preview shows the family's.
@@ -42,7 +42,6 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
   var _captionStyle = StagePreferences.defaultCaptionStyle;
   String? _captionFont;
   var _captionBackground = StagePreferences.defaultCaptionBackground;
-  var _effectsLook = StagePreferences.defaultEffectsLook;
   var _weatherLooks = StagePreferences.defaultWeatherLooks;
   var _loaded = false;
 
@@ -60,7 +59,6 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
     final captionStyle = await _preferences.captionStyle();
     final captionFont = await _preferences.captionFont();
     final captionBackground = await _preferences.captionBackground();
-    final effectsLook = await _preferences.effectsLook();
     final weatherLooks = await _preferences.weatherLooks();
     if (!mounted) return;
     setState(() {
@@ -68,7 +66,6 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
       _captionStyle = captionStyle;
       _captionFont = captionFont;
       _captionBackground = captionBackground;
-      _effectsLook = effectsLook;
       _weatherLooks = weatherLooks;
       _loaded = true;
     });
@@ -104,11 +101,6 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
     _save(() => _preferences.setCaptionBackground(background));
   }
 
-  void _chooseEffectsLook(EffectsLook look) {
-    setState(() => _effectsLook = look);
-    _save(() => _preferences.setEffectsLook(look));
-  }
-
   void _chooseWeatherLooks(WeatherLooks looks) {
     setState(() => _weatherLooks = looks);
     _save(() => _preferences.setWeatherLooks(looks));
@@ -134,14 +126,12 @@ class _StageSettingsScreenState extends State<StageSettingsScreen> {
                           captionStyle: _captionStyle,
                           captionFont: _captionFont,
                           captionBackground: _captionBackground,
-                          effectsLook: _effectsLook,
                           weatherLooks: _weatherLooks,
                           livePreview: widget.livePreview,
                           onCue: _chooseCue,
                           onCaption: _chooseCaption,
                           onCaptionFont: _chooseCaptionFont,
                           onCaptionBackground: _chooseCaptionBackground,
-                          onEffectsLook: _chooseEffectsLook,
                           onWeatherLooks: _chooseWeatherLooks,
                         ),
                       ),

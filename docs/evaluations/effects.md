@@ -655,6 +655,225 @@ Android 16, profile builds of the developer lab, all 118 cases.
   1 ms raster p90 limit; the raster times stay in the report as context. FIRST_DRAFT.md, "The final round replaces
   the five-writer round", records it with the day's other answers.
 
+### The new effect looks on the Android tablet emulator (2027-01-01)
+Plan [effect-looks](../plans/m5-effect-pieces-props-1-effect-looks.md), T4: fire, dust, smoke, sparks, impacts, trails,
+lit paper and the kinds that became light, before they replace today's looks. "Measure all", **two runs, the mean of
+both frame counts** (the owner's rule of 2026-12-30), 154 cases each, none left out.
+
+- **Setup:** a new Android 14 tablet emulator (Pixel Tablet size, 2560 × 1600 px, 60 Hz, cold boot, no window, host
+  GPU) on an Apple M2 Pro; profile build of the developer lab, app code of `7540231c`. Both runs in one boot, one after
+  the other, with no other `flutter` command.
+- **Load of the Mac (1-minute average):** 2.6 before run 1 and 3.3 before run 2; 2.7 and 2.6 on average during the runs.
+  Run 1 had one short peak of 11.3 from macOS's own services.
+- **Same scenes, both looks:** in the same runs the six scenes also play in today's looks (lab `materials today`). Fire,
+  dust, smoke, sparks and trails have no look of today: they play alike in both, so those scenes show the noise. What
+  differs is paper, fireflies, rising stars and the magic streams.
+
+| Scene (frames in 4 s, mean of two runs) | full: new / today | lean: new / today | minimal: new / today |
+| --- | --- | --- | --- |
+| flames on a figure and a spot, sparks, smoke (night) | 238 / 242 | 241 / 235.5 | 237.5 / 240 |
+| bursts: breath, burst, dust, sparks, impacts | 240 / 240.5 | 235.5 / 239 | 238.5 / 241 |
+| trails of fire and sparks, a column of smoke | 238 / 241 | 243 / 237 | 238 / 237.5 |
+| lit paper: leaves, wind, hearts, figure confetti | 231.5 / 242.5 | 241 / 239 | 235.5 / 235.5 |
+| fireflies, rising stars, magic streams (night) | 244.5 / 239.5 | 238.5 / 237.5 | 240.5 / 239.5 |
+| **cap:** fire, sparks, smoke, a fire trail, rain, confetti | 241.5 / 241 | 236.5 / 240 | 240.5 / 240 |
+
+A case runs 4 s, so 60 frames a second are about 240 frames and 30 are 120.
+
+| Lab on the built stage | Slowest case, frames (full / lean / minimal) | Raster p90, worst (ms) |
+| --- | --- | --- |
+| lights (today) | 211 / 224 / 225.5 | 30.7 / 29.3 / 29.1 |
+| effects round 2 (today) | 234 / 235.5 / 237.5 | 18 / 18.1 / 17.8 |
+| shadows (today) | 234.5 / 235 / 236 | 18 / 17.8 / 17.9 |
+| light sources (today) | 237 / 237 / 239 | 17.7 / 17.7 / 17.8 |
+| the effect looks' scenes in today's looks | 239.5 / 235.5 / 235.5 | 18 / 18.2 / 17.8 |
+| the effect looks' scenes in the new looks | 231.5 / 235.5 / 235.5 | 18 / 17.8 / 17.9 |
+
+- **The plan's stop condition is not met:** the cap case at `minimal` delivers 240.5 frames (60 a second), the limit is
+  30 a second. No case of either run falls below 210 frames.
+- **The slowest case is one of today's:** "every step (300 cap)" in the lights lab, 211 frames (53 a second).
+- **The slowest new case** is lit paper at `full`: 231.5 frames (58 a second), against 242.5 for the same scene in
+  today's paper. Both runs were lower (230 and 233 against 242 and 243). At `lean` and `minimal` the two looks are level.
+  The same case differs by 3 frames between the two runs in the median and by 14 at most, so this may be a small cost
+  or noise; two runs can't tell. It is the case to watch on the tablet.
+- **The plan's acceptance** ("no new case slower than today's slowest case of the same lab") holds against today's cases
+  on the built stage (211 frames). Against the same six scenes in today's looks it holds at `lean` and `minimal`, not at
+  `full` (231.5 against 239.5 frames).
+- **Fewer hitches when an effect starts:** today's paper bakes its atlas while the show runs, a longest build of 10 to
+  14 ms in the two scenes with paper, fireflies and stars. In the new looks no build takes longer than 2.4 ms.
+- **Lit paper keeps its number of pieces at every level** (about 198 in its scene), as the plan decided; `lean` and
+  `minimal` only save turning frames and glints. Fire, dust, smoke and trails thin out (the flames scene 143, 77 and 45
+  particles).
+
+- **Looked at** (a third, unmeasured pass with screenshots, `full` only): every new effect of the first five scenes
+  plays; the cap scene and the lower levels were not looked at on the emulator. One thing stands out: at night, where the
+  light of two fires, the owl's glow and a lamp overlap, the sky and the lit figure burn out to white. For T5's reading.
+
+**What this emulator can and can't tell.** Drawing runs on the Mac's GPU, and the raster time sits at the emulator's own
+frame sync (about 16.5 ms for nearly every case, the empty stage included), so "over 16.7 ms" says nothing. It shows that
+the new looks run through at every level, don't stall and aren't grossly heavier than today's. It can't show how close a
+case comes to the limit of the owner's low-end tablet: there today's "every step (300 cap)" ran at about 30 frames a
+second, here at 53 to 56. **Only the tablet's own "Measure all" answers that** (after the merge, as planned).
+
+The block, both runs in one table (times in ms):
+
+| Lab | Case | Frames (run 1 / run 2 / mean) | Build p50 / p90 / max, run 1; run 2 | Raster p50 / p90 / max, run 1; run 2 |
+| --- | --- | --- | --- | --- |
+| effects | idle | 243 / 242 / 242.5 | 0.3 / 0.6 / 1.3; 0.5 / 0.7 / 1.3 | 16.6 / 17.6 / 21.5; 1.3 / 2.4 / 3.4 |
+| effects | sparkle (light) | 239 / 244 / 241.5 | 0.4 / 0.6 / 1.1; 0.4 / 0.6 / 1.5 | 16.4 / 18.1 / 24.5; 16.5 / 17.4 / 20.7 |
+| effects | rain (light) | 239 / 236 / 237.5 | 0.3 / 0.5 / 0.8; 0.3 / 0.5 / 0.9 | 16.5 / 17.6 / 19.0; 16.6 / 17.5 / 20.0 |
+| effects | snow (light) | 242 / 239 / 240.5 | 0.3 / 0.5 / 1.0; 0.3 / 0.5 / 1.4 | 16.6 / 17.5 / 19.1; 16.5 / 17.3 / 20.5 |
+| effects | clouds (light) | 244 / 237 / 240.5 | 0.3 / 0.6 / 1.2; 0.3 / 0.6 / 1.1 | 16.5 / 17.5 / 19.7; 16.5 / 17.5 / 20.9 |
+| effects | wind paper | 245 / 241 / 243 | 0.4 / 0.6 / 1.4; 0.4 / 0.6 / 1.1 | 16.5 / 17.7 / 20.1; 16.5 / 17.6 / 23.4 |
+| effects | wind crayon | 245 / 243 / 244 | 0.4 / 0.6 / 1.0; 0.4 / 0.6 / 1.5 | 16.5 / 17.3 / 19.4; 16.5 / 17.5 / 19.8 |
+| effects | night paper | 235 / 242 / 238.5 | 0.3 / 0.5 / 1.0; 0.3 / 0.4 / 0.7 | 16.5 / 17.7 / 21.5; 16.6 / 17.5 / 20.6 |
+| effects | night crayon | 239 / 248 / 243.5 | 0.3 / 0.4 / 0.7; 0.3 / 0.4 / 1.0 | 16.6 / 17.7 / 21.0; 16.6 / 17.5 / 19.6 |
+| effects | light paper | 246 / 238 / 242 | 0.2 / 0.4 / 0.7; 0.2 / 0.4 / 1.0 | 16.5 / 17.3 / 19.1; 16.6 / 18.0 / 21.9 |
+| effects | light crayon | 242 / 241 / 241.5 | 0.2 / 0.3 / 0.7; 0.2 / 0.4 / 0.9 | 16.6 / 17.4 / 19.8; 16.6 / 17.3 / 21.1 |
+| effects | day paper | 238 / 235 / 236.5 | 0.3 / 0.4 / 1.0; 0.3 / 0.5 / 0.9 | 16.5 / 17.5 / 20.6; 16.5 / 17.6 / 21.5 |
+| effects | day crayon | 241 / 240 / 240.5 | 0.3 / 0.4 / 0.7; 0.3 / 0.5 / 0.7 | 16.6 / 17.6 / 21.5; 16.5 / 17.6 / 22.3 |
+| effects | worst: lit rain + night + hop | 244 / 240 / 242 | 0.3 / 0.4 / 0.7; 0.3 / 0.5 / 0.8 | 16.5 / 17.6 / 20.2; 16.5 / 17.4 / 19.1 |
+| effects | worst shader: lit rain + night (shader) + hop | 242 / 234 / 238 | 0.3 / 0.4 / 0.8; 0.3 / 0.4 / 1.2 | 16.6 / 17.4 / 20.0; 16.5 / 17.6 / 21.4 |
+| effects | cap: lit rain + lit snow + wind + sky band + lit sparkle + lamp (shader) + hop | 241 / 235 / 238 | 0.3 / 0.5 / 0.8; 0.3 / 0.5 / 0.9 | 16.5 / 17.3 / 18.9; 16.6 / 17.7 / 21.0 |
+| lighting | idle | 238 / 243 / 240.5 | 0.3 / 0.5 / 1.0; 0.3 / 0.5 / 0.7 | 1.3 / 1.6 / 2.0; 16.5 / 17.7 / 22.4 |
+| lighting | glows day (drawn sun) | 246 / 245 / 245.5 | 0.4 / 0.6 / 1.1; 0.3 / 0.5 / 0.9 | 1.4 / 1.7 / 2.0; 16.5 / 17.6 / 21.0 |
+| lighting | night flat (curve 0) + glows | 242 / 242 / 242 | 0.3 / 0.5 / 0.8; 0.3 / 0.5 / 0.9 | 1.3 / 1.7 / 2.4; 16.6 / 17.6 / 20.5 |
+| lighting | night by brightness (shader grade) + glows | 244 / 244 / 244 | 0.3 / 0.5 / 1.0; 0.3 / 0.5 / 0.9 | 1.2 / 1.6 / 2.3; 16.6 / 17.5 / 19.9 |
+| lighting | night crayon (grade, glows) | 243 / 239 / 241 | 0.3 / 0.5 / 0.9; 0.3 / 0.5 / 0.8 | 1.3 / 1.6 / 2.1; 16.5 / 17.5 / 19.7 |
+| lighting | mask glow (night) | 243 / 240 / 241.5 | 0.3 / 0.4 / 1.0; 0.3 / 0.5 / 0.8 | 16.5 / 17.3 / 20.1; 16.6 / 17.6 / 23.0 |
+| lighting | speaker spotlight | 235 / 235 / 235 | 0.3 / 0.5 / 0.9; 0.3 / 0.4 / 1.1 | 16.5 / 17.3 / 20.3; 16.5 / 17.7 / 20.7 |
+| lighting | directed light (night) | 242 / 241 / 241.5 | 0.3 / 0.6 / 1.0; 0.3 / 0.5 / 0.7 | 16.5 / 17.4 / 19.2; 16.5 / 17.9 / 21.5 |
+| lighting | magic stream (repeated) | 248 / 241 / 244.5 | 0.3 / 0.5 / 1.1; 0.3 / 0.6 / 1.4 | 16.5 / 17.5 / 20.3; 16.5 / 17.4 / 22.7 |
+| lighting | impact sparks of light (repeated) | 241 / 244 / 242.5 | 0.3 / 0.5 / 1.1; 0.3 / 0.5 / 0.7 | 16.5 / 17.8 / 19.7; 16.5 / 17.3 / 20.8 |
+| lighting | smoke (repeated) | 236 / 241 / 238.5 | 0.3 / 0.6 / 1.0; 0.3 / 0.6 / 1.0 | 16.5 / 17.8 / 20.0; 16.5 / 17.7 / 22.4 |
+| lighting | stormy (lit rain, bolt, grade) | 246 / 244 / 245 | 0.3 / 0.4 / 0.8; 0.3 / 0.4 / 0.7 | 16.6 / 17.6 / 20.0; 16.6 / 17.6 / 19.6 |
+| lighting | sunny (grade + golden shimmer) | 235 / 237 / 236 | 0.4 / 0.6 / 1.0; 0.4 / 0.7 / 1.2 | 16.6 / 17.4 / 19.1; 16.5 / 17.3 / 19.7 |
+| lighting | foggy (grade veil) | 241 / 237 / 239 | 0.3 / 0.5 / 0.9; 0.3 / 0.6 / 1.0 | 16.6 / 17.5 / 19.3; 16.5 / 17.4 / 21.2 |
+| lighting | rainbow | 243 / 243 / 243 | 0.3 / 0.4 / 0.7; 0.3 / 0.4 / 0.7 | 16.6 / 17.7 / 20.0; 16.6 / 17.5 / 19.5 |
+| lighting | transition paper dissolve (repeated) | 234 / 242 / 238 | 0.3 / 0.5 / 0.8; 0.3 / 0.5 / 0.8 | 16.5 / 17.6 / 19.5; 16.5 / 17.5 / 19.1 |
+| lighting | transition iris (repeated) | 243 / 242 / 242.5 | 0.3 / 0.4 / 1.1; 0.3 / 0.5 / 1.0 | 16.5 / 17.6 / 20.8; 16.6 / 17.5 / 19.3 |
+| lighting | worst: crayon night foggy grade + fog + mask glows + speaker + directed light + rain + snow + magic + smoke + rainbow, 300 cap | 212 / 211 / 211.5 | 0.4 / 0.5 / 0.9; 0.4 / 0.6 / 0.9 | 19.0 / 32.9 / 39.6; 19.1 / 31.7 / 36.9 |
+| looks | idle | 243 / 242 / 242.5 | 0.3 / 0.6 / 1.0; 0.4 / 0.6 / 1.2 | 16.6 / 18.0 / 22.1; 16.6 / 18.2 / 21.0 |
+| looks | night strong (grade, glows) | 243 / 243 / 243 | 0.3 / 0.5 / 1.0; 0.3 / 0.5 / 1.1 | 16.6 / 17.5 / 21.3; 16.5 / 17.5 / 20.5 |
+| looks | sunset (sky grade, low sun) | 237 / 244 / 240.5 | 0.3 / 0.6 / 1.1; 0.3 / 0.5 / 0.9 | 16.5 / 17.5 / 23.9; 16.5 / 17.6 / 20.9 |
+| looks | moonlit night (full moon, moonlight) | 243 / 236 / 239.5 | 0.3 / 0.6 / 1.1; 0.3 / 0.5 / 1.1 | 16.6 / 17.7 / 22.7; 16.6 / 17.6 / 20.0 |
+| looks | season winter (hue bands, split tone) | 236 / 244 / 240 | 0.3 / 0.6 / 1.0; 0.3 / 0.6 / 1.1 | 16.5 / 18.1 / 23.1; 16.6 / 17.5 / 21.3 |
+| looks | mood spooky (vignette, split tone) | 242 / 238 / 240 | 0.3 / 0.6 / 4.4; 0.3 / 0.5 / 0.9 | 16.4 / 17.5 / 20.9; 16.5 / 17.6 / 21.8 |
+| looks | mood boring (tiny glows, plain grey sky band) | 242 / 243 / 242.5 | 0.4 / 0.6 / 1.4; 0.3 / 0.5 / 0.9 | 16.5 / 17.7 / 22.0; 16.6 / 17.3 / 20.8 |
+| looks | lightning diagonal (repeated) | 247 / 244 / 245.5 | 0.3 / 0.7 / 1.0; 0.3 / 0.5 / 1.0 | 16.5 / 17.6 / 22.6; 16.5 / 17.3 / 21.2 |
+| looks | lightning forked (repeated) | 245 / 243 / 244 | 0.3 / 0.5 / 1.5; 0.4 / 0.7 / 1.2 | 16.5 / 17.4 / 19.4; 16.5 / 17.6 / 22.2 |
+| looks | stormy (storm sky band, lit downpour, diagonal bolt) | 244 / 241 / 242.5 | 0.3 / 0.5 / 0.8; 0.3 / 0.6 / 0.9 | 16.6 / 17.4 / 19.5; 16.5 / 17.1 / 20.1 |
+| looks | lit snow flurry | 243 / 235 / 239 | 0.3 / 0.4 / 0.8; 0.4 / 0.6 / 1.6 | 16.5 / 17.6 / 19.7; 16.5 / 17.7 / 21.5 |
+| looks | rainbow glowing | 235 / 234 / 234.5 | 0.3 / 0.4 / 0.7; 0.3 / 0.4 / 0.8 | 16.6 / 17.3 / 18.7; 16.6 / 17.5 / 22.3 |
+| looks | magic glow changing | 240 / 241 / 240.5 | 0.3 / 0.5 / 1.2; 0.3 / 0.5 / 0.9 | 16.6 / 17.7 / 20.0; 16.6 / 17.5 / 20.7 |
+| looks | wash dream cycle (stage) | 241 / 239 / 240 | 0.2 / 0.4 / 0.8; 0.3 / 0.4 / 0.7 | 16.5 / 17.4 / 19.5; 16.6 / 17.8 / 22.4 |
+| looks | wash magic aura (target, pulse) | 244 / 243 / 243.5 | 0.3 / 0.4 / 0.7; 0.3 / 0.4 / 0.6 | 16.6 / 17.7 / 29.9; 16.6 / 17.5 / 20.2 |
+| looks | particles hearts (repeated) | 245 / 242 / 243.5 | 0.3 / 0.5 / 0.9; 0.3 / 0.5 / 1.2 | 16.5 / 17.1 / 20.1; 16.5 / 17.7 / 20.4 |
+| looks | particles figure confetti (repeated) | 242 / 243 / 242.5 | 0.3 / 0.5 / 1.1; 0.3 / 0.6 / 0.9 | 16.5 / 17.7 / 19.6; 16.5 / 17.5 / 20.3 |
+| looks | worst: strong night, winter, spooky, dream wash, storm sky band, forked bolt, lit downpour, figure confetti, glowing rainbow, magic glow (300 cap) | 243 / 238 / 240.5 | 0.4 / 0.5 / 0.9; 0.4 / 0.6 / 0.8 | 16.6 / 17.2 / 18.7; 16.5 / 17.3 / 18.8 |
+| lights | idle (no look) | 247 / 233 / 240 | 0.4 / 0.7 / 1.4; 0.4 / 0.6 / 1.1 | 16.6 / 17.6 / 21.3; 16.5 / 17.7 / 21.7 |
+| lights | sunset: drawn sun, low sun light | 237 / 236 / 236.5 | 0.4 / 0.7 / 2.2; 0.5 / 0.8 / 1.4 | 16.5 / 17.5 / 41.5; 16.5 / 17.7 / 21.8 |
+| lights | night strong: lamp, window, moon layer, stars, magic glows on every role | 243 / 243 / 243 | 0.5 / 0.9 / 1.7; 0.5 / 0.7 / 1.0 | 16.5 / 17.5 / 19.7; 16.5 / 17.8 / 23.9 |
+| lights | moonlit night: moonlight, focus spotlight, directed light | 246 / 244 / 245 | 0.4 / 0.6 / 1.0; 0.4 / 0.5 / 0.9 | 16.5 / 17.5 / 19.6; 16.5 / 17.7 / 21.9 |
+| lights | wash dream cycle, figure confetti, magic particles | 235 / 237 / 236 | 0.4 / 0.5 / 11.0; 0.4 / 0.6 / 10.7 | 16.5 / 17.7 / 25.3; 16.5 / 17.4 / 21.4 |
+| lights | worst: strong night, winter, spooky, storm, every step (300 cap) | 212 / 210 / 211 | 0.5 / 0.7 / 20.6; 0.5 / 0.8 / 22.0 | 18.2 / 30.5 / 37.0; 18.2 / 30.7 / 38.1 |
+| effects2 | dark room: a red stuttering lamp pool, drawn lamp and window glow | 235 / 241 / 238 | 0.5 / 0.7 / 1.2; 0.4 / 0.7 / 1.4 | 16.5 / 17.5 / 21.7; 16.5 / 17.3 / 18.7 |
+| effects2 | thunderstorm with hail, falling leaves | 242 / 245 / 243.5 | 0.4 / 0.6 / 5.3; 0.4 / 0.5 / 5.9 | 16.5 / 17.5 / 22.4; 16.5 / 17.3 / 18.6 |
+| effects2 | sunset change of light, fog, three shadow areas | 239 / 237 / 238 | 0.4 / 0.6 / 1.2; 0.4 / 0.6 / 0.9 | 16.6 / 17.6 / 32.6; 16.6 / 17.7 / 32.4 |
+| effects2 | night: a cold moon beam with a hard edge, fireflies, rising stars | 233 / 235 / 234 | 0.4 / 0.7 / 5.7; 0.5 / 0.8 / 5.3 | 16.5 / 18.0 / 31.5; 16.5 / 18.0 / 37.2 |
+| effects2 | colourful confetti, hearts, a colourful glow, a float | 242 / 236 / 239 | 0.4 / 0.6 / 7.6; 0.4 / 0.7 / 7.6 | 16.4 / 17.5 / 23.3; 16.5 / 17.6 / 27.5 |
+| effects2 | worst: dark room, storm with hail, candle glow, shadow, sparkles | 243 / 239 / 241 | 0.4 / 0.6 / 1.1; 0.4 / 0.5 / 0.8 | 16.5 / 17.1 / 19.8; 16.4 / 17.7 / 22.0 |
+| shadows | dark room: a light from a point, four figures casting | 237 / 248 / 242.5 | 0.5 / 0.7 / 1.0; 0.4 / 0.7 / 1.2 | 16.5 / 17.5 / 19.9; 16.5 / 18.0 / 20.6 |
+| shadows | sunset: four figures walking with long shadows | 241 / 240 / 240.5 | 0.5 / 0.7 / 1.0; 0.4 / 0.7 / 1.5 | 16.5 / 17.3 / 19.3; 16.5 / 17.5 / 20.2 |
+| shadows | moonlit night: four figures, a moon beam | 235 / 243 / 239 | 0.5 / 0.7 / 1.0; 0.5 / 0.6 / 1.5 | 16.5 / 17.2 / 19.4; 16.6 / 17.4 / 19.7 |
+| shadows | a looming shadow of a role off stage, a passing bird, three shadow areas | 232 / 237 / 234.5 | 0.4 / 0.5 / 0.8; 0.4 / 0.6 / 1.0 | 16.8 / 17.3 / 34.5; 16.7 / 17.4 / 31.3 |
+| shadows | worst: dark room, storm with hail, candle, six casting, looming, passing, sparkles | 240 / 234 / 237 | 0.4 / 0.6 / 1.0; 0.4 / 0.6 / 3.1 | 16.5 / 17.6 / 38.3; 16.6 / 17.7 / 40.2 |
+| shadows | worst sunny: drawn sun, six mild shadows, a beam on one, a passing bird | 245 / 239 / 242 | 0.5 / 0.7 / 1.4; 0.5 / 0.7 / 1.3 | 16.4 / 17.5 / 22.1; 16.5 / 17.5 / 19.4 |
+| sources | dark room: six figures, more lights than six practicals | 241 / 245 / 243 | 0.5 / 0.7 / 1.2; 0.5 / 0.9 / 1.8 | 16.5 / 17.5 / 20.1; 16.5 / 17.7 / 21.0 |
+| sources | pitch black: six figures with contour glows, more lights than six practicals | 239 / 235 / 237 | 0.5 / 0.7 / 1.3; 0.5 / 0.7 / 1.2 | 16.5 / 17.6 / 22.7; 16.5 / 17.6 / 20.8 |
+| sources | night: a torch on the hedgehog, more lights than six practicals | 240 / 240 / 240 | 0.5 / 0.8 / 1.3; 0.5 / 0.7 / 1.0 | 16.5 / 17.3 / 22.7; 16.5 / 17.7 / 20.2 |
+| sources | night: 48 asked-for stars, lightning flashes | 243 / 239 / 241 | 0.5 / 0.8 / 1.6; 0.5 / 0.8 / 1.3 | 16.5 / 17.4 / 21.7; 16.4 / 17.6 / 19.5 |
+| materials | night: flames on a figure and on a spot, with sparks and smoke | 242 / 234 / 238 | 0.5 / 0.6 / 1.2; 0.6 / 0.9 / 1.5 | 16.5 / 17.7 / 19.7; 16.5 / 17.8 / 20.2 |
+| materials | bursts: fire breath, fire burst, dust, sparks, impacts | 240 / 240 / 240 | 0.5 / 0.7 / 1.0; 0.5 / 0.7 / 1.5 | 16.6 / 17.6 / 20.3; 16.6 / 17.6 / 19.3 |
+| materials | trails of fire and sparks behind two walkers, a column of smoke | 237 / 239 / 238 | 0.5 / 0.8 / 1.7; 0.6 / 0.9 / 1.2 | 16.5 / 17.4 / 20.4; 16.5 / 17.1 / 19.0 |
+| materials | lit paper: leaves, wind, hearts, a figure as confetti | 230 / 233 / 231.5 | 0.5 / 0.8 / 1.1; 0.5 / 0.8 / 1.1 | 16.5 / 18.0 / 21.9; 16.5 / 17.5 / 19.7 |
+| materials | night: fireflies, then rising stars, magic streams | 247 / 242 / 244.5 | 0.5 / 0.8 / 1.1; 0.5 / 0.6 / 1.2 | 16.5 / 17.6 / 21.3; 16.5 / 17.7 / 20.0 |
+| materials | cap: fire with sparks and smoke, a fire trail, rain, confetti (300 cap) | 238 / 245 / 241.5 | 0.5 / 0.7 / 1.2; 0.5 / 0.7 / 1.2 | 16.5 / 17.7 / 27.3; 16.5 / 17.2 / 27.8 |
+| materials today | night: flames on a figure and on a spot, with sparks and smoke | 239 / 245 / 242 | 0.5 / 0.7 / 1.3; 0.5 / 0.7 / 1.4 | 16.5 / 17.5 / 20.7; 16.4 / 17.5 / 19.4 |
+| materials today | bursts: fire breath, fire burst, dust, sparks, impacts | 241 / 240 / 240.5 | 0.5 / 0.7 / 1.4; 0.5 / 0.8 / 1.2 | 16.5 / 17.3 / 20.4; 16.5 / 17.4 / 21.7 |
+| materials today | trails of fire and sparks behind two walkers, a column of smoke | 240 / 242 / 241 | 0.5 / 0.7 / 1.3; 0.5 / 0.7 / 1.3 | 16.5 / 17.4 / 18.6; 16.5 / 17.7 / 20.7 |
+| materials today | lit paper: leaves, wind, hearts, a figure as confetti | 242 / 243 / 242.5 | 0.5 / 0.9 / 7.5; 0.4 / 0.6 / 10.3 | 16.5 / 17.5 / 24.3; 16.6 / 18.0 / 21.9 |
+| materials today | night: fireflies, then rising stars, magic streams | 239 / 240 / 239.5 | 0.4 / 0.7 / 12.7; 0.5 / 0.7 / 13.2 | 16.5 / 17.5 / 19.3; 16.5 / 17.6 / 19.9 |
+| materials today | cap: fire with sparks and smoke, a fire trail, rain, confetti (300 cap) | 245 / 237 / 241 | 0.5 / 0.7 / 1.6; 0.5 / 0.6 / 2.8 | 16.5 / 17.3 / 24.1; 16.5 / 17.6 / 24.0 |
+| lights (lean) | idle (no look) | 242 / 242 / 242 | 0.5 / 0.6 / 1.3; 0.4 / 0.6 / 0.9 | 16.6 / 17.4 / 20.1; 16.6 / 17.8 / 22.5 |
+| lights (lean) | sunset: drawn sun, low sun light | 235 / 234 / 234.5 | 0.4 / 0.6 / 1.0; 0.4 / 0.6 / 0.8 | 16.5 / 17.6 / 20.4; 16.5 / 17.4 / 19.8 |
+| lights (lean) | night strong: lamp, window, moon layer, stars, magic glows on every role | 239 / 243 / 241 | 0.5 / 0.7 / 1.1; 0.4 / 0.6 / 1.2 | 16.5 / 17.5 / 19.5; 16.5 / 17.4 / 20.1 |
+| lights (lean) | moonlit night: moonlight, focus spotlight, directed light | 240 / 239 / 239.5 | 0.4 / 0.7 / 1.1; 0.4 / 0.6 / 1.1 | 16.5 / 17.5 / 19.0; 16.5 / 17.4 / 20.0 |
+| lights (lean) | wash dream cycle, figure confetti, magic particles | 243 / 236 / 239.5 | 0.4 / 0.6 / 10.5; 0.4 / 0.5 / 10.9 | 16.5 / 17.5 / 19.5; 16.5 / 17.6 / 18.7 |
+| lights (lean) | worst: strong night, winter, spooky, storm, every step (300 cap) | 227 / 221 / 224 | 0.4 / 0.7 / 21.9; 0.5 / 0.6 / 21.4 | 17.4 / 29.3 / 35.3; 17.4 / 29.0 / 37.3 |
+| effects2 (lean) | dark room: a red stuttering lamp pool, drawn lamp and window glow | 239 / 242 / 240.5 | 0.4 / 0.7 / 1.2; 0.4 / 0.6 / 1.1 | 16.5 / 17.4 / 21.7; 16.5 / 17.7 / 21.6 |
+| effects2 (lean) | thunderstorm with hail, falling leaves | 232 / 239 / 235.5 | 0.4 / 0.6 / 5.4; 0.4 / 0.5 / 5.1 | 16.5 / 17.4 / 22.2; 16.5 / 17.3 / 18.7 |
+| effects2 (lean) | sunset change of light, fog, three shadow areas | 236 / 243 / 239.5 | 0.4 / 0.6 / 1.1; 0.4 / 0.6 / 0.9 | 16.5 / 17.7 / 32.2; 16.6 / 17.6 / 33.6 |
+| effects2 (lean) | night: a cold moon beam with a hard edge, fireflies, rising stars | 240 / 239 / 239.5 | 0.5 / 0.8 / 6.2; 0.4 / 0.7 / 4.6 | 16.5 / 18.1 / 33.9; 16.5 / 17.7 / 25.9 |
+| effects2 (lean) | colourful confetti, hearts, a colourful glow, a float | 239 / 241 / 240 | 0.5 / 0.7 / 7.4; 0.5 / 0.7 / 7.2 | 16.5 / 17.7 / 22.3; 16.5 / 17.4 / 19.6 |
+| effects2 (lean) | worst: dark room, storm with hail, candle glow, shadow, sparkles | 243 / 242 / 242.5 | 0.4 / 0.6 / 0.9; 0.4 / 0.5 / 1.0 | 16.5 / 17.3 / 23.0; 16.5 / 17.4 / 21.3 |
+| shadows (lean) | dark room: a light from a point, four figures casting | 236 / 240 / 238 | 0.5 / 0.8 / 1.3; 0.4 / 0.7 / 1.1 | 16.5 / 17.8 / 22.4; 16.5 / 17.6 / 19.8 |
+| shadows (lean) | sunset: four figures walking with long shadows | 239 / 242 / 240.5 | 0.5 / 0.8 / 1.0; 0.4 / 0.6 / 1.3 | 16.5 / 17.2 / 22.9; 16.5 / 17.5 / 20.2 |
+| shadows (lean) | moonlit night: four figures, a moon beam | 242 / 243 / 242.5 | 0.6 / 0.8 / 1.2; 0.5 / 0.7 / 1.0 | 16.5 / 17.4 / 22.3; 16.5 / 17.3 / 21.1 |
+| shadows (lean) | a looming shadow of a role off stage, a passing bird, three shadow areas | 238 / 242 / 240 | 0.4 / 0.8 / 1.4; 0.4 / 0.6 / 1.2 | 16.7 / 17.5 / 32.7; 16.6 / 17.4 / 32.4 |
+| shadows (lean) | worst: dark room, storm with hail, candle, six casting, looming, passing, sparkles | 232 / 238 / 235 | 0.5 / 0.7 / 0.9; 0.4 / 0.5 / 1.0 | 16.6 / 17.5 / 38.9; 16.5 / 17.5 / 37.9 |
+| shadows (lean) | worst sunny: drawn sun, six mild shadows, a beam on one, a passing bird | 238 / 240 / 239 | 0.4 / 0.7 / 0.9; 0.5 / 0.8 / 1.2 | 16.5 / 17.7 / 23.2; 16.5 / 17.5 / 20.6 |
+| sources (lean) | dark room: six figures, more lights than six practicals | 234 / 241 / 237.5 | 0.4 / 0.7 / 1.3; 0.4 / 0.7 / 1.6 | 16.5 / 17.7 / 21.9; 16.5 / 17.6 / 19.5 |
+| sources (lean) | pitch black: six figures with contour glows, more lights than six practicals | 244 / 233 / 238.5 | 0.5 / 0.7 / 0.9; 0.5 / 0.7 / 1.0 | 16.5 / 17.4 / 22.2; 16.5 / 17.7 / 19.2 |
+| sources (lean) | night: a torch on the hedgehog, more lights than six practicals | 240 / 241 / 240.5 | 0.6 / 0.8 / 1.1; 0.5 / 0.8 / 1.3 | 16.4 / 17.1 / 22.9; 16.5 / 17.2 / 19.4 |
+| sources (lean) | night: 48 asked-for stars, lightning flashes | 236 / 238 / 237 | 0.5 / 0.8 / 1.2; 0.5 / 0.7 / 1.1 | 16.5 / 17.3 / 21.0; 16.5 / 17.4 / 18.9 |
+| materials (lean) | night: flames on a figure and on a spot, with sparks and smoke | 235 / 247 / 241 | 0.5 / 0.6 / 1.2; 0.5 / 0.7 / 1.6 | 16.6 / 17.1 / 20.6; 16.5 / 17.5 / 19.1 |
+| materials (lean) | bursts: fire breath, fire burst, dust, sparks, impacts | 235 / 236 / 235.5 | 0.5 / 0.7 / 1.3; 0.4 / 0.7 / 1.0 | 16.5 / 17.2 / 19.0; 16.5 / 17.6 / 19.7 |
+| materials (lean) | trails of fire and sparks behind two walkers, a column of smoke | 246 / 240 / 243 | 0.6 / 0.8 / 1.2; 0.5 / 0.8 / 1.1 | 16.5 / 17.6 / 23.8; 16.4 / 17.8 / 21.3 |
+| materials (lean) | lit paper: leaves, wind, hearts, a figure as confetti | 236 / 246 / 241 | 0.7 / 0.9 / 1.3; 0.6 / 0.9 / 1.4 | 16.4 / 17.3 / 23.0; 16.5 / 17.4 / 22.0 |
+| materials (lean) | night: fireflies, then rising stars, magic streams | 236 / 241 / 238.5 | 0.6 / 0.9 / 1.5; 0.5 / 0.7 / 1.3 | 16.5 / 17.2 / 23.8; 16.5 / 17.6 / 19.2 |
+| materials (lean) | cap: fire with sparks and smoke, a fire trail, rain, confetti (300 cap) | 236 / 237 / 236.5 | 0.5 / 0.8 / 1.2; 0.5 / 0.7 / 1.0 | 16.5 / 17.6 / 24.1; 16.5 / 17.1 / 29.1 |
+| materials today (lean) | night: flames on a figure and on a spot, with sparks and smoke | 235 / 236 / 235.5 | 0.6 / 0.8 / 2.2; 0.6 / 0.8 / 7.3 | 16.5 / 17.5 / 53.7; 2.3 / 16.7 / 28.3 |
+| materials today (lean) | bursts: fire breath, fire burst, dust, sparks, impacts | 241 / 237 / 239 | 0.5 / 0.9 / 1.5; 0.5 / 0.8 / 1.1 | 16.5 / 17.4 / 22.7; 16.5 / 17.0 / 22.7 |
+| materials today (lean) | trails of fire and sparks behind two walkers, a column of smoke | 240 / 234 / 237 | 0.6 / 0.9 / 1.3; 0.5 / 0.7 / 1.1 | 16.4 / 17.5 / 20.8; 16.5 / 17.3 / 19.2 |
+| materials today (lean) | lit paper: leaves, wind, hearts, a figure as confetti | 237 / 241 / 239 | 0.6 / 0.9 / 9.9; 0.5 / 0.8 / 10.8 | 16.5 / 17.9 / 22.6; 16.5 / 17.4 / 21.2 |
+| materials today (lean) | night: fireflies, then rising stars, magic streams | 235 / 240 / 237.5 | 0.5 / 0.8 / 13.1; 0.5 / 0.9 / 13.0 | 16.5 / 18.2 / 20.7; 16.5 / 17.8 / 22.1 |
+| materials today (lean) | cap: fire with sparks and smoke, a fire trail, rain, confetti (300 cap) | 240 / 240 / 240 | 0.5 / 0.7 / 1.6; 0.4 / 0.5 / 1.1 | 16.4 / 17.9 / 22.7; 16.6 / 17.7 / 23.2 |
+| lights (minimal) | idle (no look) | 240 / 234 / 237 | 0.5 / 0.9 / 1.4; 0.4 / 0.6 / 1.0 | 16.6 / 17.7 / 23.9; 16.5 / 17.8 / 21.4 |
+| lights (minimal) | sunset: drawn sun, low sun light | 245 / 239 / 242 | 0.4 / 0.8 / 1.1; 0.5 / 0.8 / 3.9 | 16.5 / 17.7 / 21.2; 16.5 / 17.1 / 20.1 |
+| lights (minimal) | night strong: lamp, window, moon layer, stars, magic glows on every role | 245 / 241 / 243 | 0.5 / 0.8 / 1.1; 0.4 / 0.6 / 1.1 | 16.5 / 17.7 / 21.6; 16.5 / 17.4 / 24.5 |
+| lights (minimal) | moonlit night: moonlight, focus spotlight, directed light | 240 / 244 / 242 | 0.5 / 0.8 / 1.4; 0.4 / 0.6 / 0.9 | 16.5 / 17.5 / 23.4; 2.6 / 3.1 / 7.2 |
+| lights (minimal) | wash dream cycle, figure confetti, magic particles | 240 / 236 / 238 | 0.4 / 0.6 / 10.6; 0.4 / 0.5 / 10.5 | 16.5 / 17.4 / 21.7; 16.5 / 17.7 / 19.7 |
+| lights (minimal) | worst: strong night, winter, spooky, storm, every step (300 cap) | 222 / 229 / 225.5 | 0.4 / 0.7 / 21.6; 0.5 / 0.7 / 20.7 | 17.3 / 29.1 / 35.5; 17.3 / 29.1 / 35.4 |
+| effects2 (minimal) | dark room: a red stuttering lamp pool, drawn lamp and window glow | 245 / 243 / 244 | 0.4 / 0.7 / 1.2; 0.5 / 0.8 / 1.4 | 16.5 / 17.4 / 20.8; 16.5 / 17.0 / 18.7 |
+| effects2 (minimal) | thunderstorm with hail, falling leaves | 236 / 239 / 237.5 | 0.4 / 0.6 / 5.3; 0.4 / 0.5 / 4.9 | 16.5 / 17.6 / 22.6; 16.5 / 17.5 / 19.0 |
+| effects2 (minimal) | sunset change of light, fog, three shadow areas | 244 / 243 / 243.5 | 0.5 / 0.8 / 1.1; 0.4 / 0.6 / 0.8 | 16.6 / 17.8 / 32.0; 16.6 / 17.4 / 32.5 |
+| effects2 (minimal) | night: a cold moon beam with a hard edge, fireflies, rising stars | 244 / 239 / 241.5 | 0.4 / 0.8 / 4.6; 0.4 / 0.7 / 4.5 | 16.5 / 17.6 / 35.7; 16.5 / 17.8 / 20.6 |
+| effects2 (minimal) | colourful confetti, hearts, a colourful glow, a float | 241 / 237 / 239 | 0.4 / 0.6 / 6.3; 0.4 / 0.7 / 6.1 | 16.4 / 17.8 / 20.8; 16.5 / 17.6 / 22.5 |
+| effects2 (minimal) | worst: dark room, storm with hail, candle glow, shadow, sparkles | 243 / 238 / 240.5 | 0.4 / 0.6 / 0.9; 0.5 / 0.7 / 0.9 | 16.6 / 17.3 / 27.3; 16.5 / 17.3 / 18.6 |
+| shadows (minimal) | dark room: a light from a point, four figures casting | 243 / 240 / 241.5 | 0.4 / 0.6 / 1.0; 0.4 / 0.6 / 1.0 | 16.5 / 17.5 / 19.8; 16.5 / 17.3 / 19.1 |
+| shadows (minimal) | sunset: four figures walking with long shadows | 236 / 236 / 236 | 0.4 / 0.7 / 0.9; 0.4 / 0.6 / 1.0 | 16.5 / 17.4 / 20.9; 16.5 / 17.5 / 19.5 |
+| shadows (minimal) | moonlit night: four figures, a moon beam | 239 / 242 / 240.5 | 0.4 / 0.7 / 1.0; 0.5 / 0.7 / 1.3 | 16.5 / 17.7 / 22.3; 16.5 / 17.3 / 19.6 |
+| shadows (minimal) | a looming shadow of a role off stage, a passing bird, three shadow areas | 244 / 243 / 243.5 | 0.4 / 0.6 / 1.2; 0.3 / 0.5 / 1.0 | 16.7 / 17.5 / 32.0; 16.7 / 17.4 / 34.3 |
+| shadows (minimal) | worst: dark room, storm with hail, candle, six casting, looming, passing, sparkles | 240 / 234 / 237 | 0.4 / 0.5 / 1.1; 0.4 / 0.6 / 1.1 | 16.6 / 17.9 / 36.3; 16.5 / 17.5 / 44.0 |
+| shadows (minimal) | worst sunny: drawn sun, six mild shadows, a beam on one, a passing bird | 235 / 240 / 237.5 | 0.4 / 0.8 / 2.1; 0.5 / 0.8 / 1.7 | 16.4 / 17.8 / 61.9; 16.4 / 17.4 / 24.0 |
+| sources (minimal) | dark room: six figures, more lights than six practicals | 239 / 239 / 239 | 0.5 / 0.8 / 1.4; 0.5 / 0.9 / 1.5 | 16.5 / 17.4 / 22.7; 16.4 / 17.4 / 20.7 |
+| sources (minimal) | pitch black: six figures with contour glows, more lights than six practicals | 236 / 243 / 239.5 | 0.5 / 0.8 / 1.3; 0.6 / 0.8 / 1.1 | 16.5 / 17.4 / 23.4; 16.5 / 17.4 / 23.4 |
+| sources (minimal) | night: a torch on the hedgehog, more lights than six practicals | 239 / 242 / 240.5 | 0.5 / 0.8 / 1.3; 0.6 / 0.8 / 1.1 | 16.5 / 17.4 / 22.9; 16.4 / 17.3 / 22.3 |
+| sources (minimal) | night: 48 asked-for stars, lightning flashes | 244 / 236 / 240 | 0.6 / 0.8 / 1.6; 0.6 / 0.9 / 1.3 | 16.4 / 17.8 / 20.0; 16.4 / 17.8 / 23.4 |
+| materials (minimal) | night: flames on a figure and on a spot, with sparks and smoke | 236 / 239 / 237.5 | 0.5 / 0.8 / 1.4; 0.5 / 0.9 / 1.8 | 16.5 / 17.8 / 22.1; 16.5 / 17.5 / 23.4 |
+| materials (minimal) | bursts: fire breath, fire burst, dust, sparks, impacts | 238 / 239 / 238.5 | 0.5 / 0.8 / 1.2; 0.4 / 0.8 / 1.5 | 16.5 / 17.9 / 21.4; 16.5 / 17.7 / 23.5 |
+| materials (minimal) | trails of fire and sparks behind two walkers, a column of smoke | 240 / 236 / 238 | 0.6 / 0.9 / 1.6; 0.6 / 0.9 / 1.3 | 16.5 / 17.3 / 19.1; 16.5 / 17.3 / 22.0 |
+| materials (minimal) | lit paper: leaves, wind, hearts, a figure as confetti | 236 / 235 / 235.5 | 0.6 / 1.0 / 1.4; 0.7 / 1.0 / 2.4 | 16.5 / 17.7 / 24.0; 16.4 / 17.3 / 23.5 |
+| materials (minimal) | night: fireflies, then rising stars, magic streams | 237 / 244 / 240.5 | 0.6 / 0.9 / 1.4; 0.6 / 0.9 / 1.3 | 16.4 / 17.7 / 23.9; 16.4 / 17.5 / 21.5 |
+| materials (minimal) | cap: fire with sparks and smoke, a fire trail, rain, confetti (300 cap) | 240 / 241 / 240.5 | 0.5 / 0.7 / 1.2; 0.5 / 0.8 / 1.2 | 16.4 / 17.2 / 27.5; 16.4 / 17.2 / 25.5 |
+| materials today (minimal) | night: flames on a figure and on a spot, with sparks and smoke | 240 / 240 / 240 | 0.6 / 0.9 / 1.2; 0.5 / 0.8 / 1.3 | 16.4 / 17.4 / 21.1; 16.5 / 17.6 / 19.8 |
+| materials today (minimal) | bursts: fire breath, fire burst, dust, sparks, impacts | 241 / 241 / 241 | 0.5 / 0.7 / 1.2; 0.5 / 0.7 / 1.2 | 16.4 / 17.6 / 21.8; 16.5 / 17.5 / 22.4 |
+| materials today (minimal) | trails of fire and sparks behind two walkers, a column of smoke | 235 / 240 / 237.5 | 0.5 / 0.8 / 1.1; 0.4 / 0.7 / 1.0 | 16.5 / 17.4 / 23.1; 16.6 / 17.4 / 19.9 |
+| materials today (minimal) | lit paper: leaves, wind, hearts, a figure as confetti | 237 / 234 / 235.5 | 0.5 / 0.8 / 10.6; 0.5 / 0.7 / 10.3 | 16.4 / 17.4 / 22.3; 16.5 / 17.7 / 20.8 |
+| materials today (minimal) | night: fireflies, then rising stars, magic streams | 237 / 242 / 239.5 | 0.5 / 0.8 / 12.4; 0.5 / 0.8 / 13.7 | 16.4 / 17.8 / 19.4; 16.5 / 17.5 / 22.2 |
+| materials today (minimal) | cap: fire with sparks and smoke, a fire trail, rain, confetti (300 cap) | 245 / 235 / 240 | 0.5 / 0.8 / 1.3; 0.5 / 0.7 / 1.3 | 16.5 / 17.7 / 23.5; 16.5 / 17.7 / 53.0 |
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

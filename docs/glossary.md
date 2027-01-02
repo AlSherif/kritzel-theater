@@ -87,7 +87,6 @@ current word.
 | Speaker cue | Wer spricht gerade? | How the speaking figure is marked: nothing, glow, wiggle, spotlight, breathe, hop. | `SpeakerCueStyle` |
 | Caption | Text auf der Bühne | Band at the bottom or speech bubble. | `CaptionStyle` |
 | Sample show | Beispiel-Theater | The built-in demo show. | `lib/app/demo/` |
-| Effects look | Wie sehen die Effekte aus? | Stage setting: effects drawn as the story chose (automatic), always as paper cut-outs, or always in crayon. Since plans lights-quick-wins and weather-renderers light and weather look the same in both; it shapes the paper particles (hearts, confetti, leaves) and the focus marker. | `EffectsLook` |
 | Weather looks | Wetterstimmung | Stage setting: the story's weather, season and mood colour the stage ("As the story says"), or no tints ("Off"; rain, snow, thunder and the night stay). | `WeatherLooks` |
 | Light source (tag category) | Lichtquelle | What kind of light source a figure is (sun, moon, star, lamp, candle, fire, window, rainbow, magic, other light): it glows on stage and the writer names it as `lightsource:<word>`. Renamed from `light:` (label "Light" / "Licht") in plan effects-round-2 so it can't be confused with a light effect; a stored `light:` reads as `lightsource:`, and the AI scan keeps its wire key `light` until its wording is measured again. | `TagCategory.lightsource` |
 | Glow (tag category) | Leuchten | How a light glows: `optional` (only when the story says so) and a colour hint. | `TagCategory.glow` |

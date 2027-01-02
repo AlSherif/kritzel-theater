@@ -2438,6 +2438,16 @@ Decided on a short proposal ("questions as recommended", "Add it to the roadmap 
 - **After the beta, the story editor as an overview:** the scenes in a row, each opening the same stage set editor, with
   the question "Only in this story" or "Everywhere" when other stories use the stage set.
 - The plan is written on Opus, as an exception the owner made for this plan.
+- **The plan is approved with two changes** (owner, 2027-01-01: "i approve it with aboves changes"), up to 0.30 USD for its
+  live check included:
+  - **A changed name asks where it counts** ("if the name is changed, ask if the name change should take effect everywhere
+    or only in that stageset/scene"): a stage set may have its own name for a character, and without one it follows the
+    character's name. It counts for the whole stage set, since a role has one name in a show.
+  - **Only a story's first scene in a place starts with the family's time and weather** ("for now we can go with only the
+    first scene"); later scenes there are free.
+- **An idea for the later story editor** (owner, 2027-01-01: "i think if we have the manual editor then you could also add
+  mutple scenes, every scene being a stageset and each having their own setting"): the family adds scenes to a story by
+  hand, each a stage set of its own with its own time and weather.
 
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
