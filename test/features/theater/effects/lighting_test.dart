@@ -355,7 +355,7 @@ void main() {
       final data = (await glow.softHalo!.toByteData())!;
       final middle = (64 * 128 + 64) * 4;
       final colour = ui.Color(glow.look.colour);
-      expect(data.getUint8(middle + 3), closeTo(0.45 * 255, 3));
+      expect(data.getUint8(middle + 3), closeTo(0.34 * 255, 3));
       expect(data.getUint8(middle) / data.getUint8(middle + 3),
           closeTo(colour.r, 0.05));
     });

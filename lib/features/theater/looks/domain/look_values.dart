@@ -146,6 +146,7 @@ TimeValues timeValues(LookDefinition? d,
       stars: factors.stars,
       lamps: factors.lamps,
       dark: _dark(j['dark']),
+      drawnMoon: _drawnMoon(j['drawnMoon']),
     ),
     bodies: _bodies(j['bodies']),
   );
@@ -162,6 +163,18 @@ DarkLook? _dark(Object? raw) {
     speakerGlow: _num(j['speakerGlow'], 0, 0, 1),
     glowColour: _colour(j['glowColour'], 0xFFAFC0E6),
     glowWidth: _num(j['glowWidth'], 0.012, 0.001, 0.1),
+  );
+}
+
+/// The `drawnMoon` block of a time (the light a drawn moon gives it): null without one.
+DrawnMoonLight? _drawnMoon(Object? raw) {
+  if (raw == null) return null;
+  final j = _map(raw);
+  return DrawnMoonLight(
+    colour: _colour(j['colour'], 0xFFC9D9FF),
+    strength: _num(j['strength'], 0, 0, 1),
+    halo: _num(j['halo'], 0, 0, 1),
+    haloReach: _num(j['haloReach'], 0.25, 0.05, 1),
   );
 }
 

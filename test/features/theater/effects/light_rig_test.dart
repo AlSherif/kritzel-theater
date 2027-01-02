@@ -236,6 +236,77 @@ void main() {
     });
   });
 
+  group('a drawn moon lights a time without a key (owner, 2027-01-02)', () {
+    const light = DrawnMoonLight(strength: 0.16, halo: 0.2, haloReach: 0.24);
+    const night = LightRig(
+        sky: 0xFF2B3870,
+        ground: 0xFF3A4A84,
+        key: KeyLight(arc: 200),
+        drawnMoon: light);
+    const left = (x: 0.2, y: 0.2, shown: 1.0);
+
+    test('it is the key from its place, with its halo round it', () {
+      final rig = withDrawnMoon(night, left);
+      expect(rig.key.moon, isTrue);
+      expect(rig.key.strength, 0.16);
+      expect(rig.key.arc, arcOfPlace(0.2, 0.2));
+      expect(rig.key.shining, closeTo(0.16, 1e-9));
+      expect(rig.glowAt, (x: 0.2, y: 0.2));
+      expect(rig.glowStrength, closeTo(0.2, 1e-9));
+      expect(rig.sky, night.sky);
+      expect(withDrawnMoon(night, (x: 0.8, y: 0.2, shown: 1.0)).key.arc,
+          greaterThan(90));
+    });
+
+    test('it comes and goes softly', () {
+      final half = withDrawnMoon(night, (x: 0.2, y: 0.2, shown: 0.5));
+      expect(half.key.strength, closeTo(0.08, 1e-9));
+      expect(half.glowStrength, closeTo(0.1, 1e-9));
+      expect(withDrawnMoon(night, (x: 0.2, y: 0.2, shown: 0.0)), same(night));
+      expect(withDrawnMoon(night, null), same(night));
+    });
+
+    test('a time that gives it no light, a sun and a stronger moon keep theirs',
+        () {
+      const noon = LightRig(key: KeyLight(strength: 0.16, arc: 90));
+      expect(withDrawnMoon(noon, left), same(noon));
+      const moonlit = LightRig(
+          key: KeyLight(strength: 0.34, arc: 40, moon: true), drawnMoon: light);
+      expect(withDrawnMoon(moonlit, left), same(moonlit));
+      const evening =
+          LightRig(key: KeyLight(strength: 0.3, arc: 170), drawnMoon: light);
+      expect(withDrawnMoon(evening, left), same(evening));
+    });
+
+    test('from a sunset to a night no light jumps', () {
+      const sunset = LightRig(
+          key: KeyLight(colour: 0xFFFFA15C, strength: 0.5, arc: 175),
+          glow: 0xFFFFA15C,
+          glowStrength: 0.46);
+      var key = 0.5, glow = 0.46;
+      for (var i = 1; i <= 200; i++) {
+        final rig = withDrawnMoon(mixRigs(sunset, night, i / 200), left);
+        expect((rig.key.shining - key).abs(), lessThan(0.03), reason: '$i');
+        expect((rig.glowStrength - glow).abs(), lessThan(0.03), reason: '$i');
+        key = rig.key.shining;
+        glow = rig.glowStrength;
+      }
+      expect(key, closeTo(0.16, 1e-9));
+    });
+
+    test('a weather dims it as it dims the key', () {
+      const cloudy = WeatherLook(keyMul: 0.5);
+      const time = TimeLook(
+          sky: 0xFF2B3870,
+          ground: 0xFF3A4A84,
+          key: KeyLight(arc: 200),
+          isNight: true,
+          drawnMoon: light);
+      final rig = rigOf(time, cloudy, strength: NightStrength.normal);
+      expect(rig.drawnMoon!.strength, closeTo(0.08, 1e-9));
+    });
+  });
+
   group("a key's shadow colour (plan lit-figures-and-shadows, Decision 2)", () {
     int ch(int argb, int shift) => (argb >> shift) & 0xFF;
 

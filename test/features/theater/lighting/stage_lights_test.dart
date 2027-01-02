@@ -1065,6 +1065,160 @@ void main() {
     });
   });
 
+  group('a drawn moon lights a plain night (owner, 2027-01-02)', () {
+    LayerLight moon(double x, double y, double scale) =>
+        LayerLight(const FigureRef('moon'), LightWords('moon'),
+            x: x, y: y, scale: scale);
+    Scene at(String time,
+            {LightSources lights = LightSources.auto, RoleId? lightOn}) =>
+        lightScene(
+            time,
+            SceneLook(
+                time: LookId(time), lightSources: lights, lightOn: lightOn));
+    Iterable<CastLight> keys(TheaterGame game) =>
+        game.lights.castLights().where((l) => l.kind == CastLightKind.key);
+
+    test('it is the key from its place and casts the figures\' shadows',
+        () async {
+      for (final (x, fromLeft) in [(0.15, true), (0.85, false)]) {
+        // Without the wand, whose glow would be the stronger light.
+        final scenes = [
+          Scene(
+            id: 'night',
+            transition: const Cut(),
+            backdrop: const ImageBackdrop(screen),
+            look: SceneLook(time: LookIds.night, lightOn: fox),
+            onStage: const [Placement(role: fox, at: StagePoint(0.25, 0.85))],
+          )
+        ];
+        final game = await stage(scenes, sources: [moon(x, 0.2, 0.3)]);
+        await play(game, 0, scenes[0]);
+        final key = game.grade.shownRig.key;
+        expect(key.moon, isTrue);
+        expect(key.strength, inInclusiveRange(0.14, 0.18));
+        expect(key.arc, fromLeft ? lessThan(80) : greaterThan(100));
+        expect(game.grade.shownRig.glowAt, isNotNull);
+        // The moon is one light: no lamp of its own beside the key.
+        expect(game.lights.castLights(), hasLength(1));
+        // The shadow lies away from it, fainter than a moonlit night's.
+        final shadow = game.shadows.shadows.singleWhere((s) => s.role == fox);
+        expect(shadow.light!.kind, CastLightKind.key);
+        expect(shadow.shadow.mild, isFalse);
+        expect(shadow.shadow.shear, fromLeft ? greaterThan(0) : lessThan(0));
+        expect(shadow.shadow.alpha, lessThan(0.15 + 0.3 * 0.34));
+        // Gentle light, no spot on the scene's role.
+        expect(game.lights.timeLightOn, isNull);
+      }
+    });
+
+    test('painted on the picture, a canvas layer or a cast figure all count',
+        () async {
+      final scenes = [at('night')];
+      final plate = await stage(scenes, sources: [
+        PlateLight(const SpriteBox(0.1, 0.1, 0.2, 0.25), LightWords('moon'))
+      ]);
+      await play(plate, 0, scenes[0]);
+      expect(plate.grade.shownRig.key.moon, isTrue);
+      final cast = await stage(scenes,
+          sources: const [], words: {'fig-wand': LightWords('moon')});
+      await play(cast, 0, scenes[0]);
+      expect(cast.grade.shownRig.key.moon, isTrue);
+      expect(cast.grade.shownRig.key.arc, greaterThan(90));
+      final canvas = [
+        lightScene('canvas', SceneLook(time: LookIds.night),
+            backdrop: CanvasBackdrop(items: const [
+              BackdropItem(figure: FigureRef('moon'), at: StagePoint(0.2, 0.3)),
+            ]))
+      ];
+      final drawn = await stage(canvas,
+          sources: const [], words: {'moon': LightWords('moon')});
+      await play(drawn, 0, canvas[0]);
+      expect(drawn.grade.shownRig.key.moon, isTrue);
+    });
+
+    test('by day, in pitch black, in a dark room and with the lights off none',
+        () async {
+      final scenes = [
+        at('day'),
+        at('noon'),
+        at('blueHour'),
+        at('darkRoom'),
+        at('pitchBlack'),
+        at('night', lights: LightSources.off),
+      ];
+      final game = await stage(scenes, sources: [moon(0.15, 0.2, 0.3)]);
+      for (final (i, scene) in scenes.indexed) {
+        await play(game, i, scene);
+        await advance(game, const Duration(seconds: 2));
+        expect(game.grade.shownRig.key.moon, isFalse, reason: scene.id);
+        expect(game.grade.litByDrawnMoon, isFalse, reason: scene.id);
+      }
+      // Nor a night without one.
+      final bare = await stage([at('night')], sources: const []);
+      await play(bare, 0, at('night'));
+      expect(keys(bare), isEmpty);
+    });
+
+    test('a moonlit night keeps its own, stronger moon', () async {
+      final scenes = [at('moonlitNight')];
+      final game = await stage(scenes, sources: [moon(0.15, 0.2, 0.3)]);
+      await play(game, 0, scenes[0]);
+      expect(game.grade.shownRig.key.strength, greaterThan(0.3));
+      expect(game.grade.litByDrawnMoon, isFalse);
+    });
+
+    test('a moon that hides takes its light and its shadow with it softly',
+        () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: [moon(0.15, 0.2, 0.3)]);
+      await play(game, 0, scenes[0]);
+      expect(keys(game).single.shown, 1);
+      game.lights.claimSky('sun', SkyClaim.sunshine);
+      var light = game.grade.shownRig.key.strength;
+      final faded = <double>[];
+      for (var i = 0; i < 40; i++) {
+        game.update(0.05);
+        final now = game.grade.shownRig.key.strength;
+        expect(now, lessThanOrEqualTo(light + 1e-9));
+        expect(light - now, lessThan(0.02));
+        light = now;
+        faded.addAll(keys(game).map((l) => l.shown));
+      }
+      expect(light, 0);
+      expect(faded.where((s) => s > 0.1 && s < 0.9), isNotEmpty);
+    });
+
+    test('beside a lamp a figure has one shadow, the lamp\'s', () async {
+      final scenes = [at('night')];
+      final game = await stage(scenes, sources: [
+        moon(0.85, 0.2, 0.3),
+        PlateLight(const SpriteBox(0.33, 0.5, 0.38, 0.6), LightWords('lamp')),
+      ]);
+      await play(game, 0, scenes[0]);
+      final near = game.shadows.shadows.where((s) => s.role == fox).toList();
+      expect(near, hasLength(1));
+      expect(near.single.light!.kind, CastLightKind.point);
+    });
+
+    test('a room\'s window lets its light in; the room itself has no key',
+        () async {
+      final scenes = [at('night')];
+      final window = PlateLight(const SpriteBox(0.1, 0.3, 0.3, 0.6),
+          LightWords('window', glow: const ['optional']));
+      for (final withMoon in [true, false]) {
+        final game = await stage(scenes, sources: [
+          window,
+          if (withMoon) moon(0.2, 0.35, 0.1),
+        ], setting: const [
+          'A cosy kitchen'
+        ]);
+        await play(game, 0, scenes[0]);
+        expect(game.grade.shownRig.key.strength, 0);
+        expect(game.lights.windows.ownShafts, hasLength(withMoon ? 1 : 0));
+      }
+    });
+  });
+
   group('stars, rooms and pitch black (plan light-sources-and-shapes, T4)', () {
     final noDrawnStars =
         screenLights.where((l) => l.light.kind != 'star').toList();

@@ -1056,6 +1056,26 @@
                   "strong"
                 ]
               },
+              "drawnMoon": {
+                "type": "object",
+                "description": "The light a drawn moon gives a time without a key of its own (owner, 2027-01-02): the key's colour and strength from the moon's place and its halo in the sky.",
+                "properties": {
+                  "colour": {
+                    "$ref": "#/$defs/colour"
+                  },
+                  "strength": {
+                    "$ref": "#/$defs/share"
+                  },
+                  "halo": {
+                    "$ref": "#/$defs/share"
+                  },
+                  "haloReach": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1
+                  }
+                }
+              },
               "dark": {
                 "type": "object",
                 "description": "Darkness with a source (plan light-sources-and-shapes): the dark room and pitch black.",

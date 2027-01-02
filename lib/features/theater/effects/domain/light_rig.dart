@@ -69,6 +69,63 @@ final class KeyLight {
       '${moon ? ', moon' : ''})';
 }
 
+/// The light a drawn moon gives a time without a key of its own (owner, 2027-01-02: a moon in a
+/// plain night glowed, but lit nothing and cast no shadow; `drawnMoon` in `times.json`): its
+/// [colour] (opaque ARGB) and [strength] as the key, clearly under the moonlit night's, and the
+/// [halo] (0..1, a screen term) round it in the sky, reaching [haloReach] of the picture's width.
+/// [withDrawnMoon] puts it into the rig while a moon shines on the stage.
+final class DrawnMoonLight {
+  const DrawnMoonLight({
+    this.colour = 0xFFC9D9FF,
+    this.strength = 0,
+    this.halo = 0,
+    this.haloReach = 0.25,
+  });
+
+  final int colour;
+  final double strength;
+  final double halo;
+  final double haloReach;
+
+  /// This light with the key times [key] and the halo times [halo] (a weather's factors).
+  DrawnMoonLight scaled({required double key, required double halo}) =>
+      DrawnMoonLight(
+        colour: colour,
+        strength: (strength * key).clamp(0.0, 1.0),
+        halo: (this.halo * halo).clamp(0.0, 1.0),
+        haloReach: haloReach,
+      );
+
+  /// The light [t] (0..1) of the way from [a] to [b] (null: none).
+  static DrawnMoonLight? lerp(DrawnMoonLight? a, DrawnMoonLight? b, double t) {
+    if (a == null && b == null) return null;
+    final from = a ?? b!, to = b ?? a!;
+    double l(double x, double y) => x + (y - x) * t;
+    return DrawnMoonLight(
+      colour: mixLinear(from.colour, to.colour, t),
+      strength: l(a?.strength ?? 0, b?.strength ?? 0),
+      halo: l(a?.halo ?? 0, b?.halo ?? 0),
+      haloReach: l(from.haloReach, to.haloReach),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is DrawnMoonLight &&
+      other.colour == colour &&
+      other.strength == strength &&
+      other.halo == halo &&
+      other.haloReach == haloReach;
+
+  @override
+  int get hashCode => Object.hash(colour, strength, halo, haloReach);
+
+  @override
+  String toString() => 'DrawnMoonLight(${_hex(colour)}, '
+      '${strength.toStringAsFixed(3)}, halo ${halo.toStringAsFixed(2)}/'
+      '${haloReach.toStringAsFixed(2)})';
+}
+
 /// A light at a place (a lamp's pool, a candle, a window; plan 4 adds its sources): its centre
 /// ([x], [y], 0..1 of the picture), its radii ([rx], [ry], shares of the stage height; equal for
 /// a point light), its [colour] (opaque ARGB) and [strength], and where its falloff starts
@@ -106,7 +163,9 @@ final class Practical {
 
 /// One scene's light (ADR-0036): the ambient pair ([sky] at the top of the picture, [ground] at
 /// its bottom, opaque ARGB), the [key], the edge glow at the key's side ([glow], null: none, at
-/// [glowStrength], reaching [glowReach] of the picture's width), up to [maxPracticals]
+/// [glowStrength], reaching [glowReach] of the picture's width; [glowAt]: round a place of the
+/// picture instead, a drawn moon's halo), what a drawn moon would give ([drawnMoon], null:
+/// nothing; [withDrawnMoon] plays it), up to [maxPracticals]
 /// [practicals], the weather's [saturation] and [contrast], the darker top of a bad-weather sky
 /// ([skyBand], 0..1), the fog veil ([fog] from [fogTop] at the top to [fogBottom] at the
 /// bottom, 0..1) and whether the key casts shadows ([shadows]).
@@ -118,6 +177,8 @@ final class LightRig {
     this.glow,
     this.glowStrength = 0,
     this.glowReach = 0.5,
+    this.glowAt,
+    this.drawnMoon,
     this.practicals = const [],
     this.saturation = 1,
     this.contrast = 1,
@@ -140,6 +201,8 @@ final class LightRig {
   final int? glow;
   final double glowStrength;
   final double glowReach;
+  final ({double x, double y})? glowAt;
+  final DrawnMoonLight? drawnMoon;
   final List<Practical> practicals;
   final double saturation, contrast;
   final double skyBand;
@@ -171,6 +234,8 @@ final class LightRig {
         glow: glow,
         glowStrength: glowStrength ?? this.glowStrength,
         glowReach: glowReach,
+        glowAt: glowAt,
+        drawnMoon: drawnMoon,
         practicals: practicals ?? this.practicals,
         saturation: saturation,
         contrast: contrast,
@@ -213,6 +278,8 @@ final class LightRig {
       other.glow == glow &&
       other.glowStrength == glowStrength &&
       other.glowReach == glowReach &&
+      other.glowAt == glowAt &&
+      other.drawnMoon == drawnMoon &&
       _sameList(other.practicals, practicals) &&
       other.saturation == saturation &&
       other.contrast == contrast &&
@@ -231,6 +298,7 @@ final class LightRig {
       glow,
       glowStrength,
       glowReach,
+      Object.hash(glowAt, drawnMoon),
       Object.hashAll(practicals),
       saturation,
       contrast,
@@ -359,6 +427,51 @@ double arcOfPlace(double x, double y) {
   return (x: 0.5 - 0.45 * math.cos(a), y: 0.95 - 0.85 * math.sin(a));
 }
 
+/// A moon that shines on the stage now: its place in the picture ([x], [y], 0..1) and how far it
+/// shines ([shown], 0..1: a moon that comes or hides brings or takes its light softly).
+typedef ShiningMoon = ({double x, double y, double shown});
+
+/// [rig] lit by a drawn [moon] (owner, 2027-01-02; the one answer whether a moon gives light where
+/// the time has no key of its own: for the picture, the figures, the shadows and a room's
+/// windows): its key is the moon's ([LightRig.drawnMoon]) from its place ([arcOfPlace]), with its
+/// halo in the sky. [rig] itself without a moon and in a time that gives a drawn moon no light (by
+/// day, in pitch black). On a change of time's way the moon comes as the time's own sun, moon or
+/// edge glow goes: it takes over where the two are equally weak, so nothing jumps.
+LightRig withDrawnMoon(LightRig rig, ShiningMoon? moon) {
+  final light = rig.drawnMoon;
+  if (light == null || moon == null) return rig;
+  final shown = moon.shown.clamp(0.0, 1.0);
+  final own = rig.key.shining;
+  final strength = light.strength * shown - (rig.key.moon ? 0 : 2 * own);
+  if (strength <= 0.001 || strength <= own) return rig;
+  final ownGlow = rig.glow == null ? 0.0 : rig.glowStrength;
+  final haloStrength = light.halo * shown - 2 * ownGlow;
+  final halo = haloStrength > ownGlow;
+  return LightRig(
+    sky: rig.sky,
+    ground: rig.ground,
+    key: KeyLight(
+        colour: light.colour,
+        strength: strength,
+        arc: arcOfPlace(moon.x, moon.y),
+        moon: true),
+    glow: halo ? light.colour : rig.glow,
+    glowStrength: halo ? haloStrength : rig.glowStrength,
+    glowReach: halo ? light.haloReach : rig.glowReach,
+    glowAt: halo ? (x: moon.x, y: moon.y) : rig.glowAt,
+    drawnMoon: light,
+    practicals: rig.practicals,
+    saturation: rig.saturation,
+    contrast: rig.contrast,
+    skyBand: rig.skyBand,
+    fog: rig.fog,
+    fogTop: rig.fogTop,
+    fogBottom: rig.fogBottom,
+    shadows: rig.shadows,
+    dark: rig.dark,
+  );
+}
+
 /// The night's strength the writer picks (soft, normal, strong): a factor on a night's ambient
 /// (the owner, Q7: "a quarter, strong a fifth"): a night's ambient luminance about 0.31, 0.25 and
 /// 0.20; never under [minAmbientLuminance].
@@ -398,6 +511,7 @@ final class TimeLook {
     this.stars = 1,
     this.lamps = 1,
     this.dark,
+    this.drawnMoon,
   });
 
   /// The built-in neutral time (no definitions): the picture as drawn.
@@ -416,6 +530,10 @@ final class TimeLook {
   /// Darkness with a source (the dark room and pitch black; plan light-sources-and-shapes):
   /// null for every other time.
   final DarkLook? dark;
+
+  /// The light a drawn moon gives this time, which has no key of its own (a plain night, dusk);
+  /// null: a drawn moon only glows.
+  final DrawnMoonLight? drawnMoon;
 
   /// Whether its sun stands above the horizon (a drawn sun shows): a time with a sky that is
   /// no night and whose key is the sun between 0 and 180 degrees.
@@ -444,6 +562,7 @@ final class TimeLook {
         stars: stars,
         lamps: lamps,
         dark: dark,
+        drawnMoon: drawnMoon,
       );
 }
 
@@ -533,6 +652,7 @@ LightRig rigOf(TimeLook time, WeatherLook weather,
     glow: glow != null && glowStrength > 0.001 ? glow : null,
     glowStrength: glow != null && glowStrength > 0.001 ? glowStrength : 0,
     glowReach: glowReach,
+    drawnMoon: time.drawnMoon?.scaled(key: weather.keyMul, halo: glowFactor),
     saturation: weather.saturation,
     contrast: weather.contrast,
     skyBand: weather.skyBand,
@@ -663,6 +783,7 @@ LightRig mixRigs(LightRig a, LightRig b, double t) {
     glowStrength:
         glowColour != null && glowStrength > 0.0005 ? glowStrength : 0,
     glowReach: l(a.glowReach, b.glowReach),
+    drawnMoon: DrawnMoonLight.lerp(a.drawnMoon, b.drawnMoon, u),
     practicals: practicals,
     saturation: l(a.saturation, b.saturation),
     contrast: l(a.contrast, b.contrast),

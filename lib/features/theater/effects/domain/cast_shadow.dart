@@ -30,7 +30,9 @@ enum CastLightKind {
 /// weather's factor), how far it lights ([reach], point and beam; null: the whole stage), whose
 /// light it is ([owner]: the role carrying it, a source key; that role casts no shadow from it),
 /// for a beam the ellipse it lights ([lit]: the figures inside it cast), and for a key its
-/// [arc] (degrees: 0 the left horizon, 90 overhead, 180 the right horizon; NaN for the others).
+/// [arc] (degrees: 0 the left horizon, 90 overhead, 180 the right horizon; NaN for the others) and
+/// how far it is there ([shown], 0..1: the shadow of a drawn moon that comes or hides comes and
+/// goes with it).
 typedef CastLight = ({
   CastLightKind kind,
   double x,
@@ -40,6 +42,7 @@ typedef CastLight = ({
   String? owner,
   ({double x, double y, double rx, double ry})? lit,
   double arc,
+  double shown,
 });
 
 /// A [CastLight] with the optional parts left out.
@@ -50,7 +53,8 @@ CastLight castLight(CastLightKind kind,
         double? reach,
         String? owner,
         ({double x, double y, double rx, double ry})? lit,
-        double arc = double.nan}) =>
+        double arc = double.nan,
+        double shown = 1}) =>
     (
       kind: kind,
       x: x,
@@ -60,6 +64,7 @@ CastLight castLight(CastLightKind kind,
       owner: owner,
       lit: lit,
       arc: arc,
+      shown: shown,
     );
 
 /// How a figure is drawn, for its shadow: from the [side], from the [front], or from above
@@ -267,7 +272,10 @@ CastShadow? castShadowOf(ShadowCaster caster, List<CastLight> lights,
       light: sun,
       shear: 0,
       squash: ShadowTuning.mildSquash,
-      alpha: ShadowTuning.mildAlpha * ShadowTuning.visibleSunStrength * fade,
+      alpha: ShadowTuning.mildAlpha *
+          ShadowTuning.visibleSunStrength *
+          fade *
+          s.shown,
       blur: caster.height * ShadowTuning.mildBlur,
       dx: caster.view == CasterView.top ? nudge * 0.5 : nudge,
       dy: caster.view == CasterView.top
@@ -366,7 +374,8 @@ CastShadow _byKey(ShadowCaster caster, CastLight light, int index,
           ShadowTuning.maxAlpha,
           ShadowTuning.keyAlphaBase +
               ShadowTuning.keyAlphaPerStrength * effective.clamp(0.0, 1.0)) *
-      fade;
+      fade *
+      light.shown;
   final arc = light.arc.isNaN ? 90.0 : light.arc;
   if (caster.view == CasterView.top) {
     // An offset drop shadow away from the key, no shear or squash.

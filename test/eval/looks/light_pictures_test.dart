@@ -109,6 +109,8 @@ _Case _case(SceneLook look, List<TimelineStep> steps,
 final _lamp =
     PlateLight(const SpriteBox(0.1, 0.45, 0.16, 0.58), LightWords('lamp'));
 final _night = SceneLook(time: LookIds.night, weather: LookIds.clear);
+final _moonLayer =
+    LayerLight(_moon, LightWords('moon'), x: 0.3, y: 0.25, scale: 0.3);
 
 final _cases = <String, _Case>{
   // The developer lab's first scene of the effect looks (`lights_bench.dart`): a lamp, the owl's
@@ -125,8 +127,7 @@ final _cases = <String, _Case>{
         _lamp,
         PlateLight(const SpriteBox(0.42, 0.5, 0.5, 0.62),
             LightWords('window', glow: const ['optional'])),
-        LayerLight(const FigureRef('demo-oak'), LightWords('moon'),
-            x: 0.2, y: 0.32, scale: 0.4),
+        LayerLight(_moon, LightWords('moon'), x: 0.2, y: 0.25, scale: 0.3),
       ],
       magicOwl: true),
   'one-lamp': _case(_night, const [], lights: [_lamp]),
@@ -154,17 +155,17 @@ final _cases = <String, _Case>{
         PlateLight(
             const SpriteBox(0.072, 0.133, 0.331, 0.319), LightWords('window')),
       ]),
-  // The made-up night camp with its drawn campfire, lantern and moon.
+  // The made-up night camp with its drawn campfire, lantern and moon (their boxes in the photo).
   'night-camp': _case(_night, const [],
       drawing: _camp,
       figures: const [],
       lights: [
         PlateLight(
-            const SpriteBox(0.414, 0.595, 0.565, 0.811), LightWords('fire')),
+            const SpriteBox(0.431, 0.596, 0.568, 0.785), LightWords('fire')),
         PlateLight(
-            const SpriteBox(0.249, 0.514, 0.356, 0.668), LightWords('lamp')),
+            const SpriteBox(0.28, 0.525, 0.378, 0.66), LightWords('lamp')),
         PlateLight(
-            const SpriteBox(0.066, 0.054, 0.16, 0.235), LightWords('moon')),
+            const SpriteBox(0.113, 0.122, 0.199, 0.281), LightWords('moon')),
       ]),
   'sunset': _case(
       SceneLook(time: const LookId('sunset'), weather: LookIds.clear),
@@ -192,6 +193,30 @@ final _cases = <String, _Case>{
     LayerLight(_moon, LightWords('moon'), x: 0.3, y: 0.3, scale: 0.34),
     PlateLight(const SpriteBox(0.62, 0.4, 0.7, 0.55), LightWords('lamp')),
   ]),
+  // A drawn moon is the key of a plain night (owner, 2027-01-02).
+  'moon-alone': _case(_night, const [], lights: [_moonLayer]),
+  'moon-right': _case(_night, const [], lights: [
+    LayerLight(_moon, LightWords('moon'), x: 0.82, y: 0.25, scale: 0.3),
+  ]),
+  'moon-and-fire': _case(_night, [
+    _effect('fire:flames', at: const StagePoint(0.68, 0.9)),
+  ], lights: [
+    _moonLayer
+  ]),
+  'moonlit-night': _case(
+      SceneLook(time: const LookId('moonlitNight'), weather: LookIds.clear),
+      const [],
+      lights: [_moonLayer]),
+  'dusk-moon': _case(
+      SceneLook(time: const LookId('dusk'), weather: LookIds.clear), const [],
+      lights: [_moonLayer]),
+  'blue-hour-moon': _case(
+      SceneLook(time: const LookId('blueHour'), weather: LookIds.clear),
+      const [],
+      lights: [_moonLayer]),
+  'day-moon': _case(
+      SceneLook(time: LookIds.day, weather: LookIds.clear), const [],
+      lights: [_moonLayer]),
   'grey-paper': _case(
       _night,
       [

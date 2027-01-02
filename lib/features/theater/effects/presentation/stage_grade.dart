@@ -9,7 +9,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../domain/light_rig.dart';
 import '../domain/look_grade.dart';
 import '../domain/indoors.dart' show indoorAmbient;
-import '../domain/practical_choice.dart' show isPointPractical;
+import '../domain/light_share.dart';
+import '../domain/practical_choice.dart' show isPointPractical, practicalShare;
 import 'filter_orientation.dart';
 import 'stage_geometry.dart';
 
@@ -66,11 +67,12 @@ class StageGrade extends PositionComponent {
     if (_rigT >= 1) _rig = target;
   }
 
-  /// The rig shown now (eased), with a light effect's key ([keyEffect]) or the key's arc from
-  /// a drawn sun or moon ([drawnArc]) in place of its key's (plan light-sources-and-shapes): what
+  /// The rig shown now (eased), with the light of a drawn moon ([drawnMoon]), a light effect's
+  /// key ([keyEffect]) or the key's arc from a drawn sun or moon ([drawnArc]) in place of its
+  /// key's (plan light-sources-and-shapes): what
   /// the shader, the figures' light, the cast shadows and the probe read.
   LightRig get shownRig {
-    var r = _rig;
+    var r = withDrawnMoon(_rig, drawnMoon);
     // A room (plan light-sources-and-shapes, "Rooms"): no sun or moon key, no edge glow, the
     // ambient at 85 %.
     if (indoors && !r.isAsDrawn) {
@@ -106,6 +108,18 @@ class StageGrade extends PositionComponent {
   /// The key's arc from a drawn sun or moon (degrees; null: the time's): the drawn body is the
   /// key's place (plan light-sources-and-shapes, "Drawn lights").
   double? drawnArc;
+
+  /// The drawn moon that shines on the stage now; null: none. It is the key of a time without
+  /// one of its own ([withDrawnMoon]).
+  ShiningMoon? drawnMoon;
+
+  /// The key outside now: the scene's time's own, or a drawn moon's. In a room, whose own stage
+  /// has no key, it is what its windows let in.
+  KeyLight get outsideKey => withDrawnMoon(_rigTo, drawnMoon).key;
+
+  /// Whether the key shown is a drawn moon's in a time without one of its own.
+  bool get litByDrawnMoon =>
+      keyEffect == null && !identical(withDrawnMoon(_rig, drawnMoon), _rig);
 
   /// The stage's own practicals now (the stage's fractions; plan light-sources-and-shapes): the
   /// light effects', the drawn lights', `lightOn`'s spot, chosen by the drawn lights (at most
@@ -436,10 +450,13 @@ class StageGrade extends PositionComponent {
     final glow = rig.glow;
     rgb(glow ?? 0xFF000000, glow == null ? 0 : rig.glowStrength);
     set(rig.glowReach);
-    final from = glowFrom(rig.key.arc);
+    final from = rig.glowAt ?? glowFrom(rig.key.arc);
     set(from.x);
     set(from.y);
-    set(0.7);
+    // Round a place, or a wide band from the key's side.
+    set(rig.glowAt == null
+        ? 0.7
+        : rig.glowReach * picture.width / math.max(1, picture.height));
     set(0);
     // uP0…uP5, uC0…uC5
     final lit = practicals;
@@ -458,7 +475,10 @@ class StageGrade extends PositionComponent {
     }
     for (var p = 0; p < LightRig.maxPracticals; p++) {
       if (p < lit.length) {
-        rgb(lit[p].colour, lit[p].strength);
+        final hue = lightHueSquared(lit[p].colour);
+        set(hue.r * lit[p].strength);
+        set(hue.g * lit[p].strength);
+        set(hue.b * lit[p].strength);
         set(lit[p].inner);
       } else {
         set(0);
@@ -631,12 +651,23 @@ class StageGrade extends PositionComponent {
     }
   }
 
+  /// Where along a practical's radius the fallback's gradient reads its share.
+  static const List<double> _shareStops = [
+    0,
+    0.1,
+    0.2,
+    0.35,
+    0.5,
+    0.65,
+    0.8,
+    1
+  ];
+
   /// The light without shader filters: inside a multiply layer the ambient's mean plus the key
-  /// at the picture's middle (times the look's level), the practicals and pools added as soft
-  /// discs (white leaves the stage as it is, and the layer holds no more: lights that overlap
-  /// never light the picture brighter than drawn, so the shader's soft limit has nothing to do
-  /// here, but each channel stops by itself and the hue may pale); then the fog veil and the edge glow over it, and
-  /// the shade as a radial gradient.
+  /// at the picture's middle (times the look's level), then each practical and pool as a soft
+  /// disc of its colour that takes its share of it, as the shader does ([practicalShare],
+  /// [sharedLight]; without the shader's hot core, and of two colours the later one counts more);
+  /// then the fog veil and the edge glow over it, and the shade as a radial gradient.
   void _fallback(ui.Canvas canvas, ui.Rect rect) {
     final rig = shownRig;
     final fl = totalFlash;
@@ -657,34 +688,30 @@ class StageGrade extends PositionComponent {
               red: ch(sky.r, ground.r, key.r, skyLift.r, groundLift.r, fc.r),
               green: ch(sky.g, ground.g, key.g, skyLift.g, groundLift.g, fc.g),
               blue: ch(sky.b, ground.b, key.b, skyLift.b, groundLift.b, fc.b)));
-    final falloff = rig.practicalFalloff;
+    // How dark the place is: at night a light takes its share of the dark, by day it only tints
+    // (the shader's `DAY_TINT`).
+    final dark = ((0.9 - rig.ambientLuminance - k) / 0.5).clamp(0.0, 1.0);
     for (final p in practicals) {
       final at =
           ui.Offset(p.x * StageGeometry.width, p.y * StageGeometry.height);
       final radius = math.max(p.rx, p.ry) * StageGeometry.height;
-      final c = ui.Color(p.colour);
-      final strength = p.strength.clamp(0.0, 1.0);
-      final lit = ui.Color.from(
-          alpha: 1,
-          red: c.r * strength,
-          green: c.g * strength,
-          blue: c.b * strength);
-      // In the dark a point practical fades by `darkFade` (three stops), else from its edge.
-      final dark = falloff > 0 && isPointPractical(p);
-      ui.Color part(double t) => ui.Color.from(
-          alpha: 1, red: lit.r * t, green: lit.g * t, blue: lit.b * t);
+      ui.Color at01(double r) {
+        final share = practicalShare(p, r, falloff: rig.practicalFalloff);
+        final c = sharedLight(p.colour, share, dark: rig.practicalFalloff > 0);
+        return ui.Color.from(
+            alpha:
+                share * dark + LightShare.dayTint * share * share * (1 - dark),
+            red: c.r,
+            green: c.g,
+            blue: c.b);
+      }
+
       canvas.drawCircle(
           at,
           radius,
           ui.Paint()
-            ..blendMode = ui.BlendMode.plus
-            ..shader = ui.Gradient.radial(
-                at,
-                radius,
-                dark
-                    ? [lit, part(darkFade(0.5, falloff)), part(0)]
-                    : [lit, lit, const ui.Color(0xFF000000)],
-                dark ? const [0, 0.5, 1] : [0, p.inner.clamp(0.0, 0.99), 1]));
+            ..shader = ui.Gradient.radial(at, radius,
+                [for (final r in _shareStops) at01(r)], _shareStops));
     }
     if (_shadeDarkness > 0) {
       final keep = 1 - _shadeDarkness.clamp(0.0, 1.0);
@@ -723,7 +750,7 @@ class StageGrade extends PositionComponent {
             ]));
     }
     if (rig.glow case final glow? when rig.glowStrength > 0.001) {
-      final from = glowFrom(rig.key.arc);
+      final from = rig.glowAt ?? glowFrom(rig.key.arc);
       final at = ui.Offset(picture.left + from.x * picture.width,
           picture.top + from.y * picture.height);
       final radius = rig.glowReach * picture.width;

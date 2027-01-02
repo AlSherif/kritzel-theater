@@ -185,9 +185,10 @@ final class WindowLights {
         asked: asked);
   }
 
-  /// Whether the time's key is a moon that shines (a room's window shows its light).
+  /// Whether the key outside is a moon that shines, the time's own or a drawn one (a room's window
+  /// shows its light).
   bool get _moonlit {
-    final key = now.grade.rig.key;
+    final key = now.grade.outsideKey;
     return key.moon && key.shining > 0.05;
   }
 
@@ -197,7 +198,8 @@ final class WindowLights {
     final look = _lookOf(window);
     final colour = _askedOf(window)?.colour;
     final glow = windowGlow(now.look, look,
-        colour: colour, coldColour: _moonlit ? now.grade.rig.key.colour : null);
+        colour: colour,
+        coldColour: _moonlit ? now.grade.outsideKey.colour : null);
     if (glow == null || look.cold || colour != null) return glow;
     return now.coloured(glow, window.light.colour);
   }
@@ -213,7 +215,7 @@ final class WindowLights {
       grade.indoors,
       grade.rig.isAsDrawn,
       _moonlit,
-      _moonlit ? grade.rig.key.colour : 0
+      _moonlit ? grade.outsideKey.colour : 0
     );
     if (rig == _rig) return;
     _rig = rig;
@@ -294,7 +296,7 @@ final class WindowLights {
   List<_RoomWindow> _roomWindows() {
     final grade = now.grade;
     if (!grade.indoors) return const [];
-    final key = grade.rig.key;
+    final key = grade.outsideKey;
     final offset = sources.offset;
     final window = now.catalog.lightSource('window');
     final daylight = key.shining > 0.05 ? math.min(0.7, key.shining) : 0.0;
@@ -332,7 +334,7 @@ final class WindowLights {
   /// its shaft shows on white paper: owner, 2026-12-31, "we always want to see the beam"),
   /// else a window's own warm light.
   int get shaftColour {
-    final key = now.grade.rig.key;
+    final key = now.grade.outsideKey;
     final warm = now.catalog.lightSource('window').colour;
     if (!now.grade.indoors) return warm;
     if (key.shining > 0.05) {

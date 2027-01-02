@@ -22,6 +22,11 @@ import 'stage_light.dart' show Fading;
 ///   [mirrored] for a figure looking left). The glow owns the [mask] and disposes it when
 ///   removed, unless [ownsMask] is false (a sprite the stage holds).
 ///
+/// A lamp's, a window's or a moon's middle is never burnt out to white (ADR-0036 "Amendment: a
+/// light takes its share"): its core is screened over the drawing in a deeper tone, near white
+/// only in its very middle, and a cut-out is drawn itself over its halo, so its strokes stay
+/// seen. The sun and the stars keep the light added.
+///
 /// A smooth glow: no crayon strokes since plan lights-quick-wins, and
 /// no rays around a sun (owner, 2026-12-30: its glow alone). Stars twinkle slowly (0.3 Hz),
 /// flames breathe (0.8 Hz, never a flicker), in steps of 1/12 s; nothing moves under
@@ -130,22 +135,32 @@ class LightGlow extends PositionComponent with Fading {
     if (r <= 0) return;
     final inner = (r0 * look.core / r).clamp(0.0, 0.9);
     final ring = math.max(inner, r0 / r);
-    final key = '${colour.toARGB32()}/${ring.toStringAsFixed(3)}';
+    final key =
+        '${look.kind.name}/${colour.toARGB32()}/${ring.toStringAsFixed(3)}';
     final soft = _soft?.key == key ? _soft! : _paintSoft(key, colour, ring);
     // A coloured halo over the paper (shows by day), then light added in its middle (shows at
-    // night); both at full strength in their images, faded to [s] here.
-    final paint = ui.Paint()
-      ..color = ui.Color.fromRGBO(0, 0, 0, s.clamp(0.0, 1.0))
+    // night); both at full strength in their images, faded to [s] here (a lamp's halo less, so a
+    // lamp by day still glows faintly).
+    ui.Paint at(double alpha) => ui.Paint()
+      ..color = ui.Color.fromRGBO(0, 0, 0, alpha.clamp(0.0, 1.0))
       ..filterQuality = ui.FilterQuality.low;
     canvas
       ..drawImageRect(soft.halo, _softSource,
-          ui.Rect.fromCircle(center: c, radius: r), paint)
+          ui.Rect.fromCircle(center: c, radius: r), at(_adds ? s : 1.8 * s))
       ..drawImageRect(
           soft.core,
           _softSource,
           ui.Rect.fromCircle(center: c, radius: r * 0.6),
-          paint..blendMode = ui.BlendMode.plus);
+          at(s)..blendMode = _adds ? ui.BlendMode.plus : ui.BlendMode.screen);
   }
+
+  /// Whether its light is added up to white (the sun's and the stars').
+  bool get _adds =>
+      look.kind == LightSourceKind.sun || look.kind == LightSourceKind.star;
+
+  /// [c] with its weaker channels weaker still: screened it warms more than it whitens.
+  static ui.Color _deep(ui.Color c) => ui.Color.from(
+      alpha: 1, red: c.r * c.r, green: c.g * c.g, blue: c.b * c.b);
 
   /// The soft glow's halo image now (null before the first frame or with a mask).
   @visibleForTesting
@@ -175,24 +190,61 @@ class LightGlow extends PositionComponent with Fading {
       }
     }
 
-    final soft = (
-      key: key,
-      halo: circle([
-        colour.withValues(alpha: 0.45),
-        colour.withValues(alpha: 0.22),
-        colour.withValues(alpha: 0.06),
-        colour.withValues(alpha: 0),
-      ], [
-        0,
-        ring,
-        0.7,
-        1
-      ]),
-      core: circle([
-        colour.withValues(alpha: 0.32),
-        colour.withValues(alpha: 0),
-      ], null),
-    );
+    // A window's pale yellow would turn green over the blue night: deeper still.
+    final window = look.kind == LightSourceKind.window;
+    final deep = window ? _deep(_deep(colour)) : _deep(colour);
+    // A moon's colour is nearly white already, a window has no lamp in its middle.
+    final most = look.kind == LightSourceKind.moon
+        ? 0.5
+        : window
+            ? 0.6
+            : 0.95;
+    final white = window ? 0.0 : 0.45;
+    final soft = _adds
+        ? (
+            key: key,
+            halo: circle([
+              colour.withValues(alpha: 0.45),
+              colour.withValues(alpha: 0.22),
+              colour.withValues(alpha: 0.06),
+              colour.withValues(alpha: 0),
+            ], [
+              0,
+              ring,
+              0.7,
+              1
+            ]),
+            core: circle([
+              colour.withValues(alpha: 0.32),
+              colour.withValues(alpha: 0),
+            ], null),
+          )
+        : (
+            key: key,
+            halo: circle([
+              for (final a in const [0.34, 0.32, 0.2, 0.09, 0.03, 0.0])
+                (window ? _deep(colour) : colour).withValues(alpha: a),
+            ], const [
+              0,
+              0.14,
+              0.34,
+              0.55,
+              0.78,
+              1
+            ]),
+            core: circle([
+              ui.Color.lerp(deep, const ui.Color(0xFFFFFFFF), white)!
+                  .withValues(alpha: most),
+              deep.withValues(alpha: 0.95 * most),
+              deep.withValues(alpha: 0.4 * most),
+              deep.withValues(alpha: 0),
+            ], const [
+              0,
+              0.3,
+              0.62,
+              1
+            ]),
+          );
     _soft = soft;
     return soft;
   }
@@ -236,11 +288,52 @@ class LightGlow extends PositionComponent with Fading {
         ..scale(-1, 1)
         ..translate(-box.center.dx, 0);
     }
-    // Line art has little ink to grow from: the halo is drawn three times over.
-    layer(reach, 0.9 * s, ui.BlendMode.srcOver);
-    layer(reach * 0.6, 0.8 * s, ui.BlendMode.srcOver);
-    layer(reach * 0.25, 0.8 * s, ui.BlendMode.plus);
+    if (_adds) {
+      // Line art has little ink to grow from: the halo is drawn three times over.
+      layer(reach, 0.9 * s, ui.BlendMode.srcOver);
+      layer(reach * 0.6, 0.8 * s, ui.BlendMode.srcOver);
+      layer(reach * 0.25, 0.8 * s, ui.BlendMode.plus);
+    } else {
+      layer(reach, 0.95 * s, ui.BlendMode.srcOver);
+      layer(reach * 0.5, 0.9 * s, ui.BlendMode.srcOver);
+      _litArt(canvas, image, colour, s);
+    }
     if (mirrored) canvas.restore();
+  }
+
+  /// The cut-out [image] itself over its halo, lit in the glow's [colour], with a small soft core
+  /// inside its shape.
+  void _litArt(ui.Canvas canvas, ui.Image image, ui.Color colour, double s) {
+    final source = ui.Offset.zero &
+        ui.Size(image.width.toDouble(), image.height.toDouble());
+    final r = math.max(1.0, sourceRadius * 0.9);
+    canvas
+      ..drawImageRect(
+          image,
+          source,
+          box,
+          ui.Paint()
+            ..color = ui.Color.fromRGBO(0, 0, 0, s.clamp(0.0, 1.0))
+            ..colorFilter = ui.ColorFilter.mode(colour, ui.BlendMode.modulate)
+            ..filterQuality = ui.FilterQuality.medium)
+      ..saveLayer(box, ui.Paint()..blendMode = ui.BlendMode.screen)
+      ..drawCircle(
+          box.center,
+          r,
+          ui.Paint()
+            ..shader = ui.Gradient.radial(box.center, r, [
+              ui.Color.lerp(colour, const ui.Color(0xFFFFFFFF), 0.5)!
+                  .withValues(alpha: (0.75 * s).clamp(0.0, 1.0)),
+              colour.withValues(alpha: (0.5 * s).clamp(0.0, 1.0)),
+              colour.withValues(alpha: (0.3 * s).clamp(0.0, 1.0)),
+            ], const [
+              0,
+              0.4,
+              1
+            ]))
+      ..drawImageRect(
+          image, source, box, ui.Paint()..blendMode = ui.BlendMode.dstIn)
+      ..restore();
   }
 
   /// A star's tight four-pointed sparkle.

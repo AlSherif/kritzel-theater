@@ -21,7 +21,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/light_source_loo
 import 'package:kritzel_theater/features/theater/effects/domain/light_tint.dart'
     show TintContext;
 import 'package:kritzel_theater/features/theater/effects/domain/practical_choice.dart'
-    show PracticalCandidate, choosePracticals, lightLevelAt, shareFireLight;
+    show PracticalCandidate, choosePracticals, lightLevelAt, practicalLevelAt;
 
 /// The light sources by colour temperature (plan light-sources-and-shapes, T1): the source
 /// table, the tint order, the key's arc from a drawn body, the choice of six practicals, the
@@ -179,8 +179,7 @@ void main() {
               Practical(x: 0.5, y: 0.5, rx: r, ry: r, strength: strength),
         );
 
-    test(
-        'the strongest by strength × area keep lighting, the rest keep their halo',
+    test('the ones that light the most keep lighting, the rest keep their halo',
         () {
       final all = [
         c('a', 0.9, 0.1),
@@ -193,8 +192,8 @@ void main() {
         c('h', 0.05, 0.1),
       ];
       final chosen = choosePracticals(all);
-      expect(chosen.lit.map((p) => p.name), ['b', 'c', 'g', 'e', 'f', 'a']);
-      expect(chosen.haloOnly, ['d', 'h']);
+      expect(chosen.lit.map((p) => p.name), ['b', 'g', 'c', 'e', 'f', 'd']);
+      expect(chosen.haloOnly, ['a', 'h']);
     });
 
     test('six or fewer all light; a light without strength asks for nothing',
@@ -205,31 +204,23 @@ void main() {
     });
   });
 
-  test('fires beside each other share their light, a lone one keeps it', () {
-    PracticalCandidate at(String name, double x, [double strength = 0.9]) => (
-          name: name,
-          practical: Practical(
-              x: x, y: 0.7, rx: 0.6, ry: 0.6, strength: strength, inner: 0.15),
-        );
-    double most(List<PracticalCandidate> lights) => [
-          for (var x = 0.0; x <= 1; x += 0.02)
-            lightLevelAt([for (final l in lights) l.practical], x, 0.7)
-        ].reduce((a, b) => a > b ? a : b);
-
-    final lone = [at('fire:a', 0.3), at('lamp', 0.95, 0.5)];
-    expect(shareFireLight(lone).first.practical.strength, closeTo(0.9, 1e-9));
-    for (final fires in [
-      [at('fire:a', 0.5), at('fire:b', 0.5)],
-      [at('fire:a', 0.4), at('fire:b', 0.55)],
-      [for (var i = 0; i < 6; i++) at('fire:$i', 0.35 + 0.05 * i)],
+  test('fires beside each other and at a lamp never burn the picture out', () {
+    Practical at(double x, [double strength = 0.9]) => Practical(
+        x: x, y: 0.7, rx: 0.6, ry: 0.6, strength: strength, inner: 0.15);
+    for (final lights in [
+      [at(0.5), at(0.5)],
+      [at(0.4), at(0.55), at(0.5, 0.7)],
+      [for (var i = 0; i < 6; i++) at(0.35 + 0.05 * i)],
     ]) {
-      expect(most(fires), greaterThan(1.3), reason: 'it would burn out');
-      expect(most(shareFireLight(fires)), inInclusiveRange(0.7, 1.2));
+      for (var x = 0.0; x <= 1; x += 0.02) {
+        final level = lightLevelAt(lights, x, 0.7);
+        expect(level, lessThanOrEqualTo(1));
+        expect(
+            level,
+            greaterThanOrEqualTo(
+                practicalLevelAt(lights.first, x, 0.7) - 1e-9));
+      }
     }
-    // A lamp keeps its light; the fire at it gives way.
-    final lamp = shareFireLight([at('lamp', 0.5, 0.7), at('fire:a', 0.5)]);
-    expect(lamp.first.practical.strength, 0.7);
-    expect(lamp.last.practical.strength, closeTo(0.9 / 1.7, 1e-9));
   });
 
   test('the indoor rule: the dark room, pitch black or a setting word', () {
