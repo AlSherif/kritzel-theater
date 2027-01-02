@@ -5,14 +5,14 @@ import 'dart:convert';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
 
 import '../../ai_wishes/ai_wishes_model.dart';
-import '../../library/library.dart' show OwnLine, StoryAudience;
+import '../../library/library.dart'
+    show FlaggedText, OwnLine, SentText, SentTextKind, StoryAudience;
 import '../../playwright/playwright_model.dart'
     show Play, PlayLength, misgivenProblem, playOf, saidByOf, spokenLinesKept;
 import '../../script/script.dart';
 import '../domain/own_lines.dart';
 import '../domain/play_commission_source.dart' show askedLines;
 import '../domain/script_author.dart';
-import '../domain/sent_texts.dart';
 import '../domain/story_request.dart';
 import 'llm/line_references.dart';
 import 'llm/story_llm_answer.dart';
@@ -569,7 +569,7 @@ List<AiTextPart> outgoingOf(Iterable<SentText> texts) => [
           AiTextPart(t.text, AiTextOrigin(t.kind, t.ref)),
     ];
 
-/// The texts of a stored story a change round or a translation sends: each of `storyTexts`
+/// The texts of a stored story a change round sends: each of `storyTexts`
 /// ([SentTextKind.storyLine] by its id) and the [title].
 Iterable<SentText> storySentTexts(StoryScript script, String? title) sync* {
   for (final t in storyTexts(script)) {

@@ -12,6 +12,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/ai_access/ai_access.dart';
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show SentTextKind;
 import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/line_references.dart';
