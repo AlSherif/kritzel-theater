@@ -2,6 +2,8 @@
 
 import 'package:kritzel_theater/features/ai_access/safety/safety.dart'
     show AiAudience, AudienceRules;
+import 'package:kritzel_theater/features/stories/library/library_model.dart'
+    show NarratorSpeaks;
 import 'package:kritzel_theater/features/stories/playwright/playwright_model.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart'
     show StoryRequest;
@@ -134,7 +136,8 @@ String wishSheet(StoryRequest request, DraftCards cards, Dealt dealt) {
       'The family wrote these lines; keep each word for word, in this '
           'order, said by this speaker:',
       for (final line in request.ownLines)
-        '- ${line.speaker ?? 'Narrator'}: ${line.text}',
+        '- ${line.speaker is NarratorSpeaks ? 'Narrator' : line.speaker}: '
+            '${line.text}',
     ].join('\n'));
   }
   for (final (label, card) in [

@@ -53,6 +53,9 @@ class FakeScriptAuthor implements ScriptAuthor {
   /// A story casts nobody (a narrator's story), whatever the request offers.
   bool castNobody = false;
 
+  /// A staged play's lines are all said by the narrator, whoever the play gave them to.
+  bool everyLineByNarrator = false;
+
   /// How many of the figures "Everyone plays" misses its repair round brings on stage (cast
   /// and placed in the first scene); null: the repair changes nothing of the cast.
   int? repairBrings;
@@ -138,9 +141,10 @@ class FakeScriptAuthor implements ScriptAuthor {
   }
 
   /// Stages [play] as it is: a scene per scene of the play (on the request's places in order,
-  /// then paper), the narrator's lines the narrator's, every figure's line said by "hero" (the
-  /// request's first figure; the narrator without one), each scene's first stage business its
-  /// stage wish.
+  /// then paper), the narrator's lines the narrator's, a figure's line said by the request's
+  /// figure of that name (cast under its own role), else by "hero" (the request's first
+  /// figure; the narrator without one); with [everyLineByNarrator], every line by the
+  /// narrator. Each scene's first stage business is its stage wish.
   @override
   Future<AuthoredStory> stage(StoryRequest request, Play play) async {
     requests.add(request);
@@ -151,6 +155,36 @@ class FakeScriptAuthor implements ScriptAuthor {
         : castOptionalInWrite
             ? request.figures.where((f) => f.optional).firstOrNull
             : request.figures.firstOrNull;
+    final others = <String, StoryFigure>{};
+    RoleId roleOf(String speaker) {
+      final named = request.figures
+          .where((f) => f.facts?.name?.toLowerCase() == speaker.toLowerCase())
+          .firstOrNull;
+      if (named == null || named.ref == hero!.ref) return const RoleId('hero');
+      others[named.alias] = named;
+      return RoleId(named.alias);
+    }
+
+    // A role that speaks stands on the stage of its scene.
+    final speaking = <Set<RoleId>>[];
+    final timelines = [
+      for (final scene in play.scenes)
+        () {
+          final roles = <RoleId>{};
+          speaking.add(roles);
+          return [
+            for (final line in scene.whereType<PlayLine>())
+              if (line.speaker == null || hero == null || everyLineByNarrator)
+                SayStep(const Narrator(), line.text)
+              else
+                () {
+                  final role = roleOf(line.speaker!);
+                  roles.add(role);
+                  return SayStep(RoleSpeaker(role), line.text);
+                }(),
+          ];
+        }(),
+    ];
     final script = StoryScript(
       cast: [
         if (hero != null)
@@ -158,6 +192,11 @@ class FakeScriptAuthor implements ScriptAuthor {
               id: const RoleId('hero'),
               name: hero.facts?.name ?? 'Hero',
               figure: hero.ref),
+        for (final other in others.values)
+          CastMember(
+              id: RoleId(other.alias),
+              name: other.facts!.name!,
+              figure: other.ref),
       ],
       scenes: [
         for (final (i, scene) in play.scenes.indexed)
@@ -169,16 +208,14 @@ class FakeScriptAuthor implements ScriptAuthor {
             onStage: [
               if (hero != null)
                 const Placement(role: RoleId('hero'), at: StagePoint(0.4, 0.9)),
+              for (final (n, other) in others.values.indexed)
+                if (speaking[i].contains(RoleId(other.alias)))
+                  Placement(
+                      role: RoleId(other.alias),
+                      at: StagePoint(0.6 + 0.05 * n, 0.9)),
             ],
             stageWish: scene.whereType<StageBusiness>().firstOrNull?.text,
-            timeline: [
-              for (final line in scene.whereType<PlayLine>())
-                SayStep(
-                    line.speaker == null || hero == null
-                        ? const Narrator()
-                        : const RoleSpeaker(RoleId('hero')),
-                    line.text),
-            ],
+            timeline: timelines[i],
           ),
       ],
       mood: request.mood ?? StoryMood.cheerful,

@@ -47,6 +47,17 @@ library;
 
 export 'script/script.dart';
 export 'ai_wishes/ai_wishes.dart' show AiWishesScreen;
+export 'library/domain/own_line.dart'
+    show
+        AnyoneSpeaks,
+        FigureSpeaks,
+        LineSpeaker,
+        NarratorSpeaks,
+        OneOfSpeaks,
+        OtherSpeaker,
+        OwnLine,
+        ownLinesOf,
+        parseOwnLines;
 export 'library/domain/playable_story.dart' show PlayableStories, PlayableStory;
 export 'library/domain/sample_stories.dart' show SampleStories;
 export 'library/domain/story.dart'

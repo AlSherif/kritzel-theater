@@ -140,7 +140,7 @@ final class PlayPrompts {
         'The family wrote these lines; keep each word for word, in this '
             'order, said by this speaker:',
         for (final line in commission.ownLines)
-          '- ${line.speaker ?? narratorName}: ${line.text}',
+          '- ${line.saidBy(narratorName)}: ${line.text}',
       ].join('\n'));
     }
     final cards = commission.cards;

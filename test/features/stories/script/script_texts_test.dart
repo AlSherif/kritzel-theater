@@ -86,7 +86,7 @@ void main() {
 
     // Every good fixture of the format: every string field of its script is either a text
     // storyTexts lists, or a field known to be no text.
-    for (final folder in ['v7']) {
+    for (final folder in ['v8']) {
       for (final file in Directory('test/fixtures/stories/$folder/good')
           .listSync()
           .whereType<File>()
@@ -232,7 +232,7 @@ void main() {
     });
 
     test('unknown fields and opaque steps are copied unchanged', () {
-      final file = File('test/fixtures/stories/v7/good/unknown_parts.json');
+      final file = File('test/fixtures/stories/v8/good/unknown_parts.json');
       final story = decodeStory(jsonDecode(file.readAsStringSync()));
       final script = scriptOf(story);
       final texts = storyTexts(script);
