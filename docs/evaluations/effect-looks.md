@@ -37,9 +37,12 @@ leaf's back is paler than its front. At night leaves are still quieter than the 
 
 The developer lab's first scene of the effect looks on an Android 14 tablet emulator with the real shader: a lamp and a
 glow with two fires beside them, left without and right with the shared light. Pure white went from 6 to 7 % of the
-picture to 3 to 4 %. The rest went with the soft light limit:
+picture to 3 to 4 %. A first answer to the rest is the soft light limit:
 
 ### The soft light limit (2027-01-02)
+The owner found it better but not quite right (2027-01-02); the next step is
+[how engines do it, and three variants](light-overlap-research.md).
+
 ![Before and after the limit: a lamp, a glow and two fires; a drawn camp with a fire and a lantern](effect-looks/soft-light-limit.jpg)
 
 The shader now limits practicals where they overlap

@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2027-01-02
+* **Creation**: how engines keep overlapping lights from burning out, what is wrong in the stage's shader, and three variants photographed with the real shader (owner, 2027-01-02: the soft limit is "better but not quitr right"; 0 USD; the app's shader is unchanged by this): recommended is adding in linear light with a hot core and a soft tail; the soft limit below is not merged and waits for the owner's choice — [research](/evaluations/light-overlap-research.md), [ADR-0036](/architecture/adr/0036-the-stages-light-is-one-rig.md).
 * **Update**: lights that overlap no longer bleach the picture (the soft light limit; owner, 2027-01-02: "yes"; no plan; `TASKS.md`; 0 USD; no format, golden or dependency change): `stage_grade.frag` limits the sum of the practicals softly where several light one place and keeps its hue; one light alone, the day, the sun and pitch black stay the same to the pixel. New rig `test/eval/looks/light_pictures_test.dart`: the stage photographed with the real shader, without a device (`flutter test --enable-impeller`) — [ADR-0036](/architecture/adr/0036-the-stages-light-is-one-rig.md), [the pictures](/evaluations/effect-looks.md), [theater](/modules/theater.md).
 
 ## 2027-01-01
