@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flame/game.dart';
+import 'package:flutter/scheduler.dart' show FrameTiming;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,10 @@ import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart'
     show SoundUse, soundFocusProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
+import 'package:kritzel_theater/features/theater/effects/effects.dart'
+    show detailWindowFrames;
+import 'package:kritzel_theater/features/theater/stage/data/stage_preferences.dart'
+    show StagePreferences;
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/theater.dart';
@@ -241,6 +246,43 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  /// The engine reports a window of measured frames, as it does on a device (and in a test on a
+  /// machine busy enough for a show to last seconds).
+  void reportFrames(WidgetTester tester) =>
+      tester.binding.platformDispatcher.onReportTimings!([
+        for (var i = 0; i < detailWindowFrames; i++)
+          FrameTiming(
+              vsyncStart: i * 16000,
+              buildStart: i * 16000,
+              buildFinish: i * 16000 + 1000,
+              rasterStart: i * 16000 + 1000,
+              rasterFinish: i * 16000 + 3000,
+              rasterFinishWallTime: i * 16000 + 3000),
+      ]);
+
+  Future<int?> goodShowsKept() async => (await SharedPreferences.getInstance())
+      .getInt(StagePreferences.detailGoodShowsKey);
+
+  testWidgets('a measured show keeps its level at once: no timer stays behind',
+      (tester) async {
+    await pumpHome(tester);
+    await openTheater(tester);
+    reportFrames(tester);
+    await pumpUntil(tester, find.byKey(const ValueKey('replay')));
+    // The test ends here, as the sample show's does: a pending timer fails it.
+    await tester.pumpWidget(const SizedBox());
+    expect(await goodShowsKept(), 1);
+  });
+
+  testWidgets('closing a measured show keeps its level too, without a timer',
+      (tester) async {
+    await pumpHome(tester);
+    await openTheater(tester);
+    reportFrames(tester);
+    await tester.pumpWidget(const SizedBox());
+    expect(await goodShowsKept(), isNotNull);
+  });
 
   testWidgets('plays the show to the end, then offers a replay',
       (tester) async {

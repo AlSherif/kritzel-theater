@@ -16,8 +16,8 @@ const String stageAppVersion = '0.1.0+1';
 /// whose raster p90 is above 0.9 of a frame asks for one level down ([nextDetail]); the level
 /// changes at most once per window and only at a scene change or at the end of a window while
 /// nothing one-shot runs ([calm]), so nothing pops mid-effect; it never goes up within a show.
-/// [onLevel] gets each new level. Tests and `flutter test` have no frame timings: the level
-/// stays where it starts.
+/// [onLevel] gets each new level. `flutter test` seldom reports
+/// frame timings (only a test that lasts seconds): the level mostly stays where it starts.
 class StagePace {
   StagePace({
     required StageDetail level,
