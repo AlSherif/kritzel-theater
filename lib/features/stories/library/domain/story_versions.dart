@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:kritzel_theater/features/resources/resources.dart'
+    show ResourceOrigin, SystemMark;
+
 import 'story.dart';
+import 'story_audience.dart';
 import 'story_library.dart' show StorySummary;
+import 'story_marks.dart';
 
 /// The version of [story] in its chain of "based on" links ([Story.basedOn]): 1 for a story
 /// made from nothing, one more than the story it was based on otherwise. Derived, never stored.
@@ -35,6 +40,48 @@ Map<StoryId, StoryId?> rebaseAfterDelete(
       if (link == deleted && story != deleted)
         story: parent == deleted ? null : parent,
   };
+}
+
+/// "Make a new story from this" (Decision 12): a copy of [story] under [id], based on it, with
+/// the `draft` mark (and no `sample` mark: the copy is the family's), the same brief, sources
+/// and script, and what this version doesn't know (ADR-0026). It keeps the original's other
+/// marks, the way it was made included (it is the same story; plan one-tap-story). The original
+/// is never changed.
+Story newVersionOf(Story story, {required StoryId id, required DateTime now}) =>
+    story.copyWith(
+      id: id,
+      createdAt: now,
+      updatedAt: now,
+      marks: StoryMarks.fitting([
+        SystemMark.draft,
+        for (final m in story.marks)
+          if (m != SystemMark.draft && m != SystemMark.sample) m,
+      ]),
+      origin: ResourceOrigin.madeHere,
+      basedOn: () => story.id,
+    );
+
+/// [story] marked as written under [audience]'s rules (plan audience-setting, Decision 5: a new
+/// text records the rules that made it), with the `extra-audience-rules` mark when the parent's
+/// [extraRules] were in force and without it otherwise. Its other marks all stay (ADR-0026:
+/// nothing the story holds is dropped): on a story that already holds [SystemMark.maxCount]
+/// other marks the new mark gives way.
+Story withAudience(Story story, StoryAudience audience,
+    {required bool extraRules}) {
+  final others = [
+    for (final m in story.marks.toSet())
+      if (m != StoryMarks.extraAudienceRules && m != SystemMark.draft) m,
+  ];
+  final draft = story.marks.contains(SystemMark.draft);
+  final room = SystemMark.maxCount - others.length - (draft ? 1 : 0);
+  return story.copyWith(
+    audience: audience,
+    marks: [
+      if (draft) SystemMark.draft,
+      if (extraRules && room > 0) StoryMarks.extraAudienceRules,
+      ...others,
+    ],
+  );
 }
 
 /// A version of a story in its chain: the [story] and its number ([versionOf]).

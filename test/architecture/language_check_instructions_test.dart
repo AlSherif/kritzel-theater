@@ -21,7 +21,7 @@ import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/parts_request.
 import 'package:kritzel_theater/features/drawings/ai_scan/data/ai/scan_request.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/data/ai/stage_set_request.dart';
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';
-import 'package:kritzel_theater/features/stories/writing/data/llm/translation_format.dart';
+import 'package:kritzel_theater/features/stories/translation/data/translation_format.dart';
 
 import '../features/stories/playwright/craft_deck_fixture.dart';
 

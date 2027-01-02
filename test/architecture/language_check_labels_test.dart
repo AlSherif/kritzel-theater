@@ -19,6 +19,8 @@ import 'package:kritzel_theater/features/drawings/ai_scan/domain/drawing_analyze
 import 'package:kritzel_theater/features/drawings/ai_scan/domain/sent_texts.dart';
 import 'package:kritzel_theater/features/drawings/library/domain/description_vocabulary.dart'
     show NormRect;
+import 'package:kritzel_theater/features/stories/library/library.dart'
+    show SentText, SentTextKind;
 import 'package:kritzel_theater/features/stories/stage_sets/data/ai/stage_set_request.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/domain/stage_set_analysis.dart';
 import 'package:kritzel_theater/features/stories/playwright/data/openrouter_playwright.dart';
@@ -26,7 +28,8 @@ import 'package:kritzel_theater/features/stories/playwright/playwright_model.dar
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/data/stage_requests.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/play_commission_source.dart';
-import 'package:kritzel_theater/features/stories/writing/data/llm/translation_format.dart';
+import 'package:kritzel_theater/features/stories/translation/data/openrouter_story_translator.dart';
+import 'package:kritzel_theater/features/stories/translation/data/translation_format.dart';
 import 'package:kritzel_theater/features/stories/writing/data/openrouter_script_author.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
@@ -260,7 +263,7 @@ void main() {
         translationAiRequest(
             translationInstructions(from: 'de', to: 'en', task: translateTask),
             translationInputOf(storyTexts(script), title, from: 'de', to: 'en'),
-            outgoing: outgoingOf(storySentTexts(script, title)));
+            outgoing: translationOutgoing(storyTexts(script), title));
     expect(_found(translation(script, 'Der Igel')), isEmpty);
     expect(_found(translation(script, 'Der Zonk')), [SentTextKind.storyTitle]);
     final line =

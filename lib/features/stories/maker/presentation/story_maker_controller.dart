@@ -10,6 +10,7 @@ import '../../library/library.dart';
 import '../../playwright/playwright.dart' show WriteProgress;
 import '../../script/script.dart';
 import '../../stage_sets/stage_sets.dart';
+import '../../translation/translation.dart';
 import '../../writing/writing.dart';
 import 'playbill_controller.dart';
 

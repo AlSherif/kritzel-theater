@@ -16,11 +16,8 @@ import '../../playwright/playwright.dart'
         playwrightProvider,
         writerStepsProvider;
 import '../data/openrouter_script_author.dart';
-import '../data/openrouter_story_translator.dart';
 import '../data/story_material.dart';
 import '../domain/script_author.dart';
-import '../domain/story_translator.dart';
-import '../domain/translate_story_use_case.dart';
 import '../domain/write_story_use_case.dart';
 import 'look_vocabulary_provider.dart';
 
@@ -70,13 +67,3 @@ Map<String, String> fixedTagLabelsIn(String language) {
       key: value(l10n),
   };
 }
-
-/// The translator (plan versions-and-translation): on `ai_access`'s gateway, the story slot.
-final storyTranslatorProvider = Provider<StoryTranslator>(
-    (ref) => OpenRouterStoryTranslator(ref.watch(aiGatewayProvider)));
-
-/// "Translate this story" as a use case: the translator and the story store.
-final translateStoryProvider = Provider<TranslateStory>((ref) => TranslateStory(
-      library: ref.watch(storyLibraryProvider),
-      translator: ref.watch(storyTranslatorProvider),
-    ));

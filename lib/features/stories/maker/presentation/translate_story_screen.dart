@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../library/library.dart';
-import '../../writing/writing.dart';
+import '../../translation/translation.dart';
 import 'story_maker_controller.dart';
 import 'unsuitable_places.dart';
 import 'story_review_screen.dart';

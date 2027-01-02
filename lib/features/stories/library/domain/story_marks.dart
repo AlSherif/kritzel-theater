@@ -42,4 +42,8 @@ abstract final class StoryMarks {
               !ways.contains(m))
             m,
       ];
+
+  /// [marks] without repeats, at most [SystemMark.maxCount] (the first ones win).
+  static List<SystemMark> fitting(Iterable<SystemMark> marks) =>
+      marks.toSet().take(SystemMark.maxCount).toList();
 }
