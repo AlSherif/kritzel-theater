@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# The Android emulator of the device tests (platform.yml): is it there, reset it, start it again, and what is known
-# about a lost one. The hooks of run_integration_tests.sh call it. An emulator whose process ends in the middle of a
-# shard (Platform runs 53135091901 and 53136844908, both in sample_stories_test; 53051622215, scan_test) never comes
-# back through adb, so "start" boots the same AVD again with the same options.
+# The Android emulator of the device tests (platform.yml): is it there, reset it, start it again, stop it, and what is
+# known about a lost one. The hooks of run_integration_tests.sh and the jobs' last line call it.
+# An emulator whose process ends in the middle of a shard (Platform runs 53135091901 and 53136844908, both in
+# sample_stories_test; 53051622215, scan_test) never comes back through adb, so "start" boots the same AVD again with
+# the same options. One that answers "killing emulator, bye bye" and lives on (53235686044) holds up the job until its
+# time limit, so "stop" makes sure that it is gone.
 # Usage: android_emulator.sh <command> <serial>, the serial as emulator-<port>
 #   check     exit 0 if the device answers and has booted (at most 20 s)
 #   reset     restart adb, wait until the device answers (at most $EMULATOR_ANSWER s, default 120), stop and remove the
@@ -12,6 +14,8 @@
 #             the emulator-runner action did, without animations, wait for the boot (at most $EMULATOR_BOOT s, default
 #             240; not longer than its process lives), remove the app, and wait until the device has calmed down
 #             (android_settle.sh)
+#   stop      end the emulator after a green run: ask it to quit, then, if its process is still there after
+#             $EMULATOR_QUIT s (default 30), TERM, then KILL; prints one line on what was needed and always exits 0
 #   evidence  print the state of the process, the host's memory, the kernel's out-of-memory and crash lines, the
 #             emulator's crash data and the end of its output; never fails
 #   memory    print one line on the host's memory every 10 s until stopped (Linux)
@@ -20,7 +24,7 @@
 # Self-test: .github/scripts/test_android_emulator.sh (fake `adb` and `emulator`, runs in the `static-checks` job).
 # Runs under macOS bash 3.2 and Linux bash 5.
 set -uo pipefail
-command="${1:?usage: android_emulator.sh check|reset|start|evidence|memory <serial>}"
+command="${1:?usage: android_emulator.sh check|reset|start|stop|evidence|memory <serial>}"
 serial="${2:?usage: android_emulator.sh $command <serial>}"
 port="${serial#emulator-}"
 log="${EMULATOR_LOG:-build/emulator.log}"
@@ -34,6 +38,23 @@ booted() { [ "$(device shell getprop sys.boot_completed 2>/dev/null | tr -d '\r'
 # The emulator's processes of this port: its launcher becomes qemu-system-….
 emulator_pids() {
   ps -A -ww -o pid=,args= | awk -v port="$port" '$2 ~ /(qemu-system-[^\/]*|\/emulator)$/ && index($0 " ", " -port " port " ") { print $1 }'
+}
+# gone_within <seconds>: until this port's emulator has no process any more; fails after that time.
+gone_within() {
+  local until=$((SECONDS + $1))
+  while [ -n "$(emulator_pids)" ]; do
+    if [ "$SECONDS" -ge "$until" ]; then return 1; fi
+    sleep 1
+  done
+}
+# Ends this port's emulator by TERM, then KILL (10 s each); $signal is the last one sent. Fails if it outlives both.
+end_process() {
+  for signal in TERM KILL; do
+    # shellcheck disable=SC2046 # one argument per process
+    kill "-$signal" $(emulator_pids) 2>/dev/null || true
+    if gone_within 10; then return 0; fi
+  done
+  return 1
 }
 # wait_booted <seconds>: until the device has booted; fails after that time, or once the emulator's process has ended.
 wait_booted() {
@@ -66,17 +87,11 @@ case "$command" in
     ;;
 
   start)
-    for signal in TERM KILL; do
-      pids="$(emulator_pids)"
-      [ -n "$pids" ] || break
-      echo "ending the old emulator ($signal): $(echo "$pids" | tr '\n' ' ')"
-      # shellcheck disable=SC2086 # one argument per process
-      kill "-$signal" $pids 2>/dev/null || true
-      for _ in 1 2 3 4 5 6 7 8 9 10; do
-        [ -n "$(emulator_pids)" ] || break
-        sleep 1
-      done
-    done
+    pids="$(emulator_pids | paste -s -d ' ' -)"
+    if [ -n "$pids" ]; then
+      echo "ending the old emulator: $pids"
+      if end_process; then echo "it ended with $signal"; else echo "it is still there after $signal"; fi
+    fi
     restart_adb || exit 1
     mkdir -p "$(dirname "$log")"
     echo "=== $(date -u '+%Y-%m-%dT%H:%M:%SZ') the emulator is started again" >> "$log"
@@ -93,6 +108,24 @@ case "$command" in
     done
     remove_app # the AVD keeps its data, so also what the lost attempt left
     echo "emulator started again after ${SECONDS}s, $("$(dirname "$0")/android_settle.sh" "$serial")"
+    ;;
+
+  stop)
+    pids="$(emulator_pids | paste -s -d ' ' -)"
+    quit="${EMULATOR_QUIT:-30}"
+    if [ -z "$pids" ]; then
+      echo "the emulator was already gone"
+      exit 0
+    fi
+    device emu kill > /dev/null 2>&1 || true
+    if gone_within "$quit"; then
+      echo "the emulator quit by itself after ${SECONDS}s"
+    elif end_process; then
+      echo "the emulator didn't quit within ${quit}s and was ended with $signal after ${SECONDS}s: $pids"
+    else
+      echo "the emulator is still there after $signal (${SECONDS}s): $pids"
+    fi
+    exit 0
     ;;
 
   evidence)
