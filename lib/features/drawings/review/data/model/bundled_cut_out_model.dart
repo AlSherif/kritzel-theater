@@ -9,7 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../../../../core/pinned_assets.dart';
 
 /// The cut-out model's files bundled in the build (`assets/cut_out/<pack>/`, fetched at build
-/// time by `scripts/fetch_assets.py` from the repository's release `cut-out-model-v1`, pinned by
+/// time by `scripts/fetch_assets.py` from the repository's release `half-precision-models-v1`, pinned by
 /// `assets/cut_out/cut_out.lock.json`; plan cut-out-fix, ADR-0025). A build without them has no
 /// model: the cut assist cuts with the boxes alone.
 ///
@@ -33,7 +33,7 @@ class BundledCutOutModel {
   static const pack = 'efficientsam-s';
 
   /// Changes when the pack's files change (a new release tag and lock entry).
-  static const version = 1;
+  static const version = 2;
 
   static const encoder = 'efficientsam_s_encoder.onnx';
   static const decoder = 'efficientsam_s_decoder.onnx';

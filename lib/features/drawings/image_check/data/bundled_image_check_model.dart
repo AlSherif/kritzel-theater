@@ -30,11 +30,12 @@ class BundledImageCheckModel {
         ),
         _storage = storage ?? getApplicationSupportDirectory;
 
-  /// Marqo nsfw-image-detection-384 (Apache-2.0), KanariKanaru's ONNX export, unchanged.
+  /// Marqo nsfw-image-detection-384 (Apache-2.0), KanariKanaru's ONNX export at half
+  /// precision (plan app-size).
   static const pack = 'marqo-nsfw-384';
 
   /// Changes when the pack's files change (a new lock entry).
-  static const version = 1;
+  static const version = 2;
 
   static const model = 'model.onnx';
 

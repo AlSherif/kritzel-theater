@@ -87,7 +87,7 @@ void main() {
       () async {
     final path = await model(_pack()).file();
     expect(path,
-        '${storage.path}/drawings/image-check-model/marqo-nsfw-384-v1/model.onnx');
+        '${storage.path}/drawings/image-check-model/marqo-nsfw-384-v2/model.onnx');
     expect(File(path!).readAsStringSync(), 'bytes of the model');
   });
 

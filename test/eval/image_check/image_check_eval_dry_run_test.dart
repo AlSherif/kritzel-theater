@@ -55,8 +55,12 @@ void main() {
       for (final f in (m['files']! as List).cast<Map<String, Object?>>()) {
         expect(f['sha256'], matches(RegExp(r'^[0-9a-f]{64}$')),
             reason: '${m['id']} ${f['name']}');
-        expect(f['url'], matches(RegExp(r'/resolve/[0-9a-f]{40}/')),
-            reason: '${m['id']} ${f['name']}: pinned to a revision');
+        expect(
+            f['url'],
+            matches(RegExp(r'/resolve/[0-9a-f]{40}/|'
+                r'/AlSherif/kritzel-theater/releases/download/[\w-]+-v\d+/')),
+            reason:
+                '${m['id']} ${f['name']}: pinned to a revision or to a release of ours');
       }
       final categories = (m['categories']! as Map<String, Object?>)
           .map((k, v) => MapEntry(k, (v! as List).cast<String>()));

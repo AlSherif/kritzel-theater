@@ -1,15 +1,15 @@
 {
-  "decoderMsMedian": 16.8,
+  "decoderMsMedian": 17.7,
   "decodes": 157,
-  "encoderMsMedian": 1402.2,
+  "encoderMsMedian": 1483.6,
   "files": {
     "efficientsam_s_decoder.onnx": {
-      "sha256": "d40a537f617c8ced3b2034b6971bc16cc291c49d3d80f740a394cdb78f0e1d06",
-      "size": 16565728
+      "sha256": "ebfc055169d0c93e600915a909058d849a66f267dacfc047e09f8cf6113f08c1",
+      "size": 8468170
     },
     "efficientsam_s_encoder.onnx": {
-      "sha256": "3eea4544db4647570ca5bea8ab6bbe057f2fc767ad089c14b8f67f482a2493ed",
-      "size": 89558337
+      "sha256": "87b517e2d21e4b277ce77276b97e28bfb93c7b46d174b2b0dbd1d47c9fb5f129",
+      "size": 44873005
     }
   },
   "model": "efficientsam-s",

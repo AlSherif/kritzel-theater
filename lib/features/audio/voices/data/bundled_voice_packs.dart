@@ -43,7 +43,7 @@ class BundledVoicePacks implements VoicePacks {
       language: 'de-DE',
       label: 'Thorsten',
       credits: 'Thorsten-Voice (CC0) · Piper · apptor-g2p-de',
-      version: 1,
+      version: 2,
     ),
     VoicePack(
       id: 'en-hifi-tts-92-medium',
@@ -51,7 +51,7 @@ class BundledVoicePacks implements VoicePacks {
       label: 'Cori',
       credits: 'Cori Samuel, Hi-Fi TTS (NVIDIA, CC BY 4.0) · Piper · CMUdict · '
           'northlight G2P',
-      version: 1,
+      version: 2,
     ),
   ];
 

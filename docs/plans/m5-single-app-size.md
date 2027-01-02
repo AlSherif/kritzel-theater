@@ -496,3 +496,9 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - Decision: the comparison of the voices runs the app's own text pipeline, so a local, skipped-in-CI test
   (`test/eval/shrink_models/shrink_models_eval_test.dart`) belongs to the script.
 - The release `half-precision-models-v1` is put together locally and not created; the coordinator creates it. Next: T2.
+- T2 (2027-01-02): release `half-precision-models-v1` made by the coordinator (14 files, hashes compared); `fetch_assets.py`
+  fetched the 7 changed files, 23 pinned files verified. Locks, credits and the packs' `version: 2` changed; masks
+  (157) and the picture check's 167 scores recorded again from the shipped files. `test/features/drawings`, `test/features/audio` and the
+  two eval folders: 1822 passed; 4 failed on the old folder name, the old URL form and the word "unchanged", adapted, pass.
+  Deviation: `test/eval/image_check/image_check_models.json` names the shipped file too, so the recorded scores stay tied to
+  the model in the app (`image_check_pack_test.dart`).
