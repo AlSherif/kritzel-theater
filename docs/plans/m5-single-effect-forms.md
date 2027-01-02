@@ -558,3 +558,16 @@ plan's materials and forms and on the seam under "The stage".
   skipped; analyze, format, boundaries, SPDX and the docs validator clean. The goldens of CI to write anew: the 18 `forms-*`, and `effect-bursts-*`
   and now `effect-fire-*` (six each; the fox walks there with a trail of fire). Handed back with the sheets; the device
   part (phone and tablet tests, "Measure all" twice) has not run yet and waits for the looks to be final.
+- `CLAUDE.md` is as on `main` again (the coordinator's order): its two places on the theater's parts change outside this
+  branch, with the text from the hand-back.
+- `/code-review` (medium) on the cut and the looks, `7d7882e5..4a8ffec6`: four findings, each confirmed by a test that
+  failed, all fixed. (1) A second trail of sparks, stars or sparkles on the same role lost its light when the first had
+  faded: every trail's light now has a key of its own. (2) A flake that was melting grew to its full size as it landed:
+  it melts on. (3) A dust burst at a point in the air came up at the ground line far below: it starts at its point.
+  (4) Snow hitting a point in the air, or left behind who flies, lay in mid-air: it falls on.
+  The sheets stay as they are: after the fixes a few snow frames and the phase of the sparks trail's flickering light at
+  night differ, the impression is the same; the dust, the fire trail and the sparks trail by day are the same pixel for pixel.
+- Full local gates after the fixes: `flutter test` in three parts 6,854 passed, 682 skipped (goldens are compared on
+  Linux only, opt-in evaluations); `webplayer/webstage` analyze clean and 25 passed; format, analyze, generated code,
+  the key service's client, boundaries, SPDX, licences, website, store and release texts and every script's self-test
+  clean. The key service's own checks were not run (nothing under `services/` changed). Open: the device part.
