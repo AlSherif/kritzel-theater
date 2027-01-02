@@ -824,7 +824,8 @@ kritzel-ai-provider); native code logs no content and opens no network connectio
   repository's own release (cached in CI by the lock). Its weights were fine-tuned on SA-1B, whose terms grant the
   images for research; the owner accepted the model under its Apache-2.0 licence (NOTICE in the build and the release).
 - **The app's size** ([ADR-0045](adr/0045-models-come-with-the-app.md)): the models are most of it. Above 200 MB both stores
-  ask on mobile data, which the owner accepted; the hard limits (Google 500 MB, Apple 4 GB) are far. CI estimates the download
+  ask on mobile data, which the owner accepted; the app is at about 185 MB (Android arm64) and 182 MB (iPhone), estimates of
+  2027-01-02; the hard limits (Google 500 MB, Apple 4 GB) are far. CI estimates the download
   of its release APK (each file packed by itself) and warns at 300 MB, fails at 330 (`scripts/app_size_limits.json`; only the
   owner raises a mark). The real sizes show only in the stores' consoles after the first upload, and Apple's encryption of
   the code can add up to about 46 MB.

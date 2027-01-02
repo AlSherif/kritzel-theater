@@ -545,3 +545,7 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
   rise isn't theirs. Not the stop case ("clearly more memory").
 - T6 done; the emulators, simulators and build outputs made for it are deleted. Not run: the update test again after the review's fix (the order
   of deleting and copying is covered by unit tests), and a real phone.
+- T8, local gates (2027-01-02): `origin/main` merged again at cfecb2b5 (the part `translation`; one conflict in `docs/log.md`, both sides kept). On the
+  merge commit aa0e03a7: the full `flutter test` run 6792 passed, 422 skipped; analyze, format, boundaries (0 violations, no size mark past), SPDX, licences,
+  self-tests, website and store texts, docs validator fine. Afterwards only documentation changed. The coordinator pushes and opens the pull request;
+  open: CI, the size of CI's APK, `CLAUDE.md`'s lines, and the owner's answer on the voices, on which the merge waits.

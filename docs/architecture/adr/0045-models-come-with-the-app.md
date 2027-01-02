@@ -47,7 +47,8 @@ anything.
 - Every new model costs every family download and storage; the marks force that decision each time.
 - Above 200 MB both stores ask on mobile data; the owner accepted that.
 - Android keeps a second copy of the models it uses, because the runtime opens models by path only.
-- The download sizes are estimates (each file packed by itself). The Play Console and App Store Connect show the real ones
+- An arm64 phone downloads about 185 MB instead of 308, an iPhone about 182 MB instead of about 305 (release builds of
+  2027-01-02). These are estimates (each file packed by itself). The Play Console and App Store Connect show the real ones
   after the first upload.
 - Going back: the old lock entry and the next pack version. No family data is involved.
 
