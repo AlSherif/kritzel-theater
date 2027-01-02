@@ -298,3 +298,4 @@ speaker rule gets an ADR.
   line, since the arrows need 48 points more. Widget tests at every size; `make_story_test` moves the narrator's line
   up before the fox's (not run on a device here: CI does). The icons of "Anyone" and "One of these …" are left to plan
   audience-icons-logos (line in `TASKS.md`).
+- Done: merged as PR #334 (`258db57f`) on 2027-01-02 with the owner's yes ("The own lines are ok to merge."), CI green after one rerun (the emulator helper's self-test, a clock tick). Not to be resumed.

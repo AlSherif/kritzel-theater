@@ -19,10 +19,12 @@ import 'package:kritzel_theater/features/stories/library/library.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 import 'package:kritzel_theater/features/stories/stage_sets/stage_sets.dart'
     show StageSetId;
+import 'package:kritzel_theater/features/stories/translation/data/translation_format.dart';
+import 'package:kritzel_theater/features/stories/translation/data/openrouter_story_translator.dart';
+import 'package:kritzel_theater/features/stories/translation/translation.dart';
+import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_format.dart'
+    show askedLimits;
 import 'package:kritzel_theater/features/stories/writing/data/llm/story_llm_instructions.dart';
-import 'package:kritzel_theater/features/stories/writing/data/llm/translation_format.dart';
-import 'package:kritzel_theater/features/stories/writing/data/openrouter_story_translator.dart';
-import 'package:kritzel_theater/features/stories/writing/writing.dart';
 
 import '../../editor/editor_fakes.dart';
 import '../../ai_access/support.dart' show ScriptedGateway;
@@ -190,13 +192,21 @@ void main() {
       expect(result.sends, 2);
 
       for (final (failure, problem) in [
-        (const AiNoCredit(), AuthorAiProblem.noCredit),
-        (const AiOffline(), AuthorAiProblem.offline),
+        (const AiNoCredit(), TranslationAiProblem.noCredit),
+        (const AiOffline(), TranslationAiProblem.offline),
         (
           const AiRateLimited(freeModelBusy: true),
-          AuthorAiProblem.freeModelBusy
+          TranslationAiProblem.freeModelBusy
         ),
-        (const AiNoConsent(), AuthorAiProblem.noConsent),
+        (const AiNoConsent(), TranslationAiProblem.noConsent),
+        (const AiNotConnected(), TranslationAiProblem.notConnected),
+        (const AiInvalidKey(), TranslationAiProblem.invalidKey),
+        (const AiRateLimited(), TranslationAiProblem.rateLimited),
+        (
+          const AiProviderUnavailable(),
+          TranslationAiProblem.providerUnavailable
+        ),
+        (const AiModelUnsupported(), TranslationAiProblem.modelUnsupported),
       ]) {
         final gateway = _FakeGateway([failure]);
         final error = await OpenRouterStoryTranslator(gateway)
@@ -210,8 +220,40 @@ void main() {
           .translate(texts, 'T', from: 'de', to: 'en')
           .then<Object>((r) => r, onError: (Object e) => e);
       expect((error as TranslationAiFailed).problem,
-          AuthorAiProblem.invalidOutput);
+          TranslationAiProblem.invalidOutput);
       expect(error.sends, 2);
+    });
+
+    test('the screen finds every problem\'s message by its name', () {
+      expect([for (final p in TranslationAiProblem.values) p.name],
+          [for (final p in AiProblem.values) p.name]);
+    });
+
+    test('words in the request are refused with their places', () async {
+      final error = await OpenRouterStoryTranslator(_FakeGateway([
+        AiUnsuitableInput([
+          InputFinding(const AiTextOrigin(SentTextKind.storyLine, 's0.t1'),
+              const ['zonk']),
+        ], audience: AiAudience.child),
+      ]))
+          .translate(texts, 'T', from: 'de', to: 'en')
+          .then<Object>((r) => r, onError: (Object e) => e);
+      error as TranslationUnsuitableRequest;
+      expect(error.audience, 'child');
+      final finding = error.findings.single;
+      expect((finding.kind, finding.ref), (SentTextKind.storyLine, 's0.t1'));
+      expect(finding.words, ['zonk']);
+    });
+
+    test('a short text is asked for at the writer\'s length', () {
+      for (final (kind, field) in [
+        (ScriptTextKind.name, 'name'),
+        (ScriptTextKind.line, 'narration'),
+        (ScriptTextKind.stageWish, 'stageWish'),
+      ]) {
+        expect(askedLimitOf(kind, 'x'), askedLimits[field], reason: field);
+      }
+      expect(askedTitleLimitOf('x'), askedLimits['title']);
     });
 
     test(

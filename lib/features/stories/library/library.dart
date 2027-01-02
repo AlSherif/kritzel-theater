@@ -22,6 +22,7 @@ export 'domain/own_line.dart'
         narratorWords,
         ownLinesOf,
         parseOwnLines;
+export 'domain/sent_texts.dart' show FlaggedText, SentText, SentTextKind;
 export 'domain/story.dart'
     show
         ScriptedStory,
@@ -37,7 +38,14 @@ export 'domain/story_marks.dart' show StoryMarks;
 export 'domain/story_library.dart'
     show StoryLibrary, StoryNotSaved, StorySummary, StoryUnreadable;
 export 'domain/story_versions.dart'
-    show StoryChain, StoryVersion, rebaseAfterDelete, storyChains, versionOf;
+    show
+        StoryChain,
+        StoryVersion,
+        newVersionOf,
+        rebaseAfterDelete,
+        storyChains,
+        versionOf,
+        withAudience;
 export 'domain/story_fields.dart' show StoryFind, StoryListing, storyFields;
 export 'presentation/stories_tab.dart' show StoriesTab, storiesFindProvider;
 export 'presentation/story_page.dart'

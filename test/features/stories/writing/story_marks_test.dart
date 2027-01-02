@@ -8,7 +8,6 @@ import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/story_making.dart';
 import 'package:kritzel_theater/features/stories/writing/domain/story_session.dart';
 
-import '../library/story_fixtures.dart';
 import 'fake_script_author.dart';
 import 'writing_fixtures.dart';
 
@@ -89,20 +88,6 @@ void main() {
     ]);
   });
 
-  test('"Make a new story from this" keeps the way it was made', () {
-    final story = everyTypeStory().copyWith(marks: [
-      SystemMark.sample,
-      StoryMarks.madeFromPicture,
-      const SystemMark('one-picture'),
-    ]);
-    final copy = newVersionOf(story, id: const StoryId('s-copy'), now: now);
-    expect(SystemMark.sorted(copy.marks), [
-      SystemMark.draft,
-      StoryMarks.madeFromPicture,
-      const SystemMark('one-picture'),
-    ]);
-  });
-
   test('the marks never pass the most a story keeps', () async {
     final story = await draft(kept: [
       for (var i = 0; i < SystemMark.maxCount; i++) SystemMark('m$i'),
@@ -140,38 +125,5 @@ void main() {
     expect(idea.withLibrary, isTrue);
     expect(StoryMaking.idea.hasLibrarySwitch, isFalse);
     expect(StoryMaking.picture.hasLibrarySwitch, isTrue);
-  });
-
-  test(
-      'restamping the audience drops none of the story\'s own marks (ADR-0026)',
-      () {
-    final full = [
-      SystemMark.draft,
-      for (var i = 0; i < SystemMark.maxCount - 1; i++) SystemMark('newer-$i'),
-    ];
-    final story = everyTypeStory().copyWith(marks: full);
-    final stamped = withAudience(story, StoryAudience.teen, extraRules: true);
-    expect(stamped.audience, StoryAudience.teen);
-    expect(stamped.marks.toSet(), full.toSet(),
-        reason: 'no room: the new mark gives way');
-
-    final roomy = everyTypeStory()
-        .copyWith(marks: [SystemMark.draft, const SystemMark('newer-0')]);
-    expect(
-        withAudience(roomy, StoryAudience.adult, extraRules: true)
-            .marks
-            .toSet(),
-        {
-          SystemMark.draft,
-          StoryMarks.extraAudienceRules,
-          const SystemMark('newer-0'),
-        });
-    final stamped2 = withAudience(
-        withAudience(roomy, StoryAudience.adult, extraRules: true),
-        StoryAudience.child,
-        extraRules: false);
-    expect(stamped2.marks.toSet(),
-        {SystemMark.draft, const SystemMark('newer-0')});
-    expect(stamped2.audience, StoryAudience.child);
   });
 }

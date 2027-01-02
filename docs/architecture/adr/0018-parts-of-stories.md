@@ -186,3 +186,20 @@ Review "Lighting & looks" F1, decided by the owner 2026-12-23 ("f1: yes ... plan
   `stories` 29,370. The next mark for `writing` is about 8,000 lines again, revisited by the architecture review after
   the easy AI access batch, whose plan 1 moves the writer's send-retry-repair loops to the gateway first. With `maker`,
   `stories` has seven parts (eight with the planned `sharing`).
+
+## Amendment: the part `translation` (2027-01-02, no plan: the cut named since 2026-12-26)
+`writing` was past its size mark again (9,653 of 9,000 lines), and the cut named for that case was taken, as a pure
+move: no behaviour, prompt, format, string or table changed.
+- **A part `translation`** beside `writing` (`translation → script, library`; `maker → translation` too; `one_tap`
+  doesn't use it): the `StoryTranslator` port, the use case `TranslateStory`, the adapter
+  `OpenRouterStoryTranslator` with its own LLM format, and the two providers. Its screen stays `maker`'s. `stories.dart`
+  exports the same names.
+- **No arrow between the translator and the writer.** What both used moved to where it belongs or is now each part's
+  own: the rules a new version follows (`newVersionOf`, `withAudience`) and the places of a story's texts in a request
+  (`sent_texts.dart`) are `library`'s; the translator has its own `TranslationAiProblem`, mapped one to one from
+  `ai_access`'s failures, as the writer, the playwright and the analyzers have theirs; the lengths it asks for are
+  stated in its own format, and a test holds them to the writer's. `translation → writing` was rejected: it would have
+  needed the writer's private adapter helpers in its entry.
+- **Sizes** (lines, 2027-01-02): `writing` 9,653 → 8,940, `translation` 694, `library` 5,782 → 5,898, `stories` 44,368.
+  The mark stays 9,000; the named next cut is a part `request` below `writing` (what the writer is asked, about 2,410
+  lines).

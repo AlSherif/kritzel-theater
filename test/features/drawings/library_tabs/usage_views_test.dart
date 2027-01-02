@@ -108,6 +108,7 @@ void main() {
                 .data,
             line);
         await h.answerGate(tester);
+        await h.figureDeleted(tester, h.figures['Fox']!);
         expect(
             await tester.runAsync(() => h.library.figure(h.figures['Fox']!.id)),
             isNull);
