@@ -222,6 +222,13 @@ final _cases = <String, _Case>{
       SceneLook(time: const LookId('moonlitNight'), weather: LookIds.clear),
       const [],
       lights: [_moonLayer]),
+  for (final (name, x) in const [('left', 0.18), ('right', 0.82)])
+    'moonlit-$name': _case(
+        SceneLook(time: const LookId('moonlitNight'), weather: LookIds.clear),
+        const [],
+        lights: [
+          LayerLight(_moon, LightWords('moon'), x: x, y: 0.25, scale: 0.3),
+        ]),
   'dusk-moon': _case(
       SceneLook(time: const LookId('dusk'), weather: LookIds.clear), const [],
       lights: [_moonLayer]),

@@ -329,7 +329,7 @@ class StageLights extends PositionComponent {
     _hideSkyBodies(dt);
     _castGlows();
     _drawnMoon(dt);
-    _drawnKey();
+    _drawnKey(dt);
     stars.update();
     _boostRainbows();
     _shadeGlows(_shade());
@@ -639,20 +639,59 @@ class StageLights extends PositionComponent {
   /// The drawn body is the key's place: the larger drawn sun (by day) or moon (at night) sets
   /// the key's arc ([arcOfPlace] in the picture); on a change of time's way the key follows the
   /// time and a sun or moon layer travels along the arc's path ([placeOfArc]) instead.
-  void _drawnKey() {
+  void _drawnKey(double dt) {
     final key = grade.rig.key;
     grade.drawnArc = null;
     if (journeying()) {
+      _moonArc = null;
       _travel();
       return;
     }
-    if (key.strength <= 0) return;
+    if (key.strength <= 0) {
+      final moon = _moon;
+      _moonArc =
+          moon == null ? null : (at: arcOfPlace(moon.x, moon.y), held: 1);
+      return;
+    }
     final body =
         _drawnBody(key.moon ? LightSourceKind.moon : LightSourceKind.sun);
-    if (body == null) return;
+    if (body == null) {
+      // The moon left a moonlit night: the light turns back to the night's own over 1.2 s.
+      final held = key.moon ? _now.toward(_moonArc?.held ?? 0, 0, dt) : 0.0;
+      _moonArc = held <= 0 ? null : (at: _moonArc!.at, held: held);
+      if (_moonArc case final arc?) {
+        grade.drawnArc = key.arc + (arc.at - key.arc) * arc.held;
+      }
+      return;
+    }
     final picture = _sources.picture;
-    grade.drawnArc = arcOfPlace((body.center.dx - picture.left) / picture.width,
+    final arc = arcOfPlace((body.center.dx - picture.left) / picture.width,
         (body.center.dy - picture.top) / picture.height);
+    grade.drawnArc = arc;
+    _moonArc = key.moon ? (at: arc, held: 1) : null;
+  }
+
+  /// The direction the drawn moon's light has (degrees) and how far the key still keeps it (1: the
+  /// moon is there, less once it left a moonlit night); null: none, or the time changes.
+  ({double at, double held})? _moonArc;
+
+  /// How far the shadow of [key] has a drawn moon's shape ([moonShadowShape]): in a plain night,
+  /// and where a moonlit night's or a light effect's key shines from the drawn moon. On the way
+  /// from a moonlit night, whose key follows the time, it comes as the time's own moon goes.
+  double _moonShape(KeyLight key, double full) {
+    if (!key.moon) return 0;
+    if (grade.litByDrawnMoon) {
+      return grade.timeKey.moon
+          ? (1 - grade.timeKey.shining / full).clamp(0.0, 1.0)
+          : 1;
+    }
+    final arc = _moonArc;
+    if (arc == null) return 0;
+    // A light effect from another side has the moon's light from there, not the drawn moon's.
+    final from = grade.drawnArc ?? arc.at;
+    return (key.arc - from).abs() < 0.5
+        ? math.min(arc.held, _moon?.shown ?? 0)
+        : 0;
   }
 
   /// Moves each sun or moon layer along the key's arc while the time changes (Decision 7: one
@@ -884,12 +923,7 @@ class StageLights extends PositionComponent {
           strength: strength,
           arc: rig.key.arc,
           shown: shining / full,
-          // On the way from a moonlit night the shape follows as the time's own moon goes.
-          gentle: !grade.litByDrawnMoon
-              ? 0
-              : grade.timeKey.moon
-                  ? (1 - grade.timeKey.shining / full).clamp(0.0, 1.0)
-                  : 1));
+          gentle: _moonShape(rig.key, full)));
     }
     // Where the moon is the time's key, or a drawn one is as it shines, it casts as the key
     // only, not as a lamp in the sky too: not while it fades in nor behind clouds either.

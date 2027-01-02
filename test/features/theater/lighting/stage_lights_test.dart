@@ -1236,11 +1236,43 @@ void main() {
       }
     });
 
-    test('a moonlit night keeps its own shadow\'s shape', () async {
+    test(
+        'a moonlit night has its shape from a drawn moon only, a sunrise never',
+        () async {
+      final scenes = [at('moonlitNight'), at('sunrise')];
+      for (final x in [0.15, 0.85]) {
+        final game = await stage(scenes, sources: [moon(x, 0.2, 0.3)]);
+        await play(game, 0, scenes[0]);
+        expect(keys(game).single.gentle, 1);
+        final shadow = game.shadows.shadows.singleWhere((s) => s.role == fox);
+        expect(
+            shadow.shadow.shear, x < 0.5 ? greaterThan(0.8) : lessThan(-0.8));
+        await play(game, 1, scenes[1]);
+        expect(keys(game).single.gentle, 0);
+      }
+      final bare = await stage(scenes, sources: const []);
+      await play(bare, 0, scenes[0]);
+      expect(keys(bare).single.gentle, 0);
+    });
+
+    test('a moon that leaves a moonlit night swings no shadow', () async {
       final scenes = [at('moonlitNight')];
-      final game = await stage(scenes, sources: [moon(0.15, 0.2, 0.3)]);
+      final game = await stage(scenes, sources: [moon(0.85, 0.2, 0.3)]);
       await play(game, 0, scenes[0]);
-      expect(keys(game).single.gentle, 0);
+      double shear() =>
+          game.shadows.shadows.singleWhere((s) => s.role == fox).shadow.shear;
+      var before = shear();
+      expect(before, lessThan(-0.8));
+      game.lights.claimSky('sun', SkyClaim.sunshine);
+      for (var i = 0; i < 60; i++) {
+        game.update(1 / 30);
+        final now = shear();
+        expect((now - before).abs(), lessThan(0.3), reason: 'frame $i');
+        expect(now, lessThan(2), reason: 'frame $i');
+        before = now;
+      }
+      // The night's own key again: 40 degrees, 1 / tan 40.
+      expect(before, closeTo(1.1918, 1e-3));
     });
 
     test('a moonlight effect comes from it', () async {
@@ -1253,6 +1285,7 @@ void main() {
       await advance(game, const Duration(milliseconds: 300));
       expect(game.grade.shownRig.key.strength, greaterThan(0.3));
       expect(game.grade.shownRig.key.arc, closeTo(arc, 1e-9));
+      expect(keys(game).single.gentle, 1);
     });
 
     test('beside a lamp a figure has one shadow, the lamp\'s', () async {

@@ -32,7 +32,7 @@ enum CastLightKind {
 /// for a beam the ellipse it lights ([lit]: the figures inside it cast), and for a key its
 /// [arc] (degrees: 0 the left horizon, 90 overhead, 180 the right horizon; NaN for the others) and
 /// how far it is there ([shown], 0..1: the shadow of a drawn moon that comes or hides comes and
-/// goes with it) and how far it is a drawn moon's gentle light ([gentle], 0..1: its shadow leans and
+/// goes with it) and how far it is a drawn moon's light ([gentle], 0..1: its shadow leans and
 /// reaches further than the sun's at the same place, [moonShadowShape]).
 typedef CastLight = ({
   CastLightKind kind,
@@ -141,7 +141,7 @@ abstract final class ShadowTuning {
   static const double keyAlphaBase = 0.15;
   static const double keyAlphaPerStrength = 0.3;
 
-  /// A drawn moon's shadow in a time without a key (owner, 2027-01-02: the moon is to be seen as
+  /// A drawn moon's shadow, in a plain and in a moonlit night (owner, 2027-01-02: the moon is to be seen as
   /// the source of the shadow): how much further it leans than the arc says, its squash under a
   /// moon overhead, and the shear from which it is as long as a lamp's ([squashNormal]).
   static const double moonLean = 3.2;
@@ -391,11 +391,11 @@ CastShadow _real(
   );
 }
 
-/// The shape of a drawn moon's shadow in a time without a key of its own: away from the moon like
+/// The shape of a drawn moon's shadow, in a plain and in a moonlit night: away from the moon like
 /// [keyShadowShape], but leaning further ([ShadowTuning.moonLean]) and longer the more it leans, at
 /// most a lamp's length. A moon is drawn high in the picture, where the sun's shape is a noon's: a short
 /// one under the feet that doesn't show where the light comes from. [gentle] (0..1) is the way
-/// from the sun's shape to it: on the change from a moonlit night nothing jumps.
+/// from the sun's shape to it: where the moon comes or hides nothing jumps.
 ({double shear, double squash}) moonShadowShape(double arc, double gentle) {
   final key = keyShadowShape(arc);
   if (gentle <= 0) return key;

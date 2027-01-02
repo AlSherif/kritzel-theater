@@ -201,6 +201,6 @@ but lit nothing and cast nothing (the owner noticed it). Now:
 - Its shadow shows where it comes from (`moonShadowShape`): a moon is drawn high, where the sun's shape is a noon's, a
   flat one under the feet. So it leans 3.2 times as far as the arc says and is longer the more it leans, at most a lamp's
   length; under a moon in the middle it stays short. At the rim of a lamp's light the lamp's shadow is no fainter than the moon's.
-  The sun's and the moonlit night's shadows are unchanged; on a change from a moonlit night the shape follows evenly.
+  A moonlit night with a drawn moon has the same shape; without one it keeps its own, and so does the sun.
 - A moon that is the key casts as the key only, no longer also as a lamp at its place (a moonlit night too).
 - `lightOn` lays no pool from it: it is a gentle light, not the moonlit night's.
