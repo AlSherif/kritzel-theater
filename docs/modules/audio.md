@@ -219,8 +219,8 @@ compensated length scale (`pcm.dart`), a 16-bit WAV in the `ClipCache` (named by
 length scale and pitch). No word is ever dropped: a word the model reads as nothing is spelled letter by letter.
 `DevicePlayback` (part `playback`, over `AudioPlayerPlayback` and `audioplayers`) plays the clip and completes at its end (or at the latest 2 s after its length).
 Every clip gets a native player of its own, freed at the clip's end: on iOS `audioplayers_darwin` 6.5.0 reports a clip's
-end before it releases the player, and a next clip already loading on the same player was wiped and never answered, so
-the show stood still. A player that is stuck while it starts (no start after 30 answers
+end before it releases the player, and a next clip already loading on the same player could be wiped and never answer,
+so the show would stand still. A player that is stuck while it starts (no start after 30 answers
 to "where are you?", one per half second; a device that is only busy answers none) makes the clip unavailable, and the
 system voice goes on.
 Credits: each pack's `credits.txt` and licence texts go on Flutter's licence page (`registerVoiceLicences`, the
