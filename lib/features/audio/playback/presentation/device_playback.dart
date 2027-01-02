@@ -6,7 +6,7 @@ import '../domain/audio_playback.dart';
 import '../domain/quiet_playback.dart';
 
 /// The player for clips on this device ([AudioPlayback] over the platform's audio output; one per
-/// show, it keeps one native player while it plays). [dispose] frees it when its user closes.
+/// show, with a native player of its own for each clip). [dispose] frees it when its user closes.
 final class DevicePlayback implements AudioPlayback {
   final _player = AudioPlayerPlayback();
 

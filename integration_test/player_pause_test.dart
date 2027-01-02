@@ -12,6 +12,7 @@ import 'package:kritzel_theater/features/theater/theater.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/quiet_hints.dart';
+import 'support/show_progress.dart';
 import 'support/start_app.dart';
 
 /// The player's pause on a real device (plan player-pause): the sample show from the home,
@@ -52,7 +53,7 @@ void main() {
     addTearDown(() => RoutingVoice.onRoute = null);
 
     Future<Duration> waitFor(String what, bool Function() found,
-        {Duration limit = const Duration(minutes: 3)}) async {
+        {required Duration limit}) async {
       final clock = Stopwatch()..start();
       while (!found()) {
         if (clock.elapsed > limit) fail('$what: not within $limit');
@@ -125,11 +126,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await screenshot(tester, 'pause-playing');
 
-    final toEnd = await waitFor(
-        'the end', () => shows(find.byKey(const ValueKey('replay'))));
+    String voices() => routes.isEmpty
+        ? 'timed captions'
+        : routes.map((r) => r.name).join(', ');
+    final toEnd = await showUntil(tester, probe!, 'the end',
+        () => shows(find.byKey(const ValueKey('replay'))),
+        note: () => 'voices: ${voices()}');
     expect(shows(pauseMark), isFalse);
     report('went on and reached the end ${toEnd.inSeconds} s later; voices: '
-        '${routes.isEmpty ? 'timed captions' : routes.map((r) => r.name).join(', ')}');
+        '${voices()}');
 
     await tester.tap(find.byKey(const ValueKey('close')));
     await waitFor('home', () => !shows(find.byType(TheaterScreen)),
