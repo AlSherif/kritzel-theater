@@ -19,18 +19,28 @@ void main() {
 
   double peakOf(_Light c) => math.max(c.$1, math.max(c.$2, c.$3));
   _Light add(_Light a, _Light b) => (a.$1 + b.$1, a.$2 + b.$2, a.$3 + b.$3);
-  _Light most(_Light a, _Light b) =>
-      (math.max(a.$1, b.$1), math.max(a.$2, b.$2), math.max(a.$3, b.$3));
   _Light times(_Light c, double f) => (c.$1 * f, c.$2 * f, c.$3 * f);
+  _Light each(_Light a, _Light b, double Function(double, double) f) =>
+      (f(a.$1, b.$1), f(a.$2, b.$2), f(a.$3, b.$3));
 
   _Light limited(_Light own, List<_Light> practicals) {
     const none = (0.0, 0.0, 0.0);
     final light = add(own, practicals.fold(none, add));
+    final powers = practicals.fold(
+        none, (a, p) => each(a, p, (x, y) => x + math.pow(y, 8)));
+    final alone = each(
+        each(own, powers, (x, y) => x + math.pow(y, 1 / 8)), light, math.min);
     final peak = peakOf(light);
-    final from = math.max(start, peakOf(add(own, practicals.fold(none, most))));
+    final from = math.max(start, peakOf(alone));
     if (peak <= from) return light;
-    return times(
-        light, (from + room * (1 - math.exp((from - peak) / room))) / peak);
+    final soft = from + room * (1 - math.exp((from - peak) / room));
+    return each(times(light, soft / peak), alone, math.max);
+  }
+
+  void expectLight(_Light light, _Light wanted, {double within = 1e-9}) {
+    expect(light.$1, closeTo(wanted.$1, within));
+    expect(light.$2, closeTo(wanted.$2, within));
+    expect(light.$3, closeTo(wanted.$3, within));
   }
 
   // A night's ambient, a warm lamp as strong as the night asks, a fire and a white pool.
@@ -39,14 +49,27 @@ void main() {
   const fire = (0.9, 0.55, 0.25);
   const white = (0.8, 0.8, 0.8);
 
-  test('the copy below is the shader’s curve', () {
+  test('the copy above is the shader’s curve', () {
     final code = shader.replaceAll(RegExp(r'\s+'), ' ');
-    expect(
-        code,
-        contains(
-            'float start = max(LIMIT_START, brightest(own + most)); if (peak <= start) return light; '
-            'return light * ((start + LIMIT_ROOM * (1.0 - exp((start - peak) / LIMIT_ROOM))) / peak);'));
-    expect(code, contains('vec3 light = own + sum; '));
+    for (final line in [
+      'p *= p; p *= p; return p * p;',
+      'vec3 light = own + sum; '
+          'vec3 alone = min(own + sqrt(sqrt(sqrt(powers))), light); '
+          'float peak = brightest(light); '
+          'float start = max(LIMIT_START, brightest(alone)); '
+          'if (peak <= start) return light; '
+          'float soft = start + LIMIT_ROOM * (1.0 - exp((start - peak) / LIMIT_ROOM)); '
+          'return max(light * (soft / peak), alone);',
+    ]) {
+      expect(code, contains(line));
+    }
+    // Every one of the six practicals is added and counted.
+    for (var i = 0; i < 6; i++) {
+      expect(
+          code,
+          contains(
+              'practical(uP$i, uC$i, uv); sum += p; powers += eighth(p);'));
+    }
   });
 
   test('no light and one light are exactly as without the limit, at any time',
@@ -54,7 +77,7 @@ void main() {
     for (final own in [night, (0.0, 0.0, 0.0), (1.06, 1.05, 1.0)]) {
       expect(limited(own, const []), own);
       for (final light in [lamp, fire, white]) {
-        expect(limited(own, [light]), add(own, light));
+        expectLight(limited(own, [light]), add(own, light));
       }
     }
   });
@@ -64,26 +87,51 @@ void main() {
     expect(limited(night, [faint, faint]), add(add(night, faint), faint));
   });
 
-  test('more light is never darker, and it stays below the start and its room',
-      () {
-    final alone = math.max(start, peakOf(add(night, fire)));
+  test('the sum rolls off softly and stays below the start and its room', () {
+    const dark = (0.1, 0.1, 0.1), red = (0.9, 0.1, 0.1);
     var last = 0.0;
     for (var i = 0; i <= 200; i++) {
-      final peak = peakOf(limited(night, [fire, times(fire, i / 200)]));
+      final two = [red, (0.9 * i / 200, 0.0, 0.0)];
+      final peak = peakOf(limited(dark, two));
       expect(peak, greaterThanOrEqualTo(last));
-      expect(peak, lessThanOrEqualTo(alone + room));
+      // Two equal lights count as 9 % more than one (the soft maximum).
+      expect(peak, lessThanOrEqualTo(1.1 + room));
       last = peak;
     }
-    // The roll-off starts as steep as the sum: no edge where it sets in.
-    const step = 1e-4;
-    final just = (step, 0.0, 0.0);
-    final red = (0.9, 0.1, 0.1), dark = (0.1, 0.1, 0.1);
-    expect(peakOf(limited(dark, [red, just])), closeTo(1 + step, 1e-6));
+    // It starts as steep as the sum: no edge where it sets in.
+    expect(peakOf(limited(dark, [red, (1e-4, 0.0, 0.0)])),
+        closeTo(1 + 1e-4, 1e-6));
   });
 
-  test('the hue is kept: the channels keep their shares', () {
-    final plain = add(add(add(night, lamp), fire), fire);
-    final soft = limited(night, [lamp, fire, fire]);
+  test('one more light makes no place darker than the strongest alone', () {
+    const own = (0.2, 0.25, 0.48), red = (1.0, 0.42, 0.35);
+    final one = add(own, red);
+    for (var n = 2; n <= 6; n++) {
+      final lit = limited(own, [for (var i = 0; i < n; i++) red]);
+      expect(lit.$1, greaterThanOrEqualTo(one.$1));
+      expect(lit.$2, greaterThanOrEqualTo(one.$2));
+      expect(lit.$3, greaterThanOrEqualTo(one.$3));
+    }
+  });
+
+  test('two equal lights meet without a crease', () {
+    // Two lamps side by side; the light between them along the line that joins them.
+    double at(double x) {
+      double lamp(double d) => 1 / (1 + 4 * d * d);
+      final a = lamp(x + 0.5), b = lamp(x - 0.5);
+      return limited((0.2, 0.2, 0.2), [(a, a, a), (b, b, b)]).$1;
+    }
+
+    const h = 0.005;
+    double bend(double x) => (at(x + h) - 2 * at(x) + at(x - h)) / (h * h);
+    // A crease in the middle would bend there about 2 × slope ÷ h (several hundred).
+    expect(bend(0).abs(), lessThan(40));
+  });
+
+  test('the colour is kept: the channels scale together', () {
+    // Until the strongest light alone is brighter in a channel (the test above).
+    final plain = add(add(night, lamp), times(lamp, 0.5));
+    final soft = limited(night, [lamp, times(lamp, 0.5)]);
     expect(soft.$1, lessThan(plain.$1));
     expect(soft.$2 / soft.$1, closeTo(plain.$2 / plain.$1, 1e-9));
     expect(soft.$3 / soft.$1, closeTo(plain.$3 / plain.$1, 1e-9));

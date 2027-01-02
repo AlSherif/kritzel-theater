@@ -72,11 +72,12 @@ vec3 practical(vec4 p, vec4 c, vec2 uv) {
 
 // The soft limit of lights that overlap (owner, 2027-01-02; ADR-0036 "Amendment: the soft light
 // limit"): added up, a lamp, a glow and a fire close together bleached the drawing to white. Up
-// to LIMIT_START (1: the drawing as drawn) and up to what the brightest practical gives a place
-// alone nothing changes, so a scene with no or one light there is exactly as without the limit;
-// what the others add beyond that rolls off softly within LIMIT_ROOM. The brightest channel is
-// limited and the others scale with it, so the light keeps its hue; and it is the light that is
-// limited, not the lit picture, so the drawing's lines keep their contrast.
+// to LIMIT_START (1: the drawing as drawn) and up to what the strongest practical gives a place
+// alone nothing changes, so a scene with no or one light there is as without the limit; what the
+// others add beyond that rolls off softly within LIMIT_ROOM. The brightest channel is limited and
+// the others scale with it, so the light keeps its colour, but never below what the strongest
+// gives alone: one more light makes no place darker. It is the light that is limited, not the lit
+// picture, so the drawing's lines keep their contrast.
 // test/features/theater/effects/soft_light_limit_test.dart reads both numbers from here.
 const float LIMIT_START = 1.0;
 const float LIMIT_ROOM = 0.15;
@@ -85,20 +86,30 @@ float brightest(vec3 c) {
   return max(c.r, max(c.g, c.b));
 }
 
+// [p] to the eighth power: the eighth root of such a sum is a soft maximum, without the crease a
+// plain one draws where two lights are equally strong.
+vec3 eighth(vec3 p) {
+  p *= p;
+  p *= p;
+  return p * p;
+}
+
 // The light [own] (the ambient and the key) with the practicals added, softly limited.
 vec3 withPracticals(vec3 own, vec2 uv) {
-  vec3 sum = vec3(0.0), most = vec3(0.0), p;
-  p = practical(uP0, uC0, uv); sum += p; most = max(most, p);
-  p = practical(uP1, uC1, uv); sum += p; most = max(most, p);
-  p = practical(uP2, uC2, uv); sum += p; most = max(most, p);
-  p = practical(uP3, uC3, uv); sum += p; most = max(most, p);
-  p = practical(uP4, uC4, uv); sum += p; most = max(most, p);
-  p = practical(uP5, uC5, uv); sum += p; most = max(most, p);
+  vec3 sum = vec3(0.0), powers = vec3(0.0), p;
+  p = practical(uP0, uC0, uv); sum += p; powers += eighth(p);
+  p = practical(uP1, uC1, uv); sum += p; powers += eighth(p);
+  p = practical(uP2, uC2, uv); sum += p; powers += eighth(p);
+  p = practical(uP3, uC3, uv); sum += p; powers += eighth(p);
+  p = practical(uP4, uC4, uv); sum += p; powers += eighth(p);
+  p = practical(uP5, uC5, uv); sum += p; powers += eighth(p);
   vec3 light = own + sum;
+  vec3 alone = min(own + sqrt(sqrt(sqrt(powers))), light);
   float peak = brightest(light);
-  float start = max(LIMIT_START, brightest(own + most));
+  float start = max(LIMIT_START, brightest(alone));
   if (peak <= start) return light;
-  return light * ((start + LIMIT_ROOM * (1.0 - exp((start - peak) / LIMIT_ROOM))) / peak);
+  float soft = start + LIMIT_ROOM * (1.0 - exp((start - peak) / LIMIT_ROOM));
+  return max(light * (soft / peak), alone);
 }
 
 void main() {

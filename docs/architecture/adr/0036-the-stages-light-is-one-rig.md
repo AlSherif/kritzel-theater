@@ -167,12 +167,15 @@ The owner, 2027-01-02, asked "Should Opus build the soft light limit for night s
 you before it goes in?": "yes". The sum in "Colour of a pixel" let a lamp, a glow and a fire close together bleach the
 drawing to white. `withPracticals` in `stage_grade.frag` now limits it, per place:
 - **Only lights that overlap.** Nothing changes up to 1 (the drawing as drawn) and up to what the ambient, the key and
-  the brightest practical give the place together. A scene with no or one practical, by day or at night, is the same to
+  the strongest practical give the place together. A scene with no or one practical, by day or at night, is the same to
   the pixel; so are a storm's flash, the sun and the moon.
 - **Soft.** What the other practicals add beyond that rolls off within 0.15:
-  `start + 0.15 × (1 − e^((start − peak) ÷ 0.15))`, as steep as the sum where it sets in, so no edge shows.
-- **The hue stays.** The brightest channel is limited and the other two scale with it. Limiting each channel by itself
-  would turn three fires white.
+  `start + 0.15 × (1 − e^((start − peak) ÷ 0.15))`, as steep as the sum where it sets in, so no edge shows. The strongest
+  practical is a soft maximum (the eighth root of the summed eighth powers): a plain one drew a crease between two equal
+  lights (code review).
+- **The colour stays.** The brightest channel is limited and the other two scale with it. Limiting each channel by
+  itself would turn three fires white. No channel falls below what the strongest practical gives alone, so one more
+  light never darkens a place.
 - **The light is limited, not the lit picture**, so the lines and the strokes of a drawing keep their contrast, and the
   figures, the floor and the shadows on it get the same light.
 - **No new uniform, no new pass.** Without shader filters the fallback's multiply layer already stops at the drawing as

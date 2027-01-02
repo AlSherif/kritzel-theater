@@ -50,7 +50,7 @@ after, with the real shader at the same moment (`test/eval/looks/light_pictures_
 | Scene (1600 × 900) | White before | White after | Pixels changed |
 | --- | ---: | ---: | ---: |
 | Lamp, glow and two fires at night | 2.41 % | 0.79 % | 14.5 % |
-| Four lights overlapping: red, blue, green, warm | 13.74 % | 6.49 % | 31.1 % |
+| Four lights overlapping: red, blue, green, warm | 13.74 % | 6.73 % | 30.4 % |
 | The drawn night camp: fire and lantern | 0 | 0 | 28.0 % |
 | A room at night: lit window, lamp, candle | 0 | 0 | 7.5 % |
 | One lamp, one glow or one fire at night; a campfire with six figures | 0 | 0 | none |
