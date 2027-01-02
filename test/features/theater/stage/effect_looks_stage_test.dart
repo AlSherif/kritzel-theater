@@ -8,9 +8,9 @@ import 'package:kritzel_theater/features/stories/stories.dart'
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/effect_plays.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/magic_stream.dart';
 import 'package:kritzel_theater/features/theater/weather/weather.dart';
+import 'package:kritzel_theater/features/theater/particles/particles.dart';
 
 import 'scene_looks_test.dart' show catalog, lookGame;
 import 'theater_game_test.dart' show Tracked, advance, fox;
@@ -67,7 +67,7 @@ void main() {
       expect(_idOf('$id:zzz'), anyOf(id, parent), reason: '$id:zzz');
     }
     expect(_idOf('fire:purple'), 'fire');
-    expect(_idOf('trail:bubbles'), 'trail');
+    expect(_idOf('trail:slime'), 'trail');
     // The lights keep their words.
     expect(_idOf('light:fire'), 'light:fire');
     expect(_idOf('light:campfire'), 'light:fire');
@@ -181,9 +181,14 @@ void main() {
       game.resumeEngine();
       await advance(game, const Duration(milliseconds: 600));
       game.animate(const ExitStep(fox, toward: StageDirection.right));
-      await advance(game, const Duration(seconds: 4));
+      await advance(game, const Duration(seconds: 2));
       expect(game.figures[fox], isNull);
       expect(game.effectPlayer.playing, isEmpty);
+      // What it left on the ground burns out, with its light.
+      expect(trail.alive, greaterThan(0));
+      expect(game.lightingSteps.effectPracticals, hasLength(1));
+      await advance(game, const Duration(seconds: 3));
+      expect(game.lightingSteps.effectPracticals, isEmpty);
       expect(_all<Trail>(game), isEmpty);
       expect(game.effects.budget.used, 0);
     });

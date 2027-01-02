@@ -2449,6 +2449,90 @@ Decided on a short proposal ("questions as recommended", "Add it to the roadmap 
   mutple scenes, every scene being a stageset and each having their own setting"): the family adds scenes to a story by
   hand, each a stage set of its own with its own time and weather.
 
+### Every effect material in five forms (owner, 2027-01-01): **DECIDED**
+- The owner asked: "wasn't the impact supposed to have multiple variations too? dust, sparks etc.? also you built the
+  fire trail but left the dust and spark trail? i think we have a set of basic particle effects: fire, smoke (maybe fire
+  + smoke as well or thats just a combination?), sparks, hearts, stars, dust (you maybe forgot that one?) and possibly
+  others? i think we should for each of them have the trail and impact and stationary effects, maybe also the burst that
+  we had for fire. please assess that"; on the proposal: "very good assessment, implement as proposed."
+- **Twelve materials, five forms:** fire, smoke, sparks, dust, hearts, stars, sparkles, paper, leaves and, new, water
+  (jumping into a puddle), snow (a snowball hit) and bubbles (under water); each **stays**, comes **once**, **bursts**, is
+  an **impact** or a **trail** behind a moving figure. The dust, smoke and spark trails and impacts existed already; 43 of
+  the 60 pairs are new. Fire with smoke stays a setting of fire.
+- **The fifth form, "once",** came the same day, on the hearts that rise one time: "the one time thingy is a bit like
+  impact? or we use an extra form for it "spawn" or whatever so that everything again exists in all forms." One soft lot
+  appears, moves as the material does when it stays, and is gone; an impact is a hit and a burst blows out hard. Today's
+  hearts and sparkles are this form.
+- **The writer picks a material and a form** instead of learning 60 effects. It learns the words in plan B's last part.
+- **An impact without a material** is paper scraps.
+- **Two looks change:** sparks, almost invisible by day on light paper, and dust: "the dust should be a bit more yellow,
+  beige, brownish and it should be more like multiple tiny clouds that disperse faster to differentiate it from the
+  smoke." The looks he approved (hearts, leaves, stars, the burning figure, the fire burst, the fire trail) stay.
+- A small step of its own, after the effect looks and before the family's own pieces
+  (`docs/plans/m5-single-effect-forms.md`), planned and built on Opus, an exception the owner made; no AI cost.
+
+### Actions that set off effects (owner, 2027-01-01): **IDEA, for the figure parts spike and the animation research**
+The owner (verbatim): "what about using actor actions like, jump, run, walk and maybe adding some minimal physics? a figure
+that jumps can cause a small impact based on their size and weight? should we add that to our parts and animation
+research?" It goes into that research (M6). The coordinator's proposal for it, still to be examined:
+- **Actions set off small effects by themselves:** a jump's landing an impact, running a trail, walking hardly anything,
+  falling a bigger impact; also squash on landing and stretch on take-off.
+- **Minimal rules, no physics engine:** the weight comes from the figure's size on stage and a word for its kind (light,
+  normal, heavy, floating; from the scan's tags, changeable by the family); a landing's strength from weight and height.
+  Only a very heavy figure shakes the stage a little; a balloon or a ghost lands without anything.
+- **The material comes from what is under the figure:** the picture zones' ground, water and floor, and words like snow,
+  sand and leaves: dust on earth, a splash in water, powder in snow.
+- **The story's word always wins:** an effect the writer asks for replaces the automatic one; the writer or the family can
+  switch it off; calm and bedtime stories keep it quiet; all within the particle budget and the flash limit.
+- **The spike answers:** how it reads on drawings (the made-up set in the repository), whether it is part of the "basic"
+  animation before the beta, and what it costs on a slow tablet.
+- It needs the effect materials and forms (above), the picture zones and the figure roles' ability tags.
+
+### The writer says what, the stage works out how (owner, 2027-01-02): **IDEA, for the same research**
+The owner (verbatim): "we can use actions too to let the write animate actors without handling the details: there are fixes speeds and animations for "move to" and the writer just says move to the flag at the castle and "grab" and then the player will use "walk" and "jump" and "grab" at the correct coordinates and maybe even plan the path around water or obstacles? does our flutter engine support things like that? we are getting into game engine territory but it might actually take load of the writer and automatically add some fun effects?"
+The coordinator's proposal for it, still to be examined:
+- **Actions with a goal instead of coordinates:** go to, grab, give, put down, jump over, hide behind, chase, look at;
+  the goal is a role, a prop, a named thing in the picture or a zone; an optional manner (sneaks, rushes).
+- **A director step in our own code** turns an action into the basic steps of today (move, jump, turn, effects) before
+  the scene plays: speed from size and kind, the same story always plays the same, and pausing, captions and the checks
+  keep working. Coordinates stay allowed, so nothing the writer can do today is lost.
+- **Ways, simple rules first:** walkers keep to the ground, flyers fly straight, swimmers cross water; small obstacles
+  are jumped over, large ones passed in front or behind; a path search on a coarse grid only if the rules don't do.
+- **What the engine gives (Flame 1.38.2, read in its source):** moving along a path, sequences, rotating, scaling,
+  collision shapes; no path search, and no knowledge of what a figure can do. Both would be our own pure Dart code.
+- **What is missing:** where things and obstacles are (scan, picture zones), holding a thing (one figure attached to
+  another), hands that reach (figure parts). Without parts, a grabbed thing just sticks to the figure.
+- **The research answers:** which actions stories need most, whether the writer's stories get better and its
+  instructions shorter, and which first set ("go to" and "grab and carry") fits before the final writer round.
+- **The owner's answer** (2027-01-02, verbatim): "Important: we also want to cover stages that are shown from the top or
+  like semi isometric. normally that info should come from the backgrund image but probably the stage set has the final
+  say. otherwise good recommendation, go to in different speeds and grab and carry and jump should come first, also things
+  like wobble, spin, fall over etc. could maybe go in already. at least into the research and assessment. face towards is
+  also a very useful one that could be implemented as head movement or figure movement and possibly flipping the figures
+  direction. And "Picture zones" should already identify collision zones, it probably makes sense to make every object
+  with a collision zone into at least a scenery actor, if that would not happen anyway."
+- **The coordinator's assessment of it** (the owner said yes to planning it, below):
+  - a place has a view: from the side, from above, or slanted; the scan suggests it, the stage set decides; it changes the
+    ways, the sizes with distance, who stands in front, jumps and shadows. Figures drawn from the side stay upright
+    puppets on a map; only figures drawn from above rotate (ADR-0012 stores that per figure already);
+  - areas come from the scan (ground, water, wall), obstacles from the cut-outs: a thing blocks with its foot in a side or
+    slanted view and with its whole outline from above, worked out on the device; whatever blocks becomes at least a
+    scenery figure; gates, bridges and tunnels are passable;
+  - a first set that needs no figure parts: go to (slow, normal, fast), face towards, jump over or onto, grab, carry and
+    put down; wobble, spin, fall over and the like exist as steps and effects already and join it;
+  - face towards: flip (side view), rotate (from above), a small lean (front view); the head alone comes with figure parts.
+- **Decided by the owner (2027-01-02, verbatim):** "yes, add the bonus too as a setting per scene/stage set and possibly
+  per story. give the writer control over that setting but also the "look at" and "look away" options. as default we can
+  do everything looks at the speaker." The yes is to: extend the picture zones plan (the place's view, what blocks the
+  way) and write a plan for the first actions, built after it and before the figure parts research, both written by Fable
+  from 2027-01-03 and approved by the owner before anything is built. The bonus is: figures look at whoever speaks.
+  - **Looking at the speaker** is on by default, a setting of the story and of a scene or stage set; the writer can set it;
+  - **look at** (a role, a thing, a place) and **look away** (from one) are the writer's own actions.
+  - **Also decided** (owner, 2027-01-02: "yes do it as suggested."): the writer's "look at" or "look away" holds until its next one or the
+    scene's end and beats the automatic look; what a family sets by hand in a stage set beats the writer's setting;
+    nobody turns for the narrator; things, sleeping or lying figures and figures on their way don't turn; turns are
+    slightly staggered and only happen where a figure really looks the wrong way.
+
 ### The story tests' inputs, languages, and who says an own line (owner, 2026-12-29): **DECIDED**
 - A read-only check of every story test's inputs (2026-12-29, 0 USD; its numbers are on
   `docs/evaluations/story-quality.md`, "The input check") found six faults in the inputs and in how the tests were

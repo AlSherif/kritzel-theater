@@ -18,7 +18,8 @@ import 'theater_game_test.dart' show MapImages;
 // The effect looks as golden frames (plan effect-looks, T2 and T3): the materials as light and
 // lit paper, fire with a trail, and the bursts, by day and at night at each detail level. The
 // figures are the stage's
-// placeholders (no drawing).
+// placeholders (no drawing). Plan effect-forms adds the materials' forms: what stays, trails and
+// comes once, what bursts and hits, and water, snow, bubbles and dust beside smoke.
 //
 // Write them on Linux (the workflow `goldens.yml`, artifact `stage-goldens`); look at them
 // anywhere with `KRITZEL_GOLDEN_PREVIEW=build/golden-preview/looks flutter test <this file>`.
@@ -67,6 +68,43 @@ final _boards = <String, (List<TimelineStep>, double)>{
       _effect('impact', target: _owl),
     ],
     0.5
+  ),
+  // Paper and light that stay, trail and come once (plan effect-forms, T6).
+  'forms-soft': (
+    [
+      _effect('lasting:hearts', target: _owl),
+      _effect('lasting:leaves', at: const StagePoint(0.5, 0.5)),
+      _effect('once:paper', at: const StagePoint(0.9, 0.55)),
+      _effect('once:stars', at: const StagePoint(0.12, 0.45)),
+      const FigureEffectStep(_fox, EffectId('trail:stars'),
+          duration: Duration(milliseconds: 10)),
+      const MoveStep(_fox, StagePoint(0.45, 0.85),
+          duration: Duration(milliseconds: 1500)),
+    ],
+    1.1
+  ),
+  // Paper and light that burst and hit.
+  'forms-hits': (
+    [
+      _effect('burst:hearts', at: const StagePoint(0.5, 0.35)),
+      _effect('burst:sparkles', at: const StagePoint(0.15, 0.3)),
+      _effect('burst:stars', at: const StagePoint(0.85, 0.3)),
+      _effect('impact:leaves', target: _fox),
+      _effect('impact:fire', target: _owl),
+    ],
+    0.35
+  ),
+  // Water, snow and bubbles, and dust beside smoke.
+  'forms-pieces': (
+    [
+      _effect('lasting:water', target: _owl),
+      _effect('burst:snow', at: const StagePoint(0.9, 0.3)),
+      _effect('burst:water', at: const StagePoint(0.12, 0.35)),
+      _effect('lasting:bubbles', target: _fox),
+      _effect('lasting:dust', at: const StagePoint(0.42, 0.9)),
+      _effect('lasting:smoke', at: const StagePoint(0.57, 0.9)),
+    ],
+    0.7
   ),
 };
 

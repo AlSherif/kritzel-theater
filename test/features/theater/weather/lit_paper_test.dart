@@ -8,9 +8,11 @@ import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_recipes.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/lit_paper.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/particle_light.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_paper.dart';
 
 /// Lit paper (plan effect-looks, T2): the frames a turning piece shows at each detail level, the
 /// light it takes, and the field that draws it.
@@ -283,7 +285,7 @@ void main() {
   });
 
   test('the caps hold for every recipe', () {
-    for (final r in [PaperRecipes.wind, PaperRecipes.impact(1), burst]) {
+    for (final r in [PaperRecipes.wind, MaterialRecipes.scraps(1), burst]) {
       expect(r.countAt(1), lessThanOrEqualTo(ParticleBudget.perEffect));
       expect(r.countAt(0), greaterThanOrEqualTo(1));
     }

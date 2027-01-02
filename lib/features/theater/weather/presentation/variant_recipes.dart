@@ -6,9 +6,8 @@ import 'dart:ui' as ui;
 import 'package:flame/components.dart' show PositionComponent;
 
 import '../../effects/effects.dart';
-import '../domain/lit_paper.dart';
+import '../../particles/particles.dart';
 import '../domain/weather_recipes.dart';
-import 'lit_particles.dart';
 import 'stage_effects.dart';
 
 // The toolkit's custom particles (plan looks-spike, item 8): its shapes `spark`, `flake` and

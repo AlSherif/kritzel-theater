@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "ADR-0023: Module structure: the theater performs, stories keep the formats, an editor composes"
-description: Accepted - seven top-level modules; story_script becomes the part stories/script; the theater has the parts stage, effects and performance, depends on stories, drawings and audio and owns the Play, Try on stage and Play through screens, which stories reaches through the StoryStage port wired in lib/app; stories exposes a narrow StageSetCatalog and the playable story; a new editor module (created by plan record-in-place) composes one story editor and owns no stories; interfaces stay with their owners; domain purity is checked over the import closure. Amended 2026-12-26 with a part lighting between looks and stage, behind the ports LitSprite and LitBackdrop, 2026-12-29 with a part weather and 2026-12-31 with the parts scene_look and captions.
+description: Accepted - seven top-level modules; story_script becomes the part stories/script; the theater has the parts stage, effects and performance, depends on stories, drawings and audio and owns the Play, Try on stage and Play through screens, which stories reaches through the StoryStage port wired in lib/app; stories exposes a narrow StageSetCatalog and the playable story; a new editor module (created by plan record-in-place) composes one story editor and owns no stories; interfaces stay with their owners; domain purity is checked over the import closure. Amended 2026-12-26 with a part lighting between looks and stage, behind the ports LitSprite and LitBackdrop, 2026-12-29 with a part weather and 2026-12-31 with the parts scene_look and captions and 2027-01-02 with the part particles.
 tags: [adr, structure, modules, theater, stories, editor, boundaries, accepted]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-19T23:30:00Z }
 ---
@@ -210,3 +210,19 @@ more than the weather: every renderer of light and lit pieces the stage's rig li
 sparks, trails, the magic stream). Its dependency stays `effects` only, and its mark is 7,000 lines (the owner's
 decision, 2026-12-30). What a fire lights is `lighting`'s, which `stage` wires: `weather` only says where a fire is and
 how strongly it burns (`FireGlow`).
+
+## Amendment: the part `particles` (2027-01-02, plan effect-forms)
+- **Why:** with every material in five forms, `weather` stood at 6,970 of its 7,000 lines; its named cut was the engine.
+- **The part:** `theater` has nine enforced parts; new is `particles → effects`, and `weather`, `scene_look`, `lighting`
+  and `stage` also use `particles` (`parts.theater`). It holds how a field is described (`LitRecipe`, `PaperRecipe`,
+  `PuffLook`), the light its particles take (`ParticleLight`), and what moves and draws them (`LitParticles`, `LitPaper`,
+  the interface `LitField`, `material_pieces.dart`, `WeatherAtlas`, `LitPaperAtlas`). It knows no weather, no material and
+  no effect.
+- **What stays in `weather`:** every recipe, the materials' table, the renderers with a shape of their own (fire, trail,
+  bolt, rainbow, magic stream) and `StageEffects`. The rainbow's colour ramps, which the atlas kept, are `BowRamps`, held
+  by `StageEffects` beside the atlas.
+- **Entries:** `particles.dart` and the pure `particles_model.dart` show only what other parts use (guard
+  `theater_entries_test.dart`).
+- **Marks:** `weather` keeps 7,000 and is at 4,069 lines after the move; `particles` is at 2,956 without a mark (setting one
+  is the owner's decision).
+- **Unchanged outside:** `theater.dart` and `theater_stage.dart` export the same names; a pure move, no behaviour changed.

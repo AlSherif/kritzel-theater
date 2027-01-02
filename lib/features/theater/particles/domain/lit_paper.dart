@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 
 import '../../effects/effects_model.dart';
-import 'weather_recipes.dart';
+import 'particle_light.dart' show ParticleLight;
 
 // Lit paper (plan effect-looks, T2; FIRST_DRAFT.md, "Lit paper for the remaining effects"):
 // hearts, confetti, leaves and scraps as shaded pieces of paper that turn in the air on
@@ -34,6 +34,7 @@ final class PaperRecipe {
     this.spin = 0,
     this.turnHz = (0.2, 0.5),
     this.burst = false,
+    this.window = 0,
     this.nightGlow = false,
   });
 
@@ -51,44 +52,33 @@ final class PaperRecipe {
   final (double, double) turnHz;
   final bool burst;
 
+  /// The seconds over which a burst's pieces start (0: all at once); each lives out its life.
+  final double window;
+
   /// Whether the pieces glow softly in the dark (hearts), where the detail level blurs glows.
   final bool nightGlow;
+
+  /// This stream as one soft lot that comes and goes, as [LitRecipe.once].
+  PaperRecipe once(double window) => PaperRecipe(
+      pieces: pieces,
+      count: (count / 2).ceil(),
+      life: (math.min(life.$1, 2.4), math.min(life.$2, 3)),
+      size: size,
+      speed: speed,
+      spreadDeg: spreadDeg,
+      gravity: gravity,
+      drag: drag,
+      sway: sway,
+      swayHz: swayHz,
+      spin: spin,
+      turnHz: turnHz,
+      burst: true,
+      window: window,
+      nightGlow: nightGlow);
 
   /// The pieces alive at [intensity] (0..1), within the per-effect cap.
   int countAt(double intensity) => math.min(ParticleBudget.perEffect,
       math.max(1, (count * (0.25 + 0.75 * intensity)).round()));
-}
-
-/// The recipes of the stage's own paper kinds (the toolkit's come from their specs).
-abstract final class PaperRecipes {
-  /// Wind's leaves and scraps, blown across the stage.
-  static const PaperRecipe wind = PaperRecipe(
-    pieces: [PaperPiece.leaf, PaperPiece.scrap, PaperPiece.leaf],
-    count: 36,
-    life: (3, 4.5),
-    size: (24, 44),
-    speed: (360, 680),
-    spreadDeg: 14,
-    sway: 30,
-    swayHz: 1.1,
-    spin: 1.6,
-    turnHz: (0.5, 1.1),
-  );
-
-  /// The scraps an impact throws out ([strength] 0..1).
-  static PaperRecipe impact(double strength) => PaperRecipe(
-        pieces: const [PaperPiece.scrap, PaperPiece.star, PaperPiece.scrap],
-        count: (14 + 26 * strength).round(),
-        life: (0.5, 0.8),
-        size: (22, 34 + 20 * strength),
-        speed: (420, 1100),
-        spreadDeg: 80,
-        gravity: 420,
-        drag: 2.6,
-        spin: 5,
-        turnHz: (1, 2.2),
-        burst: true,
-      );
 }
 
 /// The turning frames baked for half a turn.
@@ -155,11 +145,11 @@ PaperShade paperShade(
   final lit = facing.clamp(0.0, 1.0);
   final dark = light.darkness.clamp(0.0, 1.0);
   // The paper's back is a little paler than its front.
-  final side = cos < 0 ? mixPaper(colour, 0xFFFFFFFF, 0.28) : colour;
+  final side = cos < 0 ? ParticleLight.mixed(colour, 0xFFFFFFFF, 0.28) : colour;
   // The sky's light lifted (paper is bright), then the key's on the side that faces it.
   // At night the moon still shows its colour (T5's reading: confetti and leaves were lost in
   // the dark).
-  final sky = mixPaper(light.sky, 0xFFFFFFFF, 0.8 - 0.25 * dark);
+  final sky = ParticleLight.mixed(light.sky, 0xFFFFFFFF, 0.8 - 0.25 * dark);
   final relief = (0.8 + 0.28 * lit) * light.inTheDark;
   final key = light.keyStrength * 0.7 * lit;
   int channel(int shift) {
@@ -172,7 +162,7 @@ PaperShade paperShade(
 
   final edge = dark > 0.5 && !keyed
       ? 0xFFC4D8FF
-      : mixPaper(keyed ? light.key : 0xFFFFFFFF, 0xFFFFFFFF, 0.45);
+      : ParticleLight.mixed(keyed ? light.key : 0xFFFFFFFF, 0xFFFFFFFF, 0.45);
   final near = ((facing - 0.9) / 0.06).clamp(0.0, 1.0);
   return (
     body: 0xFF000000 | channel(16) << 16 | channel(8) << 8 | channel(0),
@@ -182,14 +172,4 @@ PaperShade paperShade(
     edgeAlpha: 0.5 + math.max(0.5 * light.keyStrength, 0.25 * dark),
     glint: near * near * (3 - 2 * near) * (1 - 0.6 * dark),
   );
-}
-
-/// Between [a] and [b] (ARGB, [t] 0..1), opaque.
-int mixPaper(int a, int b, double t) {
-  int ch(int shift) {
-    final x = (a >> shift) & 0xFF, y = (b >> shift) & 0xFF;
-    return (x + (y - x) * t).round().clamp(0, 255);
-  }
-
-  return 0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0);
 }

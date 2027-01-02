@@ -174,6 +174,16 @@ final class LookDefinition {
   /// the version 1 mapping (plan light-rig, Decision 4), whatever keys it has.
   final int version;
 
+  /// This definition with [json] as its object (the effect materials' crossing adds words).
+  LookDefinition withJson(Map<String, Object?> json) => LookDefinition(
+      id: id,
+      axis: axis,
+      labels: labels,
+      writerHint: writerHint,
+      json: json,
+      unknownKeys: unknownKeys,
+      version: version);
+
   /// The renderer of a variant (`lightning`, `clouds` …); null on the other axes.
   String? get renderer => json['renderer'] as String?;
 

@@ -243,7 +243,7 @@ void main() {
     addTearDown(effects.dispose);
     SceneLookLayer(grade: StageGrade(), effects: effects, onShake: (_) {})
         .use(catalog, limits: AudienceLimits.youngChildren);
-    final built = effects.atlas.rampCount;
+    final built = effects.ramps.rampCount;
     expect(built, greaterThan(0));
 
     // Every bow a scene may ask for, at every level: nothing new is built.
@@ -266,11 +266,11 @@ void main() {
       for (final level in StageDetail.values) {
         for (final moon in [false, true]) {
           for (final second in [false, true]) {
-            effects.atlas.ramp(bow, level, moon: moon, second: second);
+            effects.ramps.ramp(bow, level, moon: moon, second: second);
           }
         }
       }
     }
-    expect(effects.atlas.rampCount, built);
+    expect(effects.ramps.rampCount, built);
   });
 }

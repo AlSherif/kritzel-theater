@@ -55,7 +55,7 @@ StageEffectStep _effect(String id,
 _Kind _kind(List<TimelineStep> steps, {double? again}) =>
     (steps: steps, again: again);
 
-final _kinds = <String, _Kind>{
+final Map<String, _Kind> _kinds = {
   'plain': _kind(const []),
   'hearts': _kind([_effect('magic:hearts', target: _fox)], again: 2.2),
   'confetti': _kind([_effect('magic:confetti', target: _fox)], again: 2.2),
@@ -102,6 +102,31 @@ final _kinds = <String, _Kind>{
       const MoveStep(_fox, StagePoint(0.22, 0.8),
           duration: Duration(milliseconds: 1400)),
     ]),
+  ..._pairs,
+};
+
+/// Every pair of a form and a material (plan effect-forms), by its two words, as
+/// `m-<material>-<form>` on the fox, the fountain at a place.
+final _pairs = <String, _Kind>{
+  for (final material in const [
+    'fire', 'smoke', 'sparks', 'dust', 'hearts', 'stars', 'sparkles', //
+    'paper', 'leaves', 'water', 'snow', 'bubbles',
+  ]) ...{
+    'm-$material-lasting': _kind([_effect('lasting:$material', target: _fox)]),
+    for (final form in const ['once', 'burst', 'impact'])
+      'm-$material-$form':
+          _kind([_effect('$form:$material', target: _fox)], again: 3.5),
+    'm-$material-trail': _kind([
+      FigureEffectStep(_fox, EffectId('trail:$material'),
+          duration: const Duration(milliseconds: 100)),
+      const MoveStep(_fox, StagePoint(0.5, 0.8),
+          duration: Duration(milliseconds: 1400)),
+      const MoveStep(_fox, StagePoint(0.22, 0.8),
+          duration: Duration(milliseconds: 1400)),
+    ]),
+  },
+  'm-water-fountain':
+      _kind([_effect('lasting:water', at: const StagePoint(0.42, 0.84))]),
 };
 
 /// The part of the 1280 × 720 stage the frames show, so the pieces are large enough to compare.

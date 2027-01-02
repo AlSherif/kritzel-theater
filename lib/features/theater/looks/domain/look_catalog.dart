@@ -5,6 +5,7 @@ import 'package:kritzel_theater/features/stories/stories_model.dart'
 
 import '../../effects/effects_model.dart';
 import 'effect_definitions.dart';
+import 'effect_materials.dart';
 import 'look_definition.dart';
 import 'look_source.dart';
 import 'look_values.dart' as v;
@@ -21,8 +22,12 @@ final class LookCatalog {
   LookCatalog._(this._byAxis, List<String> notes,
       List<EffectCategoryDefinition> categories,
       {Map<String, LightSourceLook> sources = const {},
-      Set<String> indoorWords = const {}})
-      : notes = List.unmodifiable(notes),
+      Set<String> indoorWords = const {},
+      List<EffectFormDefinition> forms = const [],
+      List<EffectMaterialDefinition> materials = const []})
+      : effectForms = List.unmodifiable(forms),
+        effectMaterials = List.unmodifiable(materials),
+        notes = List.unmodifiable(notes),
         effectCategories = List.unmodifiable(categories),
         lightSources = Map.unmodifiable({...builtInLightSources, ...sources}),
         indoorWords = Set.unmodifiable(
@@ -40,6 +45,8 @@ final class LookCatalog {
     final categories = <String, EffectCategoryDefinition>{};
     final lightSources = <String, LightSourceLook>{};
     final indoorWords = <String>{};
+    final forms = <String, EffectFormDefinition>{};
+    final materials = <String, EffectMaterialDefinition>{};
     for (final (index, files) in sources.indexed) {
       for (final file in files) {
         notes.addAll(file.notes);
@@ -53,6 +60,12 @@ final class LookCatalog {
           }
         }
         indoorWords.addAll(file.indoorWords);
+        for (final f in file.forms) {
+          forms.putIfAbsent(f.id, () => f);
+        }
+        for (final m in file.materials) {
+          materials.putIfAbsent(m.id, () => m);
+        }
         for (final c in file.categories) {
           if (categories.containsKey(c.id)) {
             notes.add('${file.name}: category ${c.id} is known, not replaced');
@@ -72,6 +85,12 @@ final class LookCatalog {
         }
       }
     }
+    // Every material in every form (plan effect-forms): plain definitions from here on.
+    byAxis[DefinitionAxis.effect] = crossMaterials([
+      ...forms.values
+    ], [
+      ...materials.values
+    ], byAxis[DefinitionAxis.effect]!, notes: notes);
     // An effect whose parent isn't defined, or whose category isn't declared, is a note.
     final effects = byAxis[DefinitionAxis.effect]!;
     for (final id in effects.keys) {
@@ -83,7 +102,10 @@ final class LookCatalog {
       }
     }
     return LookCatalog._(byAxis, notes, [...categories.values],
-        sources: lightSources, indoorWords: indoorWords);
+        sources: lightSources,
+        indoorWords: indoorWords,
+        forms: [...forms.values],
+        materials: [...materials.values]);
   }
 
   final Map<DefinitionAxis, Map<String, LookDefinition>> _byAxis;
@@ -93,6 +115,11 @@ final class LookCatalog {
 
   /// The effect categories, in file order (plan effects-round-2, T7).
   final List<EffectCategoryDefinition> effectCategories;
+
+  /// The effect materials' forms and the materials, in file order (plan effect-forms): what a
+  /// menu names instead of the sixty ids they cross to.
+  final List<EffectFormDefinition> effectForms;
+  final List<EffectMaterialDefinition> effectMaterials;
 
   /// The light sources by word (plan light-sources-and-shapes): the bundled `sources` over the
   /// built-in table ([builtInLightSources]).

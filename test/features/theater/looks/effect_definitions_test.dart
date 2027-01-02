@@ -44,6 +44,9 @@ void main() {
       'sparks',
       'impact',
       'trail',
+      'lasting',
+      'once',
+      'burst',
     ]);
   });
 
@@ -141,7 +144,10 @@ void main() {
   test('the writer is not offered them yet: its words mean what they meant',
       () {
     final offered = catalog.writerEffects;
-    const fresh = {'fire', 'dust', 'smoke', 'sparks', 'impact', 'trail'};
+    const fresh = {
+      'fire', 'dust', 'smoke', 'sparks', 'impact', 'trail', //
+      'lasting', 'once', 'burst',
+    };
     expect(offered.categories.map((c) => c.id).toSet().intersection(fresh),
         isEmpty);
     expect(

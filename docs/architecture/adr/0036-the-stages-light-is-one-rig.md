@@ -135,6 +135,10 @@ question after the device check (the plan's Decision 6); he said yes on 2026-12-
 [effect-looks](../../plans/m5-effect-pieces-props-1-effect-looks.md) retired it (2027-01-01). The clouds the stage drew are gone: a clouds variant
 darkens the sky's top through the grade.
 
+## Note (2027-01-02): soft lights of the effect materials
+Since plan [effect-forms](../../plans/m5-single-effect-forms.md) sparks, stars and sparkles give a soft light in every form
+(at most 0.15 to 0.4, a burst of sparks 0.8), one more candidate for the practicals like a fire's; the strongest stay.
+
 ## Note (2026-12-26): the picture in stage-set screens
 "The picture" this decision lights (the rig's `uRect`, the edge glow's reach, the side falloff's x, a source's place)
 is the stage opening of plan lights-quick-wins. A stage set screen reaches the theater as a 16:9 flat image with its

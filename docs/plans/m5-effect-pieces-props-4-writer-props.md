@@ -274,3 +274,9 @@ each job's cast and things).
 None open. Revision 1's question is answered in "The owner's answers".
 
 ## Execution notes (nonbinding)
+- Input from plan [effect-forms](m5-single-effect-forms.md) (built 2027-01-02, before this plan starts): what there is to
+  offer is two lists, five forms and twelve materials, with their hints in `effects.json` (`writerHint`), not sixty ids.
+  Its section "What the other parts of the batch need to know" has the menu's numbers (1,464 of 1,470 characters are
+  used; one line with both lists takes about 330), the pair of words to watch (`once` and `burst`) and the phrases to
+  test before they are offered ("a burst of rain"). The pairs' words are kept out of the writer's vocabulary by
+  `pairAliases`; offering them means letting those in.

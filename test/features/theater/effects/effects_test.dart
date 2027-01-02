@@ -12,13 +12,16 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.d
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_particles.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/lit_recipe.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/particle_light.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/lit_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/figure_effects.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
-import 'package:kritzel_theater/features/theater/weather/presentation/weather_atlas.dart';
+import 'package:kritzel_theater/features/theater/particles/presentation/weather_atlas.dart';
 
 const _stage =
     ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);
@@ -246,7 +249,7 @@ void main() {
         LitRecipes.rain(look),
         LitRecipes.hail(look),
         LitRecipes.snow(look),
-        LitRecipes.hotSparks(),
+        MaterialRecipes.hotSparks(),
         LitRecipes.sparkle(),
         LitRecipes.fog(1),
       ]) {
@@ -356,9 +359,12 @@ void main() {
       await game.ensureAddAll([effects.back, effects.front]);
       final added = effects.play(EffectLook(kind: EffectKind.sparkle));
       final field = added.single as LitParticles;
-      expect(field.blendMode, ui.BlendMode.plus);
+      // By day it has a colour of its own, in the dark it is added light.
+      expect(field.blendMode, ui.BlendMode.srcOver);
+      effects.light = const ParticleLight(darkness: 0.9);
       await run(game, 0.3);
       renderOnce(game);
+      expect(field.blendMode, ui.BlendMode.plus);
       expect(field.alive, greaterThan(0));
       expect(effects.bursting, isTrue);
       await run(game, 3);

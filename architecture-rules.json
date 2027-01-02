@@ -56,12 +56,13 @@
     },
     "theater": {
       "effects": [],
-      "weather": ["effects"],
+      "particles": ["effects"],
+      "weather": ["particles", "effects"],
       "looks": ["effects"],
-      "scene_look": ["effects", "looks", "weather"],
-      "lighting": ["scene_look", "effects", "looks", "weather"],
+      "scene_look": ["effects", "looks", "particles", "weather"],
+      "lighting": ["scene_look", "effects", "looks", "particles", "weather"],
       "captions": ["effects"],
-      "stage": ["captions", "lighting", "scene_look", "effects", "looks", "weather"],
+      "stage": ["captions", "lighting", "scene_look", "effects", "looks", "particles", "weather"],
       "performance": ["stage", "lighting", "effects", "looks"]
     },
     "themes": {
