@@ -98,7 +98,7 @@ void main() {
     await expectLater(
         assets(_files(lockedModel: utf8.encode('other bytes')))
             .open('pack', ['model.onnx'], target),
-        throwsStateError);
+        throwsA(isA<PinnedFileMismatch>()));
     expect(File('${target.path}/model.onnx').existsSync(), isFalse);
   });
 

@@ -498,7 +498,11 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - The release `half-precision-models-v1` is put together locally and not created; the coordinator creates it. Next: T2.
 - T2 (2027-01-02): release `half-precision-models-v1` made by the coordinator (14 files, hashes compared); `fetch_assets.py`
   fetched the 7 changed files, 23 pinned files verified. Locks, credits and the packs' `version: 2` changed; masks
-  (157) and the picture check's 167 scores recorded again from the shipped files. `test/features/drawings`, `test/features/audio` and the
-  two eval folders: 1822 passed; 4 failed on the old folder name, the old URL form and the word "unchanged", adapted, pass.
+  (157) and the picture check's 170 scores (167 moved, none across the threshold) recorded again from the shipped files. `test/features/drawings`, `test/features/audio` and the
+  two eval folders: 1873 passed; 4 failed on the old folder name, the old URL form and the word "unchanged", adapted, pass.
   Deviation: `test/eval/image_check/image_check_models.json` names the shipped file too, so the recorded scores stay tied to
   the model in the app (`image_check_pack_test.dart`).
+- T3 (2027-01-02): `PinnedPack` and `PinnedFileMismatch` built, the three adapters use them; no `domain/` port changed. The
+  cut-out model's adapter had no test and got one. Changed behaviour, as planned: after a full storage the cut-out and the picture check's
+  model are tried again at the next call (before: once per app run). `test/core`, the voices and `test/features/drawings`:
+  1767 passed, 1 skipped; boundary check 0 violations.

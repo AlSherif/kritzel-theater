@@ -4,14 +4,14 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/pinned_assets.dart';
+import '../../../../core/pinned_pack.dart';
 import '../domain/voice_packs.dart';
 
 /// The app's own voices bundled in the build (`assets/voices/<pack>/`, fetched at build time by
-/// `scripts/fetch_assets.py`, ADR-0021), opened through the shared [PinnedAssets] (plan
-/// cut-out-fix). A build without the files has no packs: the shows speak with the system voice.
+/// `scripts/fetch_assets.py`, ADR-0021), opened through the shared [PinnedPack] (plans
+/// cut-out-fix and app-size). A build without the files has no packs: the shows speak with the system voice.
 ///
 /// ONNX Runtime opens models by file path. On iOS the bundled files are read where they are (the
 /// app bundle holds them as plain files); elsewhere (Android keeps assets inside the APK) a pack
@@ -24,17 +24,28 @@ class BundledVoicePacks implements VoicePacks {
     AssetBundle? bundle,
     Future<Directory> Function()? storage,
     Directory? Function()? bundledFiles,
-  })  : _assets = PinnedAssets(
-          root: 'assets/voices',
-          lockAsset: _lockAsset,
-          bundle: bundle,
-          bundledFiles: bundledFiles,
-        ),
-        _storage = storage ?? _defaultStorage;
+  }) {
+    final assets = PinnedAssets(
+      root: 'assets/voices',
+      lockAsset: 'assets/voices/voices.lock.json',
+      bundle: bundle,
+      bundledFiles: bundledFiles,
+    );
+    for (final pack in all) {
+      _packs[pack.id] = PinnedPack(
+        assets: assets,
+        id: pack.id,
+        version: pack.version,
+        files: _names(pack.id),
+        folder: 'theater/voice-packs',
+        licenceTitle: '${pack.label} (${pack.id})',
+        licenceFiles: ['credits.txt', ...?_licenceFiles[pack.id]],
+        storage: storage,
+      );
+    }
+  }
 
-  final PinnedAssets _assets;
-  final Future<Directory> Function() _storage;
-  final _unpacked = <String, Future<VoicePackFiles?>>{};
+  final _packs = <String, PinnedPack>{};
 
   /// The packs the app knows; [VoicePack.version] changes when a pack's files change.
   static const all = [
@@ -86,8 +97,6 @@ class BundledVoicePacks implements VoicePacks {
     ],
   };
 
-  static const _lockAsset = 'assets/voices/voices.lock.json';
-
   static List<String> _names(String pack) {
     final names = _files[pack];
     if (names == null) return const [];
@@ -97,56 +106,28 @@ class BundledVoicePacks implements VoicePacks {
   @override
   Future<List<VoicePack>> packs() async => [
         for (final pack in all)
-          if (await _assets.inBuild(pack.id, _names(pack.id))) pack,
+          if (await _packs[pack.id]!.present()) pack,
       ];
 
   @override
-  Future<VoicePackFiles?> files(VoicePack pack) {
-    final pending = _unpacked[pack.id] ??= _unpack(pack);
-    // A failed unpack is tried again next time (e.g. after storage was freed).
-    pending.then((files) {
-      if (files == null) _unpacked.remove(pack.id);
-    }).ignore();
-    return pending;
-  }
-
-  Future<VoicePackFiles?> _unpack(VoicePack pack) async {
+  Future<VoicePackFiles?> files(VoicePack pack) async {
     final names = _files[pack.id];
-    if (names == null || !(await packs()).any((p) => p.id == pack.id)) {
-      return null;
-    }
-    try {
-      final paths = await _assets.open(
-          pack.id,
-          _names(pack.id),
-          Directory(
-              '${(await _storage()).path}/theater/voice-packs/${pack.id}-v${pack.version}'));
-      if (paths == null) return null;
-      return VoicePackFiles(
-        model: paths[names.model]!,
-        config: paths[names.config]!,
-        phonemizer:
-            names.phonemizer.map((role, f) => MapEntry(role, paths[f]!)),
-      );
-    } on Object {
-      return null;
-    }
+    final paths = await _packs[pack.id]?.open();
+    if (names == null || paths == null) return null;
+    return VoicePackFiles(
+      model: paths[names.model]!,
+      config: paths[names.config]!,
+      phonemizer: names.phonemizer.map((role, f) => MapEntry(role, paths[f]!)),
+    );
   }
 
   /// Adds each present pack's credits and licence texts to Flutter's licence page (read only when
   /// the page opens). CC BY 4.0 needs the attribution (plan own-neural-voice decision 12).
   @override
-  void registerLicences() {
-    LicenseRegistry.addLicense(() async* {
-      for (final pack in await packs()) {
-        final texts = await _assets
-            .texts(pack.id, ['credits.txt', ...?_licenceFiles[pack.id]]);
-        if (texts.isEmpty) continue;
-        yield LicenseEntryWithLineBreaks(
-            ['${pack.label} (${pack.id})'], texts.join('\n\n'));
-      }
-    });
-  }
+  void registerLicences() => LicenseRegistry.addLicense(() async* {
+        for (final pack in _packs.values) {
+          final entry = await pack.licence();
+          if (entry != null) yield entry;
+        }
+      });
 }
-
-Future<Directory> _defaultStorage() => getApplicationSupportDirectory();

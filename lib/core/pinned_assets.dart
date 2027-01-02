@@ -50,8 +50,8 @@ class PinnedAssets {
 
   /// [files] of [pack] as paths to open, by name: in the app bundle where they lie there as files,
   /// else checked copies in [target] (a folder `<pack>-v<version>`, created when needed). Null
-  /// when the lock doesn't list one of them. Throws when a file doesn't match its lock (it is not
-  /// copied) or can't be read or written.
+  /// when the lock doesn't list one of them. Throws [PinnedFileMismatch] when a file doesn't match
+  /// its lock (it is not copied), something else when one can't be read or written.
   Future<Map<String, String>?> open(
       String pack, Iterable<String> files, Directory target) async {
     final lock = (await readLock())[pack] ?? const {};
@@ -117,7 +117,7 @@ class PinnedAssets {
     if (bytes.length != locked.size ||
         await Isolate.run(() => sha256.convert(bytes).toString()) !=
             locked.sha256) {
-      throw StateError('pinned file does not match its lock: $name');
+      throw PinnedFileMismatch(asset(pack, name));
     }
     target.createSync(recursive: true);
     final part = File('${copy.path}.part');
@@ -154,6 +154,18 @@ class PinnedAssets {
           return <String>{};
         }
       }();
+}
+
+/// A bundled file whose size or SHA-256 isn't the one in its lock: the build is damaged, so trying
+/// again doesn't help (unlike a full storage).
+final class PinnedFileMismatch implements Exception {
+  const PinnedFileMismatch(this.asset);
+
+  /// The file's asset key.
+  final String asset;
+
+  @override
+  String toString() => 'pinned file does not match its lock: $asset';
 }
 
 /// One file's size and SHA-256 in a lock.

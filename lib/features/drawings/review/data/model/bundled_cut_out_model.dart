@@ -4,16 +4,16 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 
 import '../../../../../core/pinned_assets.dart';
+import '../../../../../core/pinned_pack.dart';
 
 /// The cut-out model's files bundled in the build (`assets/cut_out/<pack>/`, fetched at build
 /// time by `scripts/fetch_assets.py` from the repository's release `half-precision-models-v1`, pinned by
 /// `assets/cut_out/cut_out.lock.json`; plan cut-out-fix, ADR-0025). A build without them has no
 /// model: the cut assist cuts with the boxes alone.
 ///
-/// Opened through the shared [PinnedAssets]: on iOS in the app bundle, elsewhere copied once per
+/// Opened through the shared [PinnedPack]: on iOS in the app bundle, elsewhere copied once per
 /// version into `<app support>/drawings/cut-out-model/<pack>-v<version>/` (the module's own
 /// folder, ADR-0004), checked by size and SHA-256.
 class BundledCutOutModel {
@@ -21,15 +21,24 @@ class BundledCutOutModel {
     AssetBundle? bundle,
     Future<Directory> Function()? storage,
     Directory? Function()? bundledFiles,
-  })  : _assets = PinnedAssets(
-          root: 'assets/cut_out',
-          lockAsset: lockAsset,
-          bundle: bundle,
-          bundledFiles: bundledFiles,
-        ),
-        _storage = storage ?? getApplicationSupportDirectory;
+  }) : _pack = PinnedPack(
+          assets: PinnedAssets(
+            root: 'assets/cut_out',
+            lockAsset: lockAsset,
+            bundle: bundle,
+            bundledFiles: bundledFiles,
+          ),
+          id: pack,
+          version: version,
+          files: const [encoder, decoder],
+          folder: 'drawings/cut-out-model',
+          licenceTitle: 'EfficientSAM-S ($pack)',
+          licenceFiles: licenceFiles,
+          storage: storage,
+        );
 
-  /// EfficientSAM-S (Apache-2.0), the authors' ONNX export.
+  /// EfficientSAM-S (Apache-2.0), the authors' ONNX export at half precision (plan
+  /// app-size).
   static const pack = 'efficientsam-s';
 
   /// Changes when the pack's files change (a new release tag and lock entry).
@@ -47,37 +56,20 @@ class BundledCutOutModel {
 
   static const lockAsset = 'assets/cut_out/cut_out.lock.json';
 
-  final PinnedAssets _assets;
-  final Future<Directory> Function() _storage;
-  Future<({String encoder, String decoder})?>? _opened;
+  final PinnedPack _pack;
 
-  /// The model's files as paths to open, or null when they are not in this build or don't check
-  /// out. Asked once per app run: a copy that fails its check isn't copied and hashed again on
-  /// every review.
-  Future<({String encoder, String decoder})?> files() => _opened ??= _open();
-
-  Future<({String encoder, String decoder})?> _open() async {
-    try {
-      if (!await _assets.inBuild(pack, const [encoder, decoder])) return null;
-      final target = Directory(
-          '${(await _storage()).path}/drawings/cut-out-model/$pack-v$version');
-      final paths = await _assets.open(pack, const [encoder, decoder], target);
-      if (paths == null) return null;
-      return (encoder: paths[encoder]!, decoder: paths[decoder]!);
-    } on Object {
-      return null;
-    }
+  /// The model's files as paths to open, or null when they are not in this build or can't be used
+  /// ([PinnedPack.open]).
+  Future<({String encoder, String decoder})?> files() async {
+    final paths = await _pack.open();
+    if (paths == null) return null;
+    return (encoder: paths[encoder]!, decoder: paths[decoder]!);
   }
 
   /// Adds the model's credits, licence (Apache-2.0) and notice to Flutter's licence page when it
   /// is in the build (read only when the page opens).
-  void registerLicence() {
-    LicenseRegistry.addLicense(() async* {
-      if (!await _assets.inBuild(pack, const [encoder, decoder])) return;
-      final texts = await _assets.texts(pack, licenceFiles);
-      if (texts.isEmpty) return;
-      yield LicenseEntryWithLineBreaks(
-          ['EfficientSAM-S ($pack)'], texts.join('\n\n'));
-    });
-  }
+  void registerLicence() => LicenseRegistry.addLicense(() async* {
+        final entry = await _pack.licence();
+        if (entry != null) yield entry;
+      });
 }
