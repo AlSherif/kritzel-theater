@@ -509,3 +509,12 @@ plan's materials and forms and on the seam under "The stage".
 - T6, the host part: three golden boards (`forms-soft`, `forms-hits`, `forms-pieces`; 18 files for `goldens.yml`), the
   device test `effect_forms_test.dart`, eleven bench cases in two shows (`forms1`, `forms2`: a script holds six
   scenes), both in "Measure all" at each level.
+- `/code-review` at medium on the branch against feat/effect-looks: six findings, all confirmed and fixed with tests.
+  Fire that ends by itself no longer takes the light of the flames at the same place (a light key of its own); `size`
+  reaches a trail (`Trail.sizeFactor`); a tint colours drops, rings, bubbles and clumps; a magic sparkle's light takes the
+  step's colour; the script knows how long a pair takes in both orders of its words (`hearts:burst`, `sparks:lasting`);
+  the stage's readout counts the sparks inside a material. `weather` has 6,949 lines. `test/features/theater`,
+  `test/features/stories`, `test/architecture` and `test/tool`: 2,934 passed, 43 skipped.
+- Sheets for the owner ready (twelve materials, dust beside smoke, dust and sparks before and after: "before" rendered
+  again from `main` with the same crop, which now shows the ground). Waiting for the owner's look.
+- Open: T6's device runs (phone and tablet) and "Measure all", T9's full gates, T7's evaluation page after the owner's yes.
