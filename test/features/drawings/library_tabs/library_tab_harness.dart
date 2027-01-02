@@ -397,6 +397,20 @@ class LibraryTabHarness {
     await settle(tester);
   }
 
+  /// Waits until [figure], deleted from the Figures tab, is gone from the tab. A delete first
+  /// marks its picture for repainting in a file written to the disk, then deletes the row and
+  /// the files (real I/O), and nothing on screen says it is under way: on a busy machine
+  /// [settle]'s quiet rounds end before the row is gone.
+  Future<void> figureDeleted(
+          WidgetTester tester, Figure figure) =>
+      pumpUntilRealIo(
+          tester,
+          () => find
+              .byKey(ValueKey('figure-${figure.id.value}'))
+              .evaluate()
+              .isEmpty,
+          what: 'the deleted figure "${figure.name}" to go from the tab');
+
   /// Closes what is on top: a thing's page (the figure's page was a sheet until plan
   /// item-pages-and-links) or an open bottom sheet (on a low screen it covers the barrier).
   Future<void> closeSheet(WidgetTester tester) async {
