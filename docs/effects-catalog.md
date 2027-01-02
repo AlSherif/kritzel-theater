@@ -27,7 +27,7 @@ setting on this page is offered to the writer and the editor; nothing is "stage 
 **Columns.** *Ids and writer words*: the stored id, and the word the writer's AI writes (LLM format 3: the effect ids
 and plain words after them; the format 2 words stay aliases).
 *Settings*: what can be set, with ranges and defaults. *Pieces*: whether it draws cut-out pieces — "built-in" (shapes
-painted in code by `PaperAtlas`, or for the weather light sprites of `WeatherAtlas`, see
+painted in code: lit paper of `LitPaperAtlas`, light sprites of `WeatherAtlas`, see
 [theater](modules/theater.md#effects)), "figure" (a family figure's cut-out), or
 "–". *Code*: the script type (`lib/features/stories/script/domain/`) and where the theater plays it
 (`lib/features/theater/`). Strength words everywhere: soft 0.3, normal 0.6, strong 0.9.
@@ -41,10 +41,12 @@ Closed menus hid wishes, so counts of missing things are lower bounds.
 - **Exists:** 13 groups: 51 stage effect ids, 14 figure effect ids, 13 figure actions, 7 lighting steps, 8
   weathers, 14 times of day (with `darkRoom` and `pitchBlack`) and their scene-look words and states, 9 mood looks, 5 seasons, 38 effect variants (9 rows, one per
   renderer), 10 toolkit presets, 7 scene-change kinds and the travel, 6 stage-wide light and sky rules, 5 staging tag
-  groups, 6 prop-like capabilities, 5 stage settings.
+  groups, 6 prop-like capabilities, 4 stage settings.
 - **Built by [effects round 2](plans/m4-single-effects-round-2.md) (2026-12-24):** 42 rows moved from Wanted to
   [What exists](#built-by-effects-round-2-format-v6-writer-llm-format-3); the effect tables above are generated from
   `effects.json` (51 stage effect ids in 5 categories plus the `time`/`dark` states, 14 figure effect ids).
+- **Built by plan [effect-looks](plans/m5-effect-pieces-props-1-effect-looks.md) (2027-01-01):** 17 ids in six
+  new categories, not offered to the writer yet; lit paper, fireflies, stars and magic as light replaced the paper and crayon cut-outs.
 - **Wanted:** 15 rows: 8 in plan B (pieces and props; one of them how models use pieces and props), 7 ideas (some
   rows group several ids).
 - **Biggest gaps by demand:** pieces from the family's figures (747 stories, plan B), props (48, plan B); effect
@@ -57,7 +59,7 @@ Closed menus hid wishes, so counts of missing things are lower bounds.
 settings)`, ended by `StageEffectEnd(effect | category)` (neither: every lasting one;
 [ADR-0030](architecture/adr/0030-effects-are-open-hierarchical-ids.md)). The ids are open and hierarchical; the stage
 resolves each with `resolveEffect` (`stories/script/domain/effect_resolution.dart`) over the definitions in
-`assets/theater/looks/effects.json` (categories `weather`, `light`, `transition`, `magic`, `figure`, `shadow`, `time`, `dark`; `time` and `dark` are the steady
+`assets/theater/looks/effects.json` (categories `weather`, `light`, `transition`, `magic`, `figure`, `shadow`, `time`, `dark` and, not offered to the writer yet, `fire`, `dust`, `smoke`, `sparks`, `impact`, `trail`; `time` and `dark` are the steady
 states built from `times.json`, see [Scene looks](#scene-looks-each-scenes-look)) and plays the definition's renderer
 parts: `StageEffectPlayer` (`theater/stage/presentation/stage_effect_player.dart`, planned by `effect_plays.dart`) on
 `StageEffects`, `SceneLookLayer` and `LightingSteps`. The writer's strength (field or words soft 0.3 / strong 0.9),
@@ -123,6 +125,40 @@ stage. Rows generated from the shipped `effects.json` (aliases: the first few En
 | `shadow:none` | No shadow on who (or any figure): the vampire has no shadow. | no shadow, has no shadow, without a shadow, without shadow, kein schatten, keinen schatten, hat keinen schatten | – | until ended or replaced | castShadow (off) |
 | `shadow:looming` | Who's big silhouette on the wall behind, growing in (also before who comes in); without who a shape. | looming shadow, looming, silhouette, big shadow, schattenriss, schattenspiel, großer schatten | size: big, huge; shape: figure, bird, wings, cloud, blob; details big, huge | until ended or replaced | loomingShadow |
 | `shadow:passing` | A shadow sweeping across the stage (a burst): a bird, wings, a cloud, a blob or who's silhouette; high, middle or low. | passing shadow, shadow passes, shadow flits past, flits past, huscht vorbei, schatten huscht vorbei, vorbeihuschender schatten | shape: bird, wings, cloud, blob, figure; height: high, middle, low; details bird, wings, cloud, blob | burst (2.5 s) | passingShadow |
+
+#### Fire, dust, smoke, sparks, impacts and trails (plan effect-looks)
+Built by plan [effect-looks](plans/m5-effect-pieces-props-1-effect-looks.md), T3 (2026-12-31); **not offered to the
+writer yet** (`offered: false`; the writer's words come with the batch's last plan). Until then `fire` and `feuer` in
+the writer's vocabulary still mean `light:fire`; a stored `fire` plays the flames. Two figures can burn, smoke and
+trail at once (these parts key by where they are); any other step of the same id at the same place replaces it.
+
+| Id | What it does | Words | Settings | Lasts | Plays |
+| --- | --- | --- | --- | --- | --- |
+| `fire` | Flames burn on who, or at x and y. | burning, on fire, burns, ablaze, brennt, brennend, in flammen | size: small, normal, big; sparks: off, on; smoke: off, on | until ended or replaced | fire (flames) |
+| `fire:flames` | Flames burn on who, or at x and y. | flame, burning flames, flamme, lodernde flammen | size: small, normal, big; sparks: off, on; smoke: off, on | until ended or replaced | fire (flames) |
+| `fire:breath` | Who breathes fire toward a side or a character. | fire breath, breathes fire, spits fire, dragon fire, dragon's breath, feueratem, speit feuer, spuckt feuer, drachenfeuer | size: small, normal, big; to: left, right, up or a character's id | 1.4 s | fire (breath) |
+| `fire:burst` | A ball of fire blows outward and dies down. | fire burst, fireburst, fireball, burst of fire, burst of flames, explosion, feuerball, feuerstoß, stichflamme, explosion | size: small, normal, big | 1.2 s | fire (burst) |
+| `dust` | A cloud of dust puffs up and settles. | dust cloud, cloud of dust, dusty, staubwolke, wolke aus staub, staubig | size: small, normal, big | 1.6 s | dust |
+| `smoke` | Smoke rises from who, or at x and y. | smoking, smoke rises, cloud of smoke, raucht, rauchwolke, rauch steigt auf, qualmt | size: small, normal, big | until ended or replaced | smoke |
+| `sparks` | Hot sparks fly. | sparks fly, flying sparks, shower of sparks, funken fliegen, funkenregen, funkenflug | – | 1 s | sparks |
+| `impact` | Something hits: paper scraps fly. | hit, crash, bang, bump, thud, schlag, krach, knall, rums, zusammenstoß | – | 0.8 s | impact (paper) |
+| `impact:paper` | A hit: paper scraps fly. | paper impact, papieraufprall | – | 0.8 s | impact (paper) |
+| `impact:dust` | A fall: dust flies up. | dusty landing, impact with dust, aufprall mit staub, staubige landung | – | 0.8 s | impact (dust) |
+| `impact:smoke` | A crash: a puff of smoke. | impact with smoke, puff of smoke, aufprall mit rauch, rauchwölkchen | – | 0.8 s | impact (smoke) |
+| `impact:sparks` | Metal hits metal: sparks fly. | impact with sparks, swords clash, aufprall mit funken, schwerter klirren | – | 0.8 s | impact (sparks) |
+| `trail` | Who leaves a trail behind while moving. | leaves a trail, zieht eine spur | – | until ended, the role leaves or the scene ends | trail (dust) |
+| `trail:dust` | Dust flies up behind who while moving (a sprint). | trail of dust, dust trail, staubspur, spur aus staub | – | until ended, the role leaves or the scene ends | trail (dust) |
+| `trail:sparks` | Sparks fly behind who while moving. | trail of sparks, spark trail, funkenspur, spur aus funken | – | until ended, the role leaves or the scene ends | trail (sparks) |
+| `trail:smoke` | Smoke puffs behind who while moving (a train). | trail of smoke, smoke trail, rauchspur, rauchfahne, spur aus rauch | – | until ended, the role leaves or the scene ends | trail (smoke) |
+| `trail:fire` | Flames shoot out behind who while moving (a rocket). | trail of fire, fire trail, rocket flames, feuerspur, feuerschweif, spur aus feuer | – | until ended, the role leaves or the scene ends | trail (fire) |
+
+- **Light.** Flames, the breath, the burst and a trail of fire light the stage as a practical of the source `fire`
+  (2000 K, a 25 % flicker, as wide as the fire); sparks and a spark impact flash one for their length; a trail of
+  sparks glows softly. A burst's light stays within the audience's flash limit. Dust, smoke and paper give no light:
+  the rig lights them.
+- **Trails** are left only while the figure moves; a figure that stands or jumps to a new place leaves none.
+- **Code.** `StageEffectPlayer._playMaterial`, `weather/presentation/` `Fire`, `Trail`, `materials.dart`,
+  `weather/domain/fire.dart`; the bursts' lengths for the script `StageEffectStep.burstLengths`.
 
 ### Figure effects (the `effect` step on a role; format v6)
 `FigureEffectStep(role, effect: EffectId, strength 0..1 default 0.6, direction left/right or null = where it looks,
@@ -333,6 +369,9 @@ does at each level here.
 | Glints and splashes | on | off | off (plan weather-renderers) |
 | Blurred glow passes | on | on | off (plan weather-renderers) |
 | Practical lights | 6 | 4 | 3 (plan light-sources-and-shapes) |
+| Flames | tongues, embers, bloom | tongues, bloom | tongues (plan effect-looks; asked-for sparks and smoke play at every level, thinned) |
+| Fire breath, fire burst, dust, smoke, sparks, trails | ×1, bloom on fire | ×0.6, bloom on fire | ×0.35 (plan effect-looks) |
+| Lit paper | 8 frames a half turn, glints | 4 frames | 2 frames (plan effect-looks) |
 | Contour glows (pitch black) | baked at a quarter of the figure's size | an eighth | an eighth |
 | Asked-for stars | on (breathing) | on | on |
 
@@ -360,9 +399,20 @@ does at each level here.
 | --- | --- | --- |
 | Speaker cue (`SpeakerCueStyle`) | none, glow, wiggle, spotlight, breathe, hop | How the speaking figure is marked |
 | Caption (`CaptionStyle`) | band, bubble | Where the line shows |
-| Effects look (`EffectsLook`) | automatic, paper, crayon | How effects are drawn (the story's style, or always one) |
 | Weather looks (`WeatherLooks`) | as the story says, off | Off: no tints for weather, seasons and moods; rain, snow, thunder and night stay |
 | Reduced motion (the system's) | on / off | Still versions of particles, figure effects and changes |
+
+### Lit paper and light (plan effect-looks)
+What replaced the paper and crayon cut-outs on 2027-01-01 (pictures before and after:
+[comparison](evaluations/effect-looks.md)). A story's `style` stays in the format and changes nothing on the stage.
+
+| What | Before | Now |
+| --- | --- | --- |
+| Hearts, confetti, leaves, wind's scraps, the toolkit's paper shapes and `sprite` | flat or crayon cut-outs | lit paper: turning pieces with a lit side, a shaded back, a bright edge toward the light and a glint (`LitPaper`) |
+| Fireflies, rising stars | cut-out dots and stars | light with a bloom (`LitParticles`) |
+| `ParticlesStep` `magic` | cut-out sparks | a comet of glints along its curve that bursts where it lands (`MagicStream`) |
+| `ParticlesStep` `impact`, `smoke` | hot sparks; paper puffs | lit paper scraps (`builtInImpact`; the owner's choice, 2027-01-01); lit smoke (`materials.dart`) |
+| The focus shimmer | cut-out glitter | glints |
 
 ### Built by effects round 2 (format v6, writer LLM format 3)
 The rows plan [effects-round-2](plans/m4-single-effects-round-2.md) built, moved here from [Wanted](#wanted) with
@@ -393,14 +443,14 @@ in [effect words](evaluations/effect-words.md).
 | Changes of light within a scene | Lights out / lights on | An indoor change: the room goes dark (to `darkRoom`) or is lit again | `transition:lights-out`, `transition:lights-on`; seconds (0.6) | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
 | Changes of light within a scene | Cover colour day | A scene change through a bright colour (Haiku writes it; today it plays the night colour) | `ChangeColour.day` | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
 | Changes of light within a scene | Cover colour sunset | A scene change through warm orange-red | `ChangeColour.sunset` | `SceneLookLayer.changeTime` (`timeChange` parts), `StageTransition` (cover colours) |
-| Weather | Storm (gale) | A gale: strong wind with dark fast clouds and things blowing by (a bare "storm", Sturm, Orkan, gale); a strong wind without clouds is `weather:wind` strong | `weather:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Thunderstorm | Storm clouds, downpour, wind and lightning now and then (Gewitter, thunderstorm, lightning storm) | `weather:storm:thunder` (`weather:storm:lightning` is its alias) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Rainstorm | Rain slanting in a strong wind, no lightning (rainstorm, driving rain, Regensturm); a cloudburst / Wolkenbruch / Platzregen is heavy rain without a storm: `weather:rain:downpour` | `weather:storm:rain` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Snowstorm | Thick snow blown sideways, wind, snow clouds (Schneesturm, blizzard) | `weather:storm:snow` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Hailstorm / hail | Small white hailstones bouncing, with dark clouds and wind (hailstorm) or without (Hagel) | `weather:storm:hail`, `weather:hail` (a new `rain.hail` variant) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Weather variants as details | Drizzle, downpour, a snow flurry, storm clouds named in the id | `weather:rain:drizzle`, `weather:rain:downpour`, `weather:snow:flurry`, `weather:clouds:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Falling leaves | Leaves drifting down from the top or around someone | `weather:leaves`; place, strength, colours, side | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
-| Weather | Fog as an effect | Fog rolls in within a scene | `weather:fog` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (wind's leaves: `PaperParticles`) |
+| Weather | Storm (gale) | A gale: strong wind with dark fast clouds and things blowing by (a bare "storm", Sturm, Orkan, gale); a strong wind without clouds is `weather:wind` strong | `weather:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (leaves: `LitPaper`) |
+| Weather | Thunderstorm | Storm clouds, downpour, wind and lightning now and then (Gewitter, thunderstorm, lightning storm) | `weather:storm:thunder` (`weather:storm:lightning` is its alias) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (leaves: `LitPaper`) |
+| Weather | Rainstorm | Rain slanting in a strong wind, no lightning (rainstorm, driving rain, Regensturm); a cloudburst / Wolkenbruch / Platzregen is heavy rain without a storm: `weather:rain:downpour` | `weather:storm:rain` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (leaves: `LitPaper`) |
+| Weather | Snowstorm | Thick snow blown sideways, wind, snow clouds (Schneesturm, blizzard) | `weather:storm:snow` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (leaves: `LitPaper`) |
+| Weather | Hailstorm / hail | Small white hailstones bouncing, with dark clouds and wind (hailstorm) or without (Hagel) | `weather:storm:hail`, `weather:hail` (a new `rain.hail` variant) | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (leaves: `LitPaper`) |
+| Weather | Weather variants as details | Drizzle, downpour, a snow flurry, storm clouds named in the id | `weather:rain:drizzle`, `weather:rain:downpour`, `weather:snow:flurry`, `weather:clouds:storm` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (leaves: `LitPaper`) |
+| Weather | Falling leaves | Leaves drifting down from the top or around someone | `weather:leaves`; place, strength, colours, side | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (leaves: `LitPaper`) |
+| Weather | Fog as an effect | Fog rolls in within a scene | `weather:fog` | `effects.json`, `variants.json` (`rain.hail`), `LitRecipes` (`weather_recipes.dart`), `LitParticles` (leaves: `LitPaper`) |
 | Magic and particles | Sparkle as an id | Today's sparkle in the new vocabulary | `magic:sparkle`; place around/above, colours | `toolkit.json` particles, `LightingSteps.presetParticles` |
 | Magic and particles | Hearts | Hearts floating up above someone | `magic:hearts` (over `particles.hearts`) | `toolkit.json` particles, `LightingSteps.presetParticles` |
 | Magic and particles | Fireflies | Tiny glowing dots floating | `magic:fireflies` (a new toolkit preset) | `toolkit.json` particles, `LightingSteps.presetParticles` |
@@ -457,7 +507,7 @@ id it knows, trims unknown words from the right, and keeps and reports what it c
 ### Magic and particles
 | Wanted | What it would do | Evidence | Status | Suggested id / settings |
 | --- | --- | --- | --- | --- |
-| Light trails and glowing paths | Particles that follow a moving figure; a glowing path from one place to another | 5 stories | Idea | `magic:trail`, `magic:path` |
+| Light trails and glowing paths | Particles that follow a moving figure (built as `trail:` by plan effect-looks: dust, sparks, smoke, fire); a glowing path from one place to another | 5 stories | Idea | `magic:trail`, `magic:path` |
 
 ### Darkness and shadows
 None open: cast, looming and passing shadows were built by plan "Shadows"

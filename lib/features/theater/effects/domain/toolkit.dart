@@ -99,8 +99,8 @@ final class ColourWashSpec {
           : 0;
 }
 
-/// The particle shapes of the toolkit: the paper cut-outs drawn in code, or a [sprite] (a
-/// figure's cut-out or a box of the backdrop).
+/// The particle shapes of the toolkit: lit paper drawn in code, points of light ([spark], [flake],
+/// [drop]), or a [sprite] (a figure's cut-out or a box of the backdrop).
 enum ToolkitShape { star, dot, scrap, heart, leaf, drop, flake, spark, sprite }
 
 /// Where custom particles come from: a figure ([role]), a point on the stage, a light source of

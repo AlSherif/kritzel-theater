@@ -17,6 +17,8 @@ import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/colour_wash.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/light_bow.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/magic_glow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_grade.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/variant_recipes.dart';
@@ -289,20 +291,21 @@ void main() {
     testWithGame<FlameGame>(
         'custom particles stay within the shared budget', FlameGame.new,
         (game) async {
-      final budget = ParticleBudget();
+      final effects = StageEffects();
       final fields = [
         for (var i = 0; i < 3; i++)
-          customParticles(
+          customLitLook(
               const ParticleSpec(
                   shape: ToolkitShape.heart, rate: 60, reach: 1600),
-              budget: budget,
-              seed: i),
+              effects,
+              seed: i) as LitPaper,
       ];
       for (final f in fields) {
         await game.ensureAdd(f);
       }
       await run(game, 3);
-      expect(budget.used, lessThanOrEqualTo(ParticleBudget.defaultTotal));
+      expect(
+          effects.budget.used, lessThanOrEqualTo(ParticleBudget.defaultTotal));
       for (final f in fields) {
         expect(f.alive, lessThanOrEqualTo(ParticleBudget.perEffect));
       }
@@ -316,11 +319,13 @@ void main() {
       ui.Canvas(recorder).drawCircle(const ui.Offset(32, 32), 30,
           ui.Paint()..color = const ui.Color(0xFFFF8800));
       final image = await recorder.endRecording().toImage(64, 64);
-      final budget = ParticleBudget();
-      final field = customParticles(
+      final field = customLitLook(
           const ParticleSpec(shape: ToolkitShape.sprite, rate: 10, burst: true),
-          budget: budget,
-          sprite: (image: image, source: const ui.Rect.fromLTWH(0, 0, 64, 64)));
+          StageEffects(),
+          sprite: (
+            image: image,
+            source: const ui.Rect.fromLTWH(0, 0, 64, 64)
+          )) as LitPaper;
       await game.ensureAdd(field);
       await run(game, 0.5);
       expect(field.alive, 10);

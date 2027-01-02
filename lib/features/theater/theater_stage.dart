@@ -17,8 +17,7 @@ export 'effects/domain/stage_detail.dart' show StageDetail;
 export 'looks/domain/look_catalog.dart' show LookCatalog;
 export 'captions/domain/caption_style.dart'
     show CaptionBackground, CaptionStyle;
-export 'stage/domain/stage_style.dart'
-    show EffectsLook, SpeakerCueStyle, WeatherLooks;
+export 'stage/domain/stage_style.dart' show SpeakerCueStyle, WeatherLooks;
 export 'stage/domain/theater_clips.dart' show TheaterClips;
 export 'stage/domain/theater_images.dart'
     show

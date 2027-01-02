@@ -25,9 +25,6 @@ abstract interface class TheaterProbe {
   /// when no line plays.
   ({RoleId? role, SpeakerCueStyle style})? get speakerCue;
 
-  /// The style the effects play in: the story's, or the stage setting "Effects look"'s.
-  StoryStyle get effectsStyle;
-
   /// The scene look playing now (plan scene-looks): whether the stage has look definitions
   /// (false: it plays the empty catalog's neutral looks, review "Lighting & looks" F6), how
   /// dark the night is (0..1), whether the weather, season and mood tints play ("Weather looks"),
@@ -188,9 +185,6 @@ class _GameProbe implements TheaterProbe {
 
   @override
   ({RoleId? role, SpeakerCueStyle style})? get speakerCue => _game.speakerCue;
-
-  @override
-  StoryStyle get effectsStyle => _game.style;
 
   @override
   ({

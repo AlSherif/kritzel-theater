@@ -85,7 +85,7 @@ class StageTint extends PositionComponent with Fading {
 ///   [EffectLook.at] (default: upper middle);
 /// - day: a soft warm wash (screen), which also lifts a night that fades out under it.
 ///
-/// A flat tint in every effect style (the crayon hatching of the darkness and its shader went
+/// A flat tint (the crayon hatching of the darkness and its shader went
 /// with plan lights-quick-wins).
 class StageLight extends PositionComponent with Fading {
   StageLight({

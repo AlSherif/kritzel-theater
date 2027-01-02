@@ -27,7 +27,7 @@ import 'theater_game.dart';
 /// bodies by time and the time's light, and the weather's streams as their first frame, inside
 /// the stage opening (plan lights-quick-wins: black beside the picture; a dragged role stays in
 /// the picture). It reads the theater's look definitions (`lookCatalogProvider`; unreadable: the
-/// neutral looks, reported) and the family's stage settings "Weather looks" and "Effects look"
+/// neutral looks, reported) and the family's stage setting "Weather looks"
 /// before its first frame, so it never shows the scene without its look first. It plays within
 /// the limits of the story's [audience] ([limitsFor], as the show: a `little` story's scary
 /// variants and an unknown audience's play gentle, the others as written; review G1, ADR-0039). Not shown: the
@@ -50,9 +50,7 @@ class SceneStartView extends ConsumerStatefulWidget {
     required this.audience,
     this.look = StoryLook.plain,
     this.mood = StoryMood.cheerful,
-    this.style = StoryStyle.paper,
     this.weatherLooks,
-    this.effectsLook,
     this.selected,
     this.onTap,
     this.onMove,
@@ -68,14 +66,12 @@ class SceneStartView extends ConsumerStatefulWidget {
   /// a little ones' story as written by leaving it out (review G1).
   final StoryAudience audience;
 
-  /// The story's look, mood and effects style (the scene's own look is [scene]'s).
+  /// The story's look and mood (the scene's own look is [scene]'s).
   final StoryLook look;
   final StoryMood mood;
-  final StoryStyle style;
 
-  /// The stage settings "Weather looks" and "Effects look"; null: the family's (tests set them).
+  /// The stage setting "Weather looks"; null: the family's (tests set it).
   final WeatherLooks? weatherLooks;
-  final EffectsLook? effectsLook;
 
   /// The role marked as chosen; null = none.
   final RoleId? selected;
@@ -91,11 +87,7 @@ class SceneStartView extends ConsumerStatefulWidget {
 }
 
 /// What the stage reads before its first frame: the look definitions and the stage settings.
-typedef _Settings = ({
-  LookCatalog catalog,
-  WeatherLooks weatherLooks,
-  EffectsLook effectsLook
-});
+typedef _Settings = ({LookCatalog catalog, WeatherLooks weatherLooks});
 
 /// A gesture on a role: where it started and how many fingers took part.
 typedef _Gesture = ({
@@ -163,7 +155,6 @@ class _SceneStartViewState extends ConsumerState<SceneStartView> {
     final preferences = StagePreferences();
     final weatherLooks =
         widget.weatherLooks ?? await preferences.weatherLooks();
-    final effectsLook = widget.effectsLook ?? await preferences.effectsLook();
     LookCatalog catalog;
     try {
       catalog = await definitions;
@@ -176,11 +167,7 @@ class _SceneStartViewState extends ConsumerState<SceneStartView> {
       ));
       catalog = LookCatalog.empty();
     }
-    return (
-      catalog: catalog,
-      weatherLooks: weatherLooks,
-      effectsLook: effectsLook
-    );
+    return (catalog: catalog, weatherLooks: weatherLooks);
   }
 
   /// The figures the stage decodes before it shows anything (cast and scene figures).
@@ -200,13 +187,10 @@ class _SceneStartViewState extends ConsumerState<SceneStartView> {
       images: widget.images,
       look: widget.look,
       mood: widget.mood,
-      style: widget.style,
     )..paused = true;
     unawaited(Future.wait([game.loaded, _settings]).then((_) async {
       if (_disposed || !identical(game, _game)) return;
       final settings = await _settings;
-      await game.useStyle(settings.effectsLook.styleFor(widget.style));
-      if (_disposed || !identical(game, _game)) return;
       game.useLooks(settings.catalog,
           weatherLooks: settings.weatherLooks.on,
           limits: limitsFor(widget.audience));
@@ -257,7 +241,6 @@ class _SceneStartViewState extends ConsumerState<SceneStartView> {
         !identical(old.images, widget.images) ||
         old.look != widget.look ||
         old.mood != widget.mood ||
-        old.style != widget.style ||
         old.audience != widget.audience) {
       _dispose(_game);
       _gesture = null;

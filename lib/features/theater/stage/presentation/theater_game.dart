@@ -72,7 +72,6 @@ class TheaterGame extends FlameGame with StageClock implements StagePort {
     required TheaterImages images,
     SpeakerCueStyle cueStyle = SpeakerCueStyle.none,
     StoryMood mood = StoryMood.cheerful,
-    StoryStyle style = StoryStyle.paper,
     StoryLook look = StoryLook.plain,
     Change? opening,
   })  : _showOpening = opening,
@@ -83,7 +82,6 @@ class TheaterGame extends FlameGame with StageClock implements StagePort {
         _scenes = List.unmodifiable(scenes),
         _images = images,
         _mood = effectMoodOf(mood),
-        _style = effectStyleOf(style),
         super(
           camera: CameraComponent.withFixedResolution(
             width: StageGeometry.width,
@@ -101,7 +99,6 @@ class TheaterGame extends FlameGame with StageClock implements StagePort {
   final EffectMood _mood;
   final StoryMood _storyMood;
   final StoryLook _storyLook;
-  EffectStyle _style;
 
   /// The stage effects: lights, weather and sparkles (effects spike).
   final StageEffects effects = StageEffects();
@@ -280,22 +277,6 @@ class TheaterGame extends FlameGame with StageClock implements StagePort {
   /// The index of the scene last begun; null before the first.
   int? get sceneIndex => _sceneIndex;
 
-  /// Plays the effects in [style] from now on (the stage setting "Effects look", plan
-  /// script-author Decision 14, applied before the show starts): the particles' and weather's
-  /// forms; the lights and the grade look the same in both (plan lights-quick-wins: no crayon
-  /// light shader any more).
-  Future<void> useStyle(StoryStyle style) async {
-    final next = effectStyleOf(style);
-    if (next == _style) return;
-    _style = next;
-    _effectPlayer.style = next;
-    _looks.style = next;
-    _lighting.style = next;
-  }
-
-  /// The style the effects play in.
-  StoryStyle get style => storyStyleOf(_style);
-
   /// Whether the stage plays within the little ones' limits (the soft stage); true until
   /// [useLooks] gave the show's.
   bool get softStage => _looks.limits.gentleVariants;
@@ -373,13 +354,8 @@ class TheaterGame extends FlameGame with StageClock implements StagePort {
       // The weather's sprites before the show: no renderer's first use stalls.
       ..load();
     _change.reduceMotion = _reduceMotion;
-    _effectPlayer.style = _style;
-    _looks
-      ..reduceMotion = _reduceMotion
-      ..style = _style;
-    _lighting
-      ..reduceMotion = _reduceMotion
-      ..style = _style;
+    _looks.reduceMotion = _reduceMotion;
+    _lighting.reduceMotion = _reduceMotion;
     // The grade holds what the looks colour: the scenery (a letterboxed drawing's paper
     // included), the looks' back layer (rainbow, fog), the effects behind the figures, the
     // shadows and the figures; the glows, front fog, shimmer and flashes stay over it.

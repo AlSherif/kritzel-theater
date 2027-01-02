@@ -10,8 +10,8 @@ import '../domain/stage_style.dart';
 /// The family's stage settings on this device (`shared_preferences`, keys prefixed `theater.`):
 /// the speaker cue style (`theater.cue`), the caption style (`theater.caption`), the caption
 /// font (`theater.captionFont`: `look` or a reading font's family name) and the caption
-/// background (`theater.captionBackground`; plan design-settings-theater), the effects
-/// look (`theater.effectsLook`) and the weather looks (`theater.weatherLooks`, plan scene-looks);
+/// background (`theater.captionBackground`; plan design-settings-theater) and the weather
+/// looks (`theater.weatherLooks`, plan scene-looks);
 /// and, measured by the stage itself, never set by the family (plan lit-figures-and-shadows,
 /// ADR-0037), its detail level (`theater.stage.detail`), the app version that measured it
 /// (`theater.stage.detail.version`) and the good shows in a row since
@@ -19,7 +19,7 @@ import '../domain/stage_style.dart';
 ///
 /// Reads never fail: a missing or unknown value or an unavailable store gives the default
 /// ([SpeakerCueStyle.glow], [CaptionStyle.band], "As the look" (null), [CaptionBackground.soft],
-/// [EffectsLook.automatic], [WeatherLooks.automatic]). Writes throw when the store is unavailable.
+/// [WeatherLooks.automatic]). Writes throw when the store is unavailable.
 class StagePreferences {
   StagePreferences([Future<SharedPreferences> Function()? store])
       : _store = store ?? SharedPreferences.getInstance;
@@ -30,7 +30,11 @@ class StagePreferences {
   static const _captionKey = 'theater.caption';
   static const _captionFontKey = 'theater.captionFont';
   static const _captionBackgroundKey = 'theater.captionBackground';
-  static const _effectsLookKey = 'theater.effectsLook';
+
+  /// The setting "How do the effects look?", gone with plan effect-looks: never read, and taken
+  /// away with the next write.
+  static const retiredLookKey = 'theater.effectsLook';
+
   static const _weatherLooksKey = 'theater.weatherLooks';
   static const detailKey = 'theater.stage.detail';
   static const detailVersionKey = 'theater.stage.detail.version';
@@ -42,20 +46,19 @@ class StagePreferences {
 
   /// What `theater.captionFont` holds for "As the look".
   static const captionFontAsLook = 'look';
-  static const defaultEffectsLook = EffectsLook.automatic;
   static const defaultWeatherLooks = WeatherLooks.automatic;
 
   Future<SpeakerCueStyle> cueStyle() =>
       _read(_cueKey, SpeakerCueStyle.values, defaultCueStyle);
 
   Future<void> setCueStyle(SpeakerCueStyle style) async =>
-      (await _store()).setString(_cueKey, style.name);
+      (await _toWrite()).setString(_cueKey, style.name);
 
   Future<CaptionStyle> captionStyle() =>
       _read(_captionKey, CaptionStyle.values, defaultCaptionStyle);
 
   Future<void> setCaptionStyle(CaptionStyle style) async =>
-      (await _store()).setString(_captionKey, style.name);
+      (await _toWrite()).setString(_captionKey, style.name);
 
   /// The caption font's family name as stored; null for "As the look" (a missing value, the
   /// word `look`, an unavailable store). Whether this version bundles the family is
@@ -72,26 +75,20 @@ class StagePreferences {
   }
 
   /// Keeps the caption font [family]; null: "As the look".
-  Future<void> setCaptionFont(String? family) async =>
-      (await _store()).setString(_captionFontKey, family ?? captionFontAsLook);
+  Future<void> setCaptionFont(String? family) async => (await _toWrite())
+      .setString(_captionFontKey, family ?? captionFontAsLook);
 
   Future<CaptionBackground> captionBackground() => _read(_captionBackgroundKey,
       CaptionBackground.values, defaultCaptionBackground);
 
   Future<void> setCaptionBackground(CaptionBackground background) async =>
-      (await _store()).setString(_captionBackgroundKey, background.name);
-
-  Future<EffectsLook> effectsLook() =>
-      _read(_effectsLookKey, EffectsLook.values, defaultEffectsLook);
-
-  Future<void> setEffectsLook(EffectsLook look) async =>
-      (await _store()).setString(_effectsLookKey, look.name);
+      (await _toWrite()).setString(_captionBackgroundKey, background.name);
 
   Future<WeatherLooks> weatherLooks() =>
       _read(_weatherLooksKey, WeatherLooks.values, defaultWeatherLooks);
 
   Future<void> setWeatherLooks(WeatherLooks looks) async =>
-      (await _store()).setString(_weatherLooksKey, looks.name);
+      (await _toWrite()).setString(_weatherLooksKey, looks.name);
 
   /// The detail level the stage measured on this device, the app version that measured it and
   /// the good shows in a row since; a missing or unknown level reads as none (null), a missing
@@ -116,10 +113,19 @@ class StagePreferences {
   /// in a row.
   Future<void> setDetail(StageDetail level,
       {required String version, required int goodShows}) async {
-    final store = await _store();
+    final store = await _toWrite();
     await store.setString(detailKey, level.name);
     await store.setString(detailVersionKey, version);
     await store.setInt(detailGoodShowsKey, goodShows);
+  }
+
+  /// The store for a write, without what this version no longer knows.
+  Future<SharedPreferences> _toWrite() async {
+    final store = await _store();
+    if (store.containsKey(retiredLookKey)) {
+      await store.remove(retiredLookKey);
+    }
+    return store;
   }
 
   Future<T> _read<T extends Enum>(

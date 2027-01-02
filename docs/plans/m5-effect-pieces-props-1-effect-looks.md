@@ -261,3 +261,138 @@ flowchart LR
 None open. Revision 1's three questions are answered in "The owner's answers".
 
 ## Execution notes (nonbinding)
+
+- Start (2026-12-31): the start condition changed: the owner decided on 2026-12-31 that this plan runs on Opus right
+  after the pause button, the lighting clean-up and the captions split, before "Themes & design" closes and before
+  figure-roles (`FIRST_DRAFT.md`, "Windows, lighting, the order and look sounds"); all three are merged (PRs #317,
+  #318, #319). This run does T1, T2, T3 and the code of T4; it stops before T5 (the Fable subagent has no quota until
+  2027-01-03), so today's looks stay the default and nothing is removed. Nothing is pushed.
+- Start: `main` moved from the baseline `242db758` to `77e1dd6d`: the parts `scene_look` and `captions`, the weather's
+  strengths, windows as lights and the pause (the Flame engine stops). The plan's paths hold; the new renderers move
+  only in `update`, so they stand still while the show is paused. The uncommitted state before the first edit: clean.
+- T1 done (2026-12-31): the rig cherry-picked from `fe884a92` and extended (`test/eval/looks/crayon_comparison_test.dart`):
+  the switch today/new, the kinds, `<look>/<kind>-<time>/NNN.png` and one contact sheet per kind and time; each clip
+  checks its script and that particles played. Today's frames of the nine kinds (and a plain stage) by day and at
+  night are in `build/eval/effect-looks`. Decisions: the lab switch is `EffectLooksLab.newLooks` in `weather`
+  (off by default, read when a stage is built; T5 deletes it with the old looks); bursts play twice in a clip (one
+  alone fills less than half of it); both figures stand closer together, so the magic stream fits the frame.
+  Finding: today's built-in impact (`ParticlesStep(impact)`) plays hot sparks since plan weather-renderers, not paper
+  dashes, as this plan's text says.
+- T2 done (2026-12-31), behind the switch: lit paper (`weather/domain/lit_paper.dart`, `presentation/lit_paper.dart`)
+  for hearts, confetti, leaves, wind, the toolkit's `star`, `dot`, `scrap`, `heart`, `leaf` and `sprite`; fireflies and
+  rising stars as light; the magic stream as a comet of glints (`magic_stream.dart`); the focus shimmer as glints; the
+  built-in impact and smoke as lit paper and lit smoke (`materials.dart`). Decisions:
+  - one interface `LitField` (alive, stopping, stop) for every field, so the hosts stop them all the same way;
+  - a glow (`LitBlend.glow`) is drawn over by day and added from a darkness of 0.35 on: added light is invisible on
+    white paper; by day it takes a deeper, warmer halo;
+  - eight frames a half turn are four widths, front and back; the edge toward the light and the shade across from it are
+    cells of their own, mixed per piece by the light's direction, so one atlas serves every direction;
+  - the presets `particles.fireflies` and `particles.risingStars` become light, a story's own `dot` or `star` shape is
+    paper (the plan's table names the shapes); at a figure hearts and fireflies start in a wider box than today;
+  - without a key (a night without a drawn moon) a weak light from above stands in, cool in the dark: the "moon edge".
+  - The part `effects` can't import `weather`, so the focus marker draws its glints itself.
+  Goldens: written with T3's; they can only be made on Linux (`goldens.yml`), so their files come with the first push.
+- T3 done (2026-12-31): fire in three forms, dust, smoke, sparks, impacts and trails (`weather/domain/fire.dart`,
+  `weather/presentation/{fire,trail}.dart`), played by `StageEffectPlayer._playMaterial`; seventeen definitions in six
+  categories, all `offered: false`; the script's bursts as one list with their lengths (`TimingDefaults`), kept equal
+  to the definitions by a test (P2). The new effects play from stored ids, not behind the switch: they replace nothing.
+  Decisions:
+  - fire's tongues are drawn over the scene at night too, only the bloom adds light: added tongues burned out to white;
+  - when more lights play than the level allows, the existing rule stays (`choosePracticals`: the strongest by
+    strength and reach), not "the nearest to the stage's centre" as the plan says: one rule for every light;
+  - fires, smokes and trails key by their role or point, so two figures burn at once; the old particle effects
+    (hearts, confetti, fireflies, rising stars) still share one stream, as before: the newest replaces the others;
+  - `fire` and `feuer` stay aliases of `light:fire` (an alias names one id). A definition's own bare id wins over
+    another's alias in the stage's vocabulary, and the writer's leaves out a category nothing is offered of, so
+    nothing changes for the writer until plan 4;
+  - an unknown deeper id of a category whose name is also a setting (`smoke:thick`) is read as words when the id
+    itself resolves to nothing, so it plays its parent;
+  - a breath aims by its setting `to` (a role's id, left, right, up), else the step's direction, else the way the
+    figure looks; a trail starts on a moving figure only, and a jump is no move;
+  - `LightingSteps.burstLight` takes a strength and a length, so sparks flash for theirs, within the audience's limit.
+  Goldens: 18 boards (`test/features/theater/stage/effect_looks_golden_test.dart`, day and night × three levels) and
+  `goldens.yml` extended for them; **their PNGs are pending**: they are written on Linux after the first push, and the
+  unit-test job that holds the file is red until they are committed. Two local runs gave the same pictures.
+- T4's code done (2026-12-31): `LightsBench(materials: true)` with a case per new renderer and the cap case (fire with
+  sparks and smoke, a fire trail, rain, confetti), in "Measure all" at full, lean and minimal, in the new looks; the
+  switch "New looks" in the effects lab and the effect ids lab. The cases are on the built stage rather than in the
+  effects lab, whose own stage doesn't follow the detail level. "Measure all" itself ran on 2027-01-01, see below.
+- T6 prepared for what is built (2026-12-31): the mark of 7,000 for `weather`, the effects catalog, the theater page,
+  ADR-0030's and ADR-0023's amendments, the log. Left for after T5: "Stage settings" without the effects look, ADR-0028's
+  note, `TASKS.md`'s tick.
+- Checks on 2026-12-31 (local, macOS): `flutter test` 6,638 passed, 466 skipped (the goldens, compared on Linux only,
+  and the opt-in evaluations); after the last edits again `test/features/theater`, `test/features/stories/script`,
+  `test/architecture` and `test/tool`; analyze, format, boundaries (0 violations; `weather` 5,575 of 7,000 lines) and
+  SPDX clean. The rig: both looks' frames of every kind in the git-ignored `build/eval/effect-looks`.
+- After T4 (2026-12-31): `origin/main` merged (PR #320, tests only). The coordinator looked at the sheets; checked:
+  - `trail-fire-night`, fixed: the trail's light was a tight disc and switched on and off within a frame. It is now
+    nearly twice as wide, fades in and out over 0.3 s and glides round as the figure turns.
+  - `trail-fire-night`, flames at the fox's face: no bug. They were left behind the tail before the fox turned round on
+    the spot; the new flames start on the other side, behind it.
+  - `leaves-day`, fixed: a stream's pieces faded over the last 30 % of their life (about three seconds of pale leaves
+    in mid-air; today's stay opaque). They now stay opaque and fade within 0.3 s; a burst still thins out over 30 %.
+  - The breath's light had the same tight disc and is wider now too.
+- `/code-review` at medium effort on the branch (2026-12-31): seven findings, all confirmed. Six fixed, each with a
+  test: still smoke, fireflies and stars faded away for good under reduced motion; the sparks of a breath and a burst
+  only flew upward; a breath's last tongues vanished in mid-air; flames or a trail stopped while loading burned on;
+  a figure as confetti never kept its own colours; the trail's light snapped on and off (as above). Still open: the 18
+  goldens have no PNGs yet, so `flutter test` on Linux fails until `goldens.yml` has written them.
+- **For T5's reading** (taste, not changed):
+  - leaves and edge-on slivers: a piece turns evenly, so it shows its narrowest frame (20 % wide) for a quarter of the
+    time and its half-wide frame (56 %) for another quarter; a leaf's back is 28 % paler. If leaves should read more
+    clearly: let them rock instead of turning round, or widen the narrowest frame;
+  - a trail draws in front of every figure, so for a moment it covers the face of a figure that turns round;
+  - the built-in impact is hard to see on the fox in both looks: today thin sparks, the new one scraps of 14 to 44
+    units (the fox is about 315 high) that stay close together. Larger, brighter or further-flung scraps are the levers.
+- **Open question for the owner at T5** (the coordinator asks it with pictures): should the built-in impact
+  (`ParticlesStep(impact)`) become paper scraps, as this plan says, or keep the hot sparks it has played since plan
+  weather-renderers? `impact:paper` and `impact:sparks` exist either way. Recommendation: decide on the pictures.
+- Full `flutter test` on `56b046e9`, with no edits during the run (2026-12-31): 6,653 passed, 0 failed, 466 skipped (on
+  macOS the goldens aren't compared). Format, analyze, boundaries, SPDX and the docs validator pass.
+- 2026-12-31 (goldens): draft PR #321 opened; the 18 goldens written by its golden job (run 53050247313), looked at as one sheet (day and night at the three detail levels) and committed; the other stage goldens are unchanged. Open: T5 to T7.
+- **T4 done (2027-01-01): "Measure all" on an Android tablet emulator**, profile build, two runs, 154 cases each; numbers
+  and reading in [effects](../evaluations/effects.md), "The new effect looks on the Android tablet emulator".
+  - The stop condition is not met: the cap case at `minimal` delivers 240.5 frames in 4 s (60 a second; limit 30).
+  - The slowest new case is lit paper at `full`, 231.5 frames against 242.5 in today's look; at `lean` and `minimal`
+    the looks are level. Small cost or noise: two runs can't tell. To watch on the owner's low-end tablet.
+  - Added to the bench: the same six scenes in today's looks (lab `materials today`), because the other labs' cases
+    play other steps. It goes with the lab switch in T5.
+  - For T5's reading: at night the light of overlapping fires, glows and lamps burns the sky out to white.
+- Next: T5 on Fable from 2027-01-03, with the owner's question on the built-in impact.
+- **Exception (2027-01-01):** the owner decided that this plan is finished (T5 to T7) on Opus instead of waiting for Fable
+  ("do A and B as recommended"; B: a final comparison, then replacing the old effects, with pictures of the one open
+  choice shown to the owner before merging). The executing session reads the frames itself. He had seen six pictures of
+  the new looks before ("The pictures look good."), so T5 refines and keeps the looks.
+- `main` merged (#324 to #332; `f78f4751`): `WindowLights`, `DrawnSource` and `NightStars` are out of `stage_lights.dart`.
+- **T5 done (2027-01-01).** The comparison with a strip per kind: [effect-looks](../evaluations/effect-looks.md).
+  - Reading: the lit side, the dark side, the bright edge and the glint read well by day; fire, bursts, smoke, fireflies,
+    stars and magic by day and at night. Weak: paper sank into the night, leaves and wind showed their thin edge too
+    often, the impact's scraps were small and close together.
+  - Tuned once: paper takes more of the night sky's light (not in pitch black), pieces linger on their faces
+    (`paperTurn`), the impact's scraps are larger, faster and further apart.
+  - Fixed: fires beside each other share their light (`shareFireLight`). The grade's shader adds its lights up; the
+    tests' fallback clamps them, so it shows only on a device.
+  - Deleted: the lab switch, `PaperParticles`, `PaperShapes`, `DirectedParticles`, the old sparks recipe, `EffectStyle`,
+    `EffectsLook` with its setting and strings. The preference's old key is taken away with the next write of the stage
+    settings. `style` stays in the script and is ignored. The rig stays, for one look.
+- **The built-in impact is paper scraps (owner, 2027-01-01):** he saw paper and sparks side by side, by day and at night,
+  and took the plan's default ("very good assessment, implement as proposed"). `builtInImpact` stays one word.
+- T6 done (2027-01-01): the catalog, the theater page with its sizes, the glossary, the architecture, notes in ADR-0028
+  and ADR-0036, the log. `TASKS.md` is ticked when the pull request merges.
+- **Device check of the shared fire light (2027-01-02):** the lab's night scene (a lamp, a glow, two fires) on the tablet
+  emulator, with and without the fix: pure white 6 to 7 % of the picture before, 3 to 4 % after. The rest comes from lamps
+  and glows, which the shader adds up as well; sharing those would change every night scene with a lamp, so it stays a
+  proposal to the owner.
+- **Code review (2027-01-01, medium)** on this run's commits: two findings, both fixed (`d9a36e62`). The story's mood no
+  longer set the pace of wind, magic, impact and smoke (lost with the old particles; the fields have a `pace` now). The
+  looks lab showed the light presets as paper when a figure was at hand.
+- A read of docs and comments against the code found 13 places that still described the old looks; corrected.
+- **Device tests (own AVDs, Android 14, play flavour, debug):** phone and tablet passed all eleven files: speaker_cues,
+  effects_round_2, lights_stage, lights_weather, lights_rainbow, lights_samples, shadows, sample_show, sample_stories,
+  stage_preview, player_pause. lights_weather failed first on the phone: it waited for sparks from the built-in impact,
+  which is paper now; it asks for `impact:sparks` by name.
+- **T7, local part (2027-01-02):** format, analyze, the web stage's own checks (25 tests), boundaries, SPDX and licences
+  pass. `flutter test` on `c416715d` passed: 6,686 passed, 0 failed, 418 skipped (the goldens, compared on Linux only, and the
+  opt-in evaluations). The run before it had one failure in `usage_views_test.dart` (drawings, untouched here): passed
+  three times alone and in the last full run. Boundaries report `stories/writing` past its mark, which comes from `main`.
+- Next: push, the golden job (the `effect-*` goldens and the stage settings' change), CI, merge.

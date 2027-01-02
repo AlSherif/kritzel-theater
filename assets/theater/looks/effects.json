@@ -266,6 +266,105 @@
    "default": "dark:night",
    "state": true,
    "states": true
+  },
+  {
+   "id": "fire",
+   "labels": {
+    "de": "Feuer",
+    "en": "Fire"
+   },
+   "aliases": {
+    "en": [
+     "fires",
+     "flames"
+    ],
+    "de": [
+     "feuer",
+     "flammen"
+    ]
+   },
+   "default": "fire"
+  },
+  {
+   "id": "dust",
+   "labels": {
+    "de": "Staub",
+    "en": "Dust"
+   },
+   "aliases": {
+    "en": [
+     "dusts"
+    ],
+    "de": [
+     "staub"
+    ]
+   },
+   "default": "dust"
+  },
+  {
+   "id": "smoke",
+   "labels": {
+    "de": "Rauch",
+    "en": "Smoke"
+   },
+   "aliases": {
+    "en": [
+     "smokes"
+    ],
+    "de": [
+     "rauch",
+     "qualm"
+    ]
+   },
+   "default": "smoke"
+  },
+  {
+   "id": "sparks",
+   "labels": {
+    "de": "Funken",
+    "en": "Sparks"
+   },
+   "aliases": {
+    "en": [
+     "spark"
+    ],
+    "de": [
+     "funken"
+    ]
+   },
+   "default": "sparks"
+  },
+  {
+   "id": "impact",
+   "labels": {
+    "de": "Aufprall",
+    "en": "Impact"
+   },
+   "aliases": {
+    "en": [
+     "impacts"
+    ],
+    "de": [
+     "aufprall"
+    ]
+   },
+   "default": "impact"
+  },
+  {
+   "id": "trail",
+   "labels": {
+    "de": "Spur",
+    "en": "Trail"
+   },
+   "aliases": {
+    "en": [
+     "trails"
+    ],
+    "de": [
+     "spur"
+    ]
+   },
+   "default": "trail"
   }
  ],
  "definitions": [
@@ -2881,6 +2980,645 @@
    ],
    "seconds": 2.5,
    "lasting": false
+  },
+  {
+   "id": "fire",
+   "axis": "effect",
+   "labels": {
+    "de": "Feuer",
+    "en": "Fire"
+   },
+   "writerHint": "Flames burn on who, or at x and y.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "burning",
+     "on fire",
+     "burns",
+     "ablaze"
+    ],
+    "de": [
+     "brennt",
+     "brennend",
+     "in flammen"
+    ]
+   },
+   "settings": {
+    "size": {
+     "values": [
+      "small",
+      "normal",
+      "big"
+     ],
+     "words": {
+      "small": "small",
+      "little": "small",
+      "tiny": "small",
+      "klein": "small",
+      "kleine": "small",
+      "kleiner": "small",
+      "kleines": "small",
+      "winzig": "small",
+      "normal": "normal",
+      "medium": "normal",
+      "mittel": "normal",
+      "big": "big",
+      "large": "big",
+      "huge": "big",
+      "groß": "big",
+      "große": "big",
+      "großer": "big",
+      "großes": "big",
+      "riesig": "big",
+      "riesige": "big"
+     },
+     "default": "normal",
+     "hint": "small, normal or big"
+    },
+    "sparks": {
+     "values": [
+      "off",
+      "on"
+     ],
+     "words": {
+      "sparks": "on",
+      "funken": "on"
+     },
+     "default": "off",
+     "hint": "on: sparks fly from it"
+    },
+    "smoke": {
+     "values": [
+      "off",
+      "on"
+     ],
+     "words": {
+      "smoke": "on",
+      "rauch": "on"
+     },
+     "default": "off",
+     "hint": "on: smoke rises from it"
+    }
+   },
+   "plays": [
+    {
+     "renderer": "fire",
+     "form": "flames"
+    }
+   ],
+   "lasting": true
+  },
+  {
+   "id": "fire:flames",
+   "axis": "effect",
+   "labels": {
+    "de": "Flammen",
+    "en": "Flames"
+   },
+   "writerHint": "Flames burn on who, or at x and y.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "flame",
+     "burning flames"
+    ],
+    "de": [
+     "flamme",
+     "lodernde flammen"
+    ]
+   },
+   "plays": [
+    {
+     "renderer": "fire",
+     "form": "flames"
+    }
+   ],
+   "lasting": true
+  },
+  {
+   "id": "fire:breath",
+   "axis": "effect",
+   "labels": {
+    "de": "Feueratem",
+    "en": "Fire breath"
+   },
+   "writerHint": "Who breathes fire toward a side or a character.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "fire breath",
+     "breathes fire",
+     "spits fire",
+     "dragon fire",
+     "dragon's breath"
+    ],
+    "de": [
+     "feueratem",
+     "speit feuer",
+     "spuckt feuer",
+     "drachenfeuer"
+    ]
+   },
+   "settings": {
+    "to": {
+     "values": [
+      "left",
+      "right",
+      "up"
+     ],
+     "words": {
+      "left": "left",
+      "links": "left",
+      "right": "right",
+      "rechts": "right",
+      "up": "up",
+      "upward": "up",
+      "oben": "up",
+      "hoch": "up"
+     },
+     "hint": "left, right, up or a character's id"
+    }
+   },
+   "plays": [
+    {
+     "renderer": "fire",
+     "form": "breath"
+    }
+   ],
+   "seconds": 1.4,
+   "lasting": false
+  },
+  {
+   "id": "fire:burst",
+   "axis": "effect",
+   "labels": {
+    "de": "Feuerball",
+    "en": "Fire burst"
+   },
+   "writerHint": "A ball of fire blows outward and dies down.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "fire burst",
+     "fireburst",
+     "fireball",
+     "burst of fire",
+     "burst of flames",
+     "explosion"
+    ],
+    "de": [
+     "feuerball",
+     "feuerstoß",
+     "stichflamme",
+     "explosion"
+    ]
+   },
+   "plays": [
+    {
+     "renderer": "fire",
+     "form": "burst"
+    }
+   ],
+   "seconds": 1.2,
+   "lasting": false
+  },
+  {
+   "id": "dust",
+   "axis": "effect",
+   "labels": {
+    "de": "Staubwolke",
+    "en": "Dust"
+   },
+   "writerHint": "A cloud of dust puffs up and settles.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "dust cloud",
+     "cloud of dust",
+     "dusty"
+    ],
+    "de": [
+     "staubwolke",
+     "wolke aus staub",
+     "staubig"
+    ]
+   },
+   "settings": {
+    "size": {
+     "values": [
+      "small",
+      "normal",
+      "big"
+     ],
+     "words": {
+      "small": "small",
+      "little": "small",
+      "tiny": "small",
+      "klein": "small",
+      "kleine": "small",
+      "kleiner": "small",
+      "kleines": "small",
+      "winzig": "small",
+      "normal": "normal",
+      "medium": "normal",
+      "mittel": "normal",
+      "big": "big",
+      "large": "big",
+      "huge": "big",
+      "groß": "big",
+      "große": "big",
+      "großer": "big",
+      "großes": "big",
+      "riesig": "big",
+      "riesige": "big"
+     },
+     "default": "normal",
+     "hint": "small, normal or big"
+    }
+   },
+   "plays": [
+    {
+     "renderer": "dust"
+    }
+   ],
+   "seconds": 1.6,
+   "lasting": false
+  },
+  {
+   "id": "smoke",
+   "axis": "effect",
+   "labels": {
+    "de": "Rauch",
+    "en": "Smoke"
+   },
+   "writerHint": "Smoke rises from who, or at x and y.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "smoking",
+     "smoke rises",
+     "cloud of smoke"
+    ],
+    "de": [
+     "raucht",
+     "rauchwolke",
+     "rauch steigt auf",
+     "qualmt"
+    ]
+   },
+   "settings": {
+    "size": {
+     "values": [
+      "small",
+      "normal",
+      "big"
+     ],
+     "words": {
+      "small": "small",
+      "little": "small",
+      "tiny": "small",
+      "klein": "small",
+      "kleine": "small",
+      "kleiner": "small",
+      "kleines": "small",
+      "winzig": "small",
+      "normal": "normal",
+      "medium": "normal",
+      "mittel": "normal",
+      "big": "big",
+      "large": "big",
+      "huge": "big",
+      "groß": "big",
+      "große": "big",
+      "großer": "big",
+      "großes": "big",
+      "riesig": "big",
+      "riesige": "big"
+     },
+     "default": "normal",
+     "hint": "small, normal or big"
+    }
+   },
+   "plays": [
+    {
+     "renderer": "smoke"
+    }
+   ],
+   "lasting": true
+  },
+  {
+   "id": "sparks",
+   "axis": "effect",
+   "labels": {
+    "de": "Funken",
+    "en": "Sparks"
+   },
+   "writerHint": "Hot sparks fly.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "sparks fly",
+     "flying sparks",
+     "shower of sparks"
+    ],
+    "de": [
+     "funken fliegen",
+     "funkenregen",
+     "funkenflug"
+    ]
+   },
+   "plays": [
+    {
+     "renderer": "sparks"
+    }
+   ],
+   "seconds": 1,
+   "lasting": false
+  },
+  {
+   "id": "impact",
+   "axis": "effect",
+   "labels": {
+    "de": "Aufprall",
+    "en": "Impact"
+   },
+   "writerHint": "Something hits: paper scraps fly.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "hit",
+     "crash",
+     "bang",
+     "bump",
+     "thud"
+    ],
+    "de": [
+     "schlag",
+     "krach",
+     "knall",
+     "rums",
+     "zusammenstoß"
+    ]
+   },
+   "plays": [
+    {
+     "renderer": "impact",
+     "material": "paper"
+    }
+   ],
+   "seconds": 0.8,
+   "lasting": false
+  },
+  {
+   "id": "impact:paper",
+   "axis": "effect",
+   "labels": {
+    "de": "Aufprall mit Papier",
+    "en": "Impact with paper"
+   },
+   "writerHint": "A hit: paper scraps fly.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "paper impact"
+    ],
+    "de": [
+     "papieraufprall"
+    ]
+   },
+   "plays": [
+    {
+     "renderer": "impact",
+     "material": "paper"
+    }
+   ],
+   "seconds": 0.8,
+   "lasting": false
+  },
+  {
+   "id": "impact:dust",
+   "axis": "effect",
+   "labels": {
+    "de": "Aufprall mit Staub",
+    "en": "Impact with dust"
+   },
+   "writerHint": "A fall: dust flies up.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "dusty landing",
+     "impact with dust"
+    ],
+    "de": [
+     "aufprall mit staub",
+     "staubige landung"
+    ]
+   },
+   "plays": [
+    {
+     "renderer": "impact",
+     "material": "dust"
+    }
+   ],
+   "seconds": 0.8,
+   "lasting": false
+  },
+  {
+   "id": "impact:smoke",
+   "axis": "effect",
+   "labels": {
+    "de": "Aufprall mit Rauch",
+    "en": "Impact with smoke"
+   },
+   "writerHint": "A crash: a puff of smoke.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "impact with smoke",
+     "puff of smoke"
+    ],
+    "de": [
+     "aufprall mit rauch",
+     "rauchwölkchen"
+    ]
+   },
+   "plays": [
+    {
+     "renderer": "impact",
+     "material": "smoke"
+    }
+   ],
+   "seconds": 0.8,
+   "lasting": false
+  },
+  {
+   "id": "impact:sparks",
+   "axis": "effect",
+   "labels": {
+    "de": "Aufprall mit Funken",
+    "en": "Impact with sparks"
+   },
+   "writerHint": "Metal hits metal: sparks fly.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "impact with sparks",
+     "swords clash"
+    ],
+    "de": [
+     "aufprall mit funken",
+     "schwerter klirren"
+    ]
+   },
+   "plays": [
+    {
+     "renderer": "impact",
+     "material": "sparks"
+    }
+   ],
+   "seconds": 0.8,
+   "lasting": false
+  },
+  {
+   "id": "trail",
+   "axis": "effect",
+   "labels": {
+    "de": "Spur",
+    "en": "Trail"
+   },
+   "writerHint": "Who leaves a trail behind while moving.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "leaves a trail"
+    ],
+    "de": [
+     "zieht eine spur"
+    ]
+   },
+   "on": "figure",
+   "plays": [
+    {
+     "renderer": "trail",
+     "material": "dust"
+    }
+   ],
+   "lasting": true
+  },
+  {
+   "id": "trail:dust",
+   "axis": "effect",
+   "labels": {
+    "de": "Staubspur",
+    "en": "Trail of dust"
+   },
+   "writerHint": "Dust flies up behind who while moving (a sprint).",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "trail of dust",
+     "dust trail"
+    ],
+    "de": [
+     "staubspur",
+     "spur aus staub"
+    ]
+   },
+   "on": "figure",
+   "plays": [
+    {
+     "renderer": "trail",
+     "material": "dust"
+    }
+   ],
+   "lasting": true
+  },
+  {
+   "id": "trail:sparks",
+   "axis": "effect",
+   "labels": {
+    "de": "Funkenspur",
+    "en": "Trail of sparks"
+   },
+   "writerHint": "Sparks fly behind who while moving.",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "trail of sparks",
+     "spark trail"
+    ],
+    "de": [
+     "funkenspur",
+     "spur aus funken"
+    ]
+   },
+   "on": "figure",
+   "plays": [
+    {
+     "renderer": "trail",
+     "material": "sparks"
+    }
+   ],
+   "lasting": true
+  },
+  {
+   "id": "trail:smoke",
+   "axis": "effect",
+   "labels": {
+    "de": "Rauchspur",
+    "en": "Trail of smoke"
+   },
+   "writerHint": "Smoke puffs behind who while moving (a train).",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "trail of smoke",
+     "smoke trail"
+    ],
+    "de": [
+     "rauchspur",
+     "rauchfahne",
+     "spur aus rauch"
+    ]
+   },
+   "on": "figure",
+   "plays": [
+    {
+     "renderer": "trail",
+     "material": "smoke"
+    }
+   ],
+   "lasting": true
+  },
+  {
+   "id": "trail:fire",
+   "axis": "effect",
+   "labels": {
+    "de": "Feuerspur",
+    "en": "Trail of fire"
+   },
+   "writerHint": "Flames shoot out behind who while moving (a rocket).",
+   "offered": false,
+   "aliases": {
+    "en": [
+     "trail of fire",
+     "fire trail",
+     "rocket flames"
+    ],
+    "de": [
+     "feuerspur",
+     "feuerschweif",
+     "spur aus feuer"
+    ]
+   },
+   "on": "figure",
+   "plays": [
+    {
+     "renderer": "trail",
+     "material": "fire"
+    }
+   ],
+   "lasting": true
   }
  ]
 }

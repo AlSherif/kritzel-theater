@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
-    show EffectId, LookId, resolveEffect, ResolvedHow;
+    show EffectId, LookId, resolveEffect, ResolvedHow, StageEffectStep;
 import 'package:kritzel_theater/features/theater/looks/data/bundled_look_source.dart';
 import 'package:kritzel_theater/features/theater/looks/data/look_codec.dart';
 import 'package:kritzel_theater/features/theater/looks/domain/effect_definitions.dart';
@@ -38,6 +38,12 @@ void main() {
       'shadow',
       'time',
       'dark',
+      'fire',
+      'dust',
+      'smoke',
+      'sparks',
+      'impact',
+      'trail',
     ]);
   });
 
@@ -68,6 +74,82 @@ void main() {
           named[alias] = e.id.id;
         }
       }
+    }
+  });
+
+  test('a burst here is a burst for the script, with the same length', () {
+    // The pure timeline knows the bursts by id (StageEffectStep.burstLengths).
+    for (final e in vocabulary.entries) {
+      final d = catalog.find(DefinitionAxis.effect, e.id.id);
+      if (d == null || e.id.category == 'figure') continue;
+      if (catalog
+          .effectPartsOf(e.id)
+          .any((p) => p['renderer'] == 'timeChange')) {
+        continue;
+      }
+      final step = StageEffectStep(e.id);
+      expect(StageEffectStep.isBurstEffect(e.id), d.json['lasting'] == false,
+          reason: e.id.id);
+      if (d.json['lasting'] == false) {
+        expect(step.stepDuration.inMilliseconds,
+            ((d.json['seconds'] as num) * 1000).round(),
+            reason: e.id.id);
+      }
+    }
+  });
+
+  test(
+      'fire, dust, smoke, sparks, impacts and trails resolve by their words '
+      '(plan effect-looks)', () {
+    String? idOf(String text) => resolveEffect(text, vocabulary)?.entry?.id.id;
+    for (final (words, id) in [
+      ('fire', 'fire'),
+      ('burning', 'fire'),
+      ('in flammen', 'fire'),
+      ('breathes fire', 'fire:breath'),
+      ('Feueratem', 'fire:breath'),
+      ('drachenfeuer', 'fire:breath'),
+      ('fireball', 'fire:burst'),
+      ('stichflamme', 'fire:burst'),
+      ('staubwolke', 'dust'),
+      ('dust cloud', 'dust'),
+      ('rauchwolke', 'smoke'),
+      ('smoke rises', 'smoke'),
+      ('funkenregen', 'sparks'),
+      ('crash', 'impact'),
+      ('zusammenstoß', 'impact'),
+      ('swords clash', 'impact:sparks'),
+      ('trail of dust', 'trail:dust'),
+      ('Funkenspur', 'trail:sparks'),
+      ('rauchfahne', 'trail:smoke'),
+      ('rocket flames', 'trail:fire'),
+      // What a light is called stays a light.
+      ('campfire', 'light:fire'),
+      ('lagerfeuer', 'light:fire'),
+    ]) {
+      expect(idOf(words), id, reason: words);
+    }
+    final big = resolveEffect('fire big sparks smoke', vocabulary)!;
+    expect(big.entry!.id.id, 'fire');
+    expect(big.settings.word('size'), 'big');
+    expect(big.settings.word('sparks'), 'on');
+    expect(big.settings.word('smoke'), 'on');
+    expect(resolveEffect('fire:breath left', vocabulary)!.settings.word('to'),
+        'left');
+  });
+
+  test('the writer is not offered them yet: its words mean what they meant',
+      () {
+    final offered = catalog.writerEffects;
+    const fresh = {'fire', 'dust', 'smoke', 'sparks', 'impact', 'trail'};
+    expect(offered.categories.map((c) => c.id).toSet().intersection(fresh),
+        isEmpty);
+    expect(
+        offered.entries.map((e) => e.id.category).toSet().intersection(fresh),
+        isEmpty);
+    for (final word in ['fire', 'feuer', 'campfire']) {
+      expect(resolveEffect(word, offered)!.entry!.id.id, 'light:fire',
+          reason: word);
     }
   });
 

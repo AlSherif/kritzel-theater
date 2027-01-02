@@ -374,7 +374,6 @@ void main() {
           editableStory().withContent(ScriptedStory(StoryScript(
         cast: script.cast,
         mood: StoryMood.spookyButKind,
-        style: StoryStyle.crayon,
         look: story,
         scenes: [
           script.scenes[0],
@@ -395,7 +394,6 @@ void main() {
       expect(view.scene.onStage, script.scenes[1].onStage);
       expect(view.look, story);
       expect(view.mood, StoryMood.spookyButKind);
-      expect(view.style, StoryStyle.crayon);
       // The stage plays it (the bundled definitions).
       expect(game(tester).stageLook.night, isTrue);
     });

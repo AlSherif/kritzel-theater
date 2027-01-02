@@ -307,15 +307,34 @@ final class StageEffectStep extends TimelineStep {
   /// Named settings beyond the fields (`tint`, `flicker`, …; ADR-0030).
   final EffectSettings settings;
 
-  /// Whether the script knows it as a burst ([EffectIds.magicSparkle], [EffectIds.weatherThunder]
-  /// and their deeper ids): it takes its own length in the timeline and can't be ended.
+  /// Whether the script knows it as a burst ([burstLengths]: a sparkle, thunder, a passing
+  /// shadow, fire's breath and burst, dust, sparks, an impact, and their deeper ids): it takes
+  /// its own length in the timeline and can't be ended.
   bool get isBurst => isBurstEffect(effect);
 
   /// Whether [effect] is a burst the script names.
-  static bool isBurstEffect(EffectId effect) =>
-      effect.startsWith(EffectIds.magicSparkle) ||
-      effect.startsWith(EffectIds.weatherThunder) ||
-      effect.startsWith(EffectIds.shadowPassing);
+  static bool isBurstEffect(EffectId effect) => _burstLength(effect) != null;
+
+  /// The bursts the script names, with their own lengths. The theater's definitions carry the
+  /// same as `lasting: false` and `seconds` (a test keeps the two alike): the pure timeline
+  /// needs a step's length without the theater's catalog.
+  static const List<(EffectId, Duration)> burstLengths = [
+    (EffectIds.magicSparkle, TimingDefaults.sparkle),
+    (EffectIds.weatherThunder, TimingDefaults.thunder),
+    (EffectIds.shadowPassing, TimingDefaults.shadowPassing),
+    (EffectIds.fireBreath, TimingDefaults.fireBreath),
+    (EffectIds.fireBurst, TimingDefaults.fireBurst),
+    (EffectIds.dustCloud, TimingDefaults.dust),
+    (EffectIds.flungSparks, TimingDefaults.sparks),
+    (EffectIds.anImpact, TimingDefaults.impact),
+  ];
+
+  static Duration? _burstLength(EffectId effect) {
+    for (final (id, length) in burstLengths) {
+      if (effect.startsWith(id)) return length;
+    }
+    return null;
+  }
 
   /// Whether an effect of [effect]'s kind may name a cast role that is not on stage as its
   /// target (plan shadows, Decision 4): every effect of the category `shadow` (a looming
@@ -325,14 +344,10 @@ final class StageEffectStep extends TimelineStep {
       effect.category == EffectIds.shadow;
 
   /// How long the step takes in the timeline.
-  Duration get stepDuration => !isBurst
-      ? TimingDefaults.effectFade
-      : duration ??
-          (effect.startsWith(EffectIds.weatherThunder)
-              ? TimingDefaults.thunder
-              : effect.startsWith(EffectIds.shadowPassing)
-                  ? TimingDefaults.shadowPassing
-                  : TimingDefaults.sparkle);
+  Duration get stepDuration => switch (_burstLength(effect)) {
+        final own? => duration ?? own,
+        null => TimingDefaults.effectFade,
+      };
 }
 
 /// Ends lasting stage effects (format v6): the one [effect] names (and its deeper ids), every

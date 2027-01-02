@@ -78,8 +78,8 @@ class StoryScript {
 /// without fast flicker). Open for the story modifiers spike.
 enum StoryMood { calm, cheerful, exciting, spookyButKind }
 
-/// How a story's effects are drawn: paper cut-outs moving in steps ([paper], the default) or
-/// crayon strokes ([crayon]).
+/// The look the writer picked for a story's effects: paper ([paper], the default) or crayon
+/// ([crayon]). Kept in the format; the stage has one look and ignores it (plan effect-looks).
 enum StoryStyle { paper, crayon }
 
 /// A role in the story, played by a figure from the drawings library.

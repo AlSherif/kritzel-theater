@@ -14,6 +14,8 @@ void main() {
     expect(benchShow(shadows: true).script.scenes, hasLength(6));
     // Plan light-sources-and-shapes: more practicals than six, pitch black, stars.
     expect(benchShow(sources: true).script.scenes, hasLength(4));
+    // Plan effect-looks: a case per new renderer and the cap case.
+    expect(benchShow(materials: true).script.scenes, hasLength(6));
     expect(sourcesTourShow().script.scenes, hasLength(5));
   });
 }

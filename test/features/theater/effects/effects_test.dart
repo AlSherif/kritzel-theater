@@ -15,7 +15,6 @@ import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dar
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/figure_effects.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/paper_particles.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/stage_effects.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_light.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/stage_geometry.dart';
@@ -247,7 +246,7 @@ void main() {
         LitRecipes.rain(look),
         LitRecipes.hail(look),
         LitRecipes.snow(look),
-        LitRecipes.sparks(),
+        LitRecipes.hotSparks(),
         LitRecipes.sparkle(),
         LitRecipes.fog(1),
       ]) {
@@ -309,19 +308,6 @@ void main() {
       });
     }
 
-    testWithGame<FlameGame>(
-        'the crayon style draws the weather the same as paper', newGame,
-        (game) async {
-      final effects = StageEffects();
-      await game.ensureAddAll([effects.back, effects.front]);
-      final paper = effects
-          .play(EffectLook(kind: EffectKind.snow, style: EffectStyle.paper));
-      final crayon = effects
-          .play(EffectLook(kind: EffectKind.snow, style: EffectStyle.crayon));
-      expect(paper.map((c) => c.runtimeType), crayon.map((c) => c.runtimeType));
-      expect(crayon.whereType<PaperParticles>(), isEmpty);
-    });
-
     testWithGame<FlameGame>('clouds draw nothing but count as playing', newGame,
         (game) async {
       final effects = StageEffects();
@@ -379,63 +365,19 @@ void main() {
       expect(field.isMounted, isFalse);
       expect(effects.budget.used, 0);
     });
-
-    testWithGame<FlameGame>('wind keeps its paper leaves', newGame,
-        (game) async {
-      final field = PaperParticles(
-        look: EffectLook(
-            kind: EffectKind.wind,
-            intensity: 1,
-            duration: const Duration(seconds: 2)),
-        recipe: recipeFor(EffectKind.wind, EffectStyle.paper),
-        area: _stage,
-      );
-      await game.ensureAdd(field);
-      await run(game, 0.5);
-      renderOnce(game);
-      expect(field.alive, greaterThan(0));
-      await run(game, 4);
-      expect(field.isMounted, isFalse);
-    });
   });
 
   group('lights', () {
     for (final kind in [EffectKind.night, EffectKind.day, EffectKind.light]) {
-      for (final style in EffectStyle.values) {
-        testWithGame<FlameGame>('$kind ($style) fades in and out', newGame,
-            (game) async {
-          final look = EffectLook(kind: kind, style: style);
-          final light = StageLight(look: look);
-          await game.ensureAdd(light);
-          await run(game, 3);
-          renderOnce(game);
-          expect(light.level, 1);
-          light.stop();
-          await run(game, 3);
-          expect(light.isMounted, isFalse);
-        });
-      }
-    }
-
-    for (final kind in [EffectKind.night, EffectKind.light]) {
-      testWidgets(
-          '$kind draws the same flat tint in crayon style as in paper (plan '
-          'lights-quick-wins: no hatching shader)', (tester) async {
-        Future<List<int>> pixels(EffectStyle style) async {
-          final light = StageLight(look: EffectLook(kind: kind, style: style))
-            ..level = 1;
-          final recorder = ui.PictureRecorder();
-          light.render(ui.Canvas(recorder));
-          final image = await tester
-              .runAsync(() => recorder.endRecording().toImage(160, 90));
-          final bytes = await tester.runAsync(() => image!.toByteData());
-          image!.dispose();
-          return bytes!.buffer.asUint8List().toList();
-        }
-
-        final paper = await pixels(EffectStyle.paper);
-        expect(await pixels(EffectStyle.crayon), paper);
-        expect(paper.any((b) => b != 0), isTrue);
+      testWithGame<FlameGame>('$kind fades in and out', newGame, (game) async {
+        final light = StageLight(look: EffectLook(kind: kind));
+        await game.ensureAdd(light);
+        await run(game, 3);
+        renderOnce(game);
+        expect(light.level, 1);
+        light.stop();
+        await run(game, 3);
+        expect(light.isMounted, isFalse);
       });
     }
 

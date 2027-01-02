@@ -3,6 +3,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flame/components.dart' show Component;
 import 'package:kritzel_theater/features/stories/stories_model.dart'
     show
         AmbientSource,
@@ -43,7 +44,8 @@ typedef _Lasting = ({EffectId id, EffectId written, void Function() stop});
 ///   `fog`, `thunder`, `rainbow` and `timeChange` (a change of light): the scene looks
 ///   ([SceneLookLayer]); `light`, `stars` (the night's stars of light), `wash` (a shadow area),
 ///   `particles` and `leaves`: the lighting layer ([StageLighting]); the figure moves: the
-///   figure's [FigureEffectLayer];
+///   figure's [FigureEffectLayer]; `fire`, `dust`, `smoke`, `sparks`, `impact` and `trail`:
+///   the light and the materials of plan effect-looks (`_playMaterial`);
 /// - a new lasting part replaces the one playing under its key (one stream per weather kind,
 ///   one light effect, one change of light, a shadow area per place, at most three);
 /// - an end ends the parts of the effect it names (and of its deeper ids), of its category, or
@@ -88,7 +90,6 @@ final class StageEffectPlayer {
   final Future<void> Function(RoleId role, Duration duration) leave;
 
   LookCatalog catalog = LookCatalog.empty();
-  EffectStyle style = EffectStyle.paper;
 
   /// The lasting parts playing, by the key of what they replace.
   final Map<String, _Lasting> _lasting = {};
@@ -202,6 +203,11 @@ final class StageEffectPlayer {
     if (part.renderer == 'float' && part.params['away'] == true) {
       return leave(step.role, step.duration);
     }
+    if (part.renderer == 'trail') {
+      _stopKey(part.key);
+      _keepLasting(part.key, plan!.id, step.effect, _trail(part, step.role));
+      return wait(step.duration);
+    }
     final kind = EffectKind.values
         .where((k) => k.isFigure && k.name == part.renderer)
         .firstOrNull;
@@ -220,7 +226,6 @@ final class StageEffectPlayer {
       kind: kind,
       intensity: part.strength,
       mood: mood,
-      style: style,
       duration: step.duration,
       // The step's duration is exact: undo the mood's pace.
       speed: 1 / mood.speed,
@@ -234,7 +239,6 @@ final class StageEffectPlayer {
           kind: EffectKind.sparkle,
           palette: effectPalette(EffectKind.sparkle, colours(), mood: mood),
           mood: mood,
-          style: style,
           duration: duration),
       area: area);
 
@@ -255,7 +259,7 @@ final class StageEffectPlayer {
     if (plan.lasting) _stopKey(part.key);
     void keep(void Function() stop) {
       if (!plan.lasting) return;
-      _lasting[part.key] = (id: plan.id, written: step.effect, stop: stop);
+      _keepLasting(part.key, plan.id, step.effect, stop);
       // A lasting effect with a length ends that long after it starts, unless something
       // replaced or ended it before (code review: lights, shadows and fog kept on). A change
       // of light's length is how long the change takes: it stays.
@@ -277,7 +281,6 @@ final class StageEffectPlayer {
           ...effectPalette(kind, colours(), mood: mood),
         ],
         mood: mood,
-        style: style,
         duration: plan.lasting ? step.duration : plan.length ?? step.duration,
         directionDeg: step.direction,
         at: at == null ? null : (x: at.x, y: at.y),
@@ -341,7 +344,213 @@ final class StageEffectPlayer {
         if (particles != null) {
           keep(() => lighting.steps.stopParticles(particles));
         }
+      case 'fire' || 'dust' || 'smoke' || 'sparks' || 'impact' || 'trail':
+        final stop = _playMaterial(part, plan, step);
+        if (stop != null) keep(stop);
     }
+  }
+
+  void _keepLasting(
+          String key, EffectId id, EffectId written, void Function() stop) =>
+      _lasting[key] = (id: id, written: written, stop: stop);
+
+  // --- Fire, dust, smoke, sparks, impacts and trails (plan effect-looks, T3) ---------------------
+
+  int _fields = 0;
+
+  /// Plays a part of the renderers fire, dust, smoke, sparks, impact and trail: at the step's
+  /// target or point, else low in the middle of the stage. Fire and sparks light the stage
+  /// while they burn, a burst's flash within the audience's limit; the rig lights dust, smoke
+  /// and paper. Returns the stop of a lasting one, null for a burst.
+  void Function()? _playMaterial(
+      EffectPart part, EffectPlan plan, StageEffectStep step) {
+    final steps = lighting.steps;
+    final role = step.target;
+    ui.Rect? figure() => role == null ? null : onStage()[role]?.stageBounds;
+    final box = figure();
+    final at = step.at;
+    final ui.Rect place = box ??
+        ui.Rect.fromCenter(
+            center: at == null
+                ? const ui.Offset(
+                    StageGeometry.width / 2, StageGeometry.height * 0.8)
+                : ui.Offset(
+                    at.x * StageGeometry.width, at.y * StageGeometry.height),
+            width: 120,
+            height: 40);
+    final size = FireSize.of(plan.settings.word('size'));
+    final seed = _fields++;
+    final flash = math.min(0.9, looks.limits.maxFlash);
+    void Function() stopping(Component field, [String? light]) => () {
+          steps.stopParticles(field);
+          if (light != null) steps.endEffectWash(light);
+        };
+
+    switch (part.renderer) {
+      case 'fire':
+        final form = part.word('form');
+        final fire = switch (form) {
+          'breath' => _breath(plan, step, size, place, seed),
+          'burst' => Fire.burst(
+              effects, box?.center ?? place.center - const ui.Offset(0, 40),
+              size: size, seed: seed),
+          _ => Fire.flames(effects,
+              place: role == null ? () => place : figure,
+              size: size,
+              figure: role != null,
+              sparks: plan.settings.word('sparks') == 'on',
+              smoke: plan.settings.word('smoke') == 'on',
+              seed: seed),
+        };
+        steps.playField(fire);
+        final burst = form == 'breath' || form == 'burst';
+        final light = burst ? 'fire#$seed' : part.key;
+        steps.fireLight(light, () => fire.isRemoved ? null : fire.glow,
+            strongest: burst ? flash : 0.55 + 0.4 * part.strength);
+        if (!burst) return stopping(fire, light);
+        // The burst is over: its light goes with it.
+        fire.removed.then((_) => steps.endEffectWash(light));
+        return null;
+      case 'smoke':
+        final field = smokeColumn(effects, box == null ? place : _middleOf(box),
+            scale: size.scale,
+            strength: part.strength,
+            driftDeg: step.direction,
+            colours: [if (step.colour case final colour?) colour],
+            follow: role == null
+                ? null
+                : () => switch (figure()) {
+                      final now? => _middleOf(now),
+                      null => null,
+                    },
+            seed: seed);
+        steps.playField(field);
+        return stopping(field);
+      case 'trail':
+        return role == null ? null : _trail(part, role);
+      default:
+        final material = part.renderer == 'impact'
+            ? _materialOf(part.word('material'))
+            : _materialOf(part.renderer);
+        // Dust rises from the floor; an impact and sparks from the middle of who was hit.
+        final from = box == null
+            ? place.center
+            : part.renderer == 'dust'
+                ? ui.Offset(box.center.dx, box.bottom - box.height * 0.04)
+                : material == EffectMaterial.dust
+                    ? ui.Offset(box.center.dx, box.bottom - box.height * 0.1)
+                    : box.center;
+        steps.playField(materialBurst(effects, material, from,
+            directionDeg: step.direction,
+            strength: part.strength,
+            scale: size.scale,
+            colours: [if (step.colour case final colour?) colour],
+            seed: seed));
+        if (material == EffectMaterial.sparks) {
+          steps.burstLight(from,
+              strength: math.min(0.8, flash),
+              seconds: (plan.length ?? step.stepDuration).inMicroseconds / 1e6);
+        }
+        return null;
+    }
+  }
+
+  /// The upper half of a figure's [box], where smoke leaves it.
+  static ui.Rect _middleOf(ui.Rect box) =>
+      ui.Rect.fromLTWH(box.left, box.top, box.width, box.height * 0.7);
+
+  static EffectMaterial _materialOf(String? word) => switch (word) {
+        'dust' => EffectMaterial.dust,
+        'smoke' => EffectMaterial.smoke,
+        'sparks' => EffectMaterial.sparks,
+        'fire' => EffectMaterial.fire,
+        _ => EffectMaterial.paper,
+      };
+
+  /// A breath of fire from the target's mouth (else its head's side) toward the setting `to`:
+  /// a role on stage, or left, right or up; without one along the step's direction, else the
+  /// way the figure looks.
+  Fire _breath(EffectPlan plan, StageEffectStep step, FireSize size,
+      ui.Rect place, int seed) {
+    final figure = step.target == null ? null : onStage()[step.target!];
+    final word = plan.settings.word('to');
+    final aimed = onStage()
+        .entries
+        .where((e) =>
+            e.key.value.toLowerCase() == word?.toLowerCase() &&
+            e.key != step.target)
+        .firstOrNull
+        ?.value
+        .stageBounds;
+    final mouth = figure?.mouthPoint;
+    final rough = place.topCenter + ui.Offset(0, place.height * 0.35);
+    final way = switch (word) {
+      'left' => const ui.Offset(-1, 0),
+      'right' => const ui.Offset(1, 0),
+      'up' => const ui.Offset(0, -1),
+      _ when step.direction != null =>
+        ui.Offset.fromDirection(step.direction! * math.pi / 180),
+      _ => ui.Offset(figure?.look == Facing.left ? -1 : 1, 0),
+    };
+    final towards = aimed == null ? way : aimed.center - rough;
+    final from = mouth != null
+        ? ui.Offset(mouth.x, mouth.y)
+        : figure == null
+            ? place.center
+            : rough +
+                ui.Offset(
+                    towards.dx.sign * place.width * 0.4,
+                    towards.dy.abs() > towards.dx.abs() * 2
+                        ? -place.height * 0.3
+                        : 0);
+    // Without a role it flies half the stage, and stays in the picture.
+    final reach = way.dy.abs() > 0.7 ? 380.0 : 560.0;
+    final to = aimed?.center ??
+        ui.Offset(
+            (from.dx + way.dx * reach).clamp(30.0, StageGeometry.width - 30),
+            (from.dy + way.dy * reach).clamp(30.0, StageGeometry.height - 30));
+    return Fire.breath(effects,
+        from: from,
+        to: (to - from).distance < 60 ? from + way * 60 : to,
+        size: size,
+        seed: seed);
+  }
+
+  /// The trail of [part]'s material behind [role] while it moves; it ends with its stop, or by
+  /// itself once the role has left the stage. Returns its stop.
+  void Function() _trail(EffectPart part, RoleId role) {
+    final steps = lighting.steps;
+    final key = part.key;
+    late final Trail trail;
+    void stop() {
+      steps
+        ..stopParticles(trail)
+        ..endEffectWash(key);
+    }
+
+    trail = Trail(effects, material: _materialOf(part.word('material')),
+        figure: () {
+      final figure = onStage()[role];
+      return figure == null
+          ? null
+          : (
+              box: figure.stageBounds,
+              foot: ui.Offset(figure.position.x, figure.position.y)
+            );
+    }, onGone: () {
+      if (_lasting[key]?.stop == stop) _lasting.remove(key);
+      stop();
+    }, seed: _fields++);
+    steps.playField(trail);
+    // Fire lights the stage where it burns, sparks a little.
+    if (trail.material == EffectMaterial.fire ||
+        trail.material == EffectMaterial.sparks) {
+      steps.fireLight(key, () => trail.glow,
+          strongest: trail.material == EffectMaterial.fire
+              ? 0.55 + 0.4 * part.strength
+              : 0.4);
+    }
+    return stop;
   }
 
   /// How long a change of light takes (its length, else 2 s).
@@ -370,8 +579,7 @@ final class StageEffectPlayer {
           kind: sky,
           intensity: part.strength,
           palette: effectPalette(sky, colours(), mood: mood),
-          mood: mood,
-          style: style));
+          mood: mood));
       return () {
         effects.stop(sky);
         looks.endTime();
@@ -383,8 +591,7 @@ final class StageEffectPlayer {
               kind: sky,
               intensity: part.strength,
               palette: effectPalette(sky, colours(), mood: mood),
-              mood: mood,
-              style: style),
+              mood: mood),
           light: false);
     }
     final via = part.word('via');

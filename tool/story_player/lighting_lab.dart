@@ -25,7 +25,9 @@ import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/look_grade.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/scene_weather.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/directed_light.dart';
-import 'package:kritzel_theater/features/theater/effects/presentation/directed_particles.dart';
+import 'package:kritzel_theater/features/theater/lighting/presentation/light_twins.dart'
+    show DirectedKind;
+import 'package:kritzel_theater/features/theater/weather/presentation/materials.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/focus_marker.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/light_bow.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/light_glow.dart';
@@ -210,7 +212,6 @@ class _LightingLabState extends State<LightingLab> {
 
   late _Backdrop _backdrop = _backdrops.first;
   List<DrawingColour> _colours = const [];
-  EffectStyle _style = EffectStyle.paper;
   EffectMood _mood = EffectMood.cheerful;
   LightStrength _strength = LightStrength.normal;
   SkyTime _time = SkyTime.neutral;
@@ -485,7 +486,6 @@ class _LightingLabState extends State<LightingLab> {
             target: _game.figureBoxes[who],
             hint: FocusHint.glow,
             strength: _strength,
-            style: _style,
             colour: 0xFFFFD36B,
             reduceMotion: _reduceMotion);
         // Behind the speaker, so the halo doesn't wash out the figure's colours.
@@ -508,7 +508,6 @@ class _LightingLabState extends State<LightingLab> {
           target: focusTarget,
           hint: _hint,
           strength: _strength,
-          style: _style,
           reduceMotion: _reduceMotion);
       // A glow behind a figure; every other hint over the stage.
       (_hint == FocusHint.glow && _focus != -1 ? _game.extras : _game.glows)
@@ -588,7 +587,6 @@ class _LightingLabState extends State<LightingLab> {
     if (air.shimmer > 0) {
       final shimmer = GoldenShimmer(
           amount: air.shimmer * (0.6 + 0.5 * _strength.value),
-          style: _style,
           reduceMotion: _reduceMotion);
       _game.glows.add(shimmer);
       _lights.add(shimmer);
@@ -677,7 +675,6 @@ class _LightingLabState extends State<LightingLab> {
           kind: kind,
           intensity: _strength.value,
           mood: _mood,
-          style: _style,
           palette: effectPalette(kind, _colours, mood: _mood)));
     }
     if (_weather == StageWeather.thunder) _thunder();
@@ -699,34 +696,22 @@ class _LightingLabState extends State<LightingLab> {
     final boxes = _game.figureBoxes;
     if (boxes.length < 3) return;
     final c = switch (kind) {
-      DirectedKind.magic => DirectedParticles(
-          kind: kind,
-          from: boxes[0].centerRight - ui.Offset(0, boxes[0].height * 0.15),
-          to: boxes[2].center,
-          strength: _strength,
-          style: _style,
-          mood: _mood,
-          budget: _budget,
-          reduceMotion: _reduceMotion),
-      DirectedKind.impact => DirectedParticles(
-          kind: kind,
-          from: ui.Offset(boxes[1].left, boxes[1].bottom - 30),
-          directionDeg: 200,
-          strength: _strength,
-          style: _style,
-          mood: _mood,
-          budget: _budget,
-          reduceMotion: _reduceMotion),
-      DirectedKind.smoke => DirectedParticles(
-          kind: kind,
-          from: ui.Offset(
-              (boxes[1].right + boxes[2].left) / 2, boxes[2].bottom - 10),
-          directionDeg: 0,
-          strength: _strength,
-          style: _style,
-          mood: _mood,
-          budget: _budget,
-          reduceMotion: _reduceMotion),
+      DirectedKind.magic => _effects.magic(
+          boxes[0].centerRight - ui.Offset(0, boxes[0].height * 0.15),
+          boxes[2].center,
+          strength: _strength.value),
+      DirectedKind.impact => materialBurst(_effects, builtInImpact,
+          ui.Offset(boxes[1].left, boxes[1].bottom - 30),
+          directionDeg: 200, strength: _strength.value),
+      DirectedKind.smoke => smokeColumn(
+          _effects,
+          ui.Rect.fromCenter(
+              center: ui.Offset(
+                  (boxes[1].right + boxes[2].left) / 2, boxes[2].bottom - 10),
+              width: 80,
+              height: 40),
+          strength: _strength.value,
+          seconds: 3),
     };
     _game.particles.add(c);
   }
@@ -836,11 +821,6 @@ class _LightingLabState extends State<LightingLab> {
         _curve = 0.7;
         await _applyLights();
       },
-      'night crayon (grade, glows)': () async {
-        _time = SkyTime.night;
-        _style = EffectStyle.crayon;
-        await _applyLights();
-      },
       'mask glow (night)': () async {
         _time = SkyTime.night;
         _maskGlow = true;
@@ -857,8 +837,7 @@ class _LightingLabState extends State<LightingLab> {
         await _applyLights();
       },
       'magic stream (repeated)': () async => _particles(DirectedKind.magic),
-      'impact sparks of light (repeated)': () async =>
-          _particles(DirectedKind.impact),
+      'impact (repeated)': () async => _particles(DirectedKind.impact),
       'smoke (repeated)': () async => _particles(DirectedKind.smoke),
       'stormy (lit rain, bolt, grade)': () async {
         _air = SceneWeather.stormy;
@@ -883,10 +862,9 @@ class _LightingLabState extends State<LightingLab> {
           kind: TransitionKind.paperDissolve),
       'transition iris (repeated)': () async =>
           _playTransition(TransitionPhase.start, kind: TransitionKind.iris),
-      'worst: crayon night foggy grade + fog + mask glows + speaker + directed light + rain + snow + magic + smoke + rainbow, 300 cap':
+      'worst: night foggy grade + fog + mask glows + speaker + directed light + rain + snow + magic + smoke + rainbow, 300 cap':
           () async {
         _time = SkyTime.night;
-        _style = EffectStyle.crayon;
         _maskGlow = true;
         _speaker = 1;
         _cue = ShadeCue.spotlight;
@@ -895,10 +873,8 @@ class _LightingLabState extends State<LightingLab> {
         _strength = LightStrength.strong;
         _air = SceneWeather.foggy;
         _applyWeather();
-        _effects.play(EffectLook(
-            kind: EffectKind.rain, intensity: 1, style: EffectStyle.crayon));
-        _effects.play(EffectLook(
-            kind: EffectKind.snow, intensity: 1, style: EffectStyle.crayon));
+        _effects.play(EffectLook(kind: EffectKind.rain, intensity: 1));
+        _effects.play(EffectLook(kind: EffectKind.snow, intensity: 1));
         _particles(DirectedKind.magic);
         _particles(DirectedKind.smoke);
       },
@@ -906,7 +882,6 @@ class _LightingLabState extends State<LightingLab> {
     for (final MapEntry(key: name, value: setUp) in cases.entries) {
       if (!mounted) break; // closed while measuring
       await _reset();
-      _style = EffectStyle.paper;
       _maskGlow = false;
       _strength = LightStrength.normal;
       await _wait(2);
@@ -996,7 +971,7 @@ class _LightingLabState extends State<LightingLab> {
       await hold(name);
     }
 
-    // 1 Glows per kind, day and night, paper and crayon (the demo meadow's sun; the kitchen's
+    // 1 Glows per kind, day and night (the demo meadow's sun; the kitchen's
     // lamp and candle; the night camp's fire, moon and stars).
     for (final backdrop in [
       'Demo meadow',
@@ -1005,16 +980,12 @@ class _LightingLabState extends State<LightingLab> {
     ]) {
       if (!_backdrops.any((b) => b.label == backdrop)) continue;
       await _setBackdrop(backdrop);
-      for (final style in EffectStyle.values) {
-        for (final time in SkyTime.values) {
-          await show('glow-$backdrop-${time.name}-${style.name}', () async {
-            _style = style;
-            _time = time;
-            await _applyLights();
-          });
-        }
+      for (final time in SkyTime.values) {
+        await show('glow-$backdrop-${time.name}', () async {
+          _time = time;
+          await _applyLights();
+        });
       }
-      _style = EffectStyle.paper;
       await show('glow-$backdrop-night-mask', () async {
         _time = SkyTime.night;
         _maskGlow = true;
@@ -1031,7 +1002,7 @@ class _LightingLabState extends State<LightingLab> {
       _strength = LightStrength.normal;
     }
     // 2 The corner moon and sun on paper: gone (plan lights-quick-wins, no added sky bodies).
-    // 3 Night by brightness: flat multiply vs. by brightness, paper and crayon.
+    // 3 Night by brightness: flat multiply vs. by brightness.
     for (final backdrop in [
       'Demo meadow',
       'sea-animals-in-tanks',
@@ -1047,18 +1018,10 @@ class _LightingLabState extends State<LightingLab> {
           await _applyLights();
         });
       }
-      await show('night-curve-$backdrop-0.7-crayon', () async {
-        _time = SkyTime.night;
-        _curve = 0.7;
-        _style = EffectStyle.crayon;
-        _glowsOn = false;
-        await _applyLights();
-      });
       _glowsOn = true;
-      _style = EffectStyle.paper;
     }
     // 4 The scene weather (revision 3): every kind by day on the demo meadow, the gentle ones
-    // in crayon and on a real sheet, the night with each; then the mood presets.
+    // on a real sheet, the night with each; then the mood presets.
     await _setBackdrop('Demo meadow');
     for (final weather in SceneWeather.values) {
       await show('weather-day-${weather.name}', () async {
@@ -1067,19 +1030,6 @@ class _LightingLabState extends State<LightingLab> {
         _applyWeather();
       }, settle: weather == SceneWeather.stormy ? 0.16 : 2.6);
     }
-    for (final weather in [
-      SceneWeather.sunny,
-      SceneWeather.cloudy,
-      SceneWeather.foggy
-    ]) {
-      await show('weather-day-${weather.name}-crayon', () async {
-        _time = SkyTime.day;
-        _style = EffectStyle.crayon;
-        _air = weather;
-        _applyWeather();
-      }, settle: 2.6);
-    }
-    _style = EffectStyle.paper;
     for (final weather in [
       SceneWeather.clear,
       SceneWeather.cloudy,
@@ -1137,18 +1087,13 @@ class _LightingLabState extends State<LightingLab> {
     _mood = EffectMood.cheerful;
     _strength = LightStrength.normal;
     // 5 Thunder and the rainbow.
-    for (final style in EffectStyle.values) {
-      await show('rainbow-${style.name}', () async {
-        _style = style;
-        _rainbow = true;
-        await _applyLights();
-      }, settle: 2.6);
-      await show('thunder-${style.name}', () async {
-        _style = style;
-        _thunder();
-      }, settle: 0.05);
-    }
-    _style = EffectStyle.paper;
+    await show('rainbow', () async {
+      _rainbow = true;
+      await _applyLights();
+    }, settle: 2.6);
+    await show('thunder', () async {
+      _thunder();
+    }, settle: 0.05);
     // 6 The focus with each hint, on a figure and on the sun.
     for (final hint in FocusHint.values) {
       await show('focus-figure-${hint.name}', () async {
@@ -1184,17 +1129,14 @@ class _LightingLabState extends State<LightingLab> {
       await _applyLights();
     }, settle: 1.0);
     _strength = LightStrength.normal;
-    // 8 Directed coloured light, paper and crayon, by day and night.
-    for (final style in EffectStyle.values) {
-      for (final time in [SkyTime.neutral, SkyTime.night]) {
-        await show('directed-light-${style.name}-${time.name}', () async {
-          _style = style;
-          _time = time;
-          _lightOn = 2;
-          _lightColour = 0xFFFFD27A;
-          await _applyLights();
-        });
-      }
+    // 8 Directed coloured light, by day and night.
+    for (final time in [SkyTime.neutral, SkyTime.night]) {
+      await show('directed-light-${time.name}', () async {
+        _time = time;
+        _lightOn = 2;
+        _lightColour = 0xFFFFD27A;
+        await _applyLights();
+      });
     }
     await show('directed-light-pink-night', () async {
       _time = SkyTime.night;
@@ -1204,21 +1146,15 @@ class _LightingLabState extends State<LightingLab> {
     });
     _lightColour = 0xFFFFD27A;
     // 9 Directed particles.
-    for (final style in EffectStyle.values) {
-      await show('particles-magic-${style.name}', () async {
-        _style = style;
-        _particles(DirectedKind.magic);
-      }, settle: 0.9);
-      await show('particles-impact-${style.name}', () async {
-        _style = style;
-        _particles(DirectedKind.impact);
-      }, settle: 0.18);
-      await show('particles-smoke-${style.name}', () async {
-        _style = style;
-        _particles(DirectedKind.smoke);
-      }, settle: 2.4);
-    }
-    _style = EffectStyle.paper;
+    await show('particles-magic', () async {
+      _particles(DirectedKind.magic);
+    }, settle: 0.9);
+    await show('particles-impact', () async {
+      _particles(DirectedKind.impact);
+    }, settle: 0.18);
+    await show('particles-smoke', () async {
+      _particles(DirectedKind.smoke);
+    }, settle: 2.4);
     // 10 Transitions, caught half way.
     for (final kind in TransitionKind.values) {
       final phase =
@@ -1394,8 +1330,6 @@ class _LightingLabState extends State<LightingLab> {
           ),
           _segments(
               'Time', SkyTime.values, _time, (v) => _set(() => _time = v)),
-          _segments('Look', EffectStyle.values, _style,
-              (v) => _set(() => _style = v)),
           _segments('Strength', LightStrength.values, _strength,
               (v) => _set(() => _strength = v)),
           _segments(

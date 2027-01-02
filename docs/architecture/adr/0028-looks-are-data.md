@@ -117,3 +117,8 @@ accepted decision: how the theater keeps its definitions.
   times (`dawn`, `morning`, `noon`, `afternoon`, `goldenHour`, `blueHour`, `dusk`) are defined; a definition with
   `offered: false` resolves by id but is left out of the writer's and the editor's vocabulary. The story format is
   unchanged: times stay open look ids.
+- **Note (2027-01-01, plan [effect-looks](../../plans/m5-effect-pieces-props-1-effect-looks.md)):** the effect style is
+  retired. The stage has one look for each effect; the setting "How do the effects look?" and its preference are gone,
+  and a story's `style` ([ADR-0022](0022-story-script-format-v2.md), Decision 13) stays in the format and is ignored
+  until the next format version drops it. A toolkit preset names its shape; whether it plays as lit paper or as light
+  is the renderer's.

@@ -133,7 +133,7 @@ typedef _Backdrop = ({String label, String? demo, String? plate});
 typedef _Figure = ({String label, String? demo, String? id});
 
 /// The effects lab (plan effects-spike, T3): pick a plate or paper, a figure, an effect, its
-/// intensity, mood, style and palette, play it, repeat it, switch reduced motion; frame times and
+/// intensity, mood and palette, play it, repeat it, switch reduced motion; frame times and
 /// the particles alive show below the stage. Screenshots for the evaluation come from the demo
 /// drawings or paper only.
 class EffectsLab extends StatefulWidget {
@@ -150,7 +150,7 @@ class EffectsLab extends StatefulWidget {
 }
 
 class _EffectsLabState extends State<EffectsLab> {
-  late final StageEffects _effects = StageEffects();
+  final StageEffects _effects = StageEffects();
   late final EffectsLabGame _game = EffectsLabGame(_effects);
 
   late final List<_Backdrop> _backdrops = [
@@ -170,7 +170,6 @@ class _EffectsLabState extends State<EffectsLab> {
   late _Backdrop _backdrop = _backdrops.first;
   late _Figure _figure = _figures.first;
   EffectKind _kind = EffectKind.sparkle;
-  EffectStyle _style = EffectStyle.paper;
   EffectMood _mood = EffectMood.cheerful;
   double _intensity = 0.6;
   bool _fromDrawing = true;
@@ -270,21 +269,19 @@ class _EffectsLabState extends State<EffectsLab> {
     await _game.setFigure(bytes);
   }
 
-  EffectLook _look(EffectKind kind,
-          {EffectStyle? style, double? intensity, Duration? duration}) =>
+  EffectLook _look(EffectKind kind, {double? intensity, Duration? duration}) =>
       EffectLook(
         kind: kind,
         intensity: intensity ?? _intensity,
         mood: _mood,
-        style: style ?? _style,
         duration: duration,
         palette: effectPalette(kind, _fromDrawing ? _colours : const [],
             mood: _mood),
       );
 
-  void _play([EffectKind? which, EffectStyle? style, double? intensity]) {
+  void _play([EffectKind? which, double? intensity]) {
     final kind = which ?? _kind;
-    final look = _look(kind, style: style, intensity: intensity);
+    final look = _look(kind, intensity: intensity);
     if (kind.isFigure) {
       unawaited(_game.figure?.play(look));
     } else {
@@ -347,45 +344,35 @@ class _EffectsLabState extends State<EffectsLab> {
   Future<List<BenchCase>> _bench() async {
     final measured = <BenchCase>[];
     await _wait(2);
-    final cases = <String, List<(EffectKind, EffectStyle)>>{
+    final cases = <String, List<EffectKind>>{
       'idle': [],
-      // Since plan weather-renderers the sparkle, rain, snow and clouds draw as light in both
-      // styles: one case each, renamed (the old paper / crayon numbers stay in the evaluation).
       for (final kind in [
         EffectKind.sparkle,
         EffectKind.rain,
         EffectKind.snow,
         EffectKind.clouds,
       ])
-        '${kind.name} (light)': [(kind, EffectStyle.paper)],
+        '${kind.name} (light)': [kind],
       for (final kind in [
         EffectKind.wind,
         EffectKind.night,
         EffectKind.light,
         EffectKind.day,
-      ]) ...{
-        '${kind.name} paper': [(kind, EffectStyle.paper)],
-        '${kind.name} crayon': [(kind, EffectStyle.crayon)],
-      },
+      ])
+        kind.name: [kind],
       'worst: lit rain + night + hop': [
-        (EffectKind.rain, EffectStyle.paper),
-        (EffectKind.night, EffectStyle.paper),
-        (EffectKind.hop, EffectStyle.paper),
+        EffectKind.rain,
+        EffectKind.night,
+        EffectKind.hop,
       ],
-      'worst shader: lit rain + night (shader) + hop': [
-        (EffectKind.rain, EffectStyle.crayon),
-        (EffectKind.night, EffectStyle.crayon),
-        (EffectKind.hop, EffectStyle.paper),
-      ],
-      'cap: lit rain + lit snow + wind + sky band + lit sparkle + lamp (shader) + hop':
-          [
-        (EffectKind.rain, EffectStyle.paper),
-        (EffectKind.snow, EffectStyle.paper),
-        (EffectKind.wind, EffectStyle.paper),
-        (EffectKind.clouds, EffectStyle.paper),
-        (EffectKind.sparkle, EffectStyle.paper),
-        (EffectKind.light, EffectStyle.crayon),
-        (EffectKind.hop, EffectStyle.paper),
+      'cap: lit rain + lit snow + wind + sky band + lit sparkle + lamp + hop': [
+        EffectKind.rain,
+        EffectKind.snow,
+        EffectKind.wind,
+        EffectKind.clouds,
+        EffectKind.sparkle,
+        EffectKind.light,
+        EffectKind.hop,
       ],
     };
     for (final MapEntry(key: name, value: plays) in cases.entries) {
@@ -393,8 +380,8 @@ class _EffectsLabState extends State<EffectsLab> {
       _stopAll();
       await _wait(2);
       void playAll() {
-        for (final (kind, style) in plays) {
-          _play(kind, style, 1);
+        for (final kind in plays) {
+          _play(kind, 1);
         }
       }
 
@@ -407,9 +394,9 @@ class _EffectsLabState extends State<EffectsLab> {
         peak = math.max(peak, _effects.particles);
         // Bursts and figure effects again, so they keep running while measured.
         if (i.isOdd) {
-          for (final (kind, style) in plays) {
+          for (final kind in plays) {
             if (kind.isFigure || kind == EffectKind.sparkle) {
-              _play(kind, style, 1);
+              _play(kind, 1);
             }
           }
         }
@@ -444,23 +431,21 @@ class _EffectsLabState extends State<EffectsLab> {
       _game.resumeEngine();
     }
 
-    for (final style in EffectStyle.values) {
-      for (final kind in [
-        EffectKind.sparkle,
-        EffectKind.night,
-        EffectKind.light,
-        EffectKind.day,
-        EffectKind.rain,
-        EffectKind.wind,
-        EffectKind.clouds,
-        EffectKind.snow,
-      ]) {
-        _stopAll();
-        await _wait(1.8);
-        _play(kind, style, 0.8);
-        await _wait(kind == EffectKind.sparkle ? 0.7 : 2.4);
-        await hold('${kind.name}-${style.name}');
-      }
+    for (final kind in [
+      EffectKind.sparkle,
+      EffectKind.night,
+      EffectKind.light,
+      EffectKind.day,
+      EffectKind.rain,
+      EffectKind.wind,
+      EffectKind.clouds,
+      EffectKind.snow,
+    ]) {
+      _stopAll();
+      await _wait(1.8);
+      _play(kind, 0.8);
+      await _wait(kind == EffectKind.sparkle ? 0.7 : 2.4);
+      await hold(kind.name);
     }
     _stopAll();
     await _wait(1.8);
@@ -480,7 +465,7 @@ class _EffectsLabState extends State<EffectsLab> {
       _stopAll();
       await _wait(1.8);
       _mood = mood;
-      _play(EffectKind.night, EffectStyle.paper, 0.8);
+      _play(EffectKind.night, 0.8);
       await _wait(2.4);
       await hold('night-mood-${mood.name}');
     }
@@ -488,14 +473,14 @@ class _EffectsLabState extends State<EffectsLab> {
     _stopAll();
     await _wait(1.8);
     _onFigure = true;
-    _play(EffectKind.sparkle, EffectStyle.paper, 0.8);
+    _play(EffectKind.sparkle, 0.8);
     await _wait(0.7);
     await hold('sparkle-on-figure');
     _onFigure = false;
     _stopAll();
     await _wait(1.8);
     _setReduceMotion(true);
-    _play(EffectKind.snow, EffectStyle.paper, 0.8);
+    _play(EffectKind.snow, 0.8);
     await _wait(1.5);
     await hold('snow-reduced-motion');
     // ignore: avoid_print
@@ -511,7 +496,7 @@ class _EffectsLabState extends State<EffectsLab> {
             rect: box,
             child: ClipRect(
                 key: const ValueKey('labStage'),
-                child: GameWidget(game: _game))),
+                child: GameWidget(key: ObjectKey(_game), game: _game))),
       ]);
     });
     if (_auto) {
@@ -594,15 +579,6 @@ class _EffectsLabState extends State<EffectsLab> {
             title: const Text('Sparkle around the figure'),
             value: _onFigure,
             onChanged: (v) => setState(() => _onFigure = v),
-          ),
-          SegmentedButton<EffectStyle>(
-            key: const ValueKey('labStyle'),
-            segments: const [
-              ButtonSegment(value: EffectStyle.paper, label: Text('Paper')),
-              ButtonSegment(value: EffectStyle.crayon, label: Text('Crayon')),
-            ],
-            selected: {_style},
-            onSelectionChanged: (s) => setState(() => _style = s.single),
           ),
           Row(children: [
             const Text('Intensity'),

@@ -6,7 +6,6 @@ import 'package:kritzel_theater/features/theater/effects/effects_model.dart'
     show StageDetail;
 import 'package:kritzel_theater/features/theater/stage/data/stage_preferences.dart';
 import 'package:kritzel_theater/features/theater/stage/domain/stage_style.dart';
-import 'package:kritzel_theater/features/stories/stories.dart' show StoryStyle;
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -46,29 +45,16 @@ void main() {
   });
 
   test(
-      'the effects look: automatic by default, stored under theater.effectsLook',
-      () async {
-    expect(await StagePreferences().effectsLook(), EffectsLook.automatic);
-    await StagePreferences().setEffectsLook(EffectsLook.crayon);
-    expect(await StagePreferences().effectsLook(), EffectsLook.crayon);
+      'the retired effects look is never read; the next write takes it away '
+      '(plan effect-looks)', () async {
+    const key = StagePreferences.retiredLookKey;
+    SharedPreferences.setMockInitialValues({key: 'crayon'});
     final store = await SharedPreferences.getInstance();
-    expect(store.getString('theater.effectsLook'), 'crayon');
-    SharedPreferences.setMockInitialValues({'theater.effectsLook': 'oil'});
-    expect(await StagePreferences().effectsLook(), EffectsLook.automatic);
-    expect(
-        await StagePreferences(() => Future.error(StateError('no store')))
-            .effectsLook(),
-        EffectsLook.automatic);
-  });
-
-  test(
-      'the effective style: the story\'s unless the look says otherwise '
-      '(plan script-author, Decision 14)', () {
-    for (final story in StoryStyle.values) {
-      expect(EffectsLook.automatic.styleFor(story), story);
-      expect(EffectsLook.paper.styleFor(story), StoryStyle.paper);
-      expect(EffectsLook.crayon.styleFor(story), StoryStyle.crayon);
-    }
+    expect(await StagePreferences().weatherLooks(), WeatherLooks.automatic);
+    expect(store.containsKey(key), isTrue);
+    await StagePreferences().setWeatherLooks(WeatherLooks.off);
+    expect(store.containsKey(key), isFalse);
+    expect(await StagePreferences().weatherLooks(), WeatherLooks.off);
   });
 
   test(

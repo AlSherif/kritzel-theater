@@ -18,7 +18,8 @@ import 'package:material_ui/material_ui.dart';
 /// roles, and every effect id the theater's definitions declare as a chip; a tap plays it (a
 /// figure effect on the fox, a light from the scene, a shadow area around the owl), "End all"
 /// ends every lasting effect. A row of times sets the scene's light (day, sunset, night, the
-/// dark room). For watching each effect by eye; "Measure all" measures them through
+/// dark room); a trail's fox walks to and fro; "New looks" builds the stage with the looks of plan
+/// effect-looks. For watching each effect by eye; "Measure all" measures them through
 /// `LightsBench(round2: true)`.
 class EffectIdsLab extends StatefulWidget {
   const EffectIdsLab({super.key});
@@ -99,11 +100,31 @@ class _EffectIdsLabState extends State<EffectIdsLab> {
     setState(() => _last = entry.id.id);
     if (entry.on == EffectPlace.figure) {
       unawaited(game.animate(FigureEffectStep(_fox, entry.id)));
+      if (entry.id.category == 'trail') unawaited(_walk(game));
       return;
     }
     final category = entry.id.category;
     unawaited(game.effect(StageEffectStep(entry.id,
-        target: category == 'shadow' || category == 'magic' ? _owl : null)));
+        target: _atOwl.contains(category) ? _owl : null)));
+  }
+
+  /// The categories whose effects play around the owl.
+  static const _atOwl = {
+    'shadow',
+    'magic',
+    'fire',
+    'dust',
+    'smoke',
+    'sparks',
+    'impact',
+  };
+
+  /// The fox walks to and fro, so its trail shows.
+  Future<void> _walk(TheaterGame game) async {
+    for (final x in const [0.75, 0.25]) {
+      await game.animate(MoveStep(_fox, StagePoint(x, 0.85),
+          duration: const Duration(seconds: 2)));
+    }
   }
 
   @override
@@ -118,7 +139,9 @@ class _EffectIdsLabState extends State<EffectIdsLab> {
         body: game == null
             ? const Center(child: CircularProgressIndicator())
             : Row(children: [
-                Expanded(flex: 3, child: GameWidget(game: game)),
+                Expanded(
+                    flex: 3,
+                    child: GameWidget(key: ObjectKey(game), game: game)),
                 Expanded(
                   flex: 2,
                   child: ListView(padding: const EdgeInsets.all(8), children: [
