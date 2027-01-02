@@ -3191,8 +3191,20 @@ everything in between. so that we can decide where stars go, where flying or swi
 ### The plan for the app's size is written on Opus (owner, 2027-01-02)
 - The owner said yes to Opus writing the plan that gets the voices and models onto the device before the beta, an exception
   to "every plan is written on Fable" (2026-12-29) for this plan only.
-- The plan: [app-size](docs/plans/m5-single-app-size.md). It isn't approved yet. Its questions touch earlier answers (the cut-out
-  model and LaMa as optional downloads before the beta), which hold until the owner decides.
+- The plan: [app-size](docs/plans/m5-single-app-size.md).
+
+### All models come with the app, at half size; LaMa too (owner, 2027-01-02)
+- On the plan app-size: "Okay for now but make sure the results are as good. Also did we aleardy have the lama results planned
+  in? Will it get worse now". On the updated recommendation that followed: "Download size as per updated recommendation".
+- **The models stay in the app**, stored at half precision: about 188 MB to download on Android and 181 MB on iPhones instead of 311
+  and 305 (estimates). Nothing is downloaded later. This replaces "optional download, before the beta" for the cut-out model
+  (2026-12-19) and for LaMa (2026-12-20).
+- **The results as good as now are a condition.** If cut-outs, the picture check or the voices get noticeably worse, the
+  original files stay. He compares the voices himself before the merge.
+- **LaMa, the better hole filling, goes into the app before the beta**: about 286 MB. Google's limit is 500 MB; both stores ask
+  before a download on mobile data. It is tried on a slower device first, because of its memory and its seconds per
+  picture. It doesn't get worse: it was measured at half precision from the start.
+- The smaller model files go into a new release of the public repository.
 
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):

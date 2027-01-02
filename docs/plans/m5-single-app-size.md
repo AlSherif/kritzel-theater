@@ -1,17 +1,17 @@
 ---
 type: Plan
 title: "M5 · Single plan · The app fits the stores: half-size models, one pack reader, a size check"
-description: "How the own voices, the cut-out model and the image check's model reach the device before the beta. Measured 2027-01-02: the app is an estimated 311 MB (Android) and 305 MB (iPhone) to download. That is inside both stores' hard limits (Google's base limit is 500 MB now, not 200), but far above the 200 MB at which both stores ask a family on mobile data. Recommended: every model stays in the app and nothing is downloaded later; the large model files are stored at half precision, which halves them with almost the same results, so the app falls to about 188 and 181 MB. One reader (PinnedPack in lib/core) serves every model's owner; a release build without a model fails its check; a size check in CI fails past 200 MB. No store library, no new network access, no new screen. The optional download is designed in the ADR draft and built only with the first pack that needs it (LaMa). 0 USD."
+description: "How the own voices, the cut-out model and the image check's model reach the device before the beta. Measured 2027-01-02: the app is an estimated 311 MB (Android) and 305 MB (iPhone) to download, inside both stores' hard limits (Google's base limit is 500 MB now, not 200). Every model stays in the app and nothing is downloaded later; the large model files are stored at half precision, which halves them: about 188 and 181 MB, and about 286 and 279 MB once the better hole filling (LaMa) is in the app, which the owner wants before the beta and which has a plan of its own. Condition of the owner: the results stay as good as now; a file that gets noticeably worse keeps its original, and he compares the voices himself before the merge. One reader (PinnedPack in lib/core) serves every model's owner; a release build without a model fails its check; a size check in CI warns at 300 MB and fails at 330 MB. No store library, no new network access, no new screen; 0 USD."
 tags: [plan, app-size, models, voices, cut-out, image-check, delivery, play-store, app-store, f-droid, ci, adr, m5]
 generated: { by: claude-code/claude-opus-5-6, at: 2027-01-02T02:00:00Z }
 contract_version: 3
 plan_id: app-size
 milestone: M5
 batch: single
-revision: 1
-approval: pending
+revision: 2
+approval: 'approved by the owner 2027-01-02 with changes ("Okay for now but make sure the results are as good"; "Download size as per updated recommendation"): the results as good as now are a condition, he compares the voices before the merge, and LaMa goes into the app before the beta (own plan)'
 mode: detailed
-baseline: 0a8c0c88
+baseline: dcd826ca
 ---
 # M5 · Single plan · The app fits the stores: half-size models, one pack reader, a size check
 
@@ -25,19 +25,20 @@ Written on Opus, the owner's exception for this plan (2027-01-02). Executes on O
 Mode detailed: it changes model files the app depends on, a shared helper of two modules, CI, and two earlier decisions
 of the owner.
 
-**Approval: pending.** Four questions for the owner are at "Questions for the owner".
+**Approval:** approved by the owner on 2027-01-02 with changes, which revision 2 works in ("The owner's answers"). No further
+approval is needed.
 
 ## In short
 
 - **The problem is smaller than we thought.** Google raised the limit for an app's base part: it is 500 MB now, not
   200 MB. Apple's is 4 GB. Today's app fits both.
-- **What is left is the 200 MB mark.** Above it, both stores ask a family on mobile data before they download. We are at
-  about 311 MB (Android) and 305 MB (iPhone).
-- **The cheapest fix is smaller files, not a downloader.** The big model files store every number with 32 bits. With 16
-  bits they are half as large and compute almost the same. That alone brings the app to about **188 MB** and
-  **181 MB**, with everything still in the app.
-- **A family notices nothing**, except a smaller and faster install. No waiting screen, no failed download, no
-  difference offline.
+- **The files get half as large.** The big model files store every number with 32 bits. With 16 bits they compute almost the
+  same. The app goes from about 311 to **188 MB** (Android) and from 305 to **181 MB** (iPhone), with everything still in it.
+- **The results must stay as good as they are now.** That is the owner's condition. A file that gets noticeably worse
+  keeps its original, the others go on. For the voices numbers are not enough: he listens before the merge.
+- **LaMa comes into the app too, before the beta**, by its own plan
+  ([lama-fill](m5-single-lama-fill.md)). The app is then about **286 MB** and **279 MB**. Both stores ask above 200 MB on
+  mobile data, as they would today. The owner accepted that.
 - **No Google library, no new host, no new permission, no money.**
 
 ## The numbers
@@ -55,12 +56,12 @@ compressed download size" in its console.
 | Image check model | 22.5 | 20.8 | 11.3 | 10.4 |
 | **Models together** | **287.3** | **262.4** | **154.7** | **138.7** |
 
-| The whole app | Today | After this plan | If the image check's model stays as it is |
+| The whole app | Today | After this plan | With LaMa (106 MB, about 98 packed) |
 | --- | --- | --- | --- |
-| Android download, arm64 phone (estimate) | 311 | 188 | 198 |
-| iPhone download (estimate) | 305 | 181 | 191 |
-| iPhone, installed | about 381 | about 248 | about 260 |
-| Android, a second copy of the models in use | up to 287 | up to 155 | up to 166 |
+| Android download, arm64 phone (estimate) | 311 | 188 | 286 |
+| iPhone download (estimate) | 305 | 181 | 279 |
+| iPhone, installed | about 381 | about 248 | about 354 |
+| Android, a second copy of the models in use | up to 287 | up to 155 | up to 261 |
 
 Where they come from:
 - **Model files:** `assets/*/*.lock.json` (exact sizes). The half-precision files were made on 2027-01-02 with a throwaway
@@ -74,8 +75,11 @@ Where they come from:
 - **iPhone estimate:** the release `Runner.app` of 2026-12-25 (281.0 MB as a ZIP; 354 MB installed; before the image
   check's model and the larger sample pack), brought up to date.
 - **Not certain:** Apple encrypts an app's code, which then packs badly. In the worst case the iPhone download is 46 MB
-  larger than estimated (**about 227 MB** after this plan). Only App Store Connect shows the real figure, after the
+  larger than estimated (about 227 MB after this plan, 325 MB with LaMa). Only App Store Connect shows the real figure, after the
   first upload.
+- **LaMa's 98 MB packed is an estimate:** its file wasn't packed here; the other half-precision files pack to 92 or 93 %.
+- **Per file that keeps its original:** each voice +29, the cut-out model +49, the picture check +10, the German
+  pronunciation +6.
 - **Old numbers:** the 206 MB and 227 MB in `TASKS.md` are from 2026-12-19 and count unpacked sizes.
 
 First quality measurement (2027-01-02, on a Mac, half precision against the original; T1 repeats it with the app's own
@@ -112,14 +116,14 @@ Google's own page for asset packs still says they are for "games larger than 200
 2. `audio` and `drawings` read their models through one small reader in `lib/core`, `PinnedPack`.
 3. A release build in which a model is missing, damaged or out of date fails `scripts/check_release_bundle.py`, with
    the command that repairs it. An F-Droid build is exempt from "missing".
-4. `scripts/check_app_size.py` measures an APK, AAB, IPA or `Runner.app` and fails past the limit. CI runs it on every
-   release APK it builds.
+4. `scripts/check_app_size.py` measures an APK, AAB, IPA or `Runner.app`; it warns and fails at
+   marks that leave room for LaMa. CI runs it on every release APK it builds.
 
 **What the family notices**
 
 | Moment | Today | After this plan |
 | --- | --- | --- |
-| Install on mobile data | the store asks (over 300 MB) | Google Play doesn't ask. Apple's answer is known after the first upload |
+| Install on mobile data | the store asks (over 300 MB) | Google Play doesn't ask until LaMa is in; then both stores ask, as today |
 | First start, the sample stories | the own voices speak at once, offline | the same |
 | First AI scan | the cut-out model is there | the same |
 | Export | the picture check is there | the same |
@@ -129,46 +133,37 @@ Google's own page for asset packs still says they are for "games larger than 200
 | A failed or interrupted download | the store's business | the same: the app itself downloads nothing |
 
 **Acceptance:**
-- The size check passes on CI's release APK at 200 MB or less, and on a local iOS release build by its packed estimate.
-- No cut-out, picture check or voice test gets worse (the bars of T1).
+- **The results are as good as now:** every file that ships at half precision met its bar in T1, and the owner heard no
+  difference that bothers him in the voices.
+- The size check passes on CI's release APK and on a local iOS release build (packed estimate).
 - `check_release_bundle.py` fails on a bundle without a model, with a damaged one, and with a file no lock names.
 - Nothing in the app opens a new connection (the network guard test is unchanged and passes).
 - All gates of `CLAUDE.md`, "Build & test".
 
-**Non-goals:** a download inside the app; store asset packs; LaMa; 8-bit models; a smaller sample pack (follow-up F1);
+**Non-goals:** a download inside the app; store asset packs; LaMa (its own plan, after this one); 8-bit models; a smaller sample pack (follow-up F1);
 ONNX Runtime for F-Droid (its own task); store uploads.
 
-## Questions for the owner
+## The owner's answers (2027-01-02, verbatim)
 
-**Q1. May all models stay in the app, at half size, with no optional download before the beta?** This changes your
-answers of 2026-12-19 ("optional download, before the beta") for the cut-out model and the plan to let the stores
-deliver the voices. Both were given when 200 MB was Google's hard limit.
-- **(a) Yes (recommended).** About 188 MB. Works offline at once, nothing to explain, nothing to fail.
-- (b) The cut-out model as a download from our GitHub release, asked for at the first AI scan. About 139 MB. It costs
-  an exception from the rule that only `ai_access` connects, a line in the privacy texts, a waiting screen, and about
-  as much work again as this plan.
-- (c) The stores deliver it. On Android this needs a third Google library beside the two you allowed. Apple hosts packs
-  only from iOS 26, and we support iOS 16. F-Droid would need way (b) as well.
+To revision 1 and its four questions:
+> Okay for now but make sure the results are as good. Also did we aleardy have the lama results planned in? Will it get worse now
 
-**Q2. May the picture check's model be halved too?** You approved it "unchanged" on 2026-12-30, because its published
-hit rate belongs to the original file.
-- **(a) Yes, if no score moves by more than 0.001 on all our test pictures (recommended).** The first 41 pictures moved
-  by at most 0.00013. A picture would have to sit exactly on the threshold to be judged differently.
-- (b) No, it stays. The app is then about 198 MB, with no room left under the mark.
+And to the updated recommendation that followed (models at half size in the app; as good as now as a condition; LaMa into the app
+before the beta at about 286 MB, tried on a slower device first):
+> Download size as per updated recommendation
 
-**Q3. May the executing session put the smaller files into a new release of our public GitHub repository**
-(`half-precision-models-v1`), beside `cut-out-model-v1`? Recommended: **yes**. The build fetches them from there, the
-app never does. All licences allow it; their texts go along.
+So:
+1. **Q1, all models stay in the app at half size, no download: yes.** This replaces his answer of 2026-12-19 ("optional
+   download, before the beta") for the cut-out model, and the plan to let the stores deliver the voices.
+2. **Q2, the picture check's model too: yes, with the bar** (no score moves by more than 0.001, T1).
+3. **Q3, a new release in the public repository for the smaller files: yes.**
+4. **Q4, LaMa: into the app before the beta**, not behind it and not as a download. Its own plan,
+   [lama-fill](m5-single-lama-fill.md), builds on this one.
+5. **The condition:** if cut-outs, the picture check or the voices get noticeably worse, the original files stay. He compares the
+   voices himself before the merge.
 
-**Q4. LaMa, the better filling of holes, is planned as an optional download before the beta. May it move behind the
-beta?**
-- **(a) Yes (recommended).** It is the only thing that would force us to build a downloader before the beta. The app
-  fills holes without it today.
-- (b) No, before the beta and as a download: its plan then builds the download part of the ADR draft below first.
-- (c) No, before the beta and simply in the app: about 286 MB, so both stores ask on mobile data.
-
-**And one small request, no decision needed now:** before the merge, listen to six short pairs of lines (original and
-half size, two minutes). I expect no audible difference, but your ears decide.
+**Will it get worse?** Nothing of LaMa is lost: it was measured at half precision from the start (106 MB), and that is the
+file that goes in. What gets smaller here are the other models, and each is measured against its original first.
 
 ## Repository and architecture
 
@@ -257,18 +252,23 @@ final class PinnedPack {
   assets, native libraries, code, rest) and one download estimate per processor type. Only that type's libraries count.
 - iOS prints two sums: everything packed, and the same with the code unpacked (the worst case above). The limit applies
   to the first.
-- Limits in `scripts/app_size_limits.json`: `play` and `ios` warn at 190 and fail at 200 (10^6 bytes); `fdroid` only
-  reports. **Raising a limit is the owner's decision**, like the size marks. The named next cuts are F1, then the
-  cut-out model as the first downloaded pack.
+- Marks in `scripts/app_size_limits.json`: `play` and `ios` **warn at 300 and fail at 330** (10^6 bytes, packed estimate);
+  `fdroid` only reports. Why these:
+  - with LaMa about 286 is expected on a phone and about 290 in CI, so normal work neither warns nor fails;
+  - 300 leaves about 10 MB for new sample stories, and then somebody looks;
+  - 330 is a large file nobody decided on, or a model that kept its original. It is far enough below Google's 500 that
+    the real size, which only the console knows, can't surprise us;
+  - until LaMa is in, the mark is loose by about 100 MB. A wrong model file is caught by the bundle check (T4) anyway.
+- **Raising a mark is the owner's decision**, like the size marks of the code. The named next cut is F1.
 - CI measures the x86_64 APK. Its libraries pack about 4 MB larger than a phone's (30.0 against 26.2), so CI errs on the strict
-  side: about 192 MB is expected there, a warning but no failure.
+  side: about 192 MB is expected there after this plan, 290 MB with LaMa.
 
 ### Alternatives
 
 | Option | Download | Why not (now) |
 | --- | --- | --- |
-| **A. Everything in the app, half precision** | 188 / 181 | recommended |
-| B. Install-time asset packs (Play) | as A | They need no library, but they only move files out of the base part. At 188 of 500 MB there is no reason. They are the answer if the base ever comes near 500 MB |
+| **A. Everything in the app, half precision** | 188 / 181 | chosen |
+| B. Install-time asset packs (Play) | as A | They need no library, but they only move files out of the base part. At 188 of 500 MB there is no reason, nor at 286. They are the answer if the base ever comes near 500 MB |
 | C. On-demand packs from the stores | 139 | a Google library outside the two exceptions; Apple-hosted only from iOS 26; two native adapters, and F-Droid needs a third way |
 | D. Own download from our GitHub release | 139 | one way for all three builds, but a first connection outside `ai_access`, consent, progress, resume, errors, removal and privacy texts, to save 49 MB |
 | E. Only the voice of the phone's language | 144 to 153 | neither store can choose Flutter assets by language without packs; families with two languages would have to download |
@@ -279,19 +279,21 @@ final class PinnedPack {
 
 | Decision | Choice | Why | Source |
 | --- | --- | --- | --- |
-| Delivery for the beta | everything in the app (A) | it fits; offline at once; no new trust or screens | Q1, pending |
-| Shrinking | half precision, per file only if it passes T1's bar | the smallest risk that gets below 200 MB | measured 2027-01-02 |
+| Delivery for the beta | everything in the app (A) | it fits; offline at once; no new trust or screens | owner, 2027-01-02 |
+| Shrinking | half precision, per file only if it passes T1's bar | the results must stay as good as now | owner, 2027-01-02 |
+| The voices | the owner compares six pairs before the merge; one he finds worse keeps its original file | a number doesn't say how a voice sounds | owner, 2027-01-02 |
+| The marks | warn at 300, fail at 330 | fit an app with LaMa, far below 500 | this plan |
 | A file that misses its bar | that file stays as it is, the others go on | the files are independent | this plan |
-| Image check's model | halved if scores move by at most 0.001 | see Q2 | Q2, pending |
-| Host for the build | a new release of our repository | same way as `cut-out-model-v1`; less depends on Hugging Face | Q3, pending |
+| Image check's model | halved if scores move by at most 0.001 | see Q2 | owner, 2027-01-02 |
+| Host for the build | a new release of our repository | same way as `cut-out-model-v1`; less depends on Hugging Face | owner, 2027-01-02 |
 | Home of the reader | `lib/core`, next to `PinnedAssets` | technical, no business rule; `resources` is pure Dart; a module would own nothing | repo, D4 |
 | F-Droid | the same files; only "missing" is allowed | the ONNX Runtime question there is open and separate | `TASKS.md` |
-| LaMa | not in this plan | not cheap: a new model path in `drawings` and, as a download, all of D | Q4, pending |
+| LaMa | into the app before the beta, by its own plan after this one | the better hole filling; a downloader isn't needed for it | owner, 2027-01-02 |
 
 ## ADR draft
 
 To be written by T7 as `docs/architecture/adr/<next free>-models-come-with-the-app.md`. 0044 is taken on a branch,
-so 0045 is expected. Status "accepted" only with the owner's approval of this plan.
+so 0045 is expected. Status: accepted with the owner's approval of 2027-01-02.
 
 > **Title:** Models come with the app, in one kind of pack
 >
@@ -304,18 +306,16 @@ so 0045 is expected. Status "accepted" only with the owner's approval of this pl
 >    in `lib/core`. Its owner (`audio`, `drawings`) keeps the port, the meaning of the files and the fallback.
 > 2. Packs come with the app. Whatever a first start, a first scan or an export needs is never a later download.
 > 3. Weights are stored at half precision when the owner's quality test allows it.
-> 4. A pack that is optional by nature may become a **downloaded pack**. Its plan asks the owner, and it follows one shape: a
->    second source behind `PinnedPack`; the repository's own GitHub release over HTTPS, the same for all builds; a
->    file is used only after its SHA-256 matches; an interrupted download goes on where it stopped; a parent starts it
->    after seeing its size; on mobile data it asks once more; it can be removed in the settings; without it the
->    fallback works. Nothing about the family, the device or a drawing is sent, but the host sees an IP address, so the
->    privacy texts name it, and the network guard gets one named exception.
+> 4. Nothing is downloaded by the app, LaMa included (owner, 2027-01-02). A pack that should be downloaded later needs the
+>    owner's yes and an amendment of this ADR, because it would be the first connection outside `ai_access`: a second
+>    source behind `PinnedPack`, one host for all builds, used only after its SHA-256 matches, resumed, started by a
+>    parent who sees its size, removable, named in the privacy texts.
 > 5. The stores' own on-demand packs are not used.
-> 6. The size of every release build is checked against a limit that only the owner raises.
+> 6. The size of every release build is checked against marks that only the owner raises.
 >
 > **Consequences.** No first connection outside `ai_access`, no waiting screens, one reader instead of three. Each new
-> model costs every family download and storage, so the limit forces a decision each time. Android keeps a second copy
-> of the models it uses. Replaces "store downloads come later" in ADR-0021 and "the optional download comes before the
+> model costs every family download and storage, so the marks force a decision each time. Above
+> 200 MB both stores ask on mobile data; the owner accepted that. Android keeps a second copy of the models it uses. Replaces "store downloads come later" in ADR-0021 and "the optional download comes before the
 > beta" in ADR-0025; amends ADR-0042 (the model's file is no longer the unchanged export).
 >
 > **Alternatives.** B to G above.
@@ -337,13 +337,16 @@ One branch `feat/app-size`, one pull request. Order: T1, T2, then T3 and T4 and 
   - **German pronunciation:** the words of the sample stories and of `german_g2p_test.dart`: the same sounds for at least
     99.5 %; each difference is listed and read;
   - **voices:** ten sample lines each, without the random part: lengths differ by at most one frame per sound, signal to
-    difference at least 25 dB. Then six pairs (three German, three English) rendered with the same input and settings,
-    on a private page for the owner.
+    difference at least 25 dB. **Then the owner listens:** six pairs (three German, three English), the same line with the
+    same settings and the same random part, as audio files he can play, in a local folder and on a private page (the
+    lines are the sample stories'). Which of the two is the smaller file is said only after he answered.
 - Check: the script's output, copied into the execution notes.
-- Stop if: the cut-out model **and** a voice model miss their bars. The app is then above 200 MB, and Q1 has to be asked again.
+- A file that misses its bar is not a reason to stop: its original stays, and the PR says so with the numbers.
+- Stop if: the originals that stay, together with LaMa's 98 MB, would pass the fail mark of 330 MB (e.g. both voices). Then
+  the owner chooses between the mark and the file.
 
 ### T2 — The release, the locks and everything recorded from the models
-- After Q3's yes: the release `half-precision-models-v1` with the changed files, their licence texts and notices. Note the
+- The release `half-precision-models-v1` with the changed files, their licence texts and notices. Note the
   intent in the execution notes before creating it. It is never changed afterwards.
 - `assets/{voices,cut_out,image_check}/*.lock.json`: URL, size and SHA-256 of the changed files; the rest stays. Lock version
   stays 1.
@@ -351,7 +354,8 @@ One branch `feat/app-size`, one pull request. Order: T1, T2, then T3 and T4 and 
   16 bits and by whom (Apache-2.0 section 4b, CC BY 4.0 for the English voice).
 - `version: 2` for the four packs in the three adapters.
 - Record again: `test/fixtures/drawings/photos/model-masks/`, `test/fixtures/drawings/image_check/committed_scores.json`.
-- Depends on: T1, Q1 to Q3.
+- Depends on: T1.
+- If the owner prefers an original voice after listening, its lock entry and `credits.txt` go back. Nothing else changes.
 - Check: `python3 scripts/fetch_assets.py && python3 scripts/fetch_assets.py --check`; `flutter test test/features/drawings test/features/audio`.
 
 ### T3 — One pack reader
@@ -379,7 +383,8 @@ One branch `feat/app-size`, one pull request. Order: T1, T2, then T3 and T4 and 
   `scripts/fetch_assets.py` and the two new files. Today a change of a model alone doesn't build the release APK.
 - Check: the self-tests; the real numbers of CI's APK and of a local `Runner.app` in the execution notes, beside this plan's
   estimates.
-- Stop if: the APK is over 200 MB with all files halved. Don't raise the limit; report the table to the owner.
+- Stop if: the APK is over 230 MB with all files halved (then LaMa doesn't fit under the mark). Don't raise a mark;
+  report the table to the owner.
 
 ### T6 — On devices
 - Local Android emulators and iOS simulators, phone and tablet each: `own_voice_test`, `voice_settings_test`, `cut_out_model_test`,
@@ -396,31 +401,32 @@ One branch `feat/app-size`, one pull request. Order: T1, T2, then T3 and T4 and 
 - `docs/architecture/architecture.md` (§4 "Bundled models", §9, §11: sizes and the check), `docs/modules/audio.md` and
   `docs/modules/drawings.md` (sizes, `PinnedPack`), `fdroid/README.md`.
 - `CLAUDE.md`, "Build & test": the new size of the fetched files, the size check, `--without-models`.
-- `TASKS.md`: this plan's lines; F1 and F2; the store build line gets `check_app_size.py`. `docs/log.md`.
-- `FIRST_DRAFT.md`: the owner's answers to Q1 to Q4.
+- `TASKS.md`: this plan's lines; F1; the store build line gets `check_app_size.py`. `docs/log.md`.
+- `FIRST_DRAFT.md`: the result of the owner's listening. His answers of 2027-01-02 are recorded.
 - Check: the docs validator.
 
 ### T8 — Delivery
-- All gates, `/code-review` at medium effort, PR, CI green. **The merge waits for the owner's yes to the six pairs.**
+- All gates, `/code-review` at medium effort, PR, CI green. **The merge waits until the owner has compared the six
+  pairs.**
 
 ## Follow-ups
 
 - **F1:** the sample pictures as lossless WebP: 11.5 MB of PNG become 3.3 MB (measured 2027-01-02; still PNG, only packed
   better: 8.0 MB). With the new sample stories (story plan 11), which rebuild the pack anyway.
-- **F2:** the downloaded pack (ADR draft, rule 4) with LaMa as the first one, per Q4.
+- **LaMa in the app:** plan [lama-fill](m5-single-lama-fill.md), right after this one.
 
 ## Steps only the owner can do
 
 - Listen to the six pairs (T8).
 - After the first upload to each store, tell a session the sizes shown: Play Console, "App size", and App Store Connect, the build's
-  file sizes. They replace the estimates in the docs. If Apple's figure is above 200 MB, F1 comes first.
+  file sizes. They replace the estimates in the docs.
 
 ## Risks
 
 | Risk | What helps |
 | --- | --- |
-| The iPhone download stays above 200 MB because Apple encrypts the code | known after the first TestFlight upload; iPhones then ask, nothing breaks; F1 |
-| Little room: about 12 MB on Android | the check warns at 190 MB; F1 gives 8 MB back |
+| A model gets worse in a way the numbers miss | the owner's ears for the voices; the eval's pictures beside each other for the cut-outs; each file can go back alone |
+| The real store size differs from the estimate (Apple encrypts the code: up to 46 MB more) | known after the first upload; far below both hard limits either way |
 | A half-precision file behaves differently on a phone than on a Mac | T6 on both platforms; each file can go back to the original by its lock entry |
 | Google's 500 MB is misread | the Play Console says so at the first upload; option B needs no library and is small |
 | GitHub is not reachable during a build | as today: CI's cache, else a build that fails visibly |
@@ -440,11 +446,11 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
   - a throwaway Python environment outside the repository with `onnx`, `onnxruntime`, `numpy`, `opencv-python-headless` and
     `pillow` (development tools, never shipped, deleted afterwards);
   - reading the pinned originals from Hugging Face and GitHub;
-  - **one new GitHub release** in `AlSherif/kritzel-theater` (Q3);
+  - **one new GitHub release** in `AlSherif/kritzel-theater` (the owner's yes of 2027-01-02);
   - the branch, commits, pushes, one PR and its merge by the pipeline's rules, after the owner listened.
 - Not authorized: a new dependency of the app, a network access of the app, a store library, store uploads, a paid runner,
-  raising a limit, money.
-- Blocking questions: Q1 to Q4.
+  raising a mark, money.
+- Blocking questions: none.
 
 ## Architecture check
 
@@ -454,8 +460,11 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - **Depth:** `PinnedPack` has three operations and replaces the steps three adapters repeat. It is the one place where a second source can
   be added later. No interface for that source is built now, because nothing would use it.
 - **Structure:** no new module, part, dependency or external system. Domain code isn't touched.
-- **Driver:** "fits the stores" has a number (200 MB) and a check in the build.
+- **Driver:** "fits the stores" has numbers (300 and 330 MB, hard limit 500) and a check in the build.
 
 ## Review
 
 - Revision 1 (2027-01-02): self-review (stranger test) done; submitted with four questions.
+- Revision 2 (2027-01-02): the owner's answers worked in, approved with them: as good as now as a condition, his ears for the voices,
+  LaMa into the app by its own plan, marks at 300 and 330 MB instead of 190 and 200. Baseline moved to `dcd826ca`: PR #321
+  changed only the theater's effects, no path named here.
