@@ -36,6 +36,10 @@ import 'bench_summary.dart';
 /// kinds that became light, and the cap case: fire, a trail,
 /// rain and confetti at once.
 ///
+/// With [forms] it plays the materials' forms of plan effect-forms (`FORMS_BENCH`), in two shows
+/// (1 and 2; a script holds six scenes): every material staying, bursting, hitting, trailing
+/// and coming once, and a cap case.
+///
 /// The stage plays at the pinned [detail] level (plan lit-figures-and-shadows, ADR-0037; full
 /// by default); a level other than full is named in the cases' lab, e.g. `shadows (lean)`.
 class LightsBench extends StatefulWidget {
@@ -46,6 +50,7 @@ class LightsBench extends StatefulWidget {
       this.shadows = false,
       this.sources = false,
       this.materials = false,
+      this.forms,
       this.detail = StageDetail.full});
 
   /// The detail level the stage plays at.
@@ -67,6 +72,9 @@ class LightsBench extends StatefulWidget {
 
   /// Whether it measures the effect looks of plan effect-looks.
   final bool materials;
+
+  /// The show of the materials' forms of plan effect-forms: 1, 2 or none.
+  final int? forms;
 
   @override
   State<LightsBench> createState() => _LightsBenchState();
@@ -545,6 +553,93 @@ final _materialCases = <(String, SceneLook, List<TimelineStep>)>[
   ),
 ];
 
+StagePoint _spot(int i) => StagePoint(0.15 + 0.175 * (i % 5), 0.6);
+
+/// [form] of each of [materials]: the first three on the figures, the rest at their spots.
+List<TimelineStep> _forms(String form, List<String> materials) => [
+      for (final (i, material) in materials.indexed)
+        if (i < 3)
+          _effect('$form:$material', target: const [_fox, _owl, _hedgehog][i])
+        else
+          _effect('$form:$material', at: _spot(i)),
+    ];
+
+/// The cases of plan effect-forms, in two shows (at most six scenes each): every cell of the
+/// table that is new is in one of them.
+final _formCases = <List<(String, SceneLook, List<TimelineStep>)>>[
+  [
+    (
+      'staying: sparks, dust, stars, sparkles',
+      SceneLook(weather: LookIds.clear),
+      _forms('lasting', const ['sparks', 'dust', 'sparkles', 'stars'])
+    ),
+    (
+      'staying: hearts, paper, leaves',
+      SceneLook(weather: LookIds.clear),
+      _forms('lasting', const ['hearts', 'paper', 'leaves'])
+    ),
+    (
+      'staying: water, snow, bubbles',
+      SceneLook(weather: LookIds.clear),
+      _forms('lasting', const ['water', 'snow', 'bubbles'])
+    ),
+    (
+      'bursts again and again: smoke, hearts, stars, sparkles, leaves',
+      SceneLook(weather: LookIds.clear),
+      _again(_forms(
+          'burst', const ['smoke', 'hearts', 'stars', 'sparkles', 'leaves']))
+    ),
+    (
+      'bursts again and again: water, snow, bubbles, paper, sparks',
+      SceneLook(weather: LookIds.clear),
+      _again(_forms(
+          'burst', const ['water', 'snow', 'bubbles', 'paper', 'sparks']))
+    ),
+    (
+      'once again and again: smoke, dust, stars, paper, bubbles',
+      SceneLook(weather: LookIds.clear),
+      _again(
+          _forms('once', const ['smoke', 'dust', 'stars', 'paper', 'bubbles']))
+    ),
+  ],
+  [
+    (
+      'impacts again and again: fire, hearts, stars, sparkles, leaves',
+      SceneLook(weather: LookIds.clear),
+      _again(_forms(
+          'impact', const ['fire', 'hearts', 'stars', 'sparkles', 'leaves']))
+    ),
+    (
+      'impacts again and again: water, snow, bubbles, dust, sparks',
+      SceneLook(weather: LookIds.clear),
+      _again(_forms(
+          'impact', const ['water', 'snow', 'bubbles', 'dust', 'sparks']))
+    ),
+    (
+      'trails of stars, water and leaves behind three walkers',
+      SceneLook(weather: LookIds.clear),
+      _trails(const {_fox: 'stars', _owl: 'water', _hedgehog: 'leaves'})
+    ),
+    (
+      'trails of hearts, snow and bubbles behind three walkers',
+      SceneLook(weather: LookIds.clear),
+      _trails(const {_fox: 'hearts', _owl: 'snow', _hedgehog: 'bubbles'})
+    ),
+    (
+      'cap: fire, sparkles and bubbles that stay, a trail of stars, rain '
+          '(300 cap)',
+      SceneLook(time: LookIds.night, weather: LookIds.clear),
+      [
+        _effect('fire', target: _hedgehog, settings: const {'size': 'big'}),
+        _effect('lasting:sparkles', target: _owl),
+        _effect('lasting:bubbles', at: const StagePoint(0.5, 0.7)),
+        _effect('weather:rain', strength: 0.9),
+        ..._trails(const {_fox: 'stars'}),
+      ]
+    ),
+  ],
+];
+
 /// The fox's cut-out as confetti from the owl: a stream over the whole measurement (the preset
 /// `particles.spriteConfetti` is one burst).
 final _confetti = ParticlesStep(ParticlesKind.custom,
@@ -567,17 +662,20 @@ List<(String, SceneLook, List<TimelineStep>, List<Placement>)> _casesOf(
         {required bool round2,
         required bool shadows,
         bool sources = false,
-        bool materials = false}) =>
+        bool materials = false,
+        int? forms}) =>
     sources
         ? _sourceCases
         : shadows
             ? _shadowCases
             : [
-                for (final (name, look, steps) in materials
-                    ? _materialCases
-                    : round2
-                        ? _round2Cases
-                        : _lightCases)
+                for (final (name, look, steps) in forms != null
+                    ? _formCases[forms - 1]
+                    : materials
+                        ? _materialCases
+                        : round2
+                            ? _round2Cases
+                            : _lightCases)
                   (name, look, steps, _three),
               ];
 
@@ -591,9 +689,14 @@ ValidScript benchShow(
     {bool round2 = false,
     bool shadows = false,
     bool sources = false,
-    bool materials = false}) {
+    bool materials = false,
+    int? forms}) {
   final cases = _casesOf(
-      round2: round2, shadows: shadows, sources: sources, materials: materials);
+      round2: round2,
+      shadows: shadows,
+      sources: sources,
+      materials: materials,
+      forms: forms);
   final script = StoryScript(
     cast: [
       const CastMember(id: _fox, name: 'Fox', figure: FigureRef('demo-fox')),
@@ -636,16 +739,19 @@ class _LightsBenchState extends State<LightsBench> {
       round2: widget.round2,
       shadows: widget.shadows,
       sources: widget.sources,
-      materials: widget.materials);
-  late final _tag = widget.materials
-      ? 'MATERIALS_BENCH'
-      : widget.sources
-          ? 'SOURCES_BENCH'
-          : widget.shadows
-              ? 'SHADOWS_BENCH'
-              : widget.round2
-                  ? 'EFFECTS2_BENCH'
-                  : 'LIGHTS_BENCH';
+      materials: widget.materials,
+      forms: widget.forms);
+  late final (String, String) _names = widget.forms != null
+      ? ('forms', 'FORMS_BENCH')
+      : widget.materials
+          ? ('materials', 'MATERIALS_BENCH')
+          : widget.sources
+              ? ('sources', 'SOURCES_BENCH')
+              : widget.shadows
+                  ? ('shadows', 'SHADOWS_BENCH')
+                  : widget.round2
+                      ? ('effects2', 'EFFECTS2_BENCH')
+                      : ('lights', 'LIGHTS_BENCH');
   final _timings = <({int scene, double at, ui.FrameTiming timing})>[];
   final _peaks = <int, int>{};
   final _starts = <int, DateTime>{};
@@ -698,7 +804,7 @@ class _LightsBenchState extends State<LightsBench> {
     if (scene == _cases.length - 1 && at > _settle + _measure + 0.1) {
       _report(scene);
       if (_reported == scene) {
-        debugPrint('$_tag done');
+        debugPrint('${_names.$2} done');
         _poll?.cancel();
         if (widget.measured case final measured? when !measured.isCompleted) {
           measured.complete(List.of(_measured));
@@ -725,15 +831,7 @@ class _LightsBenchState extends State<LightsBench> {
         if (t.scene == scene && t.at >= _settle && t.at <= _settle + _measure)
           t.timing,
     ];
-    final lab = widget.materials
-        ? 'materials'
-        : widget.sources
-            ? 'sources'
-            : widget.shadows
-                ? 'shadows'
-                : widget.round2
-                    ? 'effects2'
-                    : 'lights';
+    final (lab, tag) = _names;
     _measured.add(benchCaseOfTimings(
         widget.detail == StageDetail.full
             ? lab
@@ -744,7 +842,7 @@ class _LightsBenchState extends State<LightsBench> {
           for (final v in [s.p50, s.p90, s.max])
             double.parse(v.toStringAsFixed(1))
         ];
-    debugPrint('$_tag ${jsonEncode({
+    debugPrint('$tag ${jsonEncode({
           'lab': lab,
           'case': _cases[scene].$1,
           'detail': widget.detail.name,
@@ -767,7 +865,8 @@ class _LightsBenchState extends State<LightsBench> {
               round2: widget.round2,
               shadows: widget.shadows,
               sources: widget.sources,
-              materials: widget.materials),
+              materials: widget.materials,
+              forms: widget.forms),
           language: 'en-US',
           images: _LitDemoImages(more: widget.sources),
           // Pitch black plays as itself only for older audiences (a child's: a strong night).
