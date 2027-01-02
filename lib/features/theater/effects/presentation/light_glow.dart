@@ -384,13 +384,14 @@ class LightGlow extends PositionComponent with Fading {
         paint);
   }
 
-  /// The glow of a cut-out lamp, window or moon, drawn once at its look's strength and then only
-  /// faded and moved, instead of four or five blurred layers anew in each frame.
+  /// The glow of a cut-out lamp, window or moon, drawn once at its strength and then only faded
+  /// and moved, instead of four or five blurred layers anew in each frame.
   _BakedGlow? _baked;
 
   _BakedGlow _bakedGlow(ui.Color colour) {
-    // In steps, so a strength that eases or a box that breathes doesn't draw it anew each frame.
-    final strength = ((look.strength * 20).ceil() / 20).clamp(0.05, 1.0);
+    // It follows the strength as it eases (a new look must not show at once), in steps, so that
+    // not every frame draws it anew; the twinkle, the flicker and the fade only dim it.
+    final strength = ((_strength * 20 - 0.01).ceil() / 20).clamp(0.05, 1.0);
     final key = '${look.kind.name}/${colour.toARGB32()}/$strength/'
         '${look.reach.toStringAsFixed(2)}/${box.width.round()}/${box.height.round()}';
     if (_baked case final baked? when baked.key == key) return baked;

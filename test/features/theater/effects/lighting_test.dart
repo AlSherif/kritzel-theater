@@ -410,6 +410,45 @@ void main() {
     }
 
     testWithGame<FlameGame>(
+        'a cut-out light eases to a new strength, without a jump', newGame,
+        (game) async {
+      for (final kind in const [LightSourceKind.lamp, LightSourceKind.moon]) {
+        final glow = await lit(game, kind, cutOut: true);
+        final full = glow.look;
+        // Just outside the shape, where its halo is bright.
+        Future<int> halo() async {
+          final recorder = ui.PictureRecorder();
+          final canvas = ui.Canvas(recorder)
+            ..translate(
+                -_box.center.dx + 200, -_box.top + 200 + _box.height * 0.1);
+          glow.render(canvas);
+          final image = recorder.endRecording().toImageSync(400, 400);
+          final data = (await image.toByteData())!;
+          image.dispose();
+          return data.getUint8((200 * 400 + 200) * 4 + 3);
+        }
+
+        for (final look in [shadedGlow(full, 0.8), full]) {
+          final before = await halo();
+          glow.look = look;
+          final seen = [before];
+          for (var i = 0; i < 180; i++) {
+            game.update(1 / 60);
+            if (i % 3 == 0) seen.add(await halo());
+          }
+          expect((seen.last - before).abs(), greaterThan(40),
+              reason: '$kind: $seen');
+          for (var i = 1; i < seen.length; i++) {
+            expect((seen[i] - seen[i - 1]).abs(), lessThan(25),
+                reason: '$kind: $seen');
+          }
+        }
+        game.remove(glow);
+        await run(game, 0.1);
+      }
+    });
+
+    testWithGame<FlameGame>(
         'a lamp lightens like a screen and leaves a see-through layer alone',
         newGame, (game) async {
       final glow = await lit(game, LightSourceKind.lamp);
