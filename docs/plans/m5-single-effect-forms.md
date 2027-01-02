@@ -588,3 +588,5 @@ plan's materials and forms and on the seam under "The stage".
   skipped; analyze, format, boundaries, SPDX and the docs validator clean. The other tests ran before that merge.
 - **Open:** the owner's yes on the pictures, then the merge; the goldens of CI (18 new `effect-forms-*`, six `effect-bursts-*`
   and six `effect-fire-*` to write anew on Linux); "Measure all" on the owner's tablet after the merge.
+- The owner's yes on the pictures of round 2 (2027-01-02, verbatim): "effects: they look good". Merged with `main` and plan app-size (PR #338, conflicts in `docs/log.md`
+  and `docs/plans/index.md`, both sides kept). Remote intent: push, CI, merge of PR #339 after #338. "Measure all" on the owner's tablet stays open.
