@@ -288,3 +288,5 @@ speaker rule gets an ADR.
   look before the merge.
 - Open: the owner's look at the screens; the goldens `screen_own_lines_kids_*`, `screen_speaker_picker_kids_*` and
   `screen_speaker_one_of_kids_*` (phone and tablet), which CI's golden job makes.
+- Final state (code of `dc8baefe`), 2027-01-02: full `flutter test` 6,752 passed, 306 skipped (among them the goldens, which
+  compare on Linux only), none failed; format, analyze, boundaries, SPDX and the docs check clean.
