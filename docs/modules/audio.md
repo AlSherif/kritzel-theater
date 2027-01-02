@@ -220,7 +220,9 @@ length scale and pitch). No word is ever dropped: a word the model reads as noth
 `DevicePlayback` (part `playback`, over `AudioPlayerPlayback` and `audioplayers`) plays the clip and completes at its end (or at the latest 2 s after its length).
 Every clip gets a native player of its own, freed at the clip's end: on iOS `audioplayers_darwin` 6.5.0 reports a clip's
 end before it releases the player, and a next clip already loading on the same player was wiped and never answered, so
-the show stood still. A player that has not started after 10 s makes the clip unavailable, and the system voice goes on.
+the show stood still. A player that is stuck while it starts (no start after 30 answers
+to "where are you?", one per half second; a device that is only busy answers none) makes the clip unavailable, and the
+system voice goes on.
 Credits: each pack's `credits.txt` and licence texts go on Flutter's licence page (`registerVoiceLicences`, the
 settings hub's "About and legal" → "Licences"), the voice list shows one credit line per app voice.
 
@@ -265,7 +267,7 @@ callbacks.
 `VoiceSource.pause` holds the current line, and a line asked for meanwhile, until `resume`; a pending `speak` doesn't
 complete while held, and `stop` ends a held line as before. `AudioPlayback` has the same pair for clips.
 - `AudioPlayerPlayback`: `AudioPlayer.pause`/`resume`, its end and grace timers held (`PausableTimer` from
-  `lib/core/pausable_timer.dart`), and the start limit too; a clip asked for while held starts on resume.
+  `lib/core/pausable_timer.dart`), and a pause doesn't count as starting; a clip asked for while held starts on resume.
 - `NeuralVoice`: holds its player and the render limit (a pause never makes the own voice give up); rendering goes on.
 - `FlutterTtsVoice` (flutter_tts 4.2.5): `pause` stops the engine (not the plugin's own pause) and ignores the answer
   to the stopped `speak` (Android: 0); an answer of 1 still ends the line (it ended as the pause came). It follows the

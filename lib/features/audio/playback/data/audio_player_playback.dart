@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:kritzel_theater/core/pausable_timer.dart';
 
 import '../domain/audio_playback.dart';
@@ -18,23 +19,28 @@ import '../domain/audio_playback.dart';
 /// show stood still).
 ///
 /// A line completes on its player's completion event, on [stop], or at the latest [grace] after
-/// the clip's own duration (a missed completion event must not stall the show). A player that has
-/// not started after [startLimit] makes the clip unavailable, for the same reason. On iOS the
-/// playback category keeps the show audible with the silent switch on, like the text-to-speech
-/// voice.
+/// the clip's own duration (a missed completion event must not stall the show). A player that is
+/// stuck while it starts makes the clip unavailable, for the same reason ([startAnswers]). On iOS
+/// the playback category keeps the show audible with the silent switch on, like the
+/// text-to-speech voice.
 ///
 /// [pause] holds the native player and the clip's own timers (plan player-pause); a clip asked
 /// for while paused starts on [resume].
 class AudioPlayerPlayback implements AudioPlayback {
   AudioPlayerPlayback(
       {this.grace = const Duration(seconds: 2),
-      this.startLimit = const Duration(seconds: 10)});
+      this.startCheck = const Duration(milliseconds: 500),
+      this.startAnswers = 30});
 
   /// How long past a clip's duration the line waits for the completion event.
   final Duration grace;
 
-  /// How long a clip may take to load and start.
-  final Duration startLimit;
+  /// While a clip starts, its player is asked where it is, once per [startCheck]. After
+  /// [startAnswers] answers without a start it is stuck: the device has had the time to load a
+  /// small local file. A device that is only busy doesn't get there: while the app or its
+  /// platform side stands still, nothing is asked or answered.
+  final Duration startCheck;
+  final int startAnswers;
 
   /// The current clip's player, and the freeing of the one before it.
   AudioPlayer? _player;
@@ -48,7 +54,10 @@ class AudioPlayerPlayback implements AudioPlayback {
   /// Whether the native player holds the current clip (started, not yet ended or stopped).
   var _started = false;
 
-  /// The current clip's start limit, then its end or grace timer.
+  /// Whether the iOS audio session is set ([_setContext]).
+  var _sessionSet = false;
+
+  /// The current clip's end or grace timer.
   PausableTimer? _timer;
 
   @override
@@ -89,35 +98,42 @@ class AudioPlayerPlayback implements AudioPlayback {
     try {
       await playing.future;
     } finally {
-      _drop(timer);
+      timer.cancel();
+      if (identical(_timer, timer)) _timer = null;
     }
   }
 
   /// Loads and starts [clip]; returns early when [playing] ends meanwhile, and fails when the
-  /// player has not started after [startLimit] (not counting a pause).
+  /// player is stuck ([startAnswers]; a pause doesn't count).
   Future<void> _start(
       AudioPlayer player, Clip clip, Completer<void> playing) async {
-    final tooLong = Completer<void>();
-    final limit = _timer = PausableTimer(
-        startLimit,
-        () => tooLong.completeError(
-            const PlaybackUnavailable('the player did not start')),
-        paused: _paused);
+    final stuck = Completer<void>();
+    var answers = 0;
+    var asking = false;
+    final checks = Timer.periodic(startCheck, (_) async {
+      if (_paused || asking) return;
+      asking = true;
+      try {
+        await player.getCurrentPosition();
+      } on Object {
+        // An error is an answer, too.
+      }
+      asking = false;
+      if (++answers == startAnswers) {
+        stuck.completeError(
+            const PlaybackUnavailable('the player did not start'));
+      }
+    });
     try {
       await Future.any([
         player.play(DeviceFileSource(clip.path),
             position: clip.start == Duration.zero ? null : clip.start),
         playing.future,
-        tooLong.future,
+        stuck.future,
       ]);
     } finally {
-      _drop(limit);
+      checks.cancel();
     }
-  }
-
-  void _drop(PausableTimer timer) {
-    timer.cancel();
-    if (identical(_timer, timer)) _timer = null;
   }
 
   @override
@@ -171,6 +187,19 @@ class AudioPlayerPlayback implements AudioPlayback {
     final player = AudioPlayer()
       // Nobody reads the position; the default updater would ask for it every frame.
       ..positionUpdater = null;
+    _setContext(player);
+    // Errors come with `play`, too.
+    player.onPlayerComplete
+        .listen((_) => _finish(playing), onError: (Object _) {});
+    return player;
+  }
+
+  /// On Android the context is each player's own. On iOS it is the app's one audio session, set
+  /// with the first clip only: the call waits for the native player, so a clip that is stopped
+  /// for the microphone could still set the session back while a dictation or recording starts.
+  void _setContext(AudioPlayer player) {
+    if (_sessionSet && defaultTargetPlatform == TargetPlatform.iOS) return;
+    _sessionSet = true;
     player
         .setAudioContext(AudioContext(
           iOS: AudioContextIOS(category: AVAudioSessionCategory.playback),
@@ -180,10 +209,6 @@ class AudioPlayerPlayback implements AudioPlayback {
           ),
         ))
         .ignore();
-    // Errors come with `play`, too.
-    player.onPlayerComplete
-        .listen((_) => _finish(playing), onError: (Object _) {});
-    return player;
   }
 
   /// Ends [clip] and frees its player: nothing of it is heard or reported any more.
