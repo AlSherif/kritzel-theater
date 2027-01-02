@@ -128,6 +128,12 @@ final class LitRecipe {
     this.blend = LitBlend.screen,
     this.spread = 0,
     this.grow = 0,
+    this.growsFor = 1,
+    this.lift = 1,
+    this.apart = 0,
+    this.window = 0,
+    this.casing = false,
+    this.puff = PuffLook.smoke,
   });
 
   final LitKind kind;
@@ -156,6 +162,26 @@ final class LitRecipe {
   /// How much larger a particle is at the end of its life (a share of its size; puffs;
   /// negative: it shrinks, a flame).
   final double grow;
+
+  /// The share of its life in which a puff grows to that.
+  final double growsFor;
+
+  /// The share of its speed that goes up (below 1 nothing starts downward: dust stays low).
+  final double lift;
+
+  /// How many of its widths a puff starts away from the others (0: anywhere); one that finds no
+  /// room doesn't start.
+  final double apart;
+
+  /// The seconds over which a burst's particles start (0: all at once); each then lives out its
+  /// life (a material that comes once, plan effect-forms).
+  final double window;
+
+  /// Whether a spark has a dark casing by day, so it shows on light paper.
+  final bool casing;
+
+  /// How a puff is coloured.
+  final PuffLook puff;
 
   /// The particles alive at [detail] and [intensity] (0..1): the count × the level's particle
   /// factor, a quarter at intensity 0, within [ParticleBudget.perEffect]; glints and splashes
@@ -220,8 +246,32 @@ final class LitRecipe {
       blend: blend,
       spread: spread,
       grow: grow,
+      growsFor: growsFor,
+      lift: lift,
+      apart: apart,
+      window: window,
+      casing: casing,
+      puff: puff,
     );
   }
+}
+
+/// How a puff (smoke, dust, powder) is coloured: its own [colours], mixed per puff; the light on
+/// its bright side ([edge]; null: the scene's) and that light's share ([edgeShare]); and how
+/// much of its own colour it keeps against the night's blue ([keeps]).
+final class PuffLook {
+  const PuffLook(this.colours,
+      {this.edge, this.edgeShare = 0.75, this.keeps = 0, this.dense = false});
+
+  final List<int> colours;
+  final int? edge;
+  final double edgeShare, keeps;
+
+  /// Whether it is drawn twice: a small puff would look too thin to keep its colour.
+  final bool dense;
+
+  /// Smoke: one grey, white toward the light.
+  static const PuffLook smoke = PuffLook([0xFF9C9B9B]);
 }
 
 /// The recipes (the evaluation's table: counts 150/90/53 rain, 110/66/39 hail, 140/84/49 snow,
@@ -451,25 +501,31 @@ final class ParticleLight {
   /// Fog's colour: the sky lifted toward a pale grey.
   int get fog => _lit(_mix(sky, 0xFFE4E7EB, 0.6), 0.4 + 0.6 * _dim, 0.2);
 
-  /// The colour of a puff of [colour] (dust, smoke) in this light: the sky's light on it, lifted
-  /// (a cloud scatters light), dimmed in the dark.
-  int puff(int colour) {
+  /// The colour of a puff of [colour] in this light: the sky's light on it, lifted (a cloud
+  /// scatters light), dimmed in the dark; [look] says how much of its own colour it keeps.
+  int puff(int colour, [PuffLook look = PuffLook.smoke]) {
     final a = _mix(sky, 0xFFFFFFFF, 0.75 - 0.5 * darkness.clamp(0.0, 1.0));
     int ch(int shift) =>
         (((colour >> shift) & 0xFF) * ((a >> shift) & 0xFF) / 255).round();
-    return _lit(
-        0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0), inTheDark, 0.25);
+    final lit =
+        _lit(0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0), inTheDark, 0.25);
+    return look.keeps == 0
+        ? lit
+        : _mix(lit, _lit(colour, inTheDark, 0.25), look.keeps);
   }
 
-  /// The colour of a puff's side toward the light: the key's (the moon's cool one in the dark).
-  int puffEdge(int colour) => _mix(
-      puff(colour),
-      keyStrength > 0.05
-          ? _mix(key, 0xFFFFFFFF, 0.4)
-          : darkness > 0.5
-              ? 0xFFB9CCF5
-              : 0xFFFFFFFF,
-      0.75);
+  /// The colour of a puff's side toward the light: the key's (the moon's cool one in the dark),
+  /// or the [look]'s own.
+  int puffEdge(int colour, [PuffLook look = PuffLook.smoke]) => _mix(
+      puff(colour, look),
+      look.edge != null
+          ? _lit(look.edge!, inTheDark, 0.25)
+          : keyStrength > 0.05
+              ? _mix(key, 0xFFFFFFFF, 0.4)
+              : darkness > 0.5
+                  ? 0xFFB9CCF5
+                  : 0xFFFFFFFF,
+      look.edgeShare);
 
   /// Which way the light comes from, as an angle in the picture (radians, y down).
   double get towardLight =>
@@ -530,3 +586,16 @@ int sparkColourAt(double age) {
   if (k < 0.45) return mix(0xFFFFEC96, 0xFFFFAA3C, (k - 0.15) / 0.3);
   return mix(0xFFFFAA3C, 0xFFD73C1E, (k - 0.45) / 0.55);
 }
+
+/// The colour of a spark's dark casing by day, and its core's at [age]: yellow from the start,
+/// so it shows on light paper.
+const int sparkCasing = 0xFFB8360E;
+int daySparkColourAt(double age) {
+  final k = age.clamp(0.0, 1.0);
+  return k < 0.45
+      ? ParticleLight._mix(0xFFFFE04A, 0xFFFFA32E, k / 0.45)
+      : ParticleLight._mix(0xFFFFA32E, 0xFFD73C1E, (k - 0.45) / 0.55);
+}
+
+/// How much of a spark's casing is left at [age]: it holds longer than the core.
+double sparkCasingAt(double age) => 1 - math.pow(age.clamp(0.0, 1.0), 4) * 1.0;

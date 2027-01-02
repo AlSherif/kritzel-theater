@@ -94,15 +94,12 @@ final class MaterialPlays {
       steps.playField(field);
       return () => steps.stopParticles(field);
     }
-    // Dust rises from the floor; an impact and sparks from the middle of who was hit.
+    // Dust rises from the ground; the others fly from the middle of who.
     final from = box == null
         ? place.center
-        : material != EffectMaterial.dust
-            ? box.center
-            : ui.Offset(
-                box.center.dx,
-                box.bottom -
-                    box.height * (form == EffectForm.burst ? 0.04 : 0.1));
+        : material == EffectMaterial.dust
+            ? box.bottomCenter
+            : box.center;
     final field = MaterialField(effects, material, form,
         place: () => ui.Rect.fromCenter(center: from, width: 0, height: 0),
         directionDeg: directionDeg,

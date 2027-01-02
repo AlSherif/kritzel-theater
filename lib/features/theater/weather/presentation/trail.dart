@@ -122,7 +122,7 @@ class Trail extends PositionComponent implements LitField {
   ui.Offset _behind(ui.Rect at) {
     final way = _speed.distance < 1 ? ui.Offset.zero : _speed / _speed.distance;
     final up = switch (material) {
-      EffectMaterial.dust || EffectMaterial.paper => 0.03,
+      EffectMaterial.dust => 0,
       EffectMaterial.smoke => 0.25,
       _ => 0.2,
     };
@@ -133,10 +133,13 @@ class Trail extends PositionComponent implements LitField {
   ({ui.Offset at, ui.Offset carried})? _emit() {
     final at = _last;
     if (at == null || !moving) return null;
-    final spread = material == EffectMaterial.dust ? 0.12 : 0.2;
+    // Dust lies along the ground.
+    final low = material == EffectMaterial.dust;
+    final spread = low ? 0.06 : 0.2;
     return (
       at: _behind(at) +
-          ui.Offset((_random.nextDouble() - 0.5) * at.width * 0.25,
+          ui.Offset(
+              (_random.nextDouble() - 0.5) * at.width * (low ? 0.7 : 0.25),
               -_random.nextDouble() * at.height * spread),
       // Drawn along a little, then left behind.
       carried: _speed * 0.12,

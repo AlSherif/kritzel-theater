@@ -98,9 +98,7 @@ class MaterialField extends PositionComponent implements LitField {
   /// Where [layer] starts in [box].
   ui.Rect _start(MaterialLayer layer, ui.Rect box) => switch (layer.start) {
         LayerStart.middle => ui.Rect.fromCenter(
-            center: box.center,
-            width: layer.reach * 1.4,
-            height: layer.reach * 0.5),
+            center: box.center, width: layer.wide, height: layer.high),
         LayerStart.column => ui.Rect.fromCenter(
             // Smoke leaves a figure's upper part.
             center: follows
@@ -108,7 +106,14 @@ class MaterialField extends PositionComponent implements LitField {
                 : box.center,
             width: math.min(box.width * 0.5, 90),
             height: 16),
+        LayerStart.ground => ui.Rect.fromCenter(
+            center: ui.Offset(box.center.dx, _groundOf(box)),
+            width: math.max(layer.wide, box.width * 1.1),
+            height: layer.high),
       };
+
+  /// The ground line in [box]: who's feet, or the place's own height.
+  double _groundOf(ui.Rect box) => follows ? box.bottom : box.center.dy;
 
   PositionComponent _fieldOf(MaterialLayer layer, ui.Rect box, int? seed) {
     final tint = colours.isEmpty ? layer.colours : colours;

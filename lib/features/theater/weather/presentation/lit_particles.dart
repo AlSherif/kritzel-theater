@@ -101,7 +101,8 @@ class LitParticles extends PositionComponent implements LitField {
   /// A particle's fade in and out (seconds; fog's 2).
   double get _fade => switch (recipe.kind) {
         LitKind.fog => 2,
-        LitKind.dust || LitKind.smoke when recipe.burst => 0.12,
+        LitKind.dust => 0.08,
+        LitKind.smoke when recipe.burst => 0.12,
         LitKind.sparks when recipe.blend == LitBlend.glow => 0.05,
         LitKind.flame when !reduceMotion => 0.08,
         _ => 0.35,
@@ -111,7 +112,8 @@ class LitParticles extends PositionComponent implements LitField {
   /// firefly or star with its bloom three.
   int get _cells => switch (recipe.kind) {
         LitKind.snow => _glints ? 2 : 1,
-        LitKind.dust || LitKind.smoke => 2,
+        LitKind.dust || LitKind.smoke => recipe.puff.dense ? 3 : 2,
+        LitKind.sparks => recipe.casing ? 4 : 1,
         LitKind.fireflies || LitKind.risingStars => 3,
         _ => 1,
       };
@@ -135,7 +137,9 @@ class LitParticles extends PositionComponent implements LitField {
   double _clock = 0;
   double _spawnDebt = 0;
   bool _stopping = false;
-  bool _burstDone = false;
+
+  /// How many of a burst's particles have started.
+  int _started = 0;
   double _stopClock = 0;
 
   static const int _drop = 0, _splash = 1, _bounced = 2;
@@ -241,10 +245,10 @@ class LitParticles extends PositionComponent implements LitField {
   }
 
   bool _spawn({bool prewarm = false}) {
-    final emitted = emitter?.call();
+    var emitted = emitter?.call();
     if (emitter != null && emitted == null) return false;
     final slot = _freeSlot();
-    if (slot < 0 || !budget.take()) return false;
+    if (slot < 0) return false;
     final layer = _pickLayer();
     final l = recipe.layers[layer];
     _layer[slot] = layer;
@@ -259,12 +263,22 @@ class LitParticles extends PositionComponent implements LitField {
     final speed = _between(recipe.speed) * l.speed;
     _life[slot] = _between(recipe.life);
     final h = area.height;
-    final at = emitted != null
+    ui.Offset? start() => emitted != null
         ? emitted.at
         : fromArea || (from == null && recipe.kind.emitted)
             ? ui.Offset(area.left + _random.nextDouble() * area.width,
                 area.top + _random.nextDouble() * area.height)
             : from;
+    var at = start();
+    if (recipe.apart > 0 && !reduceMotion) {
+      // A few tries for a place away from the other puffs.
+      for (var i = 0; at != null && !_hasRoom(at, _size[slot]); i++) {
+        if (i == 40) return false;
+        emitted = emitter?.call() ?? emitted;
+        at = start();
+      }
+    }
+    if (!budget.take()) return false;
     if (at != null &&
         recipe.kind != LitKind.fog &&
         recipe.kind != LitKind.sparkle) {
@@ -283,6 +297,7 @@ class LitParticles extends PositionComponent implements LitField {
       _vx[slot] = math.cos(a) * speed;
       _vy[slot] =
           math.sin(a) * speed - (recipe.kind == LitKind.sparks ? 80 : 0);
+      if (recipe.lift < 1) _vy[slot] = -_vy[slot].abs() * recipe.lift;
       if (emitted != null) {
         _vx[slot] += emitted.carried.dx;
         _vy[slot] += emitted.carried.dy;
@@ -380,6 +395,17 @@ class LitParticles extends PositionComponent implements LitField {
     return true;
   }
 
+  /// Whether a puff [size] wide at [at] keeps its distance to every other one.
+  bool _hasRoom(ui.Offset at, double size) {
+    for (var i = 0; i < _capacity; i++) {
+      if (!_alive[i]) continue;
+      final dx = _x[i] - at.dx, dy = _y[i] - at.dy;
+      final gap = recipe.apart * math.max(size, _size[i]);
+      if (dx * dx + dy * dy < gap * gap) return false;
+    }
+    return true;
+  }
+
   /// Turns the slot into a splash where its drop landed.
   void _toSplash(int i) {
     _what[i] = _splash;
@@ -399,13 +425,15 @@ class LitParticles extends PositionComponent implements LitField {
     final burst = recipe.burst || (reduceMotion && emitter == null);
     if (!_stopping) {
       if (burst) {
-        if (!_burstDone) {
-          _burstDone = true;
-          for (var i = 0; i < _target; i++) {
-            if (!_spawn()) break;
-          }
+        final window = reduceMotion ? 0 : recipe.window;
+        final due = window <= 0
+            ? _target
+            : math.min(_target, (_clock / window * _target).ceil());
+        while (_started < due) {
+          _started++;
+          _spawn();
         }
-        final ends = _ends ?? (recipe.burst ? recipe.life.$2 : null);
+        final ends = _ends ?? (recipe.burst ? window + recipe.life.$2 : null);
         if (ends != null && _clock >= ends) _stopping = true;
       } else {
         // A steady stream: new drops as fast as they leave, never more than the target.
@@ -612,10 +640,28 @@ class LitParticles extends PositionComponent implements LitField {
           final speed =
               math.max(1e-3, math.sqrt(_vx[i] * _vx[i] + _vy[i] * _vy[i]));
           final length = (speed * recipe.streak).clamp(2.0, 34.0);
-          scale = streak(_size[i], length);
           angle = math.atan2(_vy[i], _vx[i]) - math.pi / 2;
           alpha = 1 - k * k;
-          colour = sparkColourAt(k);
+          if (recipe.casing && !dark) {
+            // On light paper: a dark orange casing under a yellow core, half as wide again, each
+            // with a round head.
+            final width = _size[i] * 1.5;
+            final long = math.max(length * 1.5, width * 5);
+            final shell = born * sparkCasingAt(k);
+            final head = atlas.rectOf(WeatherSprite.sharpDisc);
+            final middle = WeatherAtlas.anchorOf(WeatherSprite.sharpDisc);
+            scale = streak(width * 1.5, long);
+            _put(layer, cell, anchor, x, y, angle, scale, sparkCasing, shell);
+            _put(layer, head, middle, x, y, 0, width * 2.3 / head.width,
+                sparkCasing, shell);
+            _put(layer, head, middle, x, y, 0, width * 1.5 / head.width,
+                daySparkColourAt(k), shell);
+            scale = streak(width * 0.8, long * 0.9);
+            colour = daySparkColourAt(k);
+          } else {
+            scale = streak(_size[i], length);
+            colour = sparkColourAt(k);
+          }
         case LitKind.sparkle:
           final twinkle = reduceMotion
               ? 0.8
@@ -675,20 +721,23 @@ class LitParticles extends PositionComponent implements LitField {
         case LitKind.dust || LitKind.smoke:
           _wander(i, (dx, dy) => x += dx * (age / life));
           final k = (age / life).clamp(0.0, 1.0);
-          final eased = 1 - (1 - k) * (1 - k);
+          final grown = math.min(1.0, k / recipe.growsFor);
+          final eased = 1 - (1 - grown) * (1 - grown);
           scale = _size[i] * (1 + recipe.grow * eased) / cell.width * 1.5;
           alpha *= (1 - k) * (recipe.burst ? 1 : 1 - 0.3 * k);
           angle =
               _phase[i] + (reduceMotion ? 0 : (i.isEven ? 0.4 : -0.4) * age);
-          final own =
-              _tint(i, recipe.kind == LitKind.dust ? 0xFFCDB591 : 0xFF9C9B9B);
-          _put(layer, cell, anchor, x, y, angle, scale, light.puff(own),
-              alpha * born);
+          final puff = recipe.puff;
+          final own = _tint(i, puff.colours[i % puff.colours.length]);
+          for (var n = puff.dense ? 2 : 1; n > 0; n--) {
+            _put(layer, cell, anchor, x, y, angle, scale, light.puff(own, puff),
+                alpha * born);
+          }
           // The side toward the light.
           cell = atlas.rectOf(WeatherSprite.puffEdge);
           anchor = WeatherAtlas.anchorOf(WeatherSprite.puffEdge);
           angle = light.towardLight + math.pi / 2;
-          colour = light.puffEdge(own);
+          colour = light.puffEdge(own, puff);
           alpha *= 0.8;
         case LitKind.flame:
           _wander(i, (dx, dy) => x += dx * math.min(1.0, age / life * 2));
@@ -789,6 +838,21 @@ class LitParticles extends PositionComponent implements LitField {
   @visibleForTesting
   List<int> debugColours(int layer) =>
       _colours[layer].sublist(0, _drawn[layer]);
+
+  /// The particles alive: where, on their way where (units a second), how old (seconds) and how
+  /// large at birth (for tests).
+  @visibleForTesting
+  List<({ui.Offset at, ui.Offset way, double age, double size})>
+      get debugPuffs => [
+            for (var i = 0; i < _capacity; i++)
+              if (_alive[i])
+                (
+                  at: ui.Offset(_x[i], _y[i]),
+                  way: ui.Offset(_vx[i], _vy[i]),
+                  age: _age[i],
+                  size: _size[i]
+                ),
+          ];
 
   /// The blend mode it draws with. A screen is drawn as plus: on the Android emulator's
   /// Impeller a `drawRawAtlas` with the advanced blend screen showed no rain at all, while the

@@ -33,13 +33,11 @@ void main() {
         FireBreath.tongues(500, size.scale),
         FireBurst.tongues(size.scale),
       ],
-      for (final kind in [
-        LitKind.dust,
-        LitKind.smoke,
-        LitKind.sparks,
-        LitKind.flame
-      ])
-        for (final scale in [0.1, 1.0, 5.0]) trailRecipe(kind, scale),
+      for (final material in EffectMaterial.values)
+        for (final scale in [0.1, 1.0, 5.0])
+          for (final layer
+              in materialLayers(material, EffectForm.trail, scale: scale))
+            if (layer.light case final light?) light,
     ]) {
       var last = 1 << 30;
       for (final level in StageDetail.values) {

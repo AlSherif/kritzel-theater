@@ -33,7 +33,8 @@ void main() {
     for (final recipe in [
       LitRecipes.fireflies(count: 150),
       LitRecipes.risingStars(count: 150),
-      MaterialRecipes.dust(scale: 1.6),
+      for (final form in EffectForm.values)
+        MaterialRecipes.dust(form, scale: 1.6),
       MaterialRecipes.smoke(),
       MaterialRecipes.smoke(burst: true),
       LitRecipes.embers(count: 30),

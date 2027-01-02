@@ -490,3 +490,8 @@ plan's materials and forms and on the seam under "The stage".
   same. Decisions: `play` takes a list of colours instead of one (the tints `changing` and `colourful` are several) and
   an optional `key` and `seconds`; fire's extras (sparks, smoke, whom a breath flies to) have their own `fire(...)`; an
   unknown material plays nothing and is kept in `StageEffectPlayer.unknownMaterials`.
+- T3 done: dust by the table's numbers and its test against smoke (day, night, moon), sparks with a casing by day.
+  Decisions after looking at the frames: a puff of dust is drawn twice (`PuffLook.dense`), because one layer of so small
+  a puff took the ground's colour; a spark by day is a streak with a round head, casing and core each, because two cut
+  streaks looked like paper scraps; a puff that finds no room at 1.2 widths doesn't start; dust's upward speed is a share
+  (`lift`), so it stays low. `dust`'s step is 1.0 s now.

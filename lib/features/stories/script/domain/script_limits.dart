@@ -105,7 +105,7 @@ abstract final class TimingDefaults {
   /// Fire's bursts, a cloud of dust, flung sparks and an impact (plan effect-looks).
   static const Duration fireBreath = Duration(milliseconds: 1400);
   static const Duration fireBurst = Duration(milliseconds: 1200);
-  static const Duration dust = Duration(milliseconds: 1600);
+  static const Duration dust = Duration(milliseconds: 1000);
   static const Duration sparks = Duration(milliseconds: 1000);
   static const Duration impact = Duration(milliseconds: 800);
 
