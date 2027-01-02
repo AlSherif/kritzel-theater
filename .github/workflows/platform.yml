@@ -816,10 +816,18 @@ jobs:
         with:
           path: .dart_tool/hooks_runner
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
-      # No developer marker, no test material (ADR-0029). The owner's Impressum details are secrets this job doesn't get.
-      - name: Check the APK for developer code and test material
+      # No developer marker, no test material (ADR-0029), and every pinned voice and model file as locked. The owner's
+      # Impressum details are secrets this job doesn't get.
+      - name: Check the APK for developer code, test material and the models
         id: bundle
         run: python3 scripts/check_release_bundle.py --without-impressum "$APK"
+      # The estimated download against the marks in scripts/app_size_limits.json (plan app-size). An x86_64 APK's
+      # libraries pack about 4 MB larger than a phone's. Runs also when the check above failed.
+      - name: Check the download size
+        id: size
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash # -o pipefail: a failing check fails the step despite tee
+        run: python3 scripts/check_app_size.py --store play "$APK" | tee build/app-size.md
       # Fails when the app closes at start, when a plugin doesn't register or when the ONNX Runtime can't run a model
       # (check_release_start.py says how). Runs also when the check above failed: two answers from one build.
       - name: Start the APK on the emulator
@@ -868,14 +876,16 @@ jobs:
         env:
           BUILD: ${{ steps.build.outcome }}
           BUNDLE: ${{ steps.bundle.outcome }}
+          SIZE: ${{ steps.size.outcome }}
           START: ${{ steps.start.outcome }}
         run: |
           {
             echo "### Android release APK (play, x86_64)"
-            echo "- Build: $BUILD; no developer code or test material: $BUNDLE; runs past its start: $START"
-            if [ -f "$APK" ]; then echo "- Size: $(du -m "$APK" | cut -f1) MB"; fi
+            echo "- Build: $BUILD; no developer code or test material, the models as locked: $BUNDLE; download size: $SIZE; runs past its start: $START"
+            if [ -f "$APK" ]; then echo "- APK file (its libraries unpacked): $(du -m "$APK" | cut -f1) MB"; fi
             echo "- Evidence: artifact \`release-start-android-play\`"
             echo
+            if [ -f build/app-size.md ]; then cat build/app-size.md; echo; fi
             if [ -f build/release-start/results.txt ]; then sed 's/^/    /' build/release-start/results.txt; fi
           } >> "$GITHUB_STEP_SUMMARY"
 

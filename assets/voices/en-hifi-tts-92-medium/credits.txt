@@ -6,7 +6,9 @@ Recordings: Cori Samuel, reader 92 of the Hi-Fi Multi-Speaker English TTS Datase
 Corporation, licensed under Creative Commons Attribution 4.0 (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 https://www.openslr.org/109/ - built from LibriVox public-domain audiobooks (https://librivox.org).
 Bakhturina, Lavrukhin, Ginsburg and Zhang, "Hi-Fi Multi-Speaker English TTS Dataset", Interspeech 2021.
-The voice model is a work trained on this data; the app uses it unchanged. Thank you, Cori.
+The voice model is a work trained on this data; Kritzel-Theater changed its
+file: the 32-bit weights are stored with 16 bits and turned back into 32 bits when it is loaded (2027-01-02,
+scripts/shrink_models.py). Thank you, Cori.
 
 Pronouncing dictionary: The CMU Pronouncing Dictionary, Carnegie Mellon University (BSD-style licence,
 LICENSE-cmudict), https://github.com/cmusphinx/cmudict

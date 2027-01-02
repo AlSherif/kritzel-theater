@@ -14,8 +14,10 @@
 #   Every such path is also code, so device=true implies code=true.
 # - `release=true` if a path can break a release build that debug builds don't show, or the job that looks for it
 #   (platform.yml, `android-release`), else `release=false`: Android's native code, Gradle files and R8 rules
-#   (android/**), the packages (pubspec.yaml, pubspec.lock), platform.yml and the scripts the job runs. Every such path
-#   is also code.
+#   (android/**), the packages (pubspec.yaml, pubspec.lock), platform.yml and the scripts the job runs; and what
+#   decides the app's size or whether its models are in it (plan app-size): the pinned asset lock files
+#   (assets/*/*.lock.json), the samples (assets/samples/**), scripts/fetch_assets.py and the size check with its marks.
+#   Every such path is also code.
 # No files at all counts as code, device and release (when in doubt, test). Feed it `git diff --name-only --no-renames`, so a
 # file moved into docs/ also lists its old path. The PR label `device-tests`, workflow_dispatch and the nightly
 # schedule force the emulator tests and the release job in platform.yml, not here; whether iOS runs depends only on the event (the
@@ -26,7 +28,7 @@ while IFS= read -r path || [ -n "$path" ]; do
   [ -z "$path" ] && continue
   seen=1
   case "$path" in
-    android/*|pubspec.yaml|pubspec.lock|.github/workflows/platform.yml|.github/scripts/android_*.sh|.github/scripts/check_release_start.py|scripts/check_release_bundle.py)
+    android/*|pubspec.yaml|pubspec.lock|.github/workflows/platform.yml|.github/scripts/android_*.sh|.github/scripts/check_release_start.py|scripts/check_release_bundle.py|scripts/check_app_size.py|scripts/app_size_limits.json|scripts/fetch_assets.py|assets/*/*.lock.json|assets/samples/*)
       release=true ;;
   esac
   case "$path" in

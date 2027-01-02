@@ -4,7 +4,7 @@
 the cut-out model into assets/cut_out/<pack>/ (plan cut-out-fix, ADR-0025) and the image check's model into
 assets/image_check/<pack>/ (plan image-check).
 
-The files are not committed (about 160 MB of voices, 106 MB of cut-out model, 22.5 MB of image check model); each lock file (schema version 1, the fixed
+The files are not committed (about 90 MB of voices, 53 MB of cut-out model, 11 MB of image check model); each lock file (schema version 1, the fixed
 list LOCKS below) pins every file by URL (a fixed Hugging Face revision, a GitHub commit or a GitHub release asset
 that is never replaced), SHA-256 and size. This script downloads what is missing or differs and verifies every file;
 a file whose hash doesn't match its lock fails the run (and is not kept). A second run with all files in place

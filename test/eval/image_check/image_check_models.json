@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Candidate on-device image check models of the image check spike (plan image-check-spike, docs/evaluations/image-check.md). Fetched by tool/fetch_image_check_models.py into build/image_check_models/<id>/ (git-ignored, SHA-256 pinned: the Hugging Face LFS ids at the pinned revision), scored by tool/image_check_score.py. Licences as stated by the publisher; see the evaluation for the training data and the shipping verdict.",
+  "about": "Candidate on-device image check models of the image check spike (plan image-check-spike, docs/evaluations/image-check.md). Fetched by tool/fetch_image_check_models.py into build/image_check_models/<id>/ (git-ignored, SHA-256 pinned: the Hugging Face LFS ids at the pinned revision; marqo-vit-tiny-384 is the file the app ships since plan app-size, the same export at half precision), scored by tool/image_check_score.py. Licences as stated by the publisher; see the evaluation for the training data and the shipping verdict.",
   "models": [
     {
       "id": "marqo-vit-tiny-384",
@@ -11,9 +11,9 @@
       "files": [
         {
           "name": "model.onnx",
-          "url": "https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx/resolve/8edc47eedf74b30fd379673bc202fe3b754b1538/model.onnx",
-          "sha256": "e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2",
-          "bytes": 22450633
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/half-precision-models-v1/marqo-nsfw-384-model.onnx",
+          "sha256": "e54612fdfe487f61e0438837543c2fc284872a76ea927e53a8153b03d70682e9",
+          "bytes": 11290100
         }
       ],
       "input": {"size": 384, "layout": "nchw", "channels": "rgb", "scale": 255.0, "mean": [0.5, 0.5, 0.5], "std": [0.5, 0.5, 0.5]},
