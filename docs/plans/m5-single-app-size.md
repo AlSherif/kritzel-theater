@@ -549,3 +549,6 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
   merge commit aa0e03a7: the full `flutter test` run 6792 passed, 422 skipped; analyze, format, boundaries (0 violations, no size mark past), SPDX, licences,
   self-tests, website and store texts, docs validator fine. Afterwards only documentation changed. The coordinator pushes and opens the pull request;
   open: CI, the size of CI's APK, `CLAUDE.md`'s lines, and the owner's answer on the voices, on which the merge waits.
+- The owner's answer on the voices (2027-01-02, six pairs heard blind): "voices. both are fine. B seams to be a tiny bit more clear sometimes but i can't really tell." B was the
+  half precision file in four of the six pairs, so no voice is noticeably worse and none goes back to its original file. `origin/main` merged again
+  (#341 and #342; one conflict in `docs/log.md`, both sides kept). Remote intent: push, CI, then merge PR #338.
