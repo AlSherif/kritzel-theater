@@ -143,7 +143,7 @@ After plan [effect-forms](../plans/m5-single-effect-forms.md) (2027-01-02): `wea
 its named cut was taken in the same plan, a pure move: the engine (`LitParticles`, `LitPaper`, `LitField`, the atlases,
 how a field is described and the light it takes) is the part `particles`, below the recipes. Right after it: `weather`
 4,069, `particles` 2,956 (no mark: setting one is the owner's decision). After the owner's
-looks of the same day: `weather` 4,213, `particles` 3,047. The rainbow's colour ramps left the atlas
+looks of the same day and the review's fixes: `weather` 4,213, `particles` 3,053. The rainbow's colour ramps left the atlas
 (`BowRamps` in `weather`); every recipe, wind's included, stayed in `weather`.
 After the part `captions` (the named cut of plan [design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md), a pure
 move out of `stage`, 2026-12-31, after plan [player-pause](../plans/m5-single-player-pause.md); `wc -l`, `*.g.dart` left out): `theater`
@@ -522,7 +522,8 @@ and after are in the [comparison](../evaluations/effect-looks.md).
   stage); the detail levels thin them ([effects catalog](../effects-catalog.md#detail-levels-adr-0037)).
 - **Bursts.** The script knows the bursts and their lengths (`StageEffectStep.burstLengths`, `TimingDefaults`); a test
   keeps them equal to the definitions' `lasting: false` and `seconds`.
-- **Materials and forms** (plan [effect-forms](../plans/m5-single-effect-forms.md), 2027-01-02). Twelve materials in five
+- **Materials and forms** (plan [effect-forms](../plans/m5-single-effect-forms.md), 2027-01-02;
+  [pictures](../evaluations/effect-forms.md)). Twelve materials in five
   forms (it stays, comes once, bursts, hits, trails) are one table, `materialLayers`: a cell is a few layers of light or
   lit paper, each with a recipe, where it starts and a delay. `MaterialField` plays a cell in a box it reads every frame
   (who's, or a place's) and `Trail` the cells of the form `trail`; six cells keep a renderer of before (flames, the

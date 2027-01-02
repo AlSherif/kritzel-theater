@@ -571,3 +571,20 @@ plan's materials and forms and on the seam under "The stage".
   Linux only, opt-in evaluations); `webplayer/webstage` analyze clean and 25 passed; format, analyze, generated code,
   the key service's client, boundaries, SPDX, licences, website, store and release texts and every script's self-test
   clean. The key service's own checks were not run (nothing under `services/` changed). Open: the device part.
+- Merged `main` (`f077b8e6`, the part `translation`) into the branch; only `docs/log.md` conflicted, both entries kept.
+- T6, the device part (2027-01-02, own Android 14 emulators, one at a time, both deleted afterwards): `effect_forms_test`,
+  `effects_round_2_test` and `lights_weather_test` pass on the phone and on the tablet. `effect_forms_test` failed once on
+  the phone: its script left a trail running, which by design lasts until a step or the next scene ends it. The script ends
+  it now; the app is unchanged.
+- "Measure all" on the tablet emulator, in one boot: main, branch, branch, main. The lowest mean of a new case is 227.5
+  frames in 4 s, the limit is 120; snow 236.5 to 244.5. The 130 older cases are level with `main` on average. So no number
+  of pieces was lowered and no new sheet was needed. Numbers, the Mac's load and one lab to watch (`lights (minimal)`):
+  [effects](../evaluations/effects.md), "The effect forms on the Android tablet emulator".
+- Night with the real shader: a hit of fire, snow or sparks adds no white to the picture; three trails at once with a
+  glowing figure beside a lamp bleach up to 3.2 % of it. That is the known adding-up of lights in the stage's shader, whose soft limit is
+  the owner's decision and not in this plan's scope. Nothing was changed for it.
+- T7: the page [effect-forms](../evaluations/effect-forms.md) with sixteen pictures, entries in the index and the log.
+- Checks after the merge of `main`: `flutter test` for theater, architecture, stories, tool and app 3,411 passed, 43
+  skipped; analyze, format, boundaries, SPDX and the docs validator clean. The other tests ran before that merge.
+- **Open:** the owner's yes on the pictures, then the merge; the goldens of CI (18 new `effect-forms-*`, six `effect-bursts-*`
+  and six `effect-fire-*` to write anew on Linux); "Measure all" on the owner's tablet after the merge.
