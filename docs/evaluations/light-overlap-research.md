@@ -1,12 +1,12 @@
 ---
 type: Evaluation
-title: "Overlapping lights: how engines keep them from burning out, and three ways for our stage"
-description: "Research and prototypes (M5, 2027-01-02, 0 USD) after the owner found the soft light limit better but not quite right: what 3D and 2D engines do with many lights, what is wrong in our shader and where it comes from, and three variants photographed with the real shader in the same scenes. Recommended: variant B, adding in linear light with a hot core and a soft tail."
+title: "Overlapping lights: how engines keep them from burning out, and four ways for our stage"
+description: "Research and prototypes (M5, 2027-01-02, 0 USD) after the owner found the soft light limit better but not quite right: what 3D and 2D engines do with many lights, what is wrong in our shader and where it comes from, and four variants photographed with the real shader in the same scenes. Recommended after round 2: variant D, a small hot core with a long soft tail, as bright near the light as an engine's falloff, with the white cores of the glow sprites capped too."
 tags: [evaluation, theater, lighting, shader, research, m5]
 generated: { by: claude-code/claude-opus-5-6, at: 2027-01-02T02:30:00Z }
 ---
 
-# Overlapping lights: how engines keep them from burning out, and three ways for our stage
+# Overlapping lights: how engines keep them from burning out, and four ways for our stage
 
 The owner on the pictures of the [soft light limit](effect-looks.md#the-soft-light-limit-2027-01-02), 2027-01-02:
 "they look better but not quitr right. Please research how 3d lighting engines usually solve these issues, or other 2d
@@ -15,7 +15,9 @@ enginrs with live lighting."
 **Short answer.** Engines add lights in linear light, let them fall off from a small hot core into a long tail, and
 bend the sum softly to the screen's white at the very end. Our shader does none of the three: it adds screen (sRGB)
 values, its lamps are flat discs, and until now the sum was cut off. The soft limit repaired only the third point.
-**Recommended: variant B**, which does all three in the same pass. The owner decides; nothing is merged.
+Round 1 recommended variant B, which does all three in the same pass.
+**Round 2 recommends variant D** ([below](#round-2-variant-d)): C's golden lamp with nearly B's brightness. The owner
+decides; nothing is merged, and D lives in the picture test only.
 
 ![Eight scenes, five columns: now, soft limit, A, B, C](light-overlap-research/variants.jpg)
 
@@ -82,7 +84,11 @@ Read from `stage_grade.frag` and measured in the pictures (the empty sky straigh
 | A **large flat bright disc** with a visible rim | **The light's shape.** `1 − smoothstep(inner, 1, r)` is full up to `inner` (0.35 for a lamp): between 120 and 220 pixels from the lamp the sky loses 3 % of its brightness, in B 23 %. The soft limit flattens overlaps further into a plateau |
 | **Haze far into the sky** | The shape again, and that the sky is flat paper: our light falls on it as on a wall. A shader pass over the whole picture cannot tell sky from ground |
 | **Coloured lights meet in white** | sRGB adding makes the overlap too bright, then the **end curve** cuts it. The soft limit starts only at 1.0, so the plateau is still near white (6.7 % white pixels; A, B and C: 0) |
-| **White core** of the drawn moon, the yellow-white discs at a lamp and at the owl's magic glow | **Glow sprites above the shader** (`LightGlow` and the figures' glow, drawn with additive blending). No shader variant touches them: 0.66 to 0.79 % white pixels remain in every column after the first |
+| **White core** of a moon, the yellow-white discs at a lamp and at a drawn window | **Glow sprites above the shader** (`LightGlow`, drawn with additive blending). A, B and C do not touch them: 0.66 to 0.79 % white pixels remain in every column after the first. D caps them |
+
+Corrected in round 2: the white "bulb" in the scene with two fires is a tree cut-out that the picture test marks as a
+moon, and the disc between the fires is the glow of a drawn window. Round 1 took the disc for the owl's magic glow,
+which lies behind the figure and is not white.
 
 ## The three variants
 
@@ -127,7 +133,79 @@ Mean change against now, in steps of 255 (largest single change in brackets):
   That is how a lamp in the sun behaves, and the fox no longer turns lemon yellow, but a story that plays `light:lamp`
   by day shows less.
 
-## Recommendation: B
+## Round 2: variant D
+
+C had the most natural lamp, but figures and rooms went too dark; B kept them readable, but one lamp still showed a flat
+peach disc with a rim. D joins the two.
+
+![Twelve scenes, four columns: now, B, C, D](light-overlap-research/round-2.jpg)
+
+Rows: lamp, window and two fires; one lamp; campfire; drawn night camp; room; one strong glow; four coloured lights; a
+drawn moon and a lamp; a pencil photo on grey-shaded paper; pitch black; a story's lamp glow by day; a drawn lamp by day.
+
+**How it works**
+- **Shape and mixing (shader):** as in C, each light takes a share of the night, and the shares never exceed the whole.
+  The share is a wide soft body, `(1 − r²)²`, plus a small core, `1 ÷ (1 + 14 r²)`; it is nowhere flat and ends without
+  an edge. The reach is 1.12 times today's radius.
+- **Colour (shader):** the light's own colour at the source, deeper further out. Where lights of different colours meet,
+  the brightness is held by a soft maximum of the channels, so the curved edge between red and blue is gone.
+- **Glow sprites (`LightGlow`):** the core is laid over with `screen` instead of `plus`, in a deeper golden tone. A
+  cut-out moon is drawn over its own halo, tinted by its light, with a small soft core: its strokes stay visible. The
+  sun and the stars keep their glow as it is.
+- **By day:** where nothing can get brighter, the light tints its place a little.
+
+**Brightness near the lights** (mean brightness of a box around the figure, 0 to 255):
+
+| Place | Now | B | C | D |
+| --- | ---: | ---: | ---: | ---: |
+| One lamp: fox | 83 | 65 | 56 | 67 |
+| Room: boy / shelf | 69 / 158 | 54 / 119 | 47 / 93 | 56 / 111 |
+| Night camp: boy / girl | 95 / 205 | 67 / 166 | 57 / 148 | 71 / 154 |
+| Campfire: owl / hedgehog | 85 / 118 | 75 / 109 | 64 / 91 | 75 / 100 |
+| One fire: fox | 105 | 95 | 78 | 87 |
+| One strong glow: fox and owl | 120 | 89 | 70 | 82 |
+
+So D is as bright as B or a little brighter at some distance from the light, and 7 to 8 % darker right beside it.
+
+**White and change:** practically no white (≥ 250) is left in any night scene, at most 49 of 1.44 million pixels (the scene with two fires: now 2.41 %, B 0.68 %,
+C 0.66 %). Sunset and sunny day stay as they are (1 step of 255 at most), pitch black nearly (mean change 0.8; up to 26
+in the lamp's disc, which the capped sprite makes calmer).
+
+**The fire's flicker** does not jump. Over 12 frames at 1/12 second, the largest step in the mean brightness of the sky
+above the fire was 6.4 now, 5.4 in B, 3.6 in C and 2.6 in D. These are stills put in a row, not a film on a device.
+
+**Grey paper:** the glow and the fire stay golden, the pencil lines stay readable, nothing turns white. D reaches
+further over the sheet than C.
+
+**Where D loses**
+- **Against C:** the lamp's centre is a little paler and less bright (253, 237, 189 against 255, 255, 177), and the
+  ceiling lamp's yellow strokes fade slightly under it. The tan haze in the sky is wider: with one lamp, 37 % of the sky
+  is visibly lit, 28 % in C, 33 % in B and 36 % now. The darkest, calmest sky is C's.
+- **Against B:** figures right beside a light are 7 to 8 % darker. Coloured lights lose character: where red, blue and
+  green overlap, D turns to one cream field, and B shows them most clearly apart.
+- **The drawn window** glows slightly green-yellow and a little stronger than in B and C.
+- **A cut-out moon** is golden and smaller to the eye; whoever liked the bright white moon loses it. In the night camp
+  the moon's spot is still whitish in every variant: its marked box lies beside the drawn moon, a fault of the scene.
+- **Cost:** the most arithmetic of all (below).
+
+**Cost.** Arithmetic operations per pixel with six lights, counted as in round 1: now 333, soft limit 376, B 544, C 426,
+**D 662 (+99 %)**. The count adds up all branches, the night's, the pitch-black's and the spots'; a pixel runs one of them
+per light, and a pixel out of a light's reach ends early. No new pass, texture or uniform. It compiles for Metal, Vulkan,
+OpenGL ES, OpenGL ES 3 and SkSL. Two savings are open: the squared colours can come ready from Dart, and the soft maximum
+can use fourth instead of eighth powers. The sprites: a lamp draws the same two images; a cut-out moon has two blurred
+layers instead of three, plus one picture and one unblurred layer.
+
+## Recommendation: D
+
+D has no disc, no rim and no white core, it keeps the figures about as readable as B, and its fire is the calmest. The
+price is the arithmetic, so it goes in only after a measurement on the tablet emulator; if a slow tablet loses frames, B
+with D's sprites is the fallback. Before the build, one thing is worth another try: keeping coloured lights further
+apart, by mixing less of the deeper colour where their hues differ.
+
+**It changes approved looks:** every lamp, candle and fire at night becomes golden and softer, and a drawn moon golden
+instead of white. The work is the plan below with D in place of B; its step 3 is prototyped now.
+
+## Round 1's recommendation: B
 
 It repairs all three causes in the shader, keeps the figures readable, leaves every picture without a lamp or a fire
 unchanged, and gives lamps and fires at night the falloff our pitch black already has.
@@ -143,7 +221,8 @@ early, and slow devices get three or four lights. This is a count, not a frame r
 emulator before it goes in. All variants compile for Metal, Vulkan, OpenGL ES, OpenGL ES 3 and SkSL.
 
 **Goldens:** the committed stage goldens are drawn without shader filters, so a change of the shader alone leaves them
-as they are. They change only if the fallback follows.
+as they are. They change if the fallback follows, or with D's sprites where a
+golden shows a glowing lamp, window or moon.
 
 **The work, one small plan (size S to M):**
 1. B into `stage_grade.frag` in place of the soft limit, its branches tidied, the faint edge between coloured lights
@@ -151,19 +230,20 @@ as they are. They change only if the fallback follows.
 2. The fallback for devices without shader filters and the rule that picks the lights worth a slot
    (`practical_choice.dart`) get the same falloff, so they do not drift apart; the goldens of the fallback.
 3. The glow sprites: cap the additive core of `LightGlow` so a moon keeps a pale yellow and a lamp's disc blends into
-   its light. Not prototyped here. Without it the white cores stay.
+   its light. Prototyped in round 2 (D). Without it the white cores stay.
 4. Lights cases of "Measure all" on the phone and tablet emulators; the lights device tests; new pictures for the owner.
 
-**Open for the owner:** B, or C's golden colour with B's brightness; and whether a lamp by day should stay visible
-(then the limit by day starts higher).
+**Open for the owner:** D or B; whether the golden moon is right; whether the faint glow of a lamp by day is enough.
 
 ## Not checked
-No device or emulator run and no frame rate. The pictures are stills; the flicker of fires was not watched. The numbers
-1.8, 6 and 0.8 are set by eye on made-up drawings; real photographs with grey paper were not tried.
+No device or emulator run and no frame rate. The pictures are stills; the flicker of a fire was looked at frame by
+frame, not as a film. All numbers are set by eye on made-up drawings; the grey paper is a made-up photo too. D's sprites
+were not tried with a story's other glows (a magic glow on a figure is not changed).
 
 ## How to repeat it
-`python3 test/eval/looks/light_variants/light_variants.py <folder>` swaps each variant's `.glsl` into the shader, runs
-`test/eval/looks/light_pictures_test.dart` with the real shader and puts the shader back. Made-up drawings only.
+`python3 test/eval/looks/light_variants/light_variants.py <folder>` swaps each variant's `.glsl` into the shader
+(for D also the sprites' drawing in `light_glow.dart`), runs
+`test/eval/looks/light_pictures_test.dart` with the real shader and puts both files back. Made-up drawings only.
 
 ## Sources
 1. NVIDIA, [GPU Gems 3, chapter 24, "The Importance of Being Linear"](https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-24-importance-being-linear)

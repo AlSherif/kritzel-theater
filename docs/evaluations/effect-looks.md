@@ -41,7 +41,7 @@ picture to 3 to 4 %. A first answer to the rest is the soft light limit:
 
 ### The soft light limit (2027-01-02)
 The owner found it better but not quite right (2027-01-02); the next step is
-[how engines do it, and three variants](light-overlap-research.md).
+[how engines do it, and four variants](light-overlap-research.md).
 
 ![Before and after the limit: a lamp, a glow and two fires; a drawn camp with a fire and a lantern](effect-looks/soft-light-limit.jpg)
 

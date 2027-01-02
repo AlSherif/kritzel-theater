@@ -164,8 +164,8 @@ the travelling key and the key's shadows. Where it differs from the decision abo
 
 ## Amendment (2027-01-02): the soft light limit
 **Not decided yet.** The owner on the pictures, 2027-01-02: "they look better but not quitr right". The limit below is
-in the code of its branch only; [the research](../../evaluations/light-overlap-research.md) recommends adding the lights
-in linear light with another falloff instead, and this amendment is rewritten with the owner's choice.
+in the code of its branch only; [the research](../../evaluations/light-overlap-research.md) recommends its
+variant D instead (each light takes a share of the night, with a small hot core and a long soft tail), and this amendment is rewritten with the owner's choice.
 
 The owner, 2027-01-02, asked "Should Opus build the soft light limit for night scenes as a small fix, with pictures for
 you before it goes in?": "yes". The sum in "Colour of a pixel" let a lamp, a glow and a fire close together bleach the
