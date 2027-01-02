@@ -45,7 +45,16 @@ enum LitKind {
   ember,
 
   /// Tongues of flame along their way, the second layer their pale core.
-  flame;
+  flame,
+
+  /// Drops of water that fall to the ground and leave a ring there (plan effect-forms).
+  drop,
+
+  /// Bubbles: a thin bright rim; they sway and pop.
+  bubble,
+
+  /// Clumps and flakes of snow, white with a cool shade.
+  clump;
 
   /// Whether its particles always start in the field's area and live their life (none falls
   /// through the picture).
@@ -55,7 +64,8 @@ enum LitKind {
       this == dust ||
       this == smoke ||
       this == ember ||
-      this == flame;
+      this == flame ||
+      index >= drop.index;
 }
 
 /// How a lit field blends onto the stage.
@@ -110,7 +120,7 @@ final class LitRecipe {
   const LitRecipe({
     required this.kind,
     required this.count,
-    required this.layers,
+    this.layers = const [LitLayer(share: 1)],
     this.speed = (0, 0),
     this.slant = 0,
     this.size = (4, 8),
@@ -183,6 +193,14 @@ final class LitRecipe {
   /// How a puff is coloured.
   final PuffLook puff;
 
+  /// Whether its particles start in the field's area or where an emitter says and fly along a
+  /// direction: every material's do, the magic sparkle's hang in the air.
+  bool get emitted =>
+      kind.emitted || (kind == LitKind.sparkle && blend == LitBlend.glow);
+
+  /// Whether its drops start as rings on the ground (a puddle that was hit).
+  bool get onlyRings => kind == LitKind.drop && speed.$2 == 0;
+
   /// The particles alive at [detail] and [intensity] (0..1): the count × the level's particle
   /// factor, a quarter at intensity 0, within [ParticleBudget.perEffect]; glints and splashes
   /// only where [DetailBudget.glints] holds.
@@ -217,8 +235,7 @@ final class LitRecipe {
                 .where((l) => l.behind)
                 .fold<double>(0, (a, l) => a + l.share))
         .round();
-    return LitRecipe(
-      kind: kind,
+    return _copy(
       count: behind ? back : count - back,
       layers: [
         for (final l in kept)
@@ -229,31 +246,52 @@ final class LitRecipe {
               alpha: l.alpha,
               behind: l.behind),
       ],
-      speed: speed,
-      slant: slant,
-      size: size,
-      streak: streak,
-      life: life,
-      sway: sway,
-      swayHz: swayHz,
-      gravity: gravity,
-      drag: drag,
-      glint: glint,
-      splash: splash,
-      burst: burst,
-      bounce: bounce,
-      alpha: alpha,
-      blend: blend,
-      spread: spread,
-      grow: grow,
-      growsFor: growsFor,
-      lift: lift,
-      apart: apart,
-      window: window,
-      casing: casing,
-      puff: puff,
     );
   }
+
+  /// This stream as one soft lot that comes and goes (plan effect-forms): about half its
+  /// particles, started over [window] seconds, each moving as it does here and living out its
+  /// life (at most 3 s).
+  LitRecipe once(double window) => _copy(
+      count: (count / 2).ceil(),
+      burst: true,
+      window: window,
+      life: (math.min(life.$1, 2.4), math.min(life.$2, 3)));
+
+  LitRecipe _copy(
+          {int? count,
+          List<LitLayer>? layers,
+          bool? burst,
+          double? window,
+          (double, double)? life}) =>
+      LitRecipe(
+        kind: kind,
+        count: count ?? this.count,
+        layers: layers ?? this.layers,
+        speed: speed,
+        slant: slant,
+        size: size,
+        streak: streak,
+        life: life ?? this.life,
+        sway: sway,
+        swayHz: swayHz,
+        gravity: gravity,
+        drag: drag,
+        glint: glint,
+        splash: splash,
+        burst: burst ?? this.burst,
+        bounce: bounce,
+        alpha: alpha,
+        blend: blend,
+        spread: spread,
+        grow: grow,
+        growsFor: growsFor,
+        lift: lift,
+        apart: apart,
+        window: window ?? this.window,
+        casing: casing,
+        puff: puff,
+      );
 }
 
 /// How a puff (smoke, dust, powder) is coloured: its own [colours], mixed per puff; the light on
@@ -358,7 +396,6 @@ abstract final class LitRecipes {
   static LitRecipe sparkle({double scale = 1}) => LitRecipe(
         kind: LitKind.sparkle,
         count: (70 * scale).round(),
-        layers: const [LitLayer(share: 1)],
         speed: (0, 40),
         size: (14, 40),
         life: (1.4, 2.4),
@@ -373,7 +410,6 @@ abstract final class LitRecipes {
       LitRecipe(
         kind: LitKind.fireflies,
         count: count,
-        layers: const [LitLayer(share: 1)],
         speed: (6, 30),
         spread: 360,
         gravity: -2,
@@ -396,7 +432,6 @@ abstract final class LitRecipes {
       LitRecipe(
         kind: LitKind.risingStars,
         count: count,
-        layers: const [LitLayer(share: 1)],
         speed: (speed * 0.75, speed * 1.2),
         spread: spread <= 0 ? 1 : spread,
         gravity: gravity,
@@ -412,7 +447,6 @@ abstract final class LitRecipes {
   static LitRecipe embers({int count = 10, double speed = 150}) => LitRecipe(
         kind: LitKind.ember,
         count: count,
-        layers: const [LitLayer(share: 1)],
         speed: (speed * 0.6, speed * 1.3),
         spread: 36,
         gravity: -30,
@@ -428,7 +462,6 @@ abstract final class LitRecipes {
   static LitRecipe fog(double amount) => LitRecipe(
         kind: LitKind.fog,
         count: 3,
-        layers: const [LitLayer(share: 1)],
         speed: (8, 16),
         size: (420, 620),
         life: (1e9, 1e9),
@@ -576,6 +609,12 @@ int dayHalo(int colour) {
   return ParticleLight._mix(
       0xFF000000 | ch(16) << 16 | ch(8) << 8 | ch(0), 0xFFF08A1E, 0.45);
 }
+
+/// [colour] deep enough to show on light paper, in its own tone: a warm one as [dayHalo], a cool
+/// one toward blue.
+int dayTone(int colour) => (colour & 0xFF) <= ((colour >> 16) & 0xFF)
+    ? dayHalo(colour)
+    : ParticleLight._mix(colour, 0xFF2F7FD6, 0.6);
 
 /// The colour of a spark [age] (0..1 of its life): white hot, then yellow, orange, red.
 int sparkColourAt(double age) {

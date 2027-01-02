@@ -11,6 +11,7 @@ import '../../effects/effects.dart';
 import '../domain/fire.dart';
 import '../domain/weather_recipes.dart';
 import 'lit_field.dart';
+import 'material_pieces.dart';
 import 'weather_atlas.dart';
 
 /// A field of particles of light (plan weather-renderers, T2 and T3): rain as streaks that take
@@ -45,6 +46,8 @@ class LitParticles extends PositionComponent implements LitField {
     this.duration,
     this.pace = 1,
     this.emitter,
+    this.ground,
+    this.startsEmpty = false,
     this.piece,
     ui.Rect? bounds,
     int seed = 0,
@@ -92,6 +95,13 @@ class LitParticles extends PositionComponent implements LitField {
   /// second); null: none starts now (a trail behind a figure that stands). It overrides [from]
   /// and [area].
   final ({ui.Offset at, ui.Offset carried})? Function()? emitter;
+
+  /// The ground now (stage units), where a drop lands and leaves its ring; null: none.
+  final double? Function()? ground;
+
+  /// Whether a stream starts with nothing in the air (a material that begins) instead of with
+  /// the stage already filled (weather).
+  final bool startsEmpty;
   final ({ui.Image image, ui.Rect source})? piece;
   final math.Random _random;
 
@@ -105,6 +115,14 @@ class LitParticles extends PositionComponent implements LitField {
         LitKind.smoke when recipe.burst => 0.12,
         LitKind.sparks when recipe.blend == LitBlend.glow => 0.05,
         LitKind.flame when !reduceMotion => 0.08,
+        // What is thrown is there at once.
+        LitKind.sparkle ||
+        LitKind.risingStars ||
+        LitKind.clump ||
+        LitKind.bubble
+            when recipe.emitted && recipe.burst && recipe.window == 0 =>
+          0.1,
+        LitKind.drop => 0.06,
         _ => 0.35,
       };
 
@@ -115,6 +133,8 @@ class LitParticles extends PositionComponent implements LitField {
         LitKind.dust || LitKind.smoke => recipe.puff.dense ? 3 : 2,
         LitKind.sparks => recipe.casing ? 4 : 1,
         LitKind.fireflies || LitKind.risingStars => 3,
+        LitKind.sparkle when recipe.blend == LitBlend.glow => 2,
+        LitKind.drop || LitKind.clump => 2,
         _ => 1,
       };
 
@@ -135,7 +155,9 @@ class LitParticles extends PositionComponent implements LitField {
   late final List<int> _drawn;
 
   double _clock = 0;
-  double _spawnDebt = 0;
+
+  /// What a stream owes: a material that begins shows its first pieces at once.
+  late double _spawnDebt = startsEmpty ? 1 : 0;
   bool _stopping = false;
 
   /// How many of a burst's particles have started.
@@ -208,6 +230,7 @@ class LitParticles extends PositionComponent implements LitField {
     if (!recipe.burst &&
         !reduceMotion &&
         emitter == null &&
+        !startsEmpty &&
         recipe.kind != LitKind.smoke &&
         recipe.kind != LitKind.flame) {
       // A stream starts with the stage already filled (rain doesn't start at the top only).
@@ -245,6 +268,8 @@ class LitParticles extends PositionComponent implements LitField {
   }
 
   bool _spawn({bool prewarm = false}) {
+    // Rings are the full level's.
+    if (recipe.onlyRings && !_glints) return false;
     var emitted = emitter?.call();
     if (emitter != null && emitted == null) return false;
     final slot = _freeSlot();
@@ -265,7 +290,7 @@ class LitParticles extends PositionComponent implements LitField {
     final h = area.height;
     ui.Offset? start() => emitted != null
         ? emitted.at
-        : fromArea || (from == null && recipe.kind.emitted)
+        : fromArea || (from == null && recipe.emitted)
             ? ui.Offset(area.left + _random.nextDouble() * area.width,
                 area.top + _random.nextDouble() * area.height)
             : from;
@@ -279,9 +304,7 @@ class LitParticles extends PositionComponent implements LitField {
       }
     }
     if (!budget.take()) return false;
-    if (at != null &&
-        recipe.kind != LitKind.fog &&
-        recipe.kind != LitKind.sparkle) {
+    if (at != null && recipe.kind != LitKind.fog && !_hangs) {
       // Emitted from a point (a burst, embers, the toolkit's particles): along the direction
       // (upward without one), fanned out by the recipe's spread.
       final base =
@@ -303,6 +326,18 @@ class LitParticles extends PositionComponent implements LitField {
         _vy[slot] += emitted.carried.dy;
       }
       _land[slot] = bounds.bottom + 40;
+      switch (recipe.kind) {
+        case LitKind.sparkle:
+          _glintT[slot] = _random.nextDouble() < recipe.glint ? 1 : 0;
+        case LitKind.drop:
+          if (ground?.call() case final line?) {
+            _land[slot] = line + (_random.nextDouble() - 0.5) * 16;
+          }
+          _glintT[slot] =
+              _glints && _random.nextDouble() < recipe.glint ? 1 : 0;
+          if (recipe.onlyRings) _what[slot] = _splash;
+        default:
+      }
     } else {
       switch (recipe.kind) {
         case LitKind.rain || LitKind.hail || LitKind.snow:
@@ -345,7 +380,10 @@ class LitParticles extends PositionComponent implements LitField {
               LitKind.dust ||
               LitKind.smoke ||
               LitKind.ember ||
-              LitKind.flame:
+              LitKind.flame ||
+              LitKind.drop ||
+              LitKind.bubble ||
+              LitKind.clump:
           // Without a point: from the area's centre, upward.
           final a = -math.pi / 2 +
               (_random.nextDouble() * 2 - 1) * (math.pi / 2 + 0.3);
@@ -377,12 +415,14 @@ class LitParticles extends PositionComponent implements LitField {
         final box = fromArea
             ? const ui.Rect.fromLTWH(
                 0, 0, StageGeometry.width, StageGeometry.height)
-            : area;
+            : area.shortestSide < 60 && (recipe.burst && _spreadsStill)
+                ? area.inflate(90)
+                : area;
         _x[slot] = box.left + _random.nextDouble() * box.width;
         _y[slot] = box.top + _random.nextDouble() * box.height;
       }
     }
-    if (prewarm && recipe.kind.emitted) {
+    if (prewarm && recipe.emitted) {
       // Somewhere along its life already; the whole field fades in.
       final t = _random.nextDouble() * _life[slot] * 0.9;
       _age[slot] = t;
@@ -394,6 +434,15 @@ class LitParticles extends PositionComponent implements LitField {
     _alive[slot] = true;
     return true;
   }
+
+  /// Whether its sparkles hang where they start (the magic sparkle's), instead of flying.
+  bool get _hangs => recipe.kind == LitKind.sparkle && !recipe.emitted;
+
+  /// Whether a burst's still pieces spread about its start, so each can be seen.
+  bool get _spreadsStill =>
+      recipe.kind == LitKind.risingStars ||
+      recipe.kind == LitKind.sparkle ||
+      recipe.kind.index >= LitKind.drop.index;
 
   /// Whether a puff [size] wide at [at] keeps its distance to every other one.
   bool _hasRoom(ui.Offset at, double size) {
@@ -410,11 +459,12 @@ class LitParticles extends PositionComponent implements LitField {
   void _toSplash(int i) {
     _what[i] = _splash;
     _age[i] = 0;
-    _life[i] = 0.28;
+    final drop = recipe.kind == LitKind.drop;
+    _life[i] = drop ? ringSeconds : 0.28;
     _vx[i] = 0;
     _vy[i] = 0;
     _y[i] = _land[i];
-    _size[i] *= 0.6 + 0.4 * recipe.layers[_layer[i]].speed;
+    _size[i] *= drop ? ringWidth : 0.6 + 0.4 * recipe.layers[_layer[i]].speed;
   }
 
   @override
@@ -497,16 +547,17 @@ class LitParticles extends PositionComponent implements LitField {
           gone = _age[i] >= _life[i];
         } else if (_vy[i] > 0 &&
             _y[i] >= _land[i] &&
-            _land[i] < area.bottom + 1) {
+            (_land[i] < area.bottom + 1 || recipe.kind == LitKind.drop)) {
           if (recipe.kind == LitKind.hail && _what[i] == _drop) {
             _y[i] = _land[i];
             _vy[i] = -_vy[i] * recipe.bounce;
             _vx[i] *= 0.6;
             _what[i] = _bounced;
             _land[i] = area.bottom + 40;
-          } else if (recipe.kind == LitKind.rain &&
-              _splashes &&
-              !recipe.layers[_layer[i]].behind) {
+          } else if (recipe.kind == LitKind.drop && _glintT[i] > 0 ||
+              recipe.kind == LitKind.rain &&
+                  _splashes &&
+                  !recipe.layers[_layer[i]].behind) {
             _toSplash(i);
           } else {
             gone = true;
@@ -563,6 +614,9 @@ class LitParticles extends PositionComponent implements LitField {
       LitKind.dust ||
       LitKind.smoke =>
         i.isEven ? WeatherSprite.puff0 : WeatherSprite.puff1,
+      LitKind.drop => WeatherSprite.drop,
+      LitKind.bubble => WeatherSprite.bubble,
+      LitKind.clump => WeatherSprite.clump,
     };
   }
 
@@ -671,6 +725,20 @@ class LitParticles extends PositionComponent implements LitField {
           final k = (age / life).clamp(0.0, 1.0);
           alpha = math.min(1.0, (1 - k) / 0.4);
           colour = tint.isEmpty ? 0xFFFFD36B : tint[i % tint.length];
+          if (recipe.blend == LitBlend.glow && !dark) {
+            // On light paper a filled star in a deeper tone with a light heart.
+            if (_glintT[i] > 0) {
+              cell = atlas.rectOf(WeatherSprite.star);
+              anchor = WeatherAtlas.anchorOf(WeatherSprite.star);
+              scale = size * 1.1 * twinkle / cell.width;
+            } else {
+              scale *= 1.3;
+            }
+            _put(layer, cell, anchor, x, y, 0, scale, dayTone(colour),
+                alpha * born);
+            scale *= 0.58;
+            colour = ParticleLight.mixed(colour, 0xFFFFFFFF, 0.3);
+          }
         case LitKind.fog:
           scale = _size[i] * 2 / cell.width;
           alpha *= intensity;
@@ -756,6 +824,48 @@ class LitParticles extends PositionComponent implements LitField {
           scale = _size[i] * (1 - 0.5 * k) / cell.width;
           alpha *= 1 - k * k;
           colour = sparkColourAt(0.2 + 0.7 * k);
+        case LitKind.drop:
+          if (_what[i] == _splash) {
+            putRing(_piece(layer), light,
+                x: x, y: y, width: _size[i], k: age / life, alpha: _stopFade);
+          } else {
+            putDrop(_piece(layer), light,
+                x: x,
+                y: y,
+                vx: _vx[i],
+                vy: _vy[i],
+                size: _size[i],
+                alpha: alpha * born * _outAt(age, life, 0.1));
+          }
+          continue;
+        case LitKind.bubble:
+          _wander(i, (dx, dy) {
+            x += dx;
+            y += dy;
+          });
+          putBubble(_piece(layer), light,
+              x: x,
+              y: y,
+              size: _size[i],
+              age: age,
+              life: life,
+              pick: i,
+              angle: 0.25 * math.sin(_phase[i]),
+              pops: _glints && !stands,
+              alpha: alpha * born);
+          continue;
+        case LitKind.clump:
+          _wander(i, (dx, dy) {
+            x += dx;
+            y += dy;
+          });
+          putClump(_piece(layer), light,
+              x: x,
+              y: y,
+              size: _size[i],
+              angle: _phase[i] + (reduceMotion ? 0 : age * 1.2),
+              alpha: alpha * born * _outAt(age, life, 0.25));
+          continue;
       }
       alpha *= born;
       _put(layer, cell, anchor, x, y, angle, scale, colour, alpha);
@@ -768,6 +878,19 @@ class LitParticles extends PositionComponent implements LitField {
       }
     }
   }
+
+  /// Draws one of the atlas's sprites into [layer].
+  PutPiece _piece(int layer) =>
+      (sprite, x, y, angle, scale, colour, alpha) => _put(
+          layer,
+          atlas.rectOf(sprite),
+          WeatherAtlas.anchorOf(sprite),
+          x,
+          y,
+          angle,
+          scale,
+          colour,
+          alpha);
 
   /// Whether the stage is dark enough that a glow is added light ([LitBlend.glow]).
   bool _dark = false;
@@ -853,6 +976,13 @@ class LitParticles extends PositionComponent implements LitField {
                   size: _size[i]
                 ),
           ];
+
+  /// Where drops spread their rings now (for tests).
+  @visibleForTesting
+  List<ui.Offset> get debugRings => [
+        for (var i = 0; i < _capacity; i++)
+          if (_alive[i] && _what[i] == _splash) ui.Offset(_x[i], _y[i]),
+      ];
 
   /// The blend mode it draws with. A screen is drawn as plus: on the Android emulator's
   /// Impeller a `drawRawAtlas` with the advanced blend screen showed no rain at all, while the

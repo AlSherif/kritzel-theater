@@ -5,7 +5,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dar
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 
 /// The weather renderers' recipes (plan weather-renderers, T1): counts per detail level within

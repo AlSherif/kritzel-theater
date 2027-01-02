@@ -23,6 +23,13 @@ enum FireSize {
         'big' => big,
         _ => normal,
       };
+
+  /// The size nearest to [scale] times the normal one.
+  static FireSize near(double scale) => scale < 0.8
+      ? small
+      : scale > 1.3
+          ? big
+          : normal;
 }
 
 /// How high normal flames burn on a spot, and how wide (stage units).

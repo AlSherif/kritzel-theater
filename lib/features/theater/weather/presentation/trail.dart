@@ -99,6 +99,7 @@ class Trail extends PositionComponent implements LitField {
             emitter: _emit,
             tint: tint,
             directionDeg: layer.heading,
+            ground: () => _last?.bottom,
             pace: pace,
             seed: seed + i * 997) as PositionComponent,
         null => effects.litPaper(layer.paper!,
@@ -117,14 +118,27 @@ class Trail extends PositionComponent implements LitField {
     if (_stopping) stop();
   }
 
-  /// The point behind the figure at [at] it leaves its trail from: its feet for dust, low on
-  /// its back for the others; against its way.
+  /// Whether its pieces come from the ground at the figure's feet.
+  bool get _low => switch (material) {
+        EffectMaterial.dust ||
+        EffectMaterial.water ||
+        EffectMaterial.snow ||
+        EffectMaterial.leaves =>
+          true,
+        _ => false,
+      };
+
+  /// The point behind the figure at [at] it leaves its trail from: its feet, or on its back;
+  /// against its way.
   ui.Offset _behind(ui.Rect at) {
     final way = _speed.distance < 1 ? ui.Offset.zero : _speed / _speed.distance;
     final up = switch (material) {
-      EffectMaterial.dust => 0,
+      _ when _low => 0,
       EffectMaterial.smoke => 0.25,
-      _ => 0.2,
+      EffectMaterial.fire || EffectMaterial.sparks => 0.2,
+      EffectMaterial.paper => 0.1,
+      // Light things: about the figure's middle.
+      _ => 0.35,
     };
     return ui.Offset(at.center.dx - way.dx * at.width * 0.4,
         at.bottom - at.height * up - way.dy * at.height * 0.2);
@@ -133,9 +147,18 @@ class Trail extends PositionComponent implements LitField {
   ({ui.Offset at, ui.Offset carried})? _emit() {
     final at = _last;
     if (at == null || !moving) return null;
-    // Dust lies along the ground.
-    final low = material == EffectMaterial.dust;
-    final spread = low ? 0.06 : 0.2;
+    // What lies on the ground flies up along it, light things from all of the back.
+    final low = _low;
+    final spread = low
+        ? 0.06
+        : switch (material) {
+            EffectMaterial.smoke ||
+            EffectMaterial.fire ||
+            EffectMaterial.sparks ||
+            EffectMaterial.paper =>
+              0.2,
+            _ => 0.4,
+          };
     return (
       at: _behind(at) +
           ui.Offset(

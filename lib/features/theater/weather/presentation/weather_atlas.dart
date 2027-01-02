@@ -47,6 +47,17 @@ enum WeatherSprite {
 
   /// A filled four-point star (a glint that shows on pale paper).
   star,
+
+  /// A bubble's thin rim with its glint, and two frames of it popping (plan effect-forms).
+  bubble,
+  pop0,
+  pop1,
+
+  /// A lumpy clump of snow.
+  clump,
+
+  /// A drop of water, its tip at the top.
+  drop,
 }
 
 /// The weather renderers' sprites (plan weather-renderers, T2): one white image drawn once per
@@ -182,6 +193,7 @@ final class WeatherAtlas {
         ui.Paint()..color = white);
     _drawPuffs(canvas, w);
     _drawTongues(canvas, w);
+    _drawMaterials(canvas, w);
     final picture = recorder.endRecording();
     try {
       return WeatherAtlas._(
@@ -232,6 +244,77 @@ final class WeatherAtlas {
     canvas
       ..restore()
       ..restore();
+  }
+
+  /// The pieces of water, snow and bubbles.
+  static void _drawMaterials(ui.Canvas canvas, ui.Color Function(double) w) {
+    final b = rects[WeatherSprite.bubble]!.center;
+    canvas
+      ..drawCircle(
+          b,
+          21,
+          ui.Paint()
+            ..shader = ui.Gradient.radial(
+                b, 21, [w(0.05), w(0.1), w(0.34)], const [0, 0.7, 1]))
+      ..drawCircle(
+          b,
+          20,
+          ui.Paint()
+            ..style = ui.PaintingStyle.stroke
+            ..strokeWidth = 3.2
+            ..color = w(1))
+      ..drawArc(
+          ui.Rect.fromCircle(center: b, radius: 14.5),
+          math.pi * 1.08,
+          math.pi * 0.36,
+          false,
+          ui.Paint()
+            ..style = ui.PaintingStyle.stroke
+            ..strokeCap = ui.StrokeCap.round
+            ..strokeWidth = 3.4
+            ..color = w(1));
+    // The rim breaks into short strokes that fly outward.
+    for (final (i, sprite)
+        in const [WeatherSprite.pop0, WeatherSprite.pop1].indexed) {
+      final c = rects[sprite]!.center;
+      for (var k = 0; k < 8; k++) {
+        final way = ui.Offset.fromDirection(k * math.pi / 4 + 0.2);
+        canvas.drawLine(
+            c + way * (9.0 + i * 3),
+            c + way * (12.5 + i * 1.5),
+            ui.Paint()
+              ..strokeCap = ui.StrokeCap.round
+              ..strokeWidth = 2.2 - i * 0.6
+              ..color = w(1 - i * 0.3));
+      }
+    }
+    final s = rects[WeatherSprite.clump]!.center;
+    for (final (x, y, r) in const [
+      (0.0, 1.0, 9.0),
+      (-6.0, 2.5, 7.0),
+      (6.0, 1.5, 7.5),
+      (-3.0, -5.0, 7.0),
+      (4.0, -5.0, 6.0),
+    ]) {
+      final at = s + ui.Offset(x, y);
+      canvas.drawCircle(
+          at,
+          r,
+          ui.Paint()
+            ..shader = ui.Gradient.radial(
+                at, r, [w(1), w(1), w(0)], const [0, 0.82, 1]));
+    }
+    final d = rects[WeatherSprite.drop]!;
+    final x = d.center.dx, foot = d.bottom - 8.5;
+    canvas.drawPath(
+        ui.Path()
+          ..moveTo(x, d.top + 2)
+          ..cubicTo(x + 1.5, d.top + 11, x + 6.5, foot - 6, x + 6.5, foot)
+          ..arcToPoint(ui.Offset(x - 6.5, foot),
+              radius: const ui.Radius.circular(6.5))
+          ..cubicTo(x - 6.5, foot - 6, x - 1.5, d.top + 11, x, d.top + 2)
+          ..close(),
+        ui.Paint()..color = w(1));
   }
 
   static void _drawTongues(ui.Canvas canvas, ui.Color Function(double) w) {
@@ -287,6 +370,11 @@ final class WeatherAtlas {
     for (var i = 0; i < 3; i++)
       WeatherSprite.values[WeatherSprite.tongue0.index + i]:
           ui.Rect.fromLTWH(192 + i * 32.0, 128, 32, 64),
+    WeatherSprite.bubble: const ui.Rect.fromLTWH(288, 128, 48, 48),
+    WeatherSprite.clump: const ui.Rect.fromLTWH(336, 128, 32, 32),
+    WeatherSprite.pop0: const ui.Rect.fromLTWH(16, 92, 32, 32),
+    WeatherSprite.pop1: const ui.Rect.fromLTWH(48, 92, 32, 32),
+    WeatherSprite.drop: const ui.Rect.fromLTWH(80, 92, 16, 32),
   };
 
   /// [sprite]'s cell.
@@ -307,6 +395,7 @@ final class WeatherAtlas {
       WeatherSprite.tongue1 ||
       WeatherSprite.tongue2 =>
         ui.Offset(r.width / 2, r.height - 10),
+      WeatherSprite.drop => ui.Offset(r.width / 2, r.height - 8.5),
       _ => ui.Offset(r.width / 2, r.height / 2),
     };
   }

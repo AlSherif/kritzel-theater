@@ -293,6 +293,8 @@ final class StageEffectPlayer {
       case 'sparkle':
         effects.play(look(EffectKind.sparkle, tint: _tintColours(plan)),
             area: area ?? _pointArea(step));
+        materials.magicLight(
+            (area ?? _pointArea(step))?.center, _tintColours(plan).firstOrNull);
       case 'wind':
         effects.play(look(EffectKind.wind));
         keep(() => effects.stop(EffectKind.wind));
@@ -344,7 +346,12 @@ final class StageEffectPlayer {
             at: area?.center ?? _pointArea(step)?.center,
             colours: tint.isEmpty ? null : tint);
         if (particles != null) {
-          keep(() => lighting.steps.stopParticles(particles));
+          final light = preset == 'particles.risingStars' ? part.key : null;
+          if (light != null) materials.starLight(particles, light, tint);
+          keep(() {
+            lighting.steps.stopParticles(particles);
+            if (light != null) lighting.steps.endEffectWash(light);
+          });
         }
       case 'fire' || 'material':
         final stop = _playMaterial(part, plan,
@@ -380,7 +387,7 @@ final class StageEffectPlayer {
           at: at,
           directionDeg: direction,
           strength: part.strength,
-          size: FireSize.of(settings.word('size')),
+          scale: size,
           sparks: settings.word('sparks') == 'on',
           smoke: settings.word('smoke') == 'on',
           to: settings.word('to'));

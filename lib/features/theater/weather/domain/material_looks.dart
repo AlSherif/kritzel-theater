@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'fire.dart' show flameHeight, flameTongues, flameWidth;
 import 'lit_paper.dart';
+import 'material_recipes.dart';
 import 'weather_recipes.dart';
 
 // The effect materials (plan effect-forms; ADR-0030, amendment "Materials and forms"): what each
@@ -38,6 +40,10 @@ enum EffectForm {
   impact,
   trail;
 
+  /// Whether it hangs about its place, or is thrown out at once.
+  bool get stays => this == lasting || this == once;
+  bool get throws => this == burst || this == impact;
+
   /// The form the definitions call [word]; null for one the stage doesn't know.
   static EffectForm? of(String? word) =>
       values.where((f) => f.name == word).firstOrNull;
@@ -53,31 +59,41 @@ enum LayerStart {
 
   /// Along the ground: the foot of who, or the place's height.
   ground,
+
+  /// All over the box.
+  over,
+
+  /// Above the box and in its upper part: what falls.
+  above,
 }
 
 /// One layer of a cell: a recipe of light ([light]) or of paper ([paper]), where it starts
-/// ([start]; a patch [wide] × [high] stage units, at the ground at least as wide as who), in which [colours] (empty: the kind's
-/// own), at which [intensity] and, when the story names no direction, along which [heading]
-/// (degrees; null: upward).
+/// ([start]; a patch [wide] × [high] stage units, at the ground at least as wide as who), in
+/// which [colours] (empty: the kind's own), at which [intensity] (null: as strong as the effect
+/// is played, `MaterialField`), after which [delay] (seconds)
+/// and, when the story names no direction, along which [heading] (degrees; null: upward).
 final class MaterialLayer {
   const MaterialLayer.light(LitRecipe this.light,
-      {this.start = LayerStart.middle,
+      {this.start = LayerStart.over,
       this.wide = 28,
       this.high = 10,
       this.colours = const [],
-      this.intensity = 1,
+      this.intensity,
+      this.delay = 0,
+      this.ofWho = 1.1,
       this.heading,
       this.fromPoint = false})
       : paper = null;
 
-  const MaterialLayer.paper(PaperRecipe this.paper,
+  const MaterialLayer.paper(PaperRecipe this.paper, this.colours,
       {this.start = LayerStart.middle,
-      this.wide = 33.6,
-      this.high = 12,
-      this.colours = const [],
-      this.intensity = 1,
+      this.wide = 60,
+      this.high = 24,
+      this.intensity,
       this.heading = -90})
       : light = null,
+        delay = 0,
+        ofWho = 1.1,
         fromPoint = false;
 
   final LitRecipe? light;
@@ -85,238 +101,246 @@ final class MaterialLayer {
   final LayerStart start;
   final double wide, high;
   final List<int> colours;
-  final double intensity;
+  final double? intensity;
+  final double delay;
+
+  /// How much of who's width a start at the ground takes.
+  final double ofWho;
   final double? heading;
 
   /// Whether every piece starts at the very middle (sparks fly from one point).
   final bool fromPoint;
 }
 
-/// The colours of the paper an impact throws out, without a palette.
-const List<int> _impactPaper = [
-  0xFFFFF6D8, 0xFFFFC94D, 0xFFB9C2D0, //
-];
+/// The light a cell gives the stage: its [colour] (null: the source `fire`'s) and how strong it
+/// gets at most; null for a material the scene's light falls on.
+({int? colour, double strongest})? materialGlow(
+        EffectMaterial material, EffectForm form) =>
+    switch (material) {
+      EffectMaterial.fire => (
+          colour: null,
+          strongest: const [0.9, 0.5, 0.9, 0.7, 0.9][form.index]
+        ),
+      EffectMaterial.sparks => (
+          colour: 0xFFFFB262,
+          strongest: const [0.3, 0.3, 0.8, 0.8, 0.4][form.index]
+        ),
+      EffectMaterial.stars => (
+          colour: 0xFFFFE27A,
+          strongest: const [0.2, 0.2, 0.35, 0.3, 0.2][form.index]
+        ),
+      EffectMaterial.sparkles => (
+          colour: 0xFFFFD36B,
+          strongest: const [0.15, 0.15, 0.3, 0.3, 0.15][form.index]
+        ),
+      _ => null,
+    };
 
 /// The layers of [material] in [form], [scale] times the normal size, as strong as [strength]
-/// (0..1); [directed] when the story says where it flies to. A trail's [scale] is the
-/// figure's height against the normal one's. Empty: a cell played by a renderer of its own
-/// (flames, the toolkit's presets, a sparkle).
+/// (0..1); [directed] when the story says where it flies to. On a figure ([who]) flames burn
+/// [height] units high. A trail's [scale] is the figure's height against the normal one's.
+/// Empty: a cell played by a renderer of its own (flames, the toolkit's presets, a sparkle).
 List<MaterialLayer> materialLayers(EffectMaterial material, EffectForm form,
-        {double scale = 1, double strength = 0.6, bool directed = false}) =>
-    switch ((form, material)) {
-      (EffectForm.lasting, EffectMaterial.smoke) => [
-          MaterialLayer.light(MaterialRecipes.smoke(scale: scale),
-              start: LayerStart.column, intensity: 0.4 + 0.6 * strength),
-        ],
-      (EffectForm.lasting || EffectForm.once, EffectMaterial.dust) => [
-          MaterialLayer.light(
-              MaterialRecipes.dust(form, scale: scale, directed: directed),
-              start: LayerStart.ground,
-              wide: 190 * scale,
-              high: 40,
-              intensity: 0.5 + 0.5 * strength),
-        ],
-      (EffectForm.burst || EffectForm.impact, EffectMaterial.dust) => [
-          MaterialLayer.light(
-              MaterialRecipes.dust(form, scale: scale, directed: directed),
-              wide: (form == EffectForm.burst ? 230 : 170) * scale,
-              high: 40 * scale,
-              intensity: 0.5 + 0.5 * strength),
-        ],
-      (EffectForm.impact, EffectMaterial.smoke) => [
-          MaterialLayer.light(MaterialRecipes.smoke(scale: scale, burst: true),
-              wide: 56 * scale,
-              high: 20 * scale,
-              intensity: 0.5 + 0.5 * strength),
-        ],
-      (EffectForm.burst || EffectForm.impact, EffectMaterial.sparks) => [
-          MaterialLayer.light(
+    {double scale = 1,
+    double strength = 0.6,
+    bool directed = false,
+    bool who = false,
+    double height = flameHeight}) {
+  final s = form == EffectForm.trail ? trailScale(scale) : scale;
+  // How a cell that throws its pieces fans them out.
+  final fan = form == EffectForm.burst
+      ? 360.0
+      : directed
+          ? 100.0
+          : 176.0;
+  final stays = form.stays;
+  LitRecipe lot(LitRecipe lasting) =>
+      form == EffectForm.once ? lasting.once(onceWindow) : lasting;
+  PaperRecipe pieces(PaperRecipe lasting) =>
+      form == EffectForm.once ? lasting.once(onceWindow) : lasting;
+
+  switch (material) {
+    case EffectMaterial.fire:
+      return switch (form) {
+        EffectForm.once => [
+            MaterialLayer.light(flameTongues(height).once(onceWindow),
+                start: LayerStart.ground,
+                wide: flameWidth * 0.5 * s,
+                high: 8,
+                ofWho: 0.45,
+                intensity: 1),
+            MaterialLayer.light(
+                LitRecipes.embers(count: 12, speed: height).once(onceWindow),
+                start: LayerStart.ground,
+                wide: flameWidth * 0.5 * s,
+                high: 60,
+                ofWho: 0.4),
+          ],
+        EffectForm.impact => [
+            MaterialLayer.light(MaterialRecipes.tongues(s, fan),
+                start: LayerStart.middle, intensity: 1),
+            MaterialLayer.light(
+                MaterialRecipes.hotSparks(scale: 0.35, spread: fan),
+                fromPoint: true,
+                intensity: 1),
+            MaterialLayer.light(
+                MaterialRecipes.smoke(scale: 0.8 * s, burst: true, count: 8),
+                start: LayerStart.middle,
+                wide: 50 * s,
+                high: 20 * s,
+                colours: const [0xFF77716F],
+                delay: 0.2),
+          ],
+        EffectForm.trail => [
+            MaterialLayer.light(trailRecipe(material, s), intensity: 1),
+          ],
+        _ => const [],
+      };
+    case EffectMaterial.smoke:
+      return switch (form) {
+        EffectForm.trail => [
+            MaterialLayer.light(trailRecipe(material, s), intensity: 1)
+          ],
+        EffectForm.burst => [
+            MaterialLayer.light(MaterialRecipes.smokeBall(s),
+                start: LayerStart.middle, wide: 60 * s, high: 50 * s),
+          ],
+        EffectForm.impact => [
+            MaterialLayer.light(MaterialRecipes.smoke(scale: s, burst: true),
+                start: LayerStart.middle, wide: 56 * s, high: 20 * s),
+          ],
+        _ => [
+            MaterialLayer.light(lot(MaterialRecipes.smoke(scale: s)),
+                start: LayerStart.column, intensity: 0.4 + 0.6 * strength),
+          ],
+      };
+    case EffectMaterial.sparks:
+      return [
+        switch (form) {
+          EffectForm.trail =>
+            MaterialLayer.light(trailRecipe(material, s), intensity: 1),
+          EffectForm.burst || EffectForm.impact => MaterialLayer.light(
               MaterialRecipes.hotSparks(
-                  scale: 0.6 + 0.4 * strength, casing: true),
-              fromPoint: true),
-        ],
-      (EffectForm.impact, EffectMaterial.paper) => [
-          MaterialLayer.paper(MaterialRecipes.scraps(strength),
-              colours: _impactPaper),
-        ],
-      (EffectForm.trail, EffectMaterial.dust) => [
-          MaterialLayer.light(
-              MaterialRecipes.dust(form, scale: trailScale(scale))),
-        ],
-      (
-        EffectForm.trail,
-        EffectMaterial.smoke || EffectMaterial.sparks || EffectMaterial.fire
-      ) =>
-        [MaterialLayer.light(trailRecipe(material, trailScale(scale)))],
-      _ => const [],
-    };
+                  scale: 0.6 + 0.4 * strength, size: s, casing: true),
+              fromPoint: true,
+              intensity: 1),
+          _ => MaterialLayer.light(lot(MaterialRecipes.sprayOfSparks(s)),
+              start: LayerStart.middle),
+        }
+      ];
+    case EffectMaterial.dust:
+      final recipe = MaterialRecipes.dust(form, scale: s, directed: directed);
+      return [
+        if (form == EffectForm.trail)
+          MaterialLayer.light(recipe, intensity: 1)
+        else if (stays)
+          MaterialLayer.light(recipe,
+              start: LayerStart.ground, wide: 190 * s, high: 40)
+        else
+          MaterialLayer.light(recipe,
+              start: LayerStart.middle,
+              wide: (form == EffectForm.burst ? 230 : 170) * s,
+              high: 40 * s),
+      ];
+    case EffectMaterial.hearts:
+      return [
+        if (form != EffectForm.once)
+          MaterialLayer.paper(
+              MaterialRecipes.paper(material, form, s, fan), heartColours,
+              start: stays ? LayerStart.over : LayerStart.middle),
+      ];
+    case EffectMaterial.stars:
+      return switch (form) {
+        EffectForm.lasting => const [],
+        EffectForm.impact => [
+            MaterialLayer.paper(
+                MaterialRecipes.paper(material, form, s, fan), starColours),
+            MaterialLayer.light(
+                MaterialRecipes.pieces(
+                    EffectMaterial.sparkles, form, s * 0.8, fan,
+                    count: 9),
+                start: LayerStart.middle,
+                colours: starColours),
+          ],
+        _ => [
+            MaterialLayer.light(
+                lot(form.stays
+                    ? LitRecipes.risingStars(
+                        count: 26, size: 26 * s, speed: 90, life: 2.4)
+                    : MaterialRecipes.pieces(material, form, s, fan)),
+                start: form == EffectForm.burst
+                    ? LayerStart.middle
+                    : LayerStart.over,
+                colours: starColours),
+          ],
+      };
+    case EffectMaterial.sparkles:
+      return [
+        if (form != EffectForm.once)
+          MaterialLayer.light(MaterialRecipes.pieces(material, form, s, fan),
+              start: stays ? LayerStart.over : LayerStart.middle,
+              colours: sparkleColours),
+      ];
+    case EffectMaterial.paper:
+      return [
+        if (form == EffectForm.impact)
+          MaterialLayer.paper(
+              MaterialRecipes.scraps(strength, size: s), _impactPaper,
+              wide: 33.6, high: 12, intensity: 1)
+        else if (form != EffectForm.burst)
+          MaterialLayer.paper(
+              pieces(MaterialRecipes.paper(material, form, s, fan)),
+              confettiColours,
+              start: LayerStart.above,
+              heading: stays ? 90 : -90),
+      ];
+    case EffectMaterial.leaves:
+      return [
+        MaterialLayer.paper(
+            pieces(MaterialRecipes.paper(material, form, s, fan)), leafColours,
+            start: stays ? LayerStart.above : LayerStart.middle,
+            wide: 130 * s,
+            heading: stays ? 90 : -90),
+      ];
+    case EffectMaterial.water:
+      // Who drips; at a place a fountain springs up.
+      return [
+        MaterialLayer.light(
+            lot(MaterialRecipes.pieces(material, form, s, fan, drips: who)),
+            start: who && stays && form == EffectForm.lasting
+                ? LayerStart.over
+                : LayerStart.middle,
+            wide: form == EffectForm.impact ? 90 * s : 40),
+        if (form == EffectForm.impact)
+          MaterialLayer.light(MaterialRecipes.rings(s),
+              start: LayerStart.ground, wide: 30, high: 4, intensity: 1),
+      ];
+    case EffectMaterial.snow:
+      return [
+        if (form == EffectForm.burst || form == EffectForm.impact)
+          MaterialLayer.light(MaterialRecipes.powder(form, s, fan),
+              start: LayerStart.middle, wide: 60 * s, high: 40 * s),
+        if (form == EffectForm.trail)
+          MaterialLayer.light(MaterialRecipes.powder(form, s, 120),
+              intensity: 1),
+        MaterialLayer.light(lot(MaterialRecipes.pieces(material, form, s, fan)),
+            start: stays ? LayerStart.above : LayerStart.middle,
+            heading: stays ? 90 : null),
+      ];
+    case EffectMaterial.bubbles:
+      return [
+        MaterialLayer.light(lot(MaterialRecipes.pieces(material, form, s, fan)),
+            start: stays ? LayerStart.over : LayerStart.middle,
+            wide: 60,
+            high: 40),
+      ];
+  }
+}
 
 /// How long a material that comes once keeps starting pieces (seconds).
 const double onceWindow = 0.5;
 
-/// The materials' recipes.
-abstract final class MaterialRecipes {
-  /// Hot streaks that show by day as well; with a dark [casing] for the material sparks, without
-  /// one inside fire (a burst, a breath's landing), where the flames carry them.
-  static LitRecipe hotSparks(
-          {double scale = 1, double spread = 0, bool casing = false}) =>
-      LitRecipe(
-        kind: LitKind.sparks,
-        count: (64 * scale).round(),
-        layers: const [LitLayer(share: 1)],
-        speed: (185, 780),
-        size: (2, 4),
-        streak: 0.045,
-        life: (0.4, 1),
-        gravity: 900,
-        drag: (0.9, 0.5),
-        burst: true,
-        blend: LitBlend.glow,
-        spread: spread,
-        casing: casing,
-      );
-
-  /// Dust in every [form], [scale] times the normal one (owner, 2027-01-01: more yellow, beige,
-  /// brown, "like multiple tiny clouds that disperse faster"): many small puffs of sand, beige
-  /// and brown that start apart from each other, grow fast while they thin out and stay low at
-  /// the ground. [directed] when it flies somewhere.
-  static LitRecipe dust(EffectForm form,
-      {double scale = 1, bool directed = false}) {
-    final thrown = form == EffectForm.burst || form == EffectForm.impact;
-    final trail = form == EffectForm.trail;
-    return LitRecipe(
-      kind: LitKind.dust,
-      count: switch (form) {
-        EffectForm.lasting => 36,
-        EffectForm.once => 22,
-        EffectForm.burst => 34,
-        EffectForm.impact => 26,
-        EffectForm.trail => 38,
-      },
-      layers: const [LitLayer(share: 1)],
-      speed: thrown
-          ? (70 * scale, 360 * scale)
-          : trail
-              ? (10 * scale, 70 * scale)
-              : (20, 66),
-      spread: directed
-          ? 100
-          : thrown
-              ? 176
-              : 140,
-      lift: thrown ? 0.3 : 0.9,
-      gravity: thrown ? 70 : 45,
-      drag: thrown ? (3.4, 3.4) : (1.6, 1.6),
-      size: thrown
-          ? (8 * scale, 16 * scale)
-          : trail
-              ? (7 * scale, 13 * scale)
-              : (8 * scale, 14 * scale),
-      life: thrown
-          ? (0.35, 0.65)
-          : trail
-              ? (0.35, 0.7)
-              : (0.7, 1.2),
-      alpha: 0.95,
-      grow: 1.6,
-      growsFor: 0.5,
-      apart: 1.2,
-      puff: dustLook,
-      burst: thrown || form == EffectForm.once,
-      window: form == EffectForm.once ? onceWindow : 0,
-      blend: LitBlend.over,
-    );
-  }
-
-  /// Sand, beige and brown, with a little warm light on the bright side; at night a puff keeps
-  /// a third of its own colour, so it stays brown.
-  static const PuffLook dustLook = PuffLook(
-      [0xFFD9B36C, 0xFFC79A57, 0xFFA67C47],
-      edge: 0xFFFFE9B8, edgeShare: 0.25, keeps: 0.35, dense: true);
-
-  /// Smoke rising, [scale] times the normal one; [burst] one puff (an impact, a fire burst).
-  static LitRecipe smoke({double scale = 1, bool burst = false}) => LitRecipe(
-        kind: LitKind.smoke,
-        count: burst ? 16 : 30,
-        layers: const [LitLayer(share: 1)],
-        speed: burst ? (30 * scale, 240 * scale) : (60, 105),
-        spread: burst ? 200 : 26,
-        gravity: burst ? -60 : -8,
-        drag: burst ? (2.4, 2.2) : (0.2, 0.1),
-        size: (26 * scale, 46 * scale),
-        life: burst ? (0.8, 1.4) : (2.2, 3.6),
-        sway: (6, 18),
-        swayHz: (0.12, 0.3),
-        alpha: 0.85,
-        grow: burst ? 1.2 : 1.8,
-        burst: burst,
-        blend: LitBlend.over,
-      );
-
-  /// The scraps an impact throws out ([strength] 0..1).
-  static PaperRecipe scraps(double strength) => PaperRecipe(
-        pieces: const [PaperPiece.scrap, PaperPiece.star, PaperPiece.scrap],
-        count: (14 + 26 * strength).round(),
-        life: (0.5, 0.8),
-        size: (22, 34 + 20 * strength),
-        speed: (420, 1100),
-        spreadDeg: 80,
-        gravity: 420,
-        drag: 2.6,
-        spin: 5,
-        turnHz: (1, 2.2),
-        burst: true,
-      );
-}
-
-/// The size of what a figure [scale] times the normal height leaves behind.
-double trailScale(double scale) => scale.clamp(0.45, 1.7).toDouble();
-
-/// What a trail of smoke, flames or sparks leaves behind, [s] times the normal size.
-LitRecipe trailRecipe(EffectMaterial material, double s) => switch (material) {
-      EffectMaterial.smoke => LitRecipe(
-          kind: LitKind.smoke,
-          count: 32,
-          layers: const [LitLayer(share: 1)],
-          speed: (30 * s, 80 * s),
-          spread: 60,
-          gravity: -20,
-          drag: const (1.4, 0.6),
-          size: (20 * s, 40 * s),
-          life: (1, 2),
-          sway: (4, 12),
-          swayHz: (0.15, 0.35),
-          alpha: 0.8,
-          grow: 1.7,
-          blend: LitBlend.over,
-        ),
-      EffectMaterial.fire => LitRecipe(
-          kind: LitKind.flame,
-          count: 40,
-          layers: const [
-            LitLayer(share: 0.6),
-            LitLayer(share: 0.4, size: 0.6),
-          ],
-          speed: (20 * s, 90 * s),
-          spread: 70,
-          gravity: -60,
-          size: (26 * s, 48 * s),
-          life: (0.35, 0.8),
-          blend: LitBlend.over,
-          grow: -0.6,
-        ),
-      _ => LitRecipe(
-          kind: LitKind.sparks,
-          count: 44,
-          layers: const [LitLayer(share: 1)],
-          speed: (60 * s, 320 * s),
-          spread: 120,
-          gravity: 700,
-          drag: const (0.8, 0.4),
-          size: (1.8, 3.4),
-          streak: 0.045,
-          life: (0.3, 0.8),
-          blend: LitBlend.glow,
-          casing: true,
-        ),
-    };
+/// The colours of the paper an impact throws out, without a palette.
+const List<int> _impactPaper = [
+  0xFFFFF6D8, 0xFFFFC94D, 0xFFB9C2D0, //
+];

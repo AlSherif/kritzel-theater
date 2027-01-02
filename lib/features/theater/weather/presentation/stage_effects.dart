@@ -120,6 +120,8 @@ class StageEffects {
           double? duration,
           double pace = 1,
           ({ui.Offset at, ui.Offset carried})? Function()? emitter,
+          double? Function()? ground,
+          bool startsEmpty = false,
           ui.Rect? bounds,
           int? seed}) =>
       LitParticles(
@@ -139,6 +141,8 @@ class StageEffects {
         duration: duration,
         pace: pace,
         emitter: emitter,
+        ground: ground,
+        startsEmpty: startsEmpty,
         seed: seed ?? _seed++,
       );
 
@@ -153,6 +157,7 @@ class StageEffects {
           double? duration,
           double pace = 1,
           ({ui.Offset at, ui.Offset carried})? Function()? emitter,
+          bool startsEmpty = false,
           ui.Rect? bounds,
           int? seed}) =>
       LitPaper(
@@ -174,6 +179,7 @@ class StageEffects {
         duration: duration,
         pace: pace,
         emitter: emitter,
+        startsEmpty: startsEmpty,
         seed: seed ?? _seed++,
       );
 

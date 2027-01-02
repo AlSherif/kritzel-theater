@@ -12,7 +12,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_palette.d
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_particles.dart';
 import 'package:kritzel_theater/features/theater/effects/presentation/figure_effects.dart';

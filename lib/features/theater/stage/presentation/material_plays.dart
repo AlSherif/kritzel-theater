@@ -47,17 +47,35 @@ final class MaterialPlays {
       who == null ? null : onStage()[who]?.stageBounds;
 
   /// A spot about the point [at], or low in the middle of the stage.
-  static ui.Rect _spot(ui.Offset? at) => ui.Rect.fromCenter(
-      center: at ??
-          const ui.Offset(StageGeometry.width / 2, StageGeometry.height * 0.8),
-      width: 120,
-      height: 40);
+  static ui.Rect _spot(ui.Offset? at,
+          {double width = 120, double height = 40}) =>
+      ui.Rect.fromCenter(
+          center: at ??
+              const ui.Offset(
+                  StageGeometry.width / 2, StageGeometry.height * 0.8),
+          width: width,
+          height: height);
 
-  /// Plays [material] in [form] on [who], or at the point [at] (stage units; neither: low in the
-  /// middle), toward [directionDeg] (degrees, clockwise from "to the right"), [size] times the
-  /// normal one, as strong as [strength] (0..1), in [colours] (empty: its own). [key] names its
-  /// light while it lasts; [seconds] how long one that ends by itself takes. Returns the stop of
-  /// a lasting one or a trail; null for one that ends by itself, and when nothing plays.
+  static const ui.Rect _stage =
+      ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);
+
+  /// Whether [material] fills the stage when it plays nowhere in particular: the light ones.
+  static bool _fillsStage(EffectMaterial material) => switch (material) {
+        EffectMaterial.fire ||
+        EffectMaterial.smoke ||
+        EffectMaterial.sparks ||
+        EffectMaterial.dust ||
+        EffectMaterial.water =>
+          false,
+        _ => true,
+      };
+
+  /// Plays [material] in [form] on [who], or at the point [at] (stage units; neither: the light
+  /// materials fill the stage, the others play low in the middle), toward [directionDeg]
+  /// (degrees, clockwise from "to the right"), [size] times the normal one, as strong as
+  /// [strength] (0..1), in [colours] (empty: its own). [key] names its light while it lasts;
+  /// [seconds] how long one that ends by itself takes. Returns the stop of a lasting one or a
+  /// trail; null for one that ends by itself, and when nothing plays.
   void Function()? play(
     EffectMaterial material,
     EffectForm form, {
@@ -77,46 +95,161 @@ final class MaterialPlays {
           ? null
           : _trail(material, who, strength, colours, light, seed);
     }
-    final steps = lighting.steps;
     final box = _boxOf(who);
-    final place = box ?? _spot(at);
-    if (form == EffectForm.lasting) {
+    final stays = form == EffectForm.lasting || form == EffectForm.once;
+    final fills = stays && box == null && at == null && _fillsStage(material);
+    final glow = materialGlow(material, form);
+    final shine = colours.firstOrNull ?? glow?.colour;
+    // The cells a renderer of its own plays.
+    switch ((form, material)) {
+      case (EffectForm.lasting || EffectForm.burst, EffectMaterial.fire):
+        return fire(form == EffectForm.burst ? 'burst' : 'flames',
+            key: light, who: who, at: at, strength: strength, scale: size);
+      case (EffectForm.once, EffectMaterial.hearts):
+        return _preset('particles.hearts', box, at, colours);
+      case (EffectForm.lasting, EffectMaterial.stars):
+        return _preset('particles.risingStars', box, at, colours, light: light);
+      case (EffectForm.burst, EffectMaterial.paper):
+        return _preset('particles.confetti', box, at, colours);
+      case (EffectForm.once, EffectMaterial.sparkles):
+        effects.play(
+            EffectLook(
+                kind: EffectKind.sparkle,
+                intensity: strength,
+                palette: colours.isEmpty ? sparkleColours : colours),
+            area: box ??
+                (at == null ? null : _spot(at, width: 240, height: 180)));
+        magicLight(box?.center ?? at, shine);
+        return null;
+      default:
+    }
+    final steps = lighting.steps;
+    if (stays) {
+      // Light things play about a place, the others at it.
+      final place = fills
+          ? _stage
+          : _fillsStage(material)
+              ? _spot(at, width: 240, height: 180)
+              : _spot(at);
       final field = MaterialField(effects, material, form,
           place: who == null ? () => place : () => _boxOf(who),
           follows: who != null,
+          fills: fills,
           directionDeg: directionDeg,
           strength: strength,
           scale: size,
+          height: _flamesOn(box, size),
           pace: pace,
           colours: colours,
           seed: seed);
-      if (field.layers.isEmpty) return null;
       steps.playField(field);
-      return () => steps.stopParticles(field);
+      if (glow != null) _shine(field, light, glow, shine, form);
+      if (form == EffectForm.once) return null;
+      return _stopping(field, light);
     }
-    // Dust rises from the ground; the others fly from the middle of who.
+    // What lies on the ground is thrown up from the feet, the others fly from who's middle.
+    final low = switch (material) {
+      EffectMaterial.dust => true,
+      EffectMaterial.water || EffectMaterial.snow => form == EffectForm.impact,
+      EffectMaterial.leaves => true,
+      _ => false,
+    };
     final from = box == null
-        ? place.center
-        : material == EffectMaterial.dust
+        ? _spot(at).center
+        : low
             ? box.bottomCenter
             : box.center;
     final field = MaterialField(effects, material, form,
         place: () => ui.Rect.fromCenter(center: from, width: 0, height: 0),
+        // Drops of a burst in the air fall to the ground.
+        ground: box?.bottom ??
+            (form == EffectForm.burst
+                ? math.max(from.dy + 20, StageGeometry.height * 0.84)
+                : null),
         directionDeg: directionDeg,
         strength: strength,
         scale: size,
         pace: pace,
         colours: colours,
         seed: seed);
-    if (field.layers.isEmpty) return null;
     steps.playField(field);
-    if (material == EffectMaterial.sparks) {
-      steps.burstLight(from,
-          strength: math.min(0.8, maxFlash()),
-          seconds:
-              (seconds ?? const Duration(seconds: 1)).inMicroseconds / 1e6);
+    if (glow != null) {
+      if (material == EffectMaterial.fire) {
+        _shine(field, light, glow, shine, form);
+      } else {
+        steps.burstLight(from,
+            colour: shine!,
+            strength: math.min(glow.strongest, maxFlash()),
+            seconds:
+                (seconds ?? const Duration(seconds: 1)).inMicroseconds / 1e6);
+      }
     }
     return null;
+  }
+
+  /// How high flames burn on who in [box], or on a spot, [size] times the normal one.
+  static double _flamesOn(ui.Rect? box, double size) => box == null
+      ? flameHeight * size
+      : (box.height * (0.55 + 0.45 * size)).clamp(70.0, 420.0);
+
+  /// The toolkit's preset [id] as a cell, at who's middle or [at]. Returns its stop.
+  void Function()? _preset(
+      String id, ui.Rect? box, ui.Offset? at, List<int> colours,
+      {String? light}) {
+    final steps = lighting.steps;
+    final particles = steps.presetParticles(id,
+        at: box?.center ?? at, colours: colours.isEmpty ? null : colours);
+    if (particles == null) return null;
+    if (light != null) starLight(particles, light, colours);
+    return () {
+      steps.stopParticles(particles);
+      if (light != null) steps.endEffectWash(light);
+    };
+  }
+
+  /// The soft light of rising [stars] over the stage, under [key].
+  void starLight(Component stars, String key, List<int> colours) {
+    final glow = materialGlow(EffectMaterial.stars, EffectForm.lasting)!;
+    final field = stars as LitField;
+    lighting.steps.fieldLight(key, () {
+      if (stars.isRemoved || field.stopping) return null;
+      return (
+        x: StageGeometry.width / 2,
+        y: StageGeometry.height * 0.5,
+        radius: StageGeometry.width * 0.6,
+        // As many as there are.
+        strength: math.min(1.0, field.alive / 12)
+      );
+    },
+        colour: colours.firstOrNull ?? glow.colour,
+        flicker: false,
+        strongest: glow.strongest);
+  }
+
+  /// The soft light of a magic sparkle at [at] (null: the stage's middle) in [colour].
+  void magicLight(ui.Offset? at, int? colour) {
+    final glow = materialGlow(EffectMaterial.sparkles, EffectForm.once)!;
+    lighting.steps.burstLight(at ?? _stage.center,
+        colour: colour ?? glow.colour!,
+        strength: math.min(glow.strongest, maxFlash()),
+        seconds: 1.6);
+  }
+
+  /// [field] lights the stage under [key] as its [glow] says, in [colour] (null: the source
+  /// `fire`'s); once it is gone its light goes, too.
+  void _shine(MaterialField field, String key,
+      ({int? colour, double strongest}) glow, int? colour, EffectForm form) {
+    final steps = lighting.steps;
+    steps.fieldLight(key, () => field.isRemoved ? null : field.glow,
+        colour: colour,
+        flicker: field.material == EffectMaterial.fire ||
+            field.material == EffectMaterial.sparks,
+        strongest: form == EffectForm.lasting
+            ? glow.strongest
+            : math.min(glow.strongest, maxFlash()));
+    if (form != EffectForm.lasting) {
+      field.removed.then((_) => steps.endEffectWash(key));
+    }
   }
 
   /// Fire in its [form] (`flames`, `breath`, `burst`): on [who] or at [at]; flames with extra
@@ -128,7 +261,7 @@ final class MaterialPlays {
       ui.Offset? at,
       double? directionDeg,
       double strength = 0.5,
-      FireSize size = FireSize.normal,
+      double scale = 1,
       bool sparks = false,
       bool smoke = false,
       String? to}) {
@@ -136,6 +269,7 @@ final class MaterialPlays {
     final box = _boxOf(who);
     final place = box ?? _spot(at);
     final seed = _fields++;
+    final size = FireSize.near(scale);
     final fire = switch (form) {
       'breath' => _breath(who, to, directionDeg, size, place, seed),
       'burst' => Fire.burst(
@@ -237,11 +371,13 @@ final class MaterialPlays {
       stop();
     }, pace: pace, colours: colours, seed: seed);
     steps.playField(trail);
-    // Fire lights the stage where it burns, sparks a little.
-    if (material == EffectMaterial.fire || material == EffectMaterial.sparks) {
+    final glow = materialGlow(material, EffectForm.trail);
+    if (glow != null) {
+      final fire = material == EffectMaterial.fire;
       steps.fieldLight(key, () => trail.glow,
-          strongest:
-              material == EffectMaterial.fire ? 0.55 + 0.4 * strength : 0.4);
+          colour: fire ? null : colours.firstOrNull ?? glow.colour,
+          flicker: fire || material == EffectMaterial.sparks,
+          strongest: fire ? 0.55 + 0.4 * strength : glow.strongest);
     }
     return stop;
   }

@@ -9,6 +9,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dar
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/toolkit.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_field.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
@@ -178,13 +179,15 @@ void main() {
       smokeColumn(effects, const ui.Rect.fromLTWH(700, 600, 80, 40), pace: 1.4),
     ]) {
       await game.ensureAdd(field);
-      expect(
-          switch (field.fields.single) {
-            final LitPaper p => p.pace,
-            final LitParticles p => p.pace,
-            _ => null,
-          },
-          1.4);
+      for (final f in field.fields) {
+        expect(
+            switch (f) {
+              final LitPaper p => p.pace,
+              final LitParticles p => p.pace,
+              _ => null,
+            },
+            1.4);
+      }
     }
     effects.dispose();
   });
@@ -272,6 +275,8 @@ void main() {
         expect(p.alive, greaterThan(3), reason: '$material');
         for (var i = 0; i < 60; i++) {
           game.update(0.05);
+          // A layer that starts later loads first.
+          await Future<void>.value();
         }
         expect(p.isMounted, isFalse, reason: '$material, still: $reduce');
         expect(effects.budget.used, 0);

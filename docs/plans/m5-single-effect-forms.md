@@ -495,3 +495,14 @@ plan's materials and forms and on the seam under "The stage".
   a puff took the ground's colour; a spark by day is a streak with a round head, casing and core each, because two cut
   streaks looked like paper scraps; a puff that finds no room at 1.2 widths doesn't start; dust's upward speed is a share
   (`lift`), so it stays low. `dust`'s step is 1.0 s now.
+- T4 and T5 done, together (they share the engine's changes): all 60 pairs play, by id and through `MaterialPlays.play`
+  without a step; tests `material_looks_test.dart` (fields) and `effect_forms_stage_test.dart` (the stage). Decisions:
+  - the recipes live in `material_recipes.dart`, a row per cell; the kinds' drawing in `material_pieces.dart`;
+  - water on who drips, at a place it is a fountain; snow's hits and trail have a little powder; a hit with stars throws
+    paper stars with a few sparkles; fire's hit ends in a wisp of dark smoke;
+  - dust, water, snow and leaves trail from the feet, the light materials from the figure's back;
+  - `once:sparkles` stays `magic:sparkle` as it was: added light, nearly invisible by day on light paper. Open for the owner.
+  - **Size:** `weather` had 7,143 lines after the cells, past the plan's stop at 6,800 and the mark of 7,000. The recipes
+    became one table (6,926 lines; no look changed beyond a sway's or turn's rhythm); nothing more is added there. The
+    named next cut stays the engine (`LitParticles`, `LitPaper`, the atlases), before plan B's part 2.
+  - The atlas' 19 older cells were compared with the previous commit's: no pixel differs.
