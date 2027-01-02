@@ -74,21 +74,6 @@ abstract final class PaperRecipes {
     spin: 1.6,
     turnHz: (0.5, 1.1),
   );
-
-  /// The scraps an impact throws out ([strength] 0..1).
-  static PaperRecipe impact(double strength) => PaperRecipe(
-        pieces: const [PaperPiece.scrap, PaperPiece.star, PaperPiece.scrap],
-        count: (14 + 26 * strength).round(),
-        life: (0.5, 0.8),
-        size: (22, 34 + 20 * strength),
-        speed: (420, 1100),
-        spreadDeg: 80,
-        gravity: 420,
-        drag: 2.6,
-        spin: 5,
-        turnHz: (1, 2.2),
-        burst: true,
-      );
 }
 
 /// The turning frames baked for half a turn.

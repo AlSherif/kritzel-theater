@@ -303,8 +303,6 @@ abstract final class LitRecipes {
     );
   }
 
-  /// A burst of sparks: hot streaks flung out (upward, or along [directionDeg] ± 50°), falling
-  /// under gravity with drag, cooling from white to red.
   /// A magic sparkle: four-point glints and points of light rising slowly and twinkling, in
   /// the effect's tint.
   static LitRecipe sparkle({double scale = 1}) => LitRecipe(
@@ -317,24 +315,6 @@ abstract final class LitRecipes {
         glint: 0.6,
         burst: true,
         blend: LitBlend.plus,
-      );
-
-  /// Hot streaks that show by day as well (the effect `sparks`, a spark impact, a
-  /// breath's landing).
-  static LitRecipe hotSparks({double scale = 1, double spread = 0}) =>
-      LitRecipe(
-        kind: LitKind.sparks,
-        count: (64 * scale).round(),
-        layers: const [LitLayer(share: 1)],
-        speed: (185, 780),
-        size: (2, 4),
-        streak: 0.045,
-        life: (0.4, 1),
-        gravity: 900,
-        drag: (0.9, 0.5),
-        burst: true,
-        blend: LitBlend.glow,
-        spread: spread,
       );
 
   /// Fireflies: [count] pulsing points that wander about where they start.
@@ -376,43 +356,6 @@ abstract final class LitRecipes {
         swayHz: (0.2, 0.45),
         burst: burst,
         blend: LitBlend.glow,
-      );
-
-  /// A cloud of dust [scale] times the normal one, thrown up and settling. [spread] degrees
-  /// around its direction (upward without one).
-  static LitRecipe dust({double scale = 1, double spread = 170}) => LitRecipe(
-        kind: LitKind.dust,
-        count: (26 * (0.6 + 0.4 * scale)).round(),
-        layers: const [LitLayer(share: 1)],
-        speed: (40 * scale, 330 * scale),
-        spread: spread,
-        gravity: 26,
-        drag: (3.2, 3.6),
-        size: (26 * scale, 58 * scale),
-        life: (0.9, 1.6),
-        alpha: 0.85,
-        grow: 1.1,
-        burst: true,
-        blend: LitBlend.over,
-      );
-
-  /// Smoke rising, [scale] times the normal one; [burst] one puff (an impact, a fire burst).
-  static LitRecipe smoke({double scale = 1, bool burst = false}) => LitRecipe(
-        kind: LitKind.smoke,
-        count: burst ? 16 : 30,
-        layers: const [LitLayer(share: 1)],
-        speed: burst ? (30 * scale, 240 * scale) : (60, 105),
-        spread: burst ? 200 : 26,
-        gravity: burst ? -60 : -8,
-        drag: burst ? (2.4, 2.2) : (0.2, 0.1),
-        size: (26 * scale, 46 * scale),
-        life: burst ? (0.8, 1.4) : (2.2, 3.6),
-        sway: (6, 18),
-        swayHz: (0.12, 0.3),
-        alpha: 0.85,
-        grow: burst ? 1.2 : 1.8,
-        burst: burst,
-        blend: LitBlend.over,
       );
 
   /// Embers rising from a fire: [count] glowing dots.

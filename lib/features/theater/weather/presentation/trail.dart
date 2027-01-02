@@ -7,14 +7,12 @@ import 'package:flame/components.dart';
 
 import '../../effects/effects.dart';
 import '../domain/fire.dart';
-import '../domain/weather_recipes.dart';
+import '../domain/material_looks.dart';
 import 'lit_field.dart';
-import 'lit_particles.dart';
-import 'materials.dart';
 import 'stage_effects.dart';
 
-/// The trail a moving figure leaves behind (plan effect-looks, T3): dust, smoke, sparks or
-/// flames that start behind it and stay where they were left. It reads the figure's place from
+/// The trail a moving figure leaves behind (plans effect-looks, T3, and effect-forms): the cell
+/// `trail` of its [material], whose pieces start behind it and stay where they were left. It reads the figure's place from
 /// [figure] each frame (its box on the stage, and its foot in the picture, which a pan of the
 /// view leaves alone; null: the role is away) and emits only while the figure moves: a trail
 /// behind a figure that stands shows nothing. A jump (a new place at once) is no move. [onGone]
@@ -24,6 +22,8 @@ class Trail extends PositionComponent implements LitField {
       {required this.material,
       required this.figure,
       this.onGone,
+      this.pace = 1,
+      this.colours = const [],
       this.seed = 0})
       : super(position: Vector2.zero());
 
@@ -33,6 +33,10 @@ class Trail extends PositionComponent implements LitField {
   final void Function()? onGone;
   final int seed;
 
+  /// How fast it plays (the story's mood), and its ARGB colours (empty: the material's own).
+  final double pace;
+  final List<int> colours;
+
   /// The slowest a figure moves to leave a trail, and the fastest that is still a move (stage
   /// units a second).
   static const double slowest = 40, fastest = 9000;
@@ -41,7 +45,7 @@ class Trail extends PositionComponent implements LitField {
   static const double _away = 0.2;
 
   late final math.Random _random = math.Random(seed);
-  late final LitParticles _field;
+  final List<LitField> _fields = [];
   ui.Rect? _last;
   ui.Offset? _foot;
   ui.Offset _speed = ui.Offset.zero;
@@ -54,7 +58,7 @@ class Trail extends PositionComponent implements LitField {
   bool _stopping = false, _gone = false;
 
   @override
-  int get alive => isLoaded ? _field.alive : 0;
+  int get alive => _fields.fold(0, (a, f) => a + f.alive);
 
   @override
   bool get stopping => _stopping;
@@ -73,7 +77,9 @@ class Trail extends PositionComponent implements LitField {
   @override
   void stop() {
     _stopping = true;
-    if (isLoaded) _field.stop();
+    for (final f in _fields) {
+      f.stop();
+    }
   }
 
   @override
@@ -81,23 +87,34 @@ class Trail extends PositionComponent implements LitField {
     final at = figure()?.box;
     final scale =
         (at?.height ?? StageGeometry.figureHeight) / StageGeometry.figureHeight;
-    await add(_field = effects.lit(
-      trailRecipe(
-          switch (material) {
-            EffectMaterial.smoke => LitKind.smoke,
-            EffectMaterial.sparks => LitKind.sparks,
-            EffectMaterial.fire => LitKind.flame,
-            _ => LitKind.dust,
-          },
-          scale),
-      area: at ?? ui.Rect.zero,
-      bounds: ui.Rect.fromLTWH(
-          -300, -300, StageGeometry.width + 600, StageGeometry.height + 600),
-      emitter: _emit,
-      seed: seed,
-    ));
+    final bounds = ui.Rect.fromLTWH(
+        -300, -300, StageGeometry.width + 600, StageGeometry.height + 600);
+    for (final (i, layer)
+        in materialLayers(material, EffectForm.trail, scale: scale).indexed) {
+      final tint = colours.isEmpty ? layer.colours : colours;
+      final field = switch (layer.light) {
+        final light? => effects.lit(light,
+            area: at ?? ui.Rect.zero,
+            bounds: bounds,
+            emitter: _emit,
+            tint: tint,
+            directionDeg: layer.heading,
+            pace: pace,
+            seed: seed + i * 997) as PositionComponent,
+        null => effects.litPaper(layer.paper!,
+            area: at ?? ui.Rect.zero,
+            bounds: bounds,
+            emitter: _emit,
+            colours: tint,
+            directionDeg: layer.heading ?? -90,
+            pace: pace,
+            seed: seed + i * 997),
+      };
+      _fields.add(field as LitField);
+      await add(field);
+    }
     // Stopped while it was still loading.
-    if (_stopping) _field.stop();
+    if (_stopping) stop();
   }
 
   /// The point behind the figure at [at] it leaves its trail from: its feet for dust, low on
@@ -129,7 +146,9 @@ class Trail extends PositionComponent implements LitField {
   @override
   void update(double dt) {
     if (_stopping) {
-      if (_field.isRemoved) removeFromParent();
+      if (_fields.every((f) => (f as Component).isRemoved)) {
+        removeFromParent();
+      }
       return;
     }
     final now = figure();

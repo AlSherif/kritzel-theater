@@ -152,6 +152,7 @@ class StageEffects {
           ({ui.Image image, ui.Rect source})? sprite,
           double? duration,
           double pace = 1,
+          ({ui.Offset at, ui.Offset carried})? Function()? emitter,
           ui.Rect? bounds,
           int? seed}) =>
       LitPaper(
@@ -172,6 +173,7 @@ class StageEffects {
         reduceMotion: reduceMotion,
         duration: duration,
         pace: pace,
+        emitter: emitter,
         seed: seed ?? _seed++,
       );
 

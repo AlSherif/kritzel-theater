@@ -7,10 +7,10 @@ import 'package:flame/components.dart';
 
 import '../../effects/effects.dart';
 import '../domain/fire.dart';
+import '../domain/material_looks.dart';
 import '../domain/weather_recipes.dart';
 import 'lit_field.dart';
 import 'lit_particles.dart';
-import 'materials.dart';
 import 'stage_effects.dart';
 
 /// Which form a [Fire] has.
@@ -184,7 +184,8 @@ class Fire extends PositionComponent implements LitField {
         await _put(effects.lit(FireBurst.tongues(_size.scale),
             area: at, bounds: _room, seed: _random.nextInt(1 << 20)));
         await _put(effects.lit(
-            LitRecipes.hotSparks(scale: 0.5 + 0.3 * _size.scale, spread: 360),
+            MaterialRecipes.hotSparks(
+                scale: 0.5 + 0.3 * _size.scale, spread: 360),
             area: at,
             from: at.center,
             bounds: _room,
@@ -208,7 +209,7 @@ class Fire extends PositionComponent implements LitField {
   }
 
   LitParticles _smokeAbove(double height) => effects.lit(
-        LitRecipes.smoke(scale: _size.scale),
+        MaterialRecipes.smoke(scale: _size.scale),
         area: _at ?? ui.Rect.zero,
         bounds: _room,
         tint: const [0xFF6E6A6A],
@@ -275,7 +276,7 @@ class Fire extends PositionComponent implements LitField {
         _landed = true;
         // Thrown back from where it lands.
         final back = (_at!.center - _to!).direction * 180 / math.pi;
-        _put(effects.lit(LitRecipes.hotSparks(scale: 0.7, spread: 150),
+        _put(effects.lit(MaterialRecipes.hotSparks(scale: 0.7, spread: 150),
             area: ui.Rect.fromCenter(center: _to, width: 20, height: 20),
             bounds: _room,
             from: _to,
@@ -284,11 +285,14 @@ class Fire extends PositionComponent implements LitField {
       }
       if (_form == _Form.burst && !_smoked && _clock >= FireBurst.grows) {
         _smoked = true;
-        final smoke = materialBurst(effects, EffectMaterial.smoke, _at!.center,
-            scale: _size.scale * 1.3,
-            colours: const [0xFF77716F],
-            seed: _random.nextInt(1 << 20)) as LitParticles;
-        _put(smoke);
+        final scale = _size.scale * 1.3;
+        _put(effects.lit(MaterialRecipes.smoke(scale: scale, burst: true),
+            area: ui.Rect.fromCenter(
+                center: _at!.center, width: 56 * scale, height: 20 * scale),
+            bounds: _room,
+            intensity: 0.8,
+            tint: const [0xFF77716F],
+            seed: _random.nextInt(1 << 20)));
       }
     }
     final expected = _stopping ||

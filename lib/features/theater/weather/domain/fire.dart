@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import 'dart:math' as math;
-
 import 'weather_recipes.dart';
 
 // Fire in its three forms (plan effect-looks, T3; FIRST_DRAFT.md, "Fire, impacts, dust and
@@ -132,69 +130,4 @@ int flameColourAt(double age, {bool core = false}) {
   return k < 0.4
       ? mix(0xFFFFB733, 0xFFFF7E1E, 0, 0.4)
       : mix(0xFFFF7E1E, 0xFFD42A12, 0.4, 0.9);
-}
-
-/// What a trail leaves behind a figure [scale] times the normal height.
-LitRecipe trailRecipe(LitKind kind, double scale) {
-  final s = math.max(0.45, math.min(1.7, scale));
-  return switch (kind) {
-    LitKind.dust => LitRecipe(
-        kind: LitKind.dust,
-        count: 34,
-        layers: const [LitLayer(share: 1)],
-        speed: (10 * s, 80 * s),
-        spread: 130,
-        gravity: 14,
-        drag: const (2.4, 2.4),
-        size: (16 * s, 38 * s),
-        life: (0.6, 1.2),
-        alpha: 0.8,
-        grow: 1.4,
-        blend: LitBlend.over,
-      ),
-    LitKind.smoke => LitRecipe(
-        kind: LitKind.smoke,
-        count: 32,
-        layers: const [LitLayer(share: 1)],
-        speed: (30 * s, 80 * s),
-        spread: 60,
-        gravity: -20,
-        drag: const (1.4, 0.6),
-        size: (20 * s, 40 * s),
-        life: (1, 2),
-        sway: (4, 12),
-        swayHz: (0.15, 0.35),
-        alpha: 0.8,
-        grow: 1.7,
-        blend: LitBlend.over,
-      ),
-    LitKind.flame => LitRecipe(
-        kind: LitKind.flame,
-        count: 40,
-        layers: const [
-          LitLayer(share: 0.6),
-          LitLayer(share: 0.4, size: 0.6),
-        ],
-        speed: (20 * s, 90 * s),
-        spread: 70,
-        gravity: -60,
-        size: (26 * s, 48 * s),
-        life: (0.35, 0.8),
-        blend: LitBlend.over,
-        grow: -0.6,
-      ),
-    _ => LitRecipe(
-        kind: LitKind.sparks,
-        count: 44,
-        layers: const [LitLayer(share: 1)],
-        speed: (60 * s, 320 * s),
-        spread: 120,
-        gravity: 700,
-        drag: const (0.8, 0.4),
-        size: (1.8, 3.4),
-        streak: 0.045,
-        life: (0.3, 0.8),
-        blend: LitBlend.glow,
-      ),
-  };
 }

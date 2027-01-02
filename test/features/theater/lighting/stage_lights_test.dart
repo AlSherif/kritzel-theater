@@ -30,8 +30,9 @@ import '../stage/scene_looks_test.dart' show catalog;
 import '../stage/theater_game_test.dart' show advance, pngBytes;
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart'
     show DarkLook, NightStrength;
-import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/materials.dart';
+import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
 import 'package:kritzel_theater/features/theater/weather/weather.dart'
     show LitKind, LitParticles;
 
@@ -672,6 +673,12 @@ void main() {
       game.render(ui.Canvas(ui.PictureRecorder()));
     });
 
+    LitPaper thrown(TheaterGame game) => game.lightingSteps.particles
+        .whereType<MaterialField>()
+        .single
+        .fields
+        .single as LitPaper;
+
     test('the built-in impact plays in the story\'s mood', () async {
       for (final (mood, pace) in [
         (StoryMood.calm, 0.7),
@@ -682,8 +689,8 @@ void main() {
         await play(game, 0, scenes[0]);
         await game.effect(
             const ParticlesStep(ParticlesKind.impact, from: RoleTarget(fox)));
-        expect(game.lightingSteps.particles.whereType<LitPaper>().single.pace,
-            pace);
+        await advance(game, const Duration(milliseconds: 20));
+        expect(thrown(game).pace, pace);
       }
     });
 
@@ -697,8 +704,7 @@ void main() {
           const ParticlesStep(ParticlesKind.impact, from: RoleTarget(fox)));
       await advance(game, const Duration(milliseconds: 100));
       expect(builtInImpact, EffectMaterial.paper);
-      expect(game.lightingSteps.particles.whereType<LitPaper>().single.alive,
-          greaterThan(10));
+      expect(thrown(game).alive, greaterThan(10));
       expect(game.lightingSteps.effectPracticals, isEmpty);
       game.lightingSteps.burstLight(const ui.Offset(800, 400));
       await advance(game, const Duration(milliseconds: 50));

@@ -321,6 +321,7 @@ class LitPaper extends PositionComponent implements LitField {
     this.duration,
     this.pace = 1,
     this.ownsAtlas = false,
+    this.emitter,
     ui.Rect? bounds,
     int seed = 0,
     super.priority,
@@ -351,6 +352,10 @@ class LitPaper extends PositionComponent implements LitField {
   /// How fast it plays (the story's mood: 1.4 an exciting story, 0.7 a calm one); [duration]
   /// stays in seconds.
   final double pace;
+
+  /// Where the next piece starts and what it is carried along with (stage units, a second);
+  /// null: none starts now. It overrides [area].
+  final ({ui.Offset at, ui.Offset carried})? Function()? emitter;
 
   /// Whether the atlas is this field's own (a sprite's), to dispose with it.
   final bool ownsAtlas;
@@ -416,7 +421,7 @@ class LitPaper extends PositionComponent implements LitField {
     _transforms = Float32List(n * _cells * 4);
     _rects = Float32List(n * _cells * 4);
     _colours = Int32List(n * _cells);
-    if (!recipe.burst && !reduceMotion) {
+    if (!recipe.burst && !reduceMotion && emitter == null) {
       for (var i = 0; i < (n * 0.6).round(); i++) {
         _spawn(prewarm: true);
       }
@@ -436,6 +441,8 @@ class LitPaper extends PositionComponent implements LitField {
   double _either(double amount) => (_random.nextDouble() * 2 - 1) * amount;
 
   bool _spawn({bool prewarm = false}) {
+    final emitted = emitter?.call();
+    if (emitter != null && emitted == null) return false;
     final i = _alive.indexOf(false);
     if (i < 0 || !budget.take()) return false;
     _alive[i] = true;
@@ -445,6 +452,12 @@ class LitPaper extends PositionComponent implements LitField {
     _y[i] = area.top + _random.nextDouble() * area.height;
     _vx[i] = math.cos(a) * speed;
     _vy[i] = math.sin(a) * speed;
+    if (emitted != null) {
+      _x[i] = emitted.at.dx;
+      _y[i] = emitted.at.dy;
+      _vx[i] += emitted.carried.dx;
+      _vy[i] += emitted.carried.dy;
+    }
     _size[i] = _between(recipe.size);
     _life[i] = _between(recipe.life);
     _age[i] = 0;
@@ -458,6 +471,7 @@ class LitPaper extends PositionComponent implements LitField {
     if (reduceMotion) {
       _vx[i] = _vy[i] = _spin[i] = _turnV[i] = 0;
       _turn[i] = _either(0.7);
+      if (emitted != null) return true;
       // Still where they can be seen: spread around the start, on the stage.
       const stage =
           ui.Rect.fromLTWH(0, 0, StageGeometry.width, StageGeometry.height);
@@ -481,7 +495,7 @@ class LitPaper extends PositionComponent implements LitField {
   void _advance(double dt) {
     _clock += dt;
     if (!_stopping) {
-      if (recipe.burst || reduceMotion) {
+      if (recipe.burst || (reduceMotion && emitter == null)) {
         if (!_spawned) {
           _spawned = true;
           while (_alive.contains(false) && _spawn()) {}
@@ -514,7 +528,7 @@ class LitPaper extends PositionComponent implements LitField {
         _turn[i] += _turnV[i] * dt;
       }
       final s = _size[i];
-      final gone = !reduceMotion &&
+      final gone = (!reduceMotion || emitter != null) &&
           (_age[i] >= _life[i] ||
               _y[i] - s > bounds.bottom + 40 ||
               _x[i] - s > bounds.right + 200 ||
@@ -547,7 +561,7 @@ class LitPaper extends PositionComponent implements LitField {
           : colours[(_pick[i] ~/ 7) % colours.length];
       final age = _age[i];
       var alpha = math.min(1.0, age / (recipe.burst ? 0.12 : _fade));
-      if (!reduceMotion) {
+      if (!reduceMotion || emitter != null) {
         // A burst thins out; a stream's piece stays opaque paper to its last moment.
         final out = recipe.burst ? _life[i] * 0.3 : _fade;
         alpha *= ((_life[i] - age) / out).clamp(0.0, 1.0);

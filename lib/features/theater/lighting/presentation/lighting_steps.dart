@@ -449,11 +449,12 @@ class LightingSteps extends PositionComponent {
     add(field);
   }
 
-  /// The light a fire [glow]s under [key] (plan effect-looks, T3): a practical of the source
-  /// `fire` (its Kelvin and flicker), as wide as the fire and at most [strongest] strong, read
-  /// each frame; none while [glow] is null.
-  void fireLight(String key, FireGlow? Function() glow,
-      {double strongest = 0.9}) {
+  /// The light a field (a fire, sparks, stars) [glow]s under [key] (plans effect-looks, T3, and
+  /// effect-forms): a practical in [colour] (default the source `fire`'s), flickering as a fire
+  /// where it does ([flicker]), as wide as the glow and at most [strongest] strong, read each
+  /// frame; none while [glow] is null.
+  void fieldLight(String key, FireGlow? Function() glow,
+      {int? colour, bool flicker = true, double strongest = 0.9}) {
     final fire = catalog.lightSource('fire');
     // The same in every run (a string's hash need not be).
     final seed = key.codeUnits.fold(0, (a, c) => (a * 31 + c) & 0xff);
@@ -468,10 +469,12 @@ class LightingSteps extends PositionComponent {
           y: g.y / StageGeometry.height,
           rx: r,
           ry: r,
-          colour: fire.colour,
+          colour: colour ?? fire.colour,
           strength: strongest *
               g.strength *
-              (reduceMotion ? 1 : fire.flickerAt(_clock, seed: seed)),
+              (flicker && !reduceMotion
+                  ? fire.flickerAt(_clock, seed: seed)
+                  : 1),
           inner: 0.15,
         ),
       );

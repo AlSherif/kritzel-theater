@@ -5,6 +5,7 @@ import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dar
 import 'package:kritzel_theater/features/theater/effects/domain/effect_variants.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 
 /// The weather renderers' recipes (plan weather-renderers, T1): counts per detail level within
@@ -18,7 +19,7 @@ void main() {
         LitRecipes.rain(const StreamLook(count: 150, speed: 1.3, slant: 0.18)),
     'hail': LitRecipes.hail(const StreamLook(count: 90, speed: 1.3)),
     'snow': LitRecipes.snow(snow),
-    'sparks': LitRecipes.hotSparks(),
+    'sparks': MaterialRecipes.hotSparks(),
     'sparkle': LitRecipes.sparkle(),
     'fog': LitRecipes.fog(0.6),
   };

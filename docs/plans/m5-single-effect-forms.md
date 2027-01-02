@@ -485,3 +485,8 @@ plan's materials and forms and on the seam under "The stage".
   - `dust`'s shorter step comes with its new look (T3), so T2 can compare frames.
   - An id written without its category whose word is now a material as well (`hearts:slow`, `snow:heavy`) no longer
     finds one owner on the stage. No story holds one: the mapper stores whole ids, and its words are unchanged.
+- T2 done: `material_looks.dart` (the table), `MaterialField`, `Trail` on the table, `LitPaper.emitter`,
+  `LightingSteps.fieldLight`, `MaterialPlays`. The rig before and after: 3,456 frames of 48 clips, all byte for byte the
+  same. Decisions: `play` takes a list of colours instead of one (the tints `changing` and `colourful` are several) and
+  an optional `key` and `seconds`; fire's extras (sparks, smoke, whom a breath flies to) have their own `fire(...)`; an
+  unknown material plays nothing and is kept in `StageEffectPlayer.unknownMaterials`.

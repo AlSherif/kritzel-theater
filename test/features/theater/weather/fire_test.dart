@@ -7,6 +7,7 @@ import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/effect_rules.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/stage_detail.dart';
+import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/fire.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/weather_recipes.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/fire.dart';
@@ -261,7 +262,7 @@ void main() {
     for (var i = 0; i < 600; i++) {
       game.update(1 / 60);
     }
-    final field = smoke as LitParticles;
+    final field = smoke.fields.single as LitParticles;
     expect(field.debugColours(0).map((c) => (c >> 24) & 0xFF),
         anyElement(greaterThan(60)));
     smoke.removeFromParent();
