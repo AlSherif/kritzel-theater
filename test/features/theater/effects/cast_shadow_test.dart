@@ -2,6 +2,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/domain/cast_shadow.dart';
+import 'package:kritzel_theater/features/theater/effects/domain/light_rig.dart'
+    show arcOfPlace;
 
 ShadowCaster _caster(
         {String role = 'kid',
@@ -259,6 +261,67 @@ void main() {
       expect(at.x, 1400);
       expect(at.dx, 0);
       expect(loomingOf(null, null, size: 2.6).x, 800);
+    });
+  });
+
+  group('a drawn moon\'s shadow in a plain night (owner, 2027-01-02)', () {
+    CastLight moon(double x, double y, {double gentle = 1}) =>
+        castLight(CastLightKind.key,
+            x: x * 1600,
+            y: y * 900,
+            strength: 0.15,
+            arc: arcOfPlace(x, y),
+            gentle: gentle);
+    // How far the shadow's tip lies to the right of the feet, in heights of the figure.
+    double tip(CastShadow s) => s.shear * s.squash;
+
+    test('it falls away from the moon, the further the lower or more aside',
+        () {
+      final left = castShadowOf(_caster(), [moon(0.18, 0.25)])!;
+      final middle = castShadowOf(_caster(), [moon(0.5, 0.25)])!;
+      final right = castShadowOf(_caster(), [moon(0.82, 0.25)])!;
+      final low = castShadowOf(_caster(), [moon(0.1, 0.55)])!;
+      expect(tip(left), greaterThan(0.35));
+      expect(tip(right), closeTo(-tip(left), 1e-9));
+      expect(tip(middle), closeTo(0, 1e-9));
+      expect(tip(low), greaterThan(tip(left)));
+      expect(middle.squash, lessThan(left.squash));
+      // Today's sun at the same place hardly leans.
+      final sun = castShadowOf(_caster(), [moon(0.18, 0.25, gentle: 0)])!;
+      expect(tip(sun), lessThan(0.1));
+    });
+
+    test('it is never longer or darker than a lamp\'s', () {
+      final lamp = castShadowOf(_caster(), [_lamp(500)])!;
+      for (var x = 0.0; x <= 1; x += 0.05) {
+        for (final y in const [0.05, 0.3, 0.6, 0.95]) {
+          final shadow = castShadowOf(_caster(), [moon(x, y)])!;
+          expect(shadow.squash, lessThanOrEqualTo(lamp.squash + 1e-9));
+          expect(shadow.shear.abs(), lessThanOrEqualTo(ShadowTuning.maxShear));
+          expect(shadow.alpha, lessThan(lamp.alpha));
+        }
+      }
+    });
+
+    test(
+        'at the rim of a lamp\'s light its shadow is no fainter than the moon\'s',
+        () {
+      for (var x = 0.0; x <= 1600; x += 20) {
+        final lamp = _lamp(x, reach: 900);
+        final both = castShadowOf(_caster(), [moon(0.18, 0.25), lamp])!;
+        final alone = castShadowOf(_caster(), [moon(0.18, 0.25)])!;
+        expect(both.alpha, greaterThanOrEqualTo(alone.alpha - 1e-9));
+      }
+    });
+
+    test('on the way from a moonlit night the shape changes evenly', () {
+      final shapes = [
+        for (var g = 0.0; g <= 1; g += 0.1) moonShadowShape(67, g)
+      ];
+      expect(shapes.first, keyShadowShape(67));
+      for (var i = 1; i < shapes.length; i++) {
+        expect(shapes[i].shear - shapes[i - 1].shear, inInclusiveRange(0, 0.2));
+      }
     });
   });
 }

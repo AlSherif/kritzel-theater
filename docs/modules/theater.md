@@ -686,7 +686,7 @@ The drawn lights and the lighting steps of format v5 (plan
     drawn moon glows (plate, layer, canvas item or cast figure; `StageLights._drawnMoon`) it is their key from its
     place, with a halo round it, by the time's `drawnMoon` values and the one rule `withDrawnMoon`
     (`effects/domain/light_rig.dart`). The picture, the figures, the cast shadows and a room's windows
-    (`StageGrade.outsideKey`) read it. It comes and goes in 1.2 s; `lightOn` lays no pool from it.
+    (`StageGrade.outsideKey`) read it. Its shadow leans clearly away from it (`moonShadowShape`). It comes and goes in 1.2 s; `lightOn` lays no pool from it.
   - **Sunshine and night exclude each other** (owner, 2026-12-31: "if we add sunshine to a scene we should hide moon
     and stars and vice versa"). While a light effect of the sun lasts (`light:sun` and its details, or a light whose
     source is a drawn sun) the drawn sun shows, at night too, with the glow of its day, and the drawn moon and stars,

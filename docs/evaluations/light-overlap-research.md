@@ -228,7 +228,9 @@ Each pair: left now, right as built.
 **The drawn moon.** The owner: "I noticed that the moon was glowing on one pic but didnt really spread light and was also
 not the source of the shadow." A plain night had no moonlight at all: the moon's halo was a picture of its own, and the
 shadow came from the lamp. A drawn moon now gives a plain night a gentle cool light (0.15, a moonlit night has 0.34),
-soft shadows away from it and a wide halo. At dusk it gives 0.10 and only a faint shadow under the feet. In the blue hour
+soft shadows away from it and a wide halo.
+The first built shadows were right in direction but flat: with the moon 18 % from the picture's edge the tip moved 7 % of
+the figure's height. It moves 47 % now (88 % with a low moon, none with a moon in the middle). At dusk it gives 0.10 and only a faint shadow under the feet. In the blue hour
 the sky is still too light for it. A figure has one shadow, its strongest light's. A fire of the effects lights figures
 but casts no shadow, as before, so beside it the moon's faint shadow shows.
 

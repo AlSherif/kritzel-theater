@@ -1104,7 +1104,9 @@ void main() {
         final shadow = game.shadows.shadows.singleWhere((s) => s.role == fox);
         expect(shadow.light!.kind, CastLightKind.key);
         expect(shadow.shadow.mild, isFalse);
-        expect(shadow.shadow.shear, fromLeft ? greaterThan(0) : lessThan(0));
+        expect(
+            shadow.shadow.shear, fromLeft ? greaterThan(0.8) : lessThan(-0.8));
+        expect(shadow.light!.gentle, 1);
         expect(shadow.shadow.alpha, lessThan(0.15 + 0.3 * 0.34));
         // Gentle light, no spot on the scene's role.
         expect(game.lights.timeLightOn, isNull);
@@ -1226,6 +1228,13 @@ void main() {
         expect(game.grade.drawnMoon!.y, closeTo(home.y, 1e-9));
         expect(game.grade.shownRig.key.arc, closeTo(arc, 1e-9));
       }
+    });
+
+    test('a moonlit night keeps its own shadow\'s shape', () async {
+      final scenes = [at('moonlitNight')];
+      final game = await stage(scenes, sources: [moon(0.15, 0.2, 0.3)]);
+      await play(game, 0, scenes[0]);
+      expect(keys(game).single.gentle, 0);
     });
 
     test('a moonlight effect comes from it', () async {

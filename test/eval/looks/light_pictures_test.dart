@@ -198,6 +198,15 @@ final _cases = <String, _Case>{
   'moon-right': _case(_night, const [], lights: [
     LayerLight(_moon, LightWords('moon'), x: 0.82, y: 0.25, scale: 0.3),
   ]),
+  // Its shadows fall away from it: the left, middle and right, and low at the left.
+  for (final (name, x, y) in const [
+    ('left', 0.18, 0.25),
+    ('middle', 0.5, 0.25),
+    ('low', 0.1, 0.55),
+  ])
+    'moon-$name': _case(_night, const [], lights: [
+      LayerLight(_moon, LightWords('moon'), x: x, y: y, scale: 0.3),
+    ]),
   'moon-and-fire': _case(_night, [
     _effect('fire:flames', at: const StagePoint(0.68, 0.9)),
   ], lights: [

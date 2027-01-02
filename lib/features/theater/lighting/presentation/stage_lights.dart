@@ -883,7 +883,13 @@ class StageLights extends PositionComponent {
           y: from?.dy ?? double.nan,
           strength: strength,
           arc: rig.key.arc,
-          shown: shining / full));
+          shown: shining / full,
+          // On the way from a moonlit night the shape follows as the time's own moon goes.
+          gentle: !grade.litByDrawnMoon
+              ? 0
+              : grade.timeKey.moon
+                  ? (1 - grade.timeKey.shining / full).clamp(0.0, 1.0)
+                  : 1));
     }
     // Where the moon is the time's key, or a drawn one is as it shines, it casts as the key
     // only, not as a lamp in the sky too: not while it fades in nor behind clouds either.
