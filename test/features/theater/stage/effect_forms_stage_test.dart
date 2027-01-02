@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/stories/stories.dart'
     hide WashBlend, WashRegion;
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
+import 'package:kritzel_theater/features/theater/stage/presentation/stage_readouts.dart';
 import 'package:kritzel_theater/features/theater/stage/presentation/theater_game.dart';
 import 'package:kritzel_theater/features/theater/weather/presentation/lit_paper.dart';
 import 'package:kritzel_theater/features/theater/weather/weather.dart';
@@ -261,6 +262,60 @@ void main() {
         at: const Offset(400, 700), strength: 0, size: 0.4);
     await advance(game, const Duration(milliseconds: 100));
     expect(_alive(game), inInclusiveRange(1, 20));
+    await _clear(game);
+  });
+
+  testWithGame<TheaterGame>(
+      'what ends by itself leaves the light of what stays at the same place',
+      lookGame, (game) async {
+    await game.beginScene(0, _scene('a'));
+    game.update(0.1);
+    for (final form in [EffectForm.once, EffectForm.impact, EffectForm.burst]) {
+      game.effect(_step(EffectMaterial.fire, EffectForm.lasting, target: fox));
+      await advance(game, const Duration(milliseconds: 600));
+      expect(game.lightingSteps.effectPracticals, hasLength(1));
+      game.effect(_step(EffectMaterial.fire, form, target: fox));
+      await advance(game, const Duration(seconds: 4));
+      // The short one is gone with its light, the flames still burn and shine.
+      expect(_fields(game).where((f) => !f.stopping), isNotEmpty);
+      expect(game.lightingSteps.effectPracticals, hasLength(1),
+          reason: form.name);
+      await _clear(game);
+    }
+  });
+
+  testWithGame<TheaterGame>('a big trail has bigger pieces', lookGame,
+      (game) async {
+    await game.beginScene(0, _scene('a'));
+    game.update(0.1);
+    Future<double> size(double times) async {
+      final stop = game.effectPlayer.materials
+          .play(EffectMaterial.dust, EffectForm.trail, who: fox, size: times)!;
+      await advance(game, const Duration(milliseconds: 100));
+      final field = game.descendants().whereType<LitParticles>().first;
+      final widest = field.recipe.size.$2;
+      stop();
+      await _clear(game);
+      return widest;
+    }
+
+    expect(await size(1.6), closeTo(await size(1) * 1.6, 0.01));
+  });
+
+  testWithGame<TheaterGame>(
+      'the readout counts the sparks and the light takes the step\'s colour',
+      lookGame, (game) async {
+    await game.beginScene(0, _scene('a'));
+    game.update(0.1);
+    game.effect(_step(EffectMaterial.sparks, EffectForm.burst, target: fox));
+    await advance(game, const Duration(milliseconds: 200));
+    expect(game.weatherState.sparks, greaterThan(0));
+    await _clear(game);
+    game.effect(const StageEffectStep(EffectIds.magicSparkle,
+        target: fox, colour: 0xFF3060FF));
+    await advance(game, const Duration(milliseconds: 200));
+    expect(game.lightingSteps.effectPracticals.map((p) => p.practical.colour),
+        contains(0xFF3060FF));
     await _clear(game);
   });
 }

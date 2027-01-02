@@ -353,7 +353,7 @@ void main() {
             size: 40,
             age: 1,
             life: 2,
-            pick: pick,
+            own: rimOf(pick),
             angle: 0,
             pops: true,
             alpha: 1);
@@ -377,6 +377,40 @@ void main() {
       for (final colour in MaterialRecipes.powderLook.colours) {
         expect(
             colourDistance(_day.puff(colour), paper), greaterThanOrEqualTo(20));
+      }
+    });
+
+    test('a tint colours drops, rings, bubbles and clumps', () {
+      const red = 0xFFD03030;
+      int hue(void Function(PutPiece put) draw) {
+        late final int first;
+        var n = 0;
+        draw((sprite, x, y, angle, scale, colour, alpha) {
+          if (n++ == 0) first = colour;
+        });
+        return first;
+      }
+
+      for (final (name, draw) in <(String, void Function(PutPiece, int))>[
+        (
+          'drop',
+          (put, own) => putDrop(put, _day,
+              own: own, x: 0, y: 0, vx: 0, vy: 90, size: 20, alpha: 1)
+        ),
+        (
+          'ring',
+          (put, own) => putRing(put, _day,
+              own: own, x: 0, y: 0, width: 60, k: 0, alpha: 1)
+        ),
+        (
+          'clump',
+          (put, own) => putClump(put, _day,
+              own: own, x: 0, y: 0, size: 20, angle: 0, alpha: 1)
+        ),
+      ]) {
+        final colour = hue((put) => draw(put, red));
+        expect((colour >> 16) & 0xFF, greaterThan((colour & 0xFF) + 60),
+            reason: name);
       }
     });
 

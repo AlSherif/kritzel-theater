@@ -89,11 +89,13 @@ final class MaterialPlays {
     Duration? seconds,
   }) {
     final seed = _fields++;
-    final light = key ?? 'material#$seed';
+    // One that ends by itself has a light of its own: the one that stays there keeps its light.
+    final goesOn = form == EffectForm.lasting || form == EffectForm.trail;
+    final light = goesOn && key != null ? key : 'material#$seed';
     if (form == EffectForm.trail) {
       return who == null
           ? null
-          : _trail(material, who, strength, colours, light, seed);
+          : _trail(material, who, strength, size, colours, light, seed);
     }
     final box = _boxOf(who);
     final stays = form == EffectForm.lasting || form == EffectForm.once;
@@ -349,7 +351,7 @@ final class MaterialPlays {
   /// The trail of [material] behind [who] while it moves; it ends with its stop, or by itself
   /// once the role has left the stage ([_onGone] hears its [key]). Returns its stop.
   void Function()? _trail(EffectMaterial material, RoleId who, double strength,
-      List<int> colours, String key, int seed) {
+      double size, List<int> colours, String key, int seed) {
     final steps = lighting.steps;
     late final Trail trail;
     void stop() {
@@ -369,7 +371,7 @@ final class MaterialPlays {
     }, onGone: () {
       _onGone?.call(key);
       stop();
-    }, pace: pace, colours: colours, seed: seed);
+    }, sizeFactor: size, pace: pace, colours: colours, seed: seed);
     steps.playField(trail);
     final glow = materialGlow(material, EffectForm.trail);
     if (glow != null) {

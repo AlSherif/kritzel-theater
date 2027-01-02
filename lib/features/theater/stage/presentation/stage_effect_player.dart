@@ -293,8 +293,8 @@ final class StageEffectPlayer {
       case 'sparkle':
         effects.play(look(EffectKind.sparkle, tint: _tintColours(plan)),
             area: area ?? _pointArea(step));
-        materials.magicLight(
-            (area ?? _pointArea(step))?.center, _tintColours(plan).firstOrNull);
+        materials.magicLight((area ?? _pointArea(step))?.center,
+            step.colour ?? _tintColours(plan).firstOrNull);
       case 'wind':
         effects.play(look(EffectKind.wind));
         keep(() => effects.stop(EffectKind.wind));

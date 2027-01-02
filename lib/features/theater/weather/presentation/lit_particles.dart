@@ -827,9 +827,15 @@ class LitParticles extends PositionComponent implements LitField {
         case LitKind.drop:
           if (_what[i] == _splash) {
             putRing(_piece(layer), light,
-                x: x, y: y, width: _size[i], k: age / life, alpha: _stopFade);
+                own: _tint(i, waterColour),
+                x: x,
+                y: y,
+                width: _size[i],
+                k: age / life,
+                alpha: _stopFade);
           } else {
             putDrop(_piece(layer), light,
+                own: _tint(i, waterColour),
                 x: x,
                 y: y,
                 vx: _vx[i],
@@ -849,7 +855,7 @@ class LitParticles extends PositionComponent implements LitField {
               size: _size[i],
               age: age,
               life: life,
-              pick: i,
+              own: _tint(i, rimOf(i)),
               angle: 0.25 * math.sin(_phase[i]),
               pops: _glints && !stands,
               alpha: alpha * born);
@@ -860,6 +866,7 @@ class LitParticles extends PositionComponent implements LitField {
             y += dy;
           });
           putClump(_piece(layer), light,
+              own: _tint(i, snowShade),
               x: x,
               y: y,
               size: _size[i],

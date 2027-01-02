@@ -22,6 +22,7 @@ class Trail extends PositionComponent implements LitField {
       {required this.material,
       required this.figure,
       this.onGone,
+      this.sizeFactor = 1,
       this.pace = 1,
       this.colours = const [],
       this.seed = 0})
@@ -33,8 +34,9 @@ class Trail extends PositionComponent implements LitField {
   final void Function()? onGone;
   final int seed;
 
-  /// How fast it plays (the story's mood), and its ARGB colours (empty: the material's own).
-  final double pace;
+  /// How many times its normal size its pieces have, how fast it plays (the story's mood), and its
+  /// ARGB colours (empty: the material's own).
+  final double sizeFactor, pace;
   final List<int> colours;
 
   /// The slowest a figure moves to leave a trail, and the fastest that is still a move (stage
@@ -85,8 +87,9 @@ class Trail extends PositionComponent implements LitField {
   @override
   Future<void> onLoad() async {
     final at = figure()?.box;
-    final scale =
-        (at?.height ?? StageGeometry.figureHeight) / StageGeometry.figureHeight;
+    final scale = sizeFactor *
+        (at?.height ?? StageGeometry.figureHeight) /
+        StageGeometry.figureHeight;
     final bounds = ui.Rect.fromLTWH(
         -300, -300, StageGeometry.width + 600, StageGeometry.height + 600);
     for (final (i, layer)

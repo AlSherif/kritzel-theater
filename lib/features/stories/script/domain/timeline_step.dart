@@ -332,7 +332,32 @@ final class StageEffectStep extends TimelineStep {
     (EffectIds.comesOnce, TimingDefaults.materialOnce),
   ];
 
+  /// The categories that are no material: `light:burst` is a light with a word it doesn't know (a
+  /// test holds them against the theater's definitions).
+  static const _noMaterials = {
+    EffectIds.weather, EffectIds.transition, EffectIds.figure, //
+    EffectIds.shadow, 'light', 'magic', 'time', 'dark',
+  };
+
   static Duration? _burstLength(EffectId effect) {
+    for (final (id, length) in burstLengths) {
+      if (effect == id) return length;
+    }
+    // A pair's words in the other order (`sparks:lasting`, `hearts:burst`): the form says how
+    // long it takes, whatever the material's bare word is.
+    if (effect.segments.length == 2 &&
+        !_noMaterials.contains(effect.category)) {
+      switch (effect.word) {
+        case EffectIds.lasting || EffectIds.trail:
+          return null;
+        case EffectIds.burst:
+          return TimingDefaults.materialBurst;
+        case EffectIds.impact:
+          return TimingDefaults.impact;
+        case EffectIds.once:
+          return TimingDefaults.materialOnce;
+      }
+    }
     for (final (id, length) in burstLengths) {
       if (effect.startsWith(id)) return length;
     }

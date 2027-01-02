@@ -122,6 +122,23 @@ void main() {
           const LookStep(weather: LookIds.snowy));
     });
 
+    test(
+        'a form says whether a material is a burst, whichever word comes first',
+        () {
+      for (final id in ['sparks:lasting', 'dust:lasting', 'sparks:trail']) {
+        expect(StageEffectStep.isBurstEffect(EffectId(id)), isFalse,
+            reason: id);
+      }
+      for (final id in [
+        'sparks', 'dust', 'burst:sparks', 'fire:burst', 'hearts:burst',
+        'water:impact', 'leaves:once', //
+      ]) {
+        expect(StageEffectStep.isBurstEffect(EffectId(id)), isTrue, reason: id);
+      }
+      expect(StageEffectStep(const EffectId('fire:burst')).stepDuration,
+          TimingDefaults.fireBurst);
+    });
+
     test('thunder is one-shot and lasts its flashes; a rainbow lasts', () {
       expect(StageEffectStep.isBurstEffect(EffectIds.weatherThunder), isTrue);
       expect(StageEffectStep.isBurstEffect(EffectIds.weatherRainbow), isFalse);

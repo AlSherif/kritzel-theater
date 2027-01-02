@@ -107,6 +107,28 @@ void main() {
     }
   });
 
+  test('the script knows how long a pair takes in both orders of its words',
+      () {
+    for (final (f, m) in pairs) {
+      // Fire's burst has a length of its own.
+      if (f.id == 'burst' && m.id == 'fire') continue;
+      final turned = StageEffectStep(EffectId('${m.id}:${f.id}'));
+      final pair = StageEffectStep(EffectId('${f.id}:${m.id}'));
+      expect(turned.isBurst, pair.isBurst, reason: turned.effect.id);
+      expect(turned.stepDuration, pair.stepDuration, reason: turned.effect.id);
+    }
+    // A category that is no material stays what it is, whatever its tail says.
+    final known = {
+      for (final f in catalog.effectForms) f.id,
+      for (final m in catalog.effectMaterials) m.id,
+    };
+    for (final c in vocabulary.categories) {
+      if (known.contains(c.id)) continue;
+      expect(StageEffectStep.isBurstEffect(EffectId('${c.id}:burst')), isFalse,
+          reason: c.id);
+    }
+  });
+
   test('a pair has words of its own', () {
     for (final (words, id) in [
       ('snowball', 'impact:snow'),

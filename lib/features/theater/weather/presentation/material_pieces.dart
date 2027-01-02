@@ -29,9 +29,10 @@ const double ringWidth = 4.6;
 int _wet(ParticleLight light, int own) => ParticleLight.mixed(
     light.puff(own), light.rain, 0.55 * light.darkness.clamp(0.0, 1.0));
 
-/// A drop [size] wide flying along ([vx], [vy]): a blue body, a light side and a light spot.
+/// A drop [size] wide flying along ([vx], [vy]): a body of its [own] colour and a light spot.
 void putDrop(PutPiece put, ParticleLight light,
-    {required double x,
+    {int own = waterColour,
+    required double x,
     required double y,
     required double vx,
     required double vy,
@@ -42,15 +43,15 @@ void putDrop(PutPiece put, ParticleLight light,
   // Its tip points back along its way; a slow one hangs upright.
   final angle = speed < 30 ? 0.0 : math.atan2(vy, vx) - math.pi / 2;
   final scale = size / 13;
-  final body = _wet(light, waterColour);
-  put(WeatherSprite.drop, x, y, angle, scale, body, alpha);
+  put(WeatherSprite.drop, x, y, angle, scale, _wet(light, own), alpha);
   put(WeatherSprite.sharpDisc, x - size * 0.13, y - size * 0.13, 0,
       size * 0.34 / 32 * (cell.height / 32), light.snow, alpha * 0.9);
 }
 
 /// The ring a drop leaves on the ground, [width] wide at its end, at [k] (0..1) of its time.
 void putRing(PutPiece put, ParticleLight light,
-    {required double x,
+    {int own = waterColour,
+    required double x,
     required double y,
     required double width,
     required double k,
@@ -66,24 +67,26 @@ void putRing(PutPiece put, ParticleLight light,
       y,
       0,
       width / 46 * (at + (to - at) * within) / at,
-      _wet(light, waterColour),
+      _wet(light, own),
       alpha * (1 - k * k));
 }
 
-/// A bubble [size] wide at [age] of [life] (seconds), whose rim is the [pick]-th mix of blue and
-/// violet; [pops] when the detail level shows its end.
+/// The rim of bubble [i] without a tint: a mix of blue and violet.
+int rimOf(int i) =>
+    ParticleLight.mixed(bubbleRim, bubbleRimTurned, (i * 7 % 10) / 9);
+
+/// A bubble [size] wide at [age] of [life] (seconds), its rim in its [own] colour; [pops] when the detail level shows its end.
 void putBubble(PutPiece put, ParticleLight light,
     {required double x,
     required double y,
     required double size,
     required double age,
     required double life,
-    required int pick,
+    required int own,
     required double angle,
     required bool pops,
     required double alpha}) {
-  final rim = _wet(light,
-      ParticleLight.mixed(bubbleRim, bubbleRimTurned, (pick * 7 % 10) / 9));
+  final rim = _wet(light, own);
   final left = life - age;
   if (left < popSeconds) {
     if (!pops) return;
@@ -97,16 +100,26 @@ void putBubble(PutPiece put, ParticleLight light,
   put(WeatherSprite.bubble, x, y, angle, size * grown / 43, rim, alpha);
 }
 
-/// A clump of snow [size] wide turned by [angle]: white, with a cool shade below.
+/// A clump of snow [size] wide turned by [angle]: white, with a cool shade below; a tinted one
+/// has a light top over its [own] colour.
 void putClump(PutPiece put, ParticleLight light,
-    {required double x,
+    {int own = snowShade,
+    required double x,
     required double y,
     required double size,
     required double angle,
     required double alpha}) {
   final scale = size / 26;
-  put(WeatherSprite.clump, x, y, angle, scale * 1.16, _wet(light, snowShade),
+  final body = _wet(light, own);
+  put(WeatherSprite.clump, x, y, angle, scale * 1.16, body, alpha);
+  put(
+      WeatherSprite.clump,
+      x - size * 0.05,
+      y - size * 0.1,
+      angle,
+      scale * 0.84,
+      own == snowShade
+          ? light.snow
+          : ParticleLight.mixed(body, light.snow, 0.5),
       alpha);
-  put(WeatherSprite.clump, x - size * 0.05, y - size * 0.1, angle, scale * 0.84,
-      light.snow, alpha);
 }
