@@ -16,7 +16,8 @@ import 'speaker_picker.dart';
 /// "My own lines" (ADR-0044): one row per line, each with its speaker picked first. "Add a
 /// line" opens the speaker picker and then the new row with its field focused; a row shows its
 /// speaker as a chip (a tap picks again), its words (typed, or said through the row's own
-/// microphone), a handle to move it and a delete button. A row whose figure the story no longer
+/// microphone), an arrow up and one down that move it one place (dragged by them, it goes
+/// anywhere) and a delete button. A row whose figure the story no longer
 /// has is marked ([gone]) until the family picks again or deletes it. The words are kept as
 /// typed: nothing in them is read as a name.
 ///
@@ -62,6 +63,13 @@ class _Row {
   final TextEditingController text;
   final focus = FocusNode();
 
+  /// Around the arrows: whether the keyboard is on one of them, and the way back to it.
+  final up = FocusNode(canRequestFocus: false, skipTraversal: true);
+  final down = FocusNode(canRequestFocus: false, skipTraversal: true);
+
+  /// The row on the page, to keep it in view when it moves.
+  final box = GlobalKey();
+
   /// Whether the words are more than a line may have.
   late bool tooLong = ownLineTooLong(text.text);
 
@@ -70,6 +78,8 @@ class _Row {
   void dispose() {
     text.dispose();
     focus.dispose();
+    up.dispose();
+    down.dispose();
   }
 }
 
@@ -149,16 +159,57 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
     _report();
   }
 
+  /// Changes the rows' order or number. A row's field is built anew when its place changes, so
+  /// one that is typed in gives the focus up and takes it again: the keyboard stays with it.
+  void _rearrange(VoidCallback change) {
+    final typing = _rows.where((row) => row.focus.hasFocus).firstOrNull;
+    typing?.focus.unfocus();
+    setState(change);
+    if (typing == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _rows.contains(typing)) typing.focus.requestFocus();
+    });
+  }
+
   void _delete(_Row row) {
-    setState(() => _rows.remove(row));
+    _rearrange(() => _rows.remove(row));
     // The field may still hold the focus for this frame.
     WidgetsBinding.instance.addPostFrameCallback((_) => row.dispose());
     _report();
   }
 
   void _move(int from, int to) {
-    setState(() => _rows.insert(to, _rows.removeAt(from)));
+    _rearrange(() => _rows.insert(to, _rows.removeAt(from)));
     _report();
+  }
+
+  /// Moves [row] one place ([by] -1: up, 1: down) and keeps it in view. A keyboard that is on
+  /// an arrow stays on it, or goes to the other one at the end of the list.
+  void _step(_Row row, int by) {
+    final from = _rows.indexOf(row);
+    final to = from + by;
+    if (from < 0 || to < 0 || to >= _rows.length) return;
+    final onArrow = row.up.hasFocus || row.down.hasFocus;
+    _move(from, to);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_rows.contains(row)) return;
+      if (onArrow) {
+        final there = by < 0 ? row.up : row.down;
+        final back = by < 0 ? row.down : row.up;
+        (there.traversalDescendants.firstOrNull ??
+                back.traversalDescendants.firstOrNull)
+            ?.requestFocus();
+      }
+      // Only as far as needed: at once to its end, then to its start.
+      for (final policy in const [
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ]) {
+        if (row.box.currentContext case final context?) {
+          Scrollable.ensureVisible(context, alignmentPolicy: policy);
+        }
+      }
+    });
   }
 
   /// Said words join the row's own, after a blank; the row keeps to its length.
@@ -199,7 +250,7 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
           itemBuilder: (context, i) => Padding(
             key: ValueKey(_rows[i].id),
             padding: const EdgeInsets.only(bottom: 12),
-            child: _rowOf(context, i),
+            child: KeyedSubtree(key: _rows[i].box, child: _rowOf(context, i)),
           ),
         ),
         Align(
@@ -251,9 +302,9 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
                                 child: FigureSprite(
                                     figure: FigureId(speaker.ref!.id)))
                             : DrawnIcon(speakerIconOf(speaker), size: 22),
-                        // "One of: …" with two names needs a second line on a phone.
+                        // "One of: …" with two names needs more than a line on a phone.
                         label: Text(speakerLabel(l10n, speaker),
-                            maxLines: 2,
+                            maxLines: 3,
                             softWrap: true,
                             overflow: TextOverflow.ellipsis),
                         onPressed: () => _repick(row),
@@ -261,24 +312,38 @@ class OwnLinesSectionState extends State<OwnLinesSection> {
                     ),
                   ),
                 ),
+                // A tap moves the row one place; dragged by its arrows it goes anywhere. Held, they
+                // show no tooltip: that would take the drag away.
                 ReorderableDragStartListener(
                   index: i,
-                  child: Semantics(
-                    label: l10n.makerLineMove,
-                    // The whole square takes the finger, not only the icon's strokes.
-                    child: MetaData(
+                  child: TooltipTheme(
+                    data: TooltipTheme.of(context)
+                        .copyWith(triggerMode: TooltipTriggerMode.manual),
+                    child: Row(
                       key: ValueKey('ownLineMove-$i'),
-                      behavior: HitTestBehavior.opaque,
-                      child: const SizedBox.square(
-                        dimension: 48,
-                        // Rows move up and down, and so point the arrows.
-                        child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              DrawnIcon(KIcons.up, size: 22),
-                              DrawnIcon(KIcons.down, size: 22),
-                            ]),
-                      ),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Focus(
+                          focusNode: row.up,
+                          child: IconAction(
+                            key: ValueKey('ownLineUp-$i'),
+                            icon: KIcons.up,
+                            label: l10n.makerLineUp,
+                            onPressed: i == 0 ? null : () => _step(row, -1),
+                          ),
+                        ),
+                        Focus(
+                          focusNode: row.down,
+                          child: IconAction(
+                            key: ValueKey('ownLineDown-$i'),
+                            icon: KIcons.down,
+                            label: l10n.makerLineDown,
+                            onPressed: i == _rows.length - 1
+                                ? null
+                                : () => _step(row, 1),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

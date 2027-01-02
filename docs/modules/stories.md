@@ -830,7 +830,8 @@ completes with the saved stage set; leaving it opens nothing. The pictures becom
   paper sheet of drawn tiles: the story's figures with their cut-outs, that is the chosen figures and those standing
   on the chosen stage sets, plates left out (`speakerChoicesOf`); then the narrator, "One of these …" with two or
   more figures to tick when the story has two, and "Anyone"); only a pick makes the row, which opens with its field
-  focused. A row is a paper note: the speaker as a chip (a tap picks again), a handle to move it, delete, the words
+  focused. A row is a paper note: the speaker as a chip (a tap picks again), an arrow up and one down that move it
+  one place and keep it in view (dragged by them it goes anywhere), delete, the words
   (at most `maxMakerLineLength`, kept as typed: nothing in them is read as a name) and the row's own microphone
   (said words join the row's). At `maxMakerOwnLines` rows no more can be added. A row whose figure the story no
   longer has (`goneSpeakers`) is marked and blocks "Write" until the family picks again or deletes it. Rows without

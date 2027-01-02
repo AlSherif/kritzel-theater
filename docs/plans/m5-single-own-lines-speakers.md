@@ -290,3 +290,11 @@ speaker rule gets an ADR.
   `screen_speaker_one_of_kids_*` (phone and tablet), which CI's golden job makes.
 - Final state (code of `dc8baefe`), 2027-01-02: full `flutter test` 6,752 passed, 306 skipped (among them the goldens, which
   compare on Linux only), none failed; format, analyze, boundaries, SPDX and the docs check clean.
+- After the coordinator's look at the pictures (2027-01-02): the two arrows are real buttons now (`ownLineUp-<i>`,
+  `ownLineDown-<i>`, 48 points each on every size): a tap moves the line one place, the first row's "up" and the last
+  row's "down" are greyed out, and the moved row stays in view. The keyboard stays with the row that is typed in, and a
+  hardware keyboard stays on the arrow (at the list's end it goes to the other one). Dragging by the arrows still
+  works, without a new handle; held, they show no tooltip, which would take the drag away. The chip may take a third
+  line, since the arrows need 48 points more. Widget tests at every size; `make_story_test` moves the narrator's line
+  up before the fox's (not run on a device here: CI does). The icons of "Anyone" and "One of these …" are left to plan
+  audience-icons-logos (line in `TASKS.md`).

@@ -308,27 +308,27 @@ void main() {
     expect(find.byKey(const ValueKey('makerOwnLinesEmpty')), findsOneWidget);
     expect(actionEnabled(tester, 'makerWrite'), isFalse);
 
-    // The lines in the order the story says them, the narrator's first: the picker (the stage
-    // set's figure, the narrator, anyone), then the row.
+    // The fox's line: the picker (the stage set's figure, the narrator, anyone), then the row.
     await tapKey(tester, 'ownLineAdd');
     await waitFor(tester, find.byKey(const ValueKey('speakerPickerList')));
-    expect(
-        find.byKey(ValueKey('speakerFigure-${fox.id.value}')), findsOneWidget);
+    expect(find.byKey(const ValueKey('speakerNarrator')), findsOneWidget);
     expect(find.byKey(const ValueKey('speakerAnyone')), findsOneWidget);
     // One figure: nobody to choose between.
     expect(find.byKey(const ValueKey('speakerOneOf')), findsNothing);
     await binding.takeScreenshot('make-story-speaker-picker');
-    await tapKey(tester, 'speakerNarrator');
+    await tapKey(tester, 'speakerFigure-${fox.id.value}');
     await waitFor(tester, find.byKey(const ValueKey('ownLineText-0')));
     await typeInto(tester, find.byKey(const ValueKey('ownLineText-0')),
-        'Once upon a time.');
-    // The fox's line.
+        'Where is my ball?');
+    // The narrator's line, moved up before it: the order the story says them in.
     await tapKey(tester, 'ownLineAdd');
     await waitFor(tester, find.byKey(const ValueKey('speakerPickerList')));
-    await tapKey(tester, 'speakerFigure-${fox.id.value}');
+    await tapKey(tester, 'speakerNarrator');
     await waitFor(tester, find.byKey(const ValueKey('ownLineText-1')));
     await typeInto(tester, find.byKey(const ValueKey('ownLineText-1')),
-        'Where is my ball?');
+        'Once upon a time.');
+    await settle(tester);
+    await tapKey(tester, 'ownLineUp-1');
     await settle(tester);
     await binding.takeScreenshot('make-story-own-lines');
 

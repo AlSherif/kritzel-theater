@@ -429,7 +429,8 @@ void main() {
         await expectTargets(tester, [
           for (var i = 0; i < 4; i++) ...[
             'ownLineSpeaker-$i',
-            'ownLineMove-$i',
+            'ownLineUp-$i',
+            'ownLineDown-$i',
             'ownLineDelete-$i',
             'ownLineText-$i',
           ],

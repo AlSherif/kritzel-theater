@@ -3,10 +3,12 @@
 // "My own lines" in "Make a story" (plan own-lines-speakers, ADR-0044) at phone and tablet
 // sizes, in English and German: a line is added through the speaker picker and never without
 // a speaker; the speaker is a figure of the story, the narrator, one of several or anyone, and
-// can be picked again; the words are typed or said; rows are moved and deleted; a row whose
+// can be picked again; the words are typed or said; rows are moved (by their arrows, or
+// dragged by them) and deleted; a row whose
 // figure the story no longer has blocks "Write" until it is picked again or deleted. A fake
 // writer and a fake dictation: nothing leaves the device. Synthetic figures only.
 
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/core/l10n/app_localizations.dart';
 import 'package:kritzel_theater/features/audio/audio.dart';
@@ -15,6 +17,7 @@ import 'package:kritzel_theater/features/stories/playwright/playwright.dart'
     show playwrightProvider;
 import 'package:kritzel_theater/features/stories/stories.dart';
 import 'package:kritzel_theater/features/stories/writing/writing.dart';
+import 'package:kritzel_theater/features/themes/themes.dart' show DrawnIcon;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -288,7 +291,117 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('rows are moved and deleted ($label, $locale)', (tester) async {
+    testWidgets('a tap on an arrow moves a row one place ($label, $locale)',
+        (tester) async {
+      await pumpMaker(tester, size,
+          locale: locale,
+          lines: () => [
+                OwnLine(speaks('Mia'), 'One.'),
+                const OwnLine(NarratorSpeaks(), 'Two.'),
+                const OwnLine(AnyoneSpeaks(), 'Three.'),
+              ]);
+      List<String> rows() => [for (var i = 0; i < 3; i++) textOf(tester, i)];
+      // The list's ends are ends: greyed out.
+      void endsAreGrey() => expect([
+            for (var i = 0; i < 3; i++) ...[
+              actionEnabled(tester, 'ownLineUp-$i'),
+              actionEnabled(tester, 'ownLineDown-$i'),
+            ]
+          ], [
+            false, true, true, true, true, false, //
+          ]);
+      endsAreGrey();
+
+      await h.tapKey(tester, 'ownLineDown-0');
+      expect(rows(), ['Two.', 'One.', 'Three.']);
+      expect(chipOf(tester, 1), 'Mia');
+      await h.tapKey(tester, 'ownLineDown-1');
+      expect(rows(), ['Two.', 'Three.', 'One.']);
+      endsAreGrey();
+      await h.tapKey(tester, 'ownLineUp-1');
+      expect(rows(), ['Three.', 'Two.', 'One.']);
+      // A tap on a greyed one does nothing.
+      await h.tapKey(tester, 'ownLineUp-0');
+      expect(rows(), ['Three.', 'Two.', 'One.']);
+
+      await write(tester);
+      expect(author.requests.single.brief.ownLines, [
+        const OwnLine(AnyoneSpeaks(), 'Three.'),
+        const OwnLine(NarratorSpeaks(), 'Two.'),
+        OwnLine(speaks('Mia'), 'One.'),
+      ]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'a moved row stays in view, with the focus where it was '
+        '($label, $locale)', (tester) async {
+      await pumpMaker(tester, size,
+          locale: locale,
+          lines: () => [
+                for (var i = 0; i < 8; i++)
+                  OwnLine(const NarratorSpeaks(), 'Line $i.'),
+              ]);
+      // The page shows the row's whole note.
+      void inView(int i) {
+        final page = tester.getRect(find
+            .ancestor(
+                of: find.byKey(const ValueKey('makerOwnLines')),
+                matching: find.byType(Scrollable))
+            .first);
+        for (final key in ['ownLineUp-$i', 'ownLineText-$i']) {
+          final rect = tester.getRect(find.byKey(ValueKey(key)));
+          expect(rect.top >= page.top && rect.bottom <= page.bottom, isTrue,
+              reason: '$key at $rect in $page');
+        }
+      }
+
+      await tester.ensureVisible(find.byKey(const ValueKey('ownLineDown-0')));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 7; i++) {
+        // As a family would: the arrow is there, the test scrolls no further.
+        await tester.tap(find.byKey(ValueKey('ownLineDown-$i')));
+        await tester.pumpAndSettle();
+        expect(textOf(tester, i + 1), 'Line 0.');
+        inView(i + 1);
+      }
+
+      // While a row is typed in, its keyboard stays with it.
+      final field = find.byKey(const ValueKey('ownLineText-7'));
+      await tester.showKeyboard(field);
+      await tester.tap(find.byKey(const ValueKey('ownLineUp-7')));
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 6), 'Line 0.');
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+      tester.testTextInput.enterText('Said.');
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 6), 'Said.');
+      inView(6);
+
+      // With a hardware keyboard: the arrow keeps the focus, at the end the other one has it.
+      bool onArrow(String key) => Focus.of(tester.element(find.descendant(
+              of: find.byKey(ValueKey(key)), matching: find.byType(DrawnIcon))))
+          .hasPrimaryFocus;
+      Focus.of(tester.element(find.descendant(
+              of: find.byKey(const ValueKey('ownLineUp-2')),
+              matching: find.byType(DrawnIcon))))
+          .requestFocus();
+      await tester.pumpAndSettle();
+      final moved = textOf(tester, 2);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 1), moved);
+      expect(onArrow('ownLineUp-1'), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(textOf(tester, 0), moved);
+      expect(onArrow('ownLineDown-0'), isTrue);
+      inView(0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('rows are dragged and deleted ($label, $locale)',
+        (tester) async {
       await pumpMaker(tester, size,
           locale: locale,
           lines: () => [
@@ -297,18 +410,20 @@ void main() {
                 const OwnLine(AnyoneSpeaks(), 'Three.'),
               ]);
       final l10n = lookupAppLocalizations(Locale(locale));
-      expect(find.bySemanticsLabel(l10n.makerLineMove), findsNWidgets(3));
+      expect(find.bySemanticsLabel(l10n.makerLineUp), findsNWidgets(3));
+      expect(find.bySemanticsLabel(l10n.makerLineDown), findsNWidgets(3));
       expect(actionLabel(tester, 'ownLineDelete-1'), l10n.makerLineDelete);
 
-      // The first row is dragged by its handle below the second.
+      // The first row is dragged by its arrows below the second, after a moment's hold.
       final handle = find.byKey(const ValueKey('ownLineMove-0'));
       await tester.ensureVisible(handle);
       await tester.pumpAndSettle();
       final rowHeight =
           tester.getCenter(find.byKey(const ValueKey('ownLineMove-1'))).dy -
               tester.getCenter(handle).dy;
-      final drag = await tester.startGesture(tester.getCenter(handle));
-      await tester.pump(const Duration(milliseconds: 100));
+      final drag = await tester.startGesture(
+          tester.getCenter(find.byKey(const ValueKey('ownLineDown-0'))));
+      await tester.pump(const Duration(milliseconds: 800));
       await drag.moveBy(const Offset(0, 12));
       await tester.pump(const Duration(milliseconds: 100));
       // Step by step, into the lower half of the second row: that is where it changes
@@ -393,7 +508,11 @@ void main() {
         await tester.ensureVisible(field);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: 'row $i');
-        for (final key in ['ownLineMove-$i', 'ownLineDelete-$i']) {
+        for (final key in [
+          'ownLineUp-$i',
+          'ownLineDown-$i',
+          'ownLineDelete-$i'
+        ]) {
           final target = tester.getSize(find.byKey(ValueKey(key)));
           expect(target.width >= 48 && target.height >= 48, isTrue,
               reason: '$key is $target');
@@ -558,7 +677,7 @@ void main() {
             .speakerOneOfLabel('Mia, Ball'));
   });
 
-  testWidgets('"One of" two long names takes a second line on a phone',
+  testWidgets('"One of" two long names takes more lines on a phone',
       (tester) async {
     await pumpMaker(tester, librarySizes.first.$1,
         locale: 'de',
@@ -576,8 +695,8 @@ void main() {
             of: find.byKey(ValueKey('ownLineSpeaker-$row')),
             matching: find.textContaining(said)))
         .height;
-    // The tests' font is too wide for a real pair of names: two lines are what it can show.
-    expect(heightOf(0, 'Oktopus'), 2 * heightOf(1, 'Mia'));
+    // The tests' font is too wide for a real pair of names: three lines are what it can show.
+    expect(heightOf(0, 'Oktopus'), 3 * heightOf(1, 'Mia'));
     expect(tester.takeException(), isNull);
   });
 
