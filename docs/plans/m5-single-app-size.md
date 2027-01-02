@@ -523,3 +523,6 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - T6, iOS size (2027-01-02): unsigned release `Runner.app` of 23bc59bd: 250.3 MB installed, **182.1 MB packed** (before: 305, the plan's
   estimate: 181), 230 with the code unpacked. Models 138.3 of it. `check_release_bundle.py --without-impressum` passes, all pinned files as
   locked. Build 7.5 min at a load of 15 to 23.
+- T6, Android size (2027-01-02): release APK, arm64, `play`: **184.8 MB packed** (the plan's estimate: 188); `main` (258db57f) built the
+  same way with the old models: 308.5 (estimate: 311). Models 138.3 instead of 262.0. The APK files: 282.3 and 405.9 MB (libraries unpacked).
+  `check_release_bundle.py --without-impressum` passes. The size is well below the stop mark of 230.
