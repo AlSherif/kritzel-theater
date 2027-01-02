@@ -3188,6 +3188,12 @@ everything in between. so that we can decide where stars go, where flying or swi
   option, "Soft" stays the default; C2, the frame around the stage stays black: yes; C3, the teens' look keeps its
   capitals-only font for captions: yes; C4, long lines in pages: yes.
 
+### The plan for the app's size is written on Opus (owner, 2027-01-02)
+- The owner said yes to Opus writing the plan that gets the voices and models onto the device before the beta, an exception
+  to "every plan is written on Fable" (2026-12-29) for this plan only.
+- The plan: [app-size](docs/plans/m5-single-app-size.md). It isn't approved yet. Its questions touch earlier answers (the cut-out
+  model and LaMa as optional downloads before the beta), which hold until the owner decides.
+
 ### Domains (registry check via WHOIS/RDAP, 2026-12-04)
 Free at check time (not reserved; a registry lookup can't see reserved or premium domains, so the registrar's search decides):
 - **Kritzel-Theater:** `kritzeltheater.app` (**main pick**), `kritzeltheater.de` (redirect), `kritzeltheater.com` (redirect),
