@@ -88,3 +88,8 @@ in the theater's part `stage`. Nothing else changes.
 The voice packs' lock reading, Android copy and licence texts moved without a change in behaviour into the technical
 helper `lib/core/pinned_assets.dart`, which `drawings`' cut-out model uses too; `scripts/fetch_voices.py` became
 `scripts/fetch_assets.py` (both locks). The store-ready delivery before the beta covers the voices and the model.
+
+## Amendment (2027-01-02, plan app-size, [ADR-0045](0045-models-come-with-the-app.md)): the voices stay in the app
+"Store downloads come later" and the store-ready delivery no longer hold: the voices come with every build. Their two
+voice models and the German phonemizer are stored at half precision, so the packs are about 90 MB instead of 159 MB (and
+their Android copies the same), at pack version 2. `BundledVoicePacks` reads them through `PinnedPack` (`lib/core`).

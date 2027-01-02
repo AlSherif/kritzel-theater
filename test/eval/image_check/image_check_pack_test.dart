@@ -14,6 +14,9 @@ import 'image_check_eval.dart';
 const _lockPath = 'assets/image_check/image_check.lock.json';
 const _pack = 'marqo-nsfw-384';
 
+/// The revision of the ONNX export the shipped model was made from.
+const _exportRevision = '8edc47eedf74b30fd379673bc202fe3b754b1538';
+
 void main() {
   test('the lock pins the model the spike measured', () {
     final spike = jsonDecode(File(modelsJsonPath).readAsStringSync())
@@ -38,12 +41,17 @@ void main() {
 
     expect({for (final f in files) f['path']},
         {'model.onnx', 'LICENSE-APACHE-2.0.txt', 'MODEL_NOTICES.md'});
-    final revision = RegExp(r'/resolve/([0-9a-f]{40})/')
-        .firstMatch(pinned['url']! as String)!
-        .group(1);
+    // The model at half precision from this repository's release (plan app-size); its licence
+    // texts from the export it was made from, all at one revision.
+    expect(
+        model['url'],
+        startsWith('https://github.com/AlSherif/kritzel-theater/releases/'
+            'download/half-precision-models-v1/'));
     for (final f in files) {
-      expect(f['url'], contains('/resolve/$revision/'),
-          reason: '${f['path']}: the same export at the same revision');
+      if (f != model) {
+        expect(f['url'], contains('/resolve/$_exportRevision/'),
+            reason: '${f['path']}: the same export at the same revision');
+      }
       expect(f['sha256'], matches(RegExp(r'^[0-9a-f]{64}$')));
       expect(f['license'], startsWith('Apache-2.0'), reason: '${f['path']}');
     }
@@ -53,8 +61,9 @@ void main() {
     final credits =
         File('assets/image_check/$_pack/credits.txt').readAsStringSync();
     expect(credits, contains('Apache License 2.0'));
-    expect(credits, contains('8edc47eedf74b30fd379673bc202fe3b754b1538'));
-    expect(credits, contains('used unchanged'));
+    expect(credits, contains(_exportRevision));
+    expect(credits, contains('changed the model file'),
+        reason: 'Apache-2.0, section 4b');
     expect(credits, contains('training data is proprietary'));
   });
 }

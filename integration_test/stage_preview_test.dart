@@ -30,6 +30,7 @@ import '../test/support/synthetic_photo.dart';
 import 'fixtures/test_photos.dart';
 import 'support/item_pages.dart';
 import 'support/quiet_hints.dart';
+import 'support/show_progress.dart';
 import 'support/typing.dart';
 import 'support/start_app.dart';
 import 'support/tapping.dart';
@@ -120,36 +121,29 @@ void main() {
   /// [check] reads the played script once the theater is open, [whileRunning] gets the stage's
   /// probe once it has loaded.
   Future<void> playToEnd(WidgetTester tester,
-      {void Function(StoryScript script)? check,
-      Future<void> Function(TheaterProbe probe)? whileRunning}) async {
+      {required void Function(StoryScript script) check,
+      required Future<void> Function(TheaterProbe probe) whileRunning}) async {
     await tapWhenFree(tester, find.byKey(const ValueKey('tryPlay')));
     final clock = Stopwatch()..start();
-    if (check != null) {
-      while (!shows(find.byType(TheaterScreen))) {
-        if (clock.elapsed > const Duration(seconds: 30)) fail('no theater');
-        await tester.pump(const Duration(milliseconds: 100));
+    while (!shows(find.byType(TheaterScreen))) {
+      if (clock.elapsed > const Duration(seconds: 30)) fail('no theater');
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    check(
+        tester.widget<TheaterScreen>(find.byType(TheaterScreen)).script.script);
+    TheaterProbe? probe;
+    while (probe == null) {
+      if (clock.elapsed > const Duration(seconds: 30)) fail('no stage');
+      await tester.pump(const Duration(milliseconds: 100));
+      if (shows(find.byType(TheaterScreen))) {
+        probe =
+            TheaterScreen.probeOf(tester.element(find.byType(TheaterScreen)));
       }
-      check(tester
-          .widget<TheaterScreen>(find.byType(TheaterScreen))
-          .script
-          .script);
     }
-    if (whileRunning != null) {
-      TheaterProbe? probe;
-      while (probe == null) {
-        if (clock.elapsed > const Duration(seconds: 30)) fail('no stage');
-        await tester.pump(const Duration(milliseconds: 100));
-        if (shows(find.byType(TheaterScreen))) {
-          probe =
-              TheaterScreen.probeOf(tester.element(find.byType(TheaterScreen)));
-        }
-      }
-      await whileRunning(probe);
-    }
-    while (!shows(find.byKey(const ValueKey('replay')))) {
-      if (clock.elapsed > const Duration(minutes: 2)) fail('show not ended');
-      await tester.pump(const Duration(milliseconds: 200));
-    }
+    await whileRunning(probe);
+    await showUntil(tester, probe, 'the end',
+        () => shows(find.byKey(const ValueKey('replay'))),
+        step: const Duration(milliseconds: 200));
     expect(find.byType(TheaterScreen), findsOneWidget);
     await tapWhenFree(tester, find.byKey(const ValueKey('close')),
         settles: false);
@@ -387,11 +381,8 @@ void main() {
         return exiting != null &&
             exiting!.elapsed >= const Duration(milliseconds: 120);
       }).then((_) => paused = true);
-      final clock = Stopwatch()..start();
-      while (!paused) {
-        if (clock.elapsed > const Duration(minutes: 2)) fail('no exit');
-        await tester.pump(const Duration(milliseconds: 20));
-      }
+      await showUntil(tester, probe, 'the exit', () => paused,
+          step: const Duration(milliseconds: 20));
       await tester.pump();
       await takeStageScreenshot(binding, tester, 'top-view-turn-en');
       probe.resume();
@@ -434,13 +425,8 @@ void main() {
       probe
           .pauseWhen((p) => treeRole != null && p.speakerCue?.role == treeRole)
           .then((_) => paused = true);
-      final clock = Stopwatch()..start();
-      while (!paused) {
-        if (clock.elapsed > const Duration(minutes: 2)) {
-          fail('the tree never spoke');
-        }
-        await tester.pump(const Duration(milliseconds: 20));
-      }
+      await showUntil(tester, probe, "the tree's line", () => paused,
+          step: const Duration(milliseconds: 20));
       await tester.pump();
       await takeStageScreenshot(binding, tester, 'stage-set-stage-en');
       probe.resume();

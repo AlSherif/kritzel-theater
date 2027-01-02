@@ -4,7 +4,9 @@ Model: nsfw-image-detection-384 by Marqo (ViT-Tiny/16, 384 x 384 pixels), Apache
 https://huggingface.co/Marqo/nsfw-image-detection-384
 ONNX export: https://huggingface.co/KanariKanaru/nsfw-image-detection-384-onnx at revision
 8edc47eedf74b30fd379673bc202fe3b754b1538 (model.onnx, SHA-256
-e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2), used unchanged.
+e9350e576608afe4b57a089ffeb0ebafa1389cdcea4882dd61df28c45f1c24d2).
+Kritzel-Theater changed the model file: its 32-bit weights are stored with 16 bits and turned back into
+32 bits when it is loaded (2027-01-02, scripts/shrink_models.py).
 The app runs it on the device, only when a family exports or uploads, to notice pictures that may
 show nudity. Its result never leaves the device and is never stored.
 The licence text and the export's notices ship with it (LICENSE-APACHE-2.0.txt, MODEL_NOTICES.md).

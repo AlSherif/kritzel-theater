@@ -1,0 +1,6 @@
+{
+  "about": "The marks of scripts/check_app_size.py (plan app-size): the estimated download in MB (10^6 bytes), per store. At `warn` the check warns, at `fail` it fails; a store without marks only gets the table. Raising a mark is the owner's decision, like the size marks of the code.",
+  "play": { "warn": 300, "fail": 330 },
+  "ios": { "warn": 300, "fail": 330 },
+  "fdroid": {}
+}

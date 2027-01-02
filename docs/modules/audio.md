@@ -204,12 +204,13 @@ voice; the runner's timed captions remain the last fallback. `RoutingVoice.onRou
 **The own voices.** `BundledVoicePacks` (`VoicePacks` port) knows two packs: German `de-thorsten-medium` ("Thorsten":
 rhasspy Piper Thorsten medium with apptor-g2p-de) and English `en-hifi-tts-92-medium` ("Cori": Piper hi-fi TTS 92 with
 CMUdict and the northlight G2P). Their files are fetched at build time by `scripts/fetch_assets.py` (pinned revisions and
-SHA-256 in `assets/voices/voices.lock.json`; not in git; the same script fetches the cut-out model of `drawings`); a
+SHA-256 in `assets/voices/voices.lock.json`; not in git; about 90 MB, the voice models and the German phonemizer at half
+precision since plan [app-size](../plans/m5-single-app-size.md)); a
 build without them has no packs and speaks with the system voice. ONNX Runtime opens models by path: on iOS they are
 used where they lie in the app bundle, on Android copied once per pack version, checked against the lock, older
-versions deleted. The lock reading, the copy and the licence texts are the shared technical helper
-`lib/core/pinned_assets.dart` (`PinnedAssets`), which `drawings`' cut-out model uses too (plan cut-out-fix,
-[ADR-0025](../architecture/adr/0025-cut-assist-on-device-model.md)). `NeuralVoice` loads a pack on the first line
+versions deleted. The lock reading, the copy and the licence texts are the shared technical helper `PinnedPack`
+(`lib/core/pinned_pack.dart`), which `drawings`' two models use too
+([ADR-0045](../architecture/adr/0045-models-come-with-the-app.md)). `NeuralVoice` loads a pack on the first line
 of its language (models stay loaded while the app runs: the app keeps one `NeuralVoice`, `ownVoiceProvider`) and renders lines one after another in
 the order `prepare` got them: `normalizeGerman`/`normalizeEnglish` (numbers, times, ordinals, abbreviations),
 `textPieces` (words and the pauses `, . ! ? ; :`), G2P per word (German: apptor's exception and English lists, compound
@@ -218,6 +219,11 @@ suffixes, the CTC model; English: CMUdict, northlight for unknown words, the US 
 compensated length scale (`pcm.dart`), a 16-bit WAV in the `ClipCache` (named by a hash of pack, version, phonemes,
 length scale and pitch). No word is ever dropped: a word the model reads as nothing is spelled letter by letter.
 `DevicePlayback` (part `playback`, over `AudioPlayerPlayback` and `audioplayers`) plays the clip and completes at its end (or at the latest 2 s after its length).
+Every clip gets a native player of its own, freed at the clip's end: on iOS `audioplayers_darwin` 6.5.0 reports a clip's
+end before it releases the player, and a next clip already loading on the same player could be wiped and never answer,
+so the show would stand still. A player that is stuck while it starts (no start after 30 answers
+to "where are you?", one per half second; a device that is only busy answers none) makes the clip unavailable, and the
+system voice goes on.
 Credits: each pack's `credits.txt` and licence texts go on Flutter's licence page (`registerVoiceLicences`, the
 settings hub's "About and legal" → "Licences"), the voice list shows one credit line per app voice.
 
@@ -236,6 +242,8 @@ The voice is set after the language (iOS `setLanguage` clears it), by name and l
 engine refuses it, the default voice speaks. Network voices and voices whose data isn't installed are never chosen or
 listed ([ADR-0009](../architecture/adr/0009-on-device-voices-only.md)). The family tempo (slower 0.8, normal 1.0,
 faster 1.2) multiplies the role's speed, kept within `VoiceLimits.minSpeed`..`maxSpeed` (`applyTempo`).
+An engine that never reports a line's end is given up 30 s after the slowest voice could have ended it (`longestLine`;
+a pause doesn't count), and the show goes on with captions.
 
 `VoiceCatalog` maps the plugin's string values: iOS quality `default` → normal, `enhanced`, `premium`; Android `very
 high` → premium, `high` → enhanced, `normal`/`unknown` → normal, `low`/`very low` → compact; Android `network_required`
@@ -262,8 +270,7 @@ callbacks.
 `VoiceSource.pause` holds the current line, and a line asked for meanwhile, until `resume`; a pending `speak` doesn't
 complete while held, and `stop` ends a held line as before. `AudioPlayback` has the same pair for clips.
 - `AudioPlayerPlayback`: `AudioPlayer.pause`/`resume`, its end and grace timers held (`PausableTimer` from
-  `lib/core/pausable_timer.dart`; the early-completion guard moves by the time held); a clip asked for while held
-  starts on resume.
+  `lib/core/pausable_timer.dart`), and a pause doesn't count as starting; a clip asked for while held starts on resume.
 - `NeuralVoice`: holds its player and the render limit (a pause never makes the own voice give up); rendering goes on.
 - `FlutterTtsVoice` (flutter_tts 4.2.5): `pause` stops the engine (not the plugin's own pause) and ignores the answer
   to the stopped `speak` (Android: 0); an answer of 1 still ends the line (it ended as the pause came). It follows the

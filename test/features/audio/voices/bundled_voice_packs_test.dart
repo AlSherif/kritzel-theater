@@ -98,7 +98,7 @@ void main() {
     expect(pack.id, 'de-thorsten-medium');
 
     final files = (await voicePacks.files(pack))!;
-    final folder = '${storage.path}/theater/voice-packs/de-thorsten-medium-v1';
+    final folder = '${storage.path}/theater/voice-packs/de-thorsten-medium-v2';
     expect(files.model, '$folder/de_DE-thorsten-medium.onnx');
     expect(files.phonemizer['g2p'], '$folder/apptor-g2p-de.onnx');
     expect(File(files.config).readAsStringSync(),
@@ -124,7 +124,7 @@ void main() {
 
   test('older versions of a pack are deleted', () async {
     final old =
-        Directory('${storage.path}/theater/voice-packs/de-thorsten-medium-v0')
+        Directory('${storage.path}/theater/voice-packs/de-thorsten-medium-v1')
           ..createSync(recursive: true);
     final other = Directory('${storage.path}/theater/voice-packs/en-x-v1')
       ..createSync(recursive: true);

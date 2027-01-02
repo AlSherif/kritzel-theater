@@ -5,6 +5,9 @@ https://huggingface.co/rhasspy/piper-voices - fine-tuned from the rdh base model
 Recordings: Thorsten-Voice by Thorsten Müller, CC0 1.0, https://github.com/thorstenMueller/Thorsten-Voice
 Thank you, Thorsten.
 
+Kritzel-Theater changed the files of the voice and the phonemizer: their 32-bit weights are stored with 16 bits
+and turned back into 32 bits when they are loaded (2027-01-02, scripts/shrink_models.py).
+
 Phonemizer: apptor-g2p-de from apptor-tiny-tts, Apache License 2.0,
 https://huggingface.co/apptor/apptor-tiny-tts - the app runs the published model and a Dart port of the
 word exceptions of tinyvoca/g2p_de.py. The licence text ships with the pack (LICENSE-apptor-tiny-tts).

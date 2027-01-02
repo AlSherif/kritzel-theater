@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "about": "The cut assist's on-device model (plan cut-out-fix, ADR-0025): EfficientSAM-S, fp32, the authors' ONNX exports from the Hugging Face Space yunyangx/EfficientSAM at revision d8dbb1eee73bfb3392aa6f6e8944aeb13f3f4036, re-hosted unchanged in this repository's release cut-out-model-v1 (never replaced: a new model gets a new tag and lock entry). scripts/fetch_assets.py downloads them into assets/cut_out/<pack>/ (not committed); the app reads the model as missing when its files are not in the build.",
+  "about": "The cut assist's on-device model (plan cut-out-fix, ADR-0025): EfficientSAM-S at half precision (release half-precision-models-v1, plan app-size, made by scripts/shrink_models.py), from the authors' ONNX exports from the Hugging Face Space yunyangx/EfficientSAM at revision d8dbb1eee73bfb3392aa6f6e8944aeb13f3f4036, whose unchanged files are in this repository's release cut-out-model-v1 (releases are never replaced: a new model gets a new tag and lock entry). scripts/fetch_assets.py downloads them into assets/cut_out/<pack>/ (not committed); the app reads the model as missing when its files are not in the build.",
   "packs": {
     "efficientsam-s": {
       "files": [
         {
           "path": "efficientsam_s_encoder.onnx",
-          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/cut-out-model-v1/efficientsam_s_encoder.onnx",
-          "sha256": "3eea4544db4647570ca5bea8ab6bbe057f2fc767ad089c14b8f67f482a2493ed",
-          "size": 89558337,
-          "license": "Apache-2.0 (EfficientSAM, github.com/yformer/EfficientSAM); weights fine-tuned on SA-1B (see NOTICE-efficientsam)"
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/half-precision-models-v1/efficientsam_s_encoder.onnx",
+          "sha256": "87b517e2d21e4b277ce77276b97e28bfb93c7b46d174b2b0dbd1d47c9fb5f129",
+          "size": 44873005,
+          "license": "Apache-2.0 (EfficientSAM, github.com/yformer/EfficientSAM); weights fine-tuned on SA-1B (see NOTICE-efficientsam); changed: 32-bit weights stored with 16 bits (scripts/shrink_models.py)"
         },
         {
           "path": "efficientsam_s_decoder.onnx",
-          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/cut-out-model-v1/efficientsam_s_decoder.onnx",
-          "sha256": "d40a537f617c8ced3b2034b6971bc16cc291c49d3d80f740a394cdb78f0e1d06",
-          "size": 16565728,
-          "license": "Apache-2.0 (EfficientSAM, github.com/yformer/EfficientSAM); weights fine-tuned on SA-1B (see NOTICE-efficientsam)"
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/half-precision-models-v1/efficientsam_s_decoder.onnx",
+          "sha256": "ebfc055169d0c93e600915a909058d849a66f267dacfc047e09f8cf6113f08c1",
+          "size": 8468170,
+          "license": "Apache-2.0 (EfficientSAM, github.com/yformer/EfficientSAM); weights fine-tuned on SA-1B (see NOTICE-efficientsam); changed: 32-bit weights stored with 16 bits (scripts/shrink_models.py)"
         },
         {
           "path": "LICENSE-efficientsam",
@@ -27,9 +27,9 @@
         },
         {
           "path": "NOTICE-efficientsam",
-          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/cut-out-model-v1/NOTICE-efficientsam",
-          "sha256": "38e9b1fb5b064d8bbbaa49da9b9b703a554ac0157f4cf34953ccfb185039ba67",
-          "size": 1775,
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/half-precision-models-v1/NOTICE-efficientsam",
+          "sha256": "a266cae4cdb489e056d22424150a1fef0ffe72a877cada061cb56eefb3e93ade",
+          "size": 2330,
           "license": "AGPL-3.0-or-later (this project; provenance of the model)"
         }
       ]

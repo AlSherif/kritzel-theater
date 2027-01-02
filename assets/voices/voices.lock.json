@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "about": "The app's own voices (plan own-neural-voice, ADR-0021): every file at a pinned revision with its SHA-256. scripts/fetch_voices.py downloads them into assets/voices/<pack>/ (not committed); the app reads a pack as missing when its files are not in the build.",
+  "about": "The app's own voices (plan own-neural-voice, ADR-0021): every file at a pinned revision with its SHA-256. The three models of 32-bit weights come at half precision from this repository's release half-precision-models-v1 (plan app-size; never replaced: a changed file gets a new tag and lock entry). scripts/fetch_assets.py downloads them into assets/voices/<pack>/ (not committed); the app reads a pack as missing when its files are not in the build.",
   "packs": {
     "de-thorsten-medium": {
       "files": [
         {
           "path": "de_DE-thorsten-medium.onnx",
-          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/f91ed70ea42ea6cd64ed84e69e1d005dade0b9d7/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
-          "sha256": "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
-          "size": 63221984,
-          "license": "MIT (rhasspy/piper-voices); data: Thorsten-Voice, CC0"
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/half-precision-models-v1/de_DE-thorsten-medium.onnx",
+          "sha256": "82ffe8165218e9444afa4578defc312d23ddbcb882188f0f3e1936bd07f85b75",
+          "size": 32003445,
+          "license": "MIT (rhasspy/piper-voices); data: Thorsten-Voice, CC0; changed: 32-bit weights stored with 16 bits (scripts/shrink_models.py)"
         },
         {
           "path": "de_DE-thorsten-medium.onnx.json",
@@ -27,10 +27,10 @@
         },
         {
           "path": "apptor-g2p-de.onnx",
-          "url": "https://huggingface.co/apptor/apptor-tiny-tts/resolve/0b6962273a1d6618f250cdbd621b56ba04b62cef/apptor-g2p-de.onnx",
-          "sha256": "d981694e7a03030b2169be46b2094775dde4ec5a3e9406c92a3fc8f1ed8bbec3",
-          "size": 12364141,
-          "license": "Apache-2.0 (apptor-tiny-tts)"
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/half-precision-models-v1/apptor-g2p-de.onnx",
+          "sha256": "12879676960ea8a05508b7deb20bfd7fe58cb528ae7890697ad99ceb67b20e14",
+          "size": 6188566,
+          "license": "Apache-2.0 (apptor-tiny-tts); changed: 32-bit weights stored with 16 bits (scripts/shrink_models.py)"
         },
         {
           "path": "apptor-g2p-de.json",
@@ -52,10 +52,10 @@
       "files": [
         {
           "path": "en_US-hifi_tts_92-medium.onnx",
-          "url": "https://huggingface.co/rhasspy/piper-voices/resolve/f91ed70ea42ea6cd64ed84e69e1d005dade0b9d7/en/en_US/hifi_tts_92/medium/en_US-hifi_tts_92-medium.onnx",
-          "sha256": "14d19c09e5b08c9416ef856fd669118f91813b0772714e3d989adbd70f05ff91",
-          "size": 63221984,
-          "license": "MIT (rhasspy/piper-voices); data: Hi-Fi TTS (NVIDIA), reader Cori Samuel, CC BY 4.0"
+          "url": "https://github.com/AlSherif/kritzel-theater/releases/download/half-precision-models-v1/en_US-hifi_tts_92-medium.onnx",
+          "sha256": "871f039b8c6eb425d464542e62791155ccfbcdfc7819ac7cb69815c1a5600ca5",
+          "size": 32003445,
+          "license": "MIT (rhasspy/piper-voices); data: Hi-Fi TTS (NVIDIA), reader Cori Samuel, CC BY 4.0; changed: 32-bit weights stored with 16 bits (scripts/shrink_models.py)"
         },
         {
           "path": "en_US-hifi_tts_92-medium.onnx.json",
