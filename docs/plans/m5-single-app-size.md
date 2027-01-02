@@ -530,3 +530,6 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
   over it (`adb install -r`), sample show again: 18 new lines from the new voice, no crash, only `…-v2` left (50.7 instead of
   81.2 MB). First new line 2.6 s after the tap with the copy (2.1 before), peak memory 531 MB (542 before), at a load of 13 to 21. Found: the old copy is
   deleted when the own voice first speaks after the update, not at the update itself; as designed since ADR-0021.
+- `/code-review` (medium, 2027-01-02): one finding, confirmed and fixed: the old copies were deleted only after the new ones were written, so
+  a full Android device could keep 287 MB of dead files and lose the models; they are deleted first now (`pinned_assets.dart`, with a test).
+  Nothing left unfixed.

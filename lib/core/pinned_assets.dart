@@ -56,13 +56,15 @@ class PinnedAssets {
       String pack, Iterable<String> files, Directory target) async {
     final lock = (await readLock())[pack] ?? const {};
     final inPlace = _bundledFiles();
+    // First, not last: nothing opens another version any more, and the new copies may need its
+    // space.
+    await _deleteOtherVersions(target);
     final paths = <String, String>{};
     for (final name in files) {
       final locked = lock[name];
       if (locked == null) return null;
       paths[name] = await _local(pack, name, locked, inPlace, target);
     }
-    await _deleteOtherVersions(target);
     return paths;
   }
 
