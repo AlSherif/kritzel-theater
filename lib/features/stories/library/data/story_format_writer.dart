@@ -9,6 +9,7 @@ import 'package:kritzel_theater/features/resources/resources.dart'
     show SystemMark;
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
+import '../domain/own_line.dart';
 import '../domain/story.dart';
 import 'story_format_json.dart';
 import 'story_format_lighting_writer.dart';
@@ -39,7 +40,7 @@ class StoryFormatWriter {
 
   Map<String, Object?> brief(StoryBrief brief) => withExtras({
         'prompt': brief.prompt,
-        'ownLines': [...brief.ownLines],
+        'ownLines': [for (final line in brief.ownLines) ownLine(line)],
         'tone': brief.tone,
         'genre': brief.genre,
         'seed': brief.seed,
@@ -48,6 +49,25 @@ class StoryFormatWriter {
         'everyonePlays': brief.everyonePlays,
         'leftOut': [for (final figure in brief.leftOut) figure.id],
       }, brief.extras);
+
+  /// An own line with its speaker (format v8, ADR-0044): `figures` is written for every known
+  /// kind (empty for the narrator and anyone), a figure's `ref` as null when it has none; a
+  /// speaker of an unknown kind is written back as read.
+  Map<String, Object?> ownLine(OwnLine line) => withExtras({
+        'speaker': switch (line.speaker) {
+          OtherSpeaker(:final kind, :final rest) =>
+            withExtras({'kind': kind}, rest),
+          final speaker => {
+              'kind': speaker.kind,
+              'figures': [
+                for (final figure in speaker.figures)
+                  withExtras({'name': figure.name, 'ref': figure.ref?.id},
+                      figure.extras),
+              ],
+            },
+        },
+        'text': line.text,
+      }, line.extras);
 
   Map<String, Object?> content(StoryContent content, String path) =>
       switch (content) {

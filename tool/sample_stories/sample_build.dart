@@ -528,7 +528,7 @@ Map<String, Object?> answerRecord(StoryRecipe recipe, String language,
       'language': language,
       'brief': {
         'prompt': brief.prompt,
-        'ownLines': brief.ownLines,
+        'ownLines': [for (final line in brief.ownLines) '$line'],
         'tone': brief.tone,
         'genre': brief.genre,
         'seed': brief.seed,

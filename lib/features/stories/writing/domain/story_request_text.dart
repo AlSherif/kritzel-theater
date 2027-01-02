@@ -304,8 +304,9 @@ String describeWish(StoryRequest request) {
     out.writeln('The family wrote these lines; keep each word for word, in '
         'this order, said by this speaker (add only staging and other lines '
         'around them):');
-    for (final line in request.ownLines) {
-      out.writeln('- ${line.speaker ?? 'narrator'}: ${line.text}');
+    for (final line in askedLines(request)) {
+      out.writeln('- ${saidByOf(line.names, line.anyone, 'narrator')}: '
+          '${line.text}');
     }
   }
   for (final (label, modifier) in [

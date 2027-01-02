@@ -8,6 +8,20 @@
 /// `scripts/check_boundaries.py` enforces both). See docs/modules/stories.md, "Structure (level 2)".
 library;
 
+export 'domain/own_line.dart'
+    show
+        AnyoneSpeaks,
+        FigureSpeaks,
+        LineSpeaker,
+        NarratorSpeaks,
+        OneOfSpeaks,
+        OtherSpeaker,
+        OwnLine,
+        goneSpeakers,
+        namedNow,
+        narratorWords,
+        ownLinesOf,
+        parseOwnLines;
 export 'domain/story.dart'
     show
         ScriptedStory,

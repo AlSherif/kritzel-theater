@@ -179,11 +179,11 @@ void main() {
     });
 
     test('a brief copies its lists', () {
-      final lines = ['Fox: Hello.'];
+      final lines = parseOwnLines('Fox: Hello.');
       final brief = StoryBrief(ownLines: lines);
-      lines.add('Fox: Bye.');
-      expect(brief.ownLines, ['Fox: Hello.']);
-      expect(() => brief.ownLines.add('x'), throwsUnsupportedError);
+      lines.addAll(parseOwnLines('Fox: Bye.'));
+      expect(brief.ownLines, parseOwnLines('Fox: Hello.'));
+      expect(() => brief.ownLines.add(lines.last), throwsUnsupportedError);
       expect((brief.prompt, brief.tone, brief.genre, brief.seed),
           (null, null, null, null));
       expect(brief.stageSets, isEmpty);
@@ -195,15 +195,36 @@ void main() {
       expect(StoryBrief(prompt: longest).withinLimits, isTrue);
       expect(StoryBrief(prompt: '${longest}a').withinLimits, isFalse);
       final line = 'a' * StoryBriefLimits.maxLineLength;
-      expect(StoryBrief(ownLines: [line]).withinLimits, isTrue);
-      expect(StoryBrief(ownLines: ['${line}a']).withinLimits, isFalse);
+      OwnLine said(String text) => OwnLine(const NarratorSpeaks(), text);
+      expect(StoryBrief(ownLines: [said(line)]).withinLimits, isTrue);
+      expect(StoryBrief(ownLines: [said('${line}a')]).withinLimits, isFalse);
+      // A speaker's names and their number are bounded too.
+      final name = 'n' * StoryBriefLimits.maxSpeakerNameLength;
       expect(
-          StoryBrief(ownLines: List.filled(StoryBriefLimits.maxOwnLines, 'x'))
+          StoryBrief(ownLines: [OwnLine(FigureSpeaks(name), 'x')]).withinLimits,
+          isTrue);
+      expect(
+          StoryBrief(ownLines: [OwnLine(FigureSpeaks('${name}n'), 'x')])
+              .withinLimits,
+          isFalse);
+      expect(
+          StoryBrief(ownLines: [
+            OwnLine(
+                OneOfSpeaks(List.filled(StoryBriefLimits.maxLineSpeakers + 1,
+                    const FigureSpeaks('A'))),
+                'x'),
+          ]).withinLimits,
+          isFalse);
+      expect(
+          StoryBrief(
+                  ownLines:
+                      List.filled(StoryBriefLimits.maxOwnLines, said('x')))
               .withinLimits,
           isTrue);
       expect(
           StoryBrief(
-                  ownLines: List.filled(StoryBriefLimits.maxOwnLines + 1, 'x'))
+                  ownLines:
+                      List.filled(StoryBriefLimits.maxOwnLines + 1, said('x')))
               .withinLimits,
           isFalse);
     });

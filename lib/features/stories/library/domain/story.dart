@@ -6,6 +6,7 @@ import 'package:kritzel_theater/features/resources/resources.dart';
 import 'package:kritzel_theater/features/stories/script/script.dart';
 
 import '../../stage_sets/stage_sets_model.dart' show StageSetId;
+import 'own_line.dart';
 import 'story_audience.dart';
 
 /// Id of a story in the story library.
@@ -154,11 +155,11 @@ class Story {
 ///
 /// [tone], [genre] and [seed] are the ids of the writer's modifier list as plain strings: an id
 /// the app no longer knows is kept and shown as it is. [ownLines] are the family's own lines,
-/// word for word, in order. Immutable: the constructor copies its lists.
+/// each with its speaker (ADR-0044, format v8), word for word, in order. Immutable: the constructor copies its lists.
 class StoryBrief {
   StoryBrief({
     this.prompt,
-    List<String> ownLines = const [],
+    List<OwnLine> ownLines = const [],
     this.tone,
     this.genre,
     this.seed,
@@ -175,9 +176,9 @@ class StoryBrief {
   /// The family's wish, typed or dictated; null = none.
   final String? prompt;
 
-  /// The family's own lines (`Name: line`), each kept word for word; empty = the writer writes
-  /// every line.
-  final List<String> ownLines;
+  /// The family's own lines, each said by its speaker and kept word for word; empty = the
+  /// writer writes every line.
+  final List<OwnLine> ownLines;
 
   final String? tone;
   final String? genre;
@@ -205,7 +206,11 @@ class StoryBrief {
     final prompt = this.prompt;
     return (prompt == null || fits(prompt, StoryBriefLimits.maxPromptLength)) &&
         ownLines.length <= StoryBriefLimits.maxOwnLines &&
-        ownLines.every((line) => fits(line, StoryBriefLimits.maxLineLength));
+        ownLines.every((line) =>
+            fits(line.text, StoryBriefLimits.maxLineLength) &&
+            line.speaker.figures.length <= StoryBriefLimits.maxLineSpeakers &&
+            line.speaker.figures.every(
+                (f) => fits(f.name, StoryBriefLimits.maxSpeakerNameLength)));
   }
 }
 
@@ -215,6 +220,10 @@ abstract final class StoryBriefLimits {
   static const int maxPromptLength = 2000;
   static const int maxLineLength = 2000;
   static const int maxOwnLines = 100;
+
+  /// The most figures a line's speaker names ("one of these"), and a name's length.
+  static const int maxLineSpeakers = 20;
+  static const int maxSpeakerNameLength = 200;
 }
 
 /// What a story consists of. Sealed: each kind defines its own figures and is a variant in the

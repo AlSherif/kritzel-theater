@@ -16,6 +16,13 @@ library;
 export 'script/script.dart';
 export 'library/library_model.dart'
     show
+        AnyoneSpeaks,
+        FigureSpeaks,
+        LineSpeaker,
+        NarratorSpeaks,
+        OneOfSpeaks,
+        OtherSpeaker,
+        OwnLine,
         PlayableStories,
         PlayableStory,
         SampleStories,

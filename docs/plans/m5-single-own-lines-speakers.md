@@ -192,3 +192,109 @@ type belongs to `library` with the brief; one unreleased format version shared b
 speaker rule gets an ADR.
 
 ## Execution notes (nonbinding)
+- 2026-12-31, start: executed on Fable (writer and design tasks included), in the worktree
+  `../kritzel-theater-story` on `feat/own-lines-speakers`, rebuilt on `origin/main` `03d020d1` (the plan's baseline
+  `2d1c27ac` is long behind) with the two playbill notes commits of the old branch cherry-picked (`fdd3eb34`,
+  `f76b634f`; the old branch differed from `main` only in `docs/plans/m5-story-quality-9-playbill.md` and was
+  deleted with `-D`). Working tree clean, nothing of the owner's to preserve. 0 USD, no AI request, no new
+  dependency, no new sound, made-up drawings only.
+- Adjustments to what `main` became since the plan was written (each decided here, batch-pipeline rules):
+  - **No migration** (owner, 2026-12-30, CLAUDE.md "Hard rules"): the v7 → v8 migration, its test and the
+    "migration integration test" are dropped (that device test no longer exists since v7). The format is v8 with
+    its schema (`story.v8.schema.json`, renamed from v7's) and fixtures (`test/fixtures/stories/v8/`); a v7 story is
+    `olderVersion` and listed as outdated (`older_version.json` is now a v7 document; the drift library's test
+    covers the listing). The 89 committed story documents (fixtures, the sample pack's 22 stories, the test pack's
+    17, the web stage's fixture) were rebuilt in v8 by a script, their lines the same words in the same order, a
+    `Name: words` row that figure's line by name, a nameless one the narrator's; sample pack 5.
+  - `parseOwnLines` and `ownLinesOf` moved to `library/domain/own_line.dart`, not `library/data`: with no
+    migration there is no data-side reader for them; they are the notation of recipes and test matrices.
+  - **T1's mock-up is the built screen:** the rows and the picker are built from the look's components as
+    plans 10 to 12 left them (`SurfaceKind.note`, `IconAction`, `KritzelButton`, `showPaperSheet`, `DrawnTile`,
+    the dictation sticker; Material for the field and the chip, design system section 10, step 6), and the owner
+    sees the screenshots and goldens with the pull request instead of a separate mock-up before building. Reason:
+    the components and the conversion rules exist now and leave little to choose; a change he asks for is a
+    follow-up on built code. No new component, no new icon (`stories` for the narrator, `group` for "one of",
+    `surprise` for anyone, `move` for the handle).
+  - ADR number: **ADR-0043** (0042 was the last on `main`; no open branch claims it); ADR-0044 since the merge of
+    2027-01-01 (see below).
+- Decisions (best judgement, each with its reason):
+  - v8 writes `figures` for every known kind (empty for the narrator and anyone) and a figure's `ref` as `null`
+    when unknown, where the plan said "absent" and "optional": the codec's rule since v4 is that every known key is
+    written. The reader requires both and rejects a known kind with the wrong number of figures.
+  - An unknown speaker kind is kept whole (`OtherSpeaker(kind, rest)`) and asked of the writer as "anyone"
+    (the plan); it is shown on the chip by its word.
+  - A row has its own microphone and said words go into that row (joined to what it says), where the plan said
+    "the row that has the focus": one button per row needs no rule about focus.
+  - The play-level check is lenient (a speaker the commission does not list is not flagged, the play may rename or
+    translate names); the strict check is on the staged script, by figure refs. The single-call writer uses its
+    one repair for a lost or misgiven line; the pipeline's stager gets no extra send (the plan: "the one repair the
+    pipeline has").
+  - A story whose line only went to somebody else can be kept: the button then says "Keep it as it is"
+    (`makerKeepAsIs`), not "Keep it without the line".
+  - "One of these …" is offered when the story has two or more figures; ticked figures are stored in the
+    picker's order. Limits: 20 figures per speaker, 200 code points per name (`StoryBriefLimits`).
+  - The sample recipe's own lines name their figures by id (`StoryRecipe.speakers`), which also closes the
+    follow-up of plan sample-pack-artefacts (the speakers no longer named a figure).
+  - The web stage's run reader (`asCurrentStoryFormat`, eval tooling) rebuilds a run's format 6 or 7 story in v8.
+  - Plan 10's file is not edited (its executor adapts it); its `TASKS.md` line says "adds to v8, no migration".
+- 2027-01-01, resumed and finished on **Opus**: the Fable session ran out of quota with nearly everything built (T1 to
+  T4 done, T5 open); the owner decided that Opus finishes it ("do A and B as recommended"; A was "Own lines with
+  speakers"), an exception to the rule that story work runs on Fable. The Fable session's wording of the writer's
+  requests is unchanged.
+- Merged `origin/main` `9ca3eaaa` (176 commits). The decision is **ADR-0044** now: 0043 went to "The stage is dressed
+  through a port". `main` brought no new story document in v7 and no new writer vocabulary that touches the lines. The
+  device test took over `main`'s one way to tap (`tapOnly`).
+- The inputs checked by a script against `main`'s v7 documents: 90 rebuilt story documents, nothing changed but the
+  version and the own lines; every line has the same words in the same order; the speakers of the sample story
+  "our lines" name their figures (the octopus `sample-tanks-0`, the crab `sample-tanks-3`), and the story says each
+  line by that figure's role, in both languages.
+- Added what was missing in the docs: ADR-0022's amendment for v8 and the glossary's "Own line".
+- Decisions while finishing (from the code review; each with its reason):
+  - Words said more than once count for the right speaker where they can (`linesSaidAt`, one rule for the play and the
+    script): "Hooray!" by the dragon first and by the narrator later was reported as a mistake, with a paid repair.
+  - "Anyone" may be the narrator while no role is on stage, which is what the writer is told; before, never in a story
+    with a cast. The play check cannot see who is on stage and accepts him in a scene where no figure speaks.
+  - A change round asks for the lines as the story says them now and spends no repair on who says them: a speaker the
+    family kept was reported again by every later change, and "let the fox say it instead" would have been undone by
+    the repair. The brief keeps the speaker the family picked.
+  - A story the language check flagged stays available to a parent when a line only went to somebody else; the card
+    names the line beside "Show anyway" (only a lost line withholds it, as before this plan).
+  - A line break in a row becomes a blank: a play has one line per spoken text, so such a line could never be found.
+  - A row over the length says so under its field (an emoji can be seven characters to the limit and one to the field).
+  - The chip shows a renamed figure's new name, and the word check no longer reads the old one.
+  - At most 20 figures can be ticked and a stored name is cut to 200 characters, the limits the store checks.
+  - In the picker a narrow figure and its name stand in the middle of the tile (they stood at its left edge), and a
+    row's handle shows the up and the down arrow: rows move up and down, the arrow pointed to the side.
+  - Found on the device screenshots and fixed: the chip of a line for one of several figures cut the second name on a
+    phone (two lines now), and "One of these …" kept the list scrolled down, so its title and the first figures were out
+    of view (it starts at the top now).
+- Checks of 2027-01-01 after the fixes: format, `flutter analyze` and the generated code clean; boundaries 0
+  violations; SPDX 0; docs conformant with the 5 known warnings; no dependency changed. Full `flutter test`: 6,750
+  passed, 1 failed (`figures_tab_test`, "deleting a figure is behind the parent gate (tablet landscape)", in code this
+  plan does not touch; the file passed twice on its own, 64 tests each: it looks for the deleted figure right after
+  the gate closes, which the loaded machine did not meet). The web stage: analyze
+  clean and 25 tests passed, once the app's looks, shaders and font are copied in (`prepare_package` of
+  `scripts/build_web_stage.py`; without them neither runs in a fresh checkout).
+- Size mark: `lib/features/stories/writing` has 9,653 lines (mark 9,000, past it before this plan); the named next cut
+  is the part `translation`, not done here.
+- Device tests on local Android emulators (Android 14, arm64, cold boot, animations off, one debug APK, the runner as in
+  CI), 2027-01-02: `make_story_test`, `one_tap_story_test`, `sample_stories_test` and `manual_adjustment_test` passed on
+  the phone (Pixel 7) and the tablet (Pixel Tablet). First `make_story_test` failed on the phone: the plan's new test
+  typed the fox's line before the narrator's while its fake writer tells them the other way round, so the app rightly
+  called a line lost; the test's rows follow the story now. After the last change of the picker ("One of these …" from
+  the top) `make_story_test` ran again on the tablet only.
+- The owner's pictures of the rows and the picker (German, made-up drawings, phone and tablet, upright and sideways)
+  were taken on these emulators and looked at one by one; they are handed over outside the repository, for the owner's
+  look before the merge.
+- Open: the owner's look at the screens; the goldens `screen_own_lines_kids_*`, `screen_speaker_picker_kids_*` and
+  `screen_speaker_one_of_kids_*` (phone and tablet), which CI's golden job makes.
+- Final state (code of `dc8baefe`), 2027-01-02: full `flutter test` 6,752 passed, 306 skipped (among them the goldens, which
+  compare on Linux only), none failed; format, analyze, boundaries, SPDX and the docs check clean.
+- After the coordinator's look at the pictures (2027-01-02): the two arrows are real buttons now (`ownLineUp-<i>`,
+  `ownLineDown-<i>`, 48 points each on every size): a tap moves the line one place, the first row's "up" and the last
+  row's "down" are greyed out, and the moved row stays in view. The keyboard stays with the row that is typed in, and a
+  hardware keyboard stays on the arrow (at the list's end it goes to the other one). Dragging by the arrows still
+  works, without a new handle; held, they show no tooltip, which would take the drag away. The chip may take a third
+  line, since the arrows need 48 points more. Widget tests at every size; `make_story_test` moves the narrator's line
+  up before the fox's (not run on a device here: CI does). The icons of "Anyone" and "One of these …" are left to plan
+  audience-icons-logos (line in `TASKS.md`).

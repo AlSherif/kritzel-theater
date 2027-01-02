@@ -6,13 +6,17 @@ import '../../playwright/playwright_model.dart'
     show
         CastPart,
         CommissionFigure,
+        CommissionLine,
         DealtCards,
         PlayCommission,
         PlayLength,
         matchFacts,
         playName;
+import '../../library/library_model.dart'
+    show AnyoneSpeaks, FigureSpeaks, NarratorSpeaks, OneOfSpeaks, OtherSpeaker;
 import '../../script/script.dart' show FigureRef, skyTimeHint;
 import '../../stage_sets/stage_sets_model.dart' show StageRole;
+import 'own_lines.dart';
 import 'required_cast.dart';
 import 'sent_texts.dart';
 import 'story_request.dart';
@@ -42,6 +46,40 @@ Map<String, String> speakerNames(StoryRequest request) {
     names[figure.alias] = n == 1 ? base : '$base $n';
   }
   return names;
+}
+
+/// The family's own lines of [request] as the writer is asked for them (ADR-0044): a speaker's
+/// figure is called by its play name ([speakerNames]); a figure the request no longer holds,
+/// or one known by name only, is looked for by its name among them and else called as it was
+/// written. An unknown kind of speaker is asked as "anyone".
+List<AskedLine> askedLines(StoryRequest request) {
+  final names = speakerNames(request);
+  final byRef = <FigureRef, String>{
+    for (final figure in request.figures)
+      if (names[figure.alias] case final name?) figure.ref: name,
+  };
+  final byName = {
+    for (final MapEntry(:key, :value) in byRef.entries)
+      value.toLowerCase(): key,
+  };
+  AskedSpeaker of(FigureSpeaks figure) {
+    final written = playName(figure.name);
+    final ref = byRef.containsKey(figure.ref)
+        ? figure.ref
+        : byName[written.toLowerCase()];
+    return (name: byRef[ref] ?? written, figure: ref);
+  }
+
+  return [
+    for (final line in request.ownLines)
+      switch (line.speaker) {
+        NarratorSpeaks() => AskedLine(line),
+        final FigureSpeaks one => AskedLine(line, speakers: [of(one)]),
+        OneOfSpeaks(:final figures) =>
+          AskedLine(line, speakers: {for (final f in figures) of(f)}.toList()),
+        AnyoneSpeaks() || OtherSpeaker() => AskedLine(line, anyone: true),
+      },
+  ];
 }
 
 /// What the playwright is asked for [request] (ADR-0038, decision 2): the figures by name, kind
@@ -141,8 +179,8 @@ PlayCommission commissionOf(StoryRequest request,
     ],
     wish: prompt.isEmpty ? null : prompt,
     ownLines: [
-      for (final line in request.ownLines)
-        (speaker: line.speaker, text: line.text),
+      for (final line in askedLines(request))
+        CommissionLine(line.text, speakers: line.names, anyone: line.anyone),
     ],
     cards: DealtCards(
         tone: request.tone,

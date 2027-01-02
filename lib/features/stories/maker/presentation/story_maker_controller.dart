@@ -36,12 +36,14 @@ final class MakerInvalid extends MakerProblem {
   const MakerInvalid();
 }
 
-/// The family's own [lost] lines are not in the story; [story] is the valid story without
-/// them, which the family may keep (never dropped: it was paid for).
+/// The family's own [lost] lines are not in the story, or its [misgiven] ones are said by
+/// somebody they were not given to (ADR-0044); [story] is the valid story as it is, which the
+/// family may keep (never dropped: it was paid for).
 final class MakerOwnLinesLost extends MakerProblem {
-  const MakerOwnLinesLost(this.lost, this.story);
+  const MakerOwnLinesLost(this.lost, this.story, {this.misgiven = const []});
 
   final List<OwnLine> lost;
+  final List<OwnLine> misgiven;
   final AuthoredStory? story;
 }
 
@@ -57,15 +59,17 @@ final class MakerUnsuitableRequest extends MakerProblem {
 
 /// The AI's answer still held words not suitable for the [audience] after its second try
 /// ([words]); [story] (a written story or a change round's answer) or [texts] (a translation)
-/// is kept for a parent who chooses to see it (paid for, never dropped).
+/// is kept for a parent who chooses to see it (paid for, never dropped); [misgiven] are the
+/// family's own lines the story gives to somebody else.
 final class MakerUnsuitableAnswer extends MakerProblem {
   const MakerUnsuitableAnswer(this.words, this.audience,
-      {this.story, this.texts});
+      {this.story, this.texts, this.misgiven = const []});
 
   final List<String> words;
   final String audience;
   final AuthoredStory? story;
   final TranslatedTexts? texts;
+  final List<OwnLine> misgiven;
 }
 
 /// The draft couldn't be stored (it stays in this session).
@@ -212,7 +216,12 @@ class StoryMakerController extends ChangeNotifier {
   static String _keyOf(StoryBrief b, String language) => [
         language,
         b.prompt,
-        b.ownLines.join('\u0001'),
+        for (final line in b.ownLines)
+          [
+            line.speaker.kind,
+            for (final f in line.speaker.figures) '${f.ref?.id}/${f.name}',
+            line.text,
+          ].join('\u0001'),
         b.tone,
         b.genre,
         b.seed,
@@ -625,10 +634,16 @@ MakerProblem makerProblemOf(AuthorProblem problem) => switch (problem) {
         MakerAiFailed(AiProblem.values.byName(p.name),
             dailyLimitResetsAt: dailyLimitResetsAt),
       AuthorInvalid() => const MakerInvalid(),
-      AuthorOwnLinesLost(:final lost, :final story) =>
-        MakerOwnLinesLost(lost, story),
+      AuthorOwnLinesLost(:final lost, :final misgiven, :final story) =>
+        MakerOwnLinesLost(lost, story, misgiven: misgiven),
       AuthorUnsuitableRequest(:final findings, :final audience) =>
         MakerUnsuitableRequest(findings, audience),
-      AuthorUnsuitableAnswer(:final words, :final audience, :final story) =>
-        MakerUnsuitableAnswer(words, audience, story: story),
+      AuthorUnsuitableAnswer(
+        :final words,
+        :final audience,
+        :final story,
+        :final misgiven
+      ) =>
+        MakerUnsuitableAnswer(words, audience,
+            story: story, misgiven: misgiven),
     };
