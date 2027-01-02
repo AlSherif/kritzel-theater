@@ -277,3 +277,14 @@ speaker rule gets an ADR.
   `scripts/build_web_stage.py`; without them neither runs in a fresh checkout).
 - Size mark: `lib/features/stories/writing` has 9,653 lines (mark 9,000, past it before this plan); the named next cut
   is the part `translation`, not done here.
+- Device tests on local Android emulators (Android 14, arm64, cold boot, animations off, one debug APK, the runner as in
+  CI), 2027-01-02: `make_story_test`, `one_tap_story_test`, `sample_stories_test` and `manual_adjustment_test` passed on
+  the phone (Pixel 7) and the tablet (Pixel Tablet). First `make_story_test` failed on the phone: the plan's new test
+  typed the fox's line before the narrator's while its fake writer tells them the other way round, so the app rightly
+  called a line lost; the test's rows follow the story now. After the last change of the picker ("One of these …" from
+  the top) `make_story_test` ran again on the tablet only.
+- The owner's pictures of the rows and the picker (German, made-up drawings, phone and tablet, upright and sideways)
+  were taken on these emulators and looked at one by one; they are handed over outside the repository, for the owner's
+  look before the merge.
+- Open: the owner's look at the screens; the goldens `screen_own_lines_kids_*`, `screen_speaker_picker_kids_*` and
+  `screen_speaker_one_of_kids_*` (phone and tablet), which CI's golden job makes.
