@@ -1110,6 +1110,50 @@ The block, all four runs in one table (frames in 4 s; times in ms):
 | forms (minimal) | trails of hearts, snow and bubbles behind three walkers | – | 239 / 243 / 241 | 16.5 / 17.6 / 21.1; 16.5 / 17.5 / 21.7 |
 | forms (minimal) | cap: fire, sparkles and bubbles that stay, a trail of stars, rain (300 cap) | – | 238 / 238 / 238 | 16.5 / 17.9 / 21.6; 16.5 / 17.4 / 23.3 |
 
+### The lights that take a share on the Android tablet emulator (2027-01-02)
+Each light takes a share of the dark, and a drawn moon lights a plain night
+([ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md), "Amendment (2027-01-02)"). The cases with lights of
+"Measure all" (labs "Lights", "Effects round 2", "Shadows", "Light sources" and "Materials") at `full` and `lean`:
+56 cases, **two runs per build, the mean of both frame counts**.
+
+- **Setup:** a new Android 14 tablet emulator (Pixel Tablet size, 2560 × 1600 px, 60 Hz, cold boot, no window, host GPU)
+  on an Apple M2 Pro; profile builds of the developer lab. "Before" is the branch of the effect forms (`026e0d81`), so the
+  difference is the lighting alone. One boot, in the order before, after, after, before.
+- **Load of the Mac (1-minute average during runs 1 to 4):** 2.6, 3.1, 3.2 and 3.8, with peaks of 3.6, 4.8, 5.1 and 5.0.
+
+| Cases (frames in 4 s, mean of two runs) | Before | After | Slowest before | Slowest after |
+| --- | --- | --- | --- | --- |
+| Lights, full (6) | 235.1 | 239.8 | 214.5 | 237 |
+| Effects round 2, full (6) | 239.6 | 236.5 | 237 | 230 |
+| Shadows, full (6) | 240.3 | 240.5 | 237.5 | 238 |
+| Light sources, full (4) | 238.9 | 239.0 | 237 | 235.5 |
+| Materials, full (6) | 239.7 | 241.5 | 237 | 239.5 |
+| Lights, lean (6) | 237.1 | 242.0 | 224.5 | 238.5 |
+| Effects round 2, lean (6) | 239.3 | 238.4 | 235.5 | 233 |
+| Shadows, lean (6) | 241.6 | 240.2 | 237 | 238.5 |
+| Light sources, lean (4) | 239.1 | 240.2 | 236.5 | 239 |
+| Materials, lean (6) | 240.0 | 240.2 | 235 | 237.5 |
+
+- **No case got slower as far as two runs can tell:** +0.8 frames on average; single means differ by −9 to +8, and two runs
+  of one build by up to 12. The limit is 120 frames; the lowest mean is 230.
+- **The heaviest scene got faster** (a strong winter night with storm and every step, 300 pieces): 214.5 → 241 at `full`,
+  224.5 → 242 at `lean`. Its glows' blurs are drawn once now.
+
+At its own size the emulator waits for the display, so a small cost stays hidden. The two heaviest scenes were therefore
+also played at **four times the pixels** (5120 × 3200), three times in each of two runs per build, `full`:
+
+| Frames in 4 s, mean of six plays | Before | First build, `BlendMode.screen` | As built |
+| --- | --- | --- | --- |
+| Heaviest scene | 118 | 80 | 114 |
+| Cap scene (300 pieces) | 150 | 93 | 138 |
+
+- **What is left is small:** 3 % and 8 % fewer frames where the GPU is the limit, the price of the glows' second draw.
+  Without the shader's new arithmetic or the moon's light the counts stay the same within 3 frames.
+- **Still open:** a real slow tablet. The owner's low-end tablet plays the heaviest scene at 114 to 121 frames, so right at
+  the limit; "Measure all" there decides.
+- Each build was run on the same emulator and day; the middle column comes from an earlier series of that day, whose
+  "before" was 118 and 149.
+
 ## How to watch the effects
 The developer player (`tool/story_player_main.dart`, debug builds, since plan tablet-effects profile builds too; outside `lib/`) has two new parts.
 Since 2026-12-25 (owner: "can you give the effects lab its own id?") it is built as the developer lab, the flavour

@@ -666,7 +666,7 @@ The drawn lights and the lighting steps of format v5 (plan
   weather and the mood look (`stageGlow`: the lighting spike's `glowFor` scaled by the look's `GlowScale`, the time's
   factor and the weather; a sun with its variant's glow and the weather's `sunGlow` (its glow alone: the stage draws no rays since the owner's decision of 2026-12-30), so no sun glows
   through snow and storm, looks spike K15): a box glow for a plate light, a mask glow (the cut-out's silhouette,
-  mirrored with the figure) for a layer or a canvas item; `rainbow` glows along its bands, `magic` (and the colour
+  mirrored with the figure; a lamp's, window's and moon's drawn once into pictures) for a layer or a canvas item; `rainbow` glows along its bands, `magic` (and the colour
   hint `changing`) as a `MagicGlow` cycling its colours; an `optional` light glows only after a glow step;
   `lightSources: off` silences every default glow. A cast figure with a light word glows behind its art in its turn
   layer (`FigureLightGlow`, the `behind` layer of the figure's `SpriteLight`, under the speaker's glow and the mouth layer).

@@ -188,6 +188,11 @@ limit of the sum did not convince the owner ("they look better but not quitr rig
   is very weak and pale, and an effect's light keeps an eighth of its strength by day (`effectLightAt`).
 - The glow sprites above the grade (`LightGlow`) are screened in a deeper tone, and a cut-out light's halo leaves its
   shape out, so the drawing and a figure in front of it stay seen; the moon's own drawing shines over its halo. The sun and the stars keep their added light.
+- **Screening takes two draws**, `modulate` with what the light leaves and `plus` with the light, never
+  `BlendMode.screen`: Impeller blends the modes after `modulate` itself and, where a GPU can't read the picture back,
+  copies the whole of it for every glow. With a few glows that took a third of the frames where the GPU is the limit
+  ([numbers](../../evaluations/light-overlap-research.md#on-the-emulators)). A cut-out light's blurs are drawn once into
+  pictures and then only faded and moved. A test allows the glows only the cheap modes and no layer.
 
 **A drawn moon is the key of a time without one.** `night` and `dusk` have a key of strength 0, so a drawn moon glowed
 but lit nothing and cast nothing (the owner noticed it). Now:

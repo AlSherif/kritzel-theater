@@ -223,7 +223,7 @@ Each pair: left now, right as built.
   strokes of a drawn lamp, which are fainter than today already.
 - The drawn window is warm now: its glow is deeper, so the blue night no longer turns it green.
 - The arithmetic fell because the squared colours come from Dart, the soft maximum uses fourth powers, and the spots' and
-  the dark's falloff share one function. It is a count; the frame rate on a tablet is still to be measured.
+  the dark's falloff share one function. It is a count; what it costs on a device is [below](#on-the-emulators).
 
 **The drawn moon.** The owner: "I noticed that the moon was glowing on one pic but didnt really spread light and was also
 not the source of the shadow." A plain night had no moonlight at all: the moon's halo was a picture of its own, and the
@@ -233,6 +233,25 @@ The first built shadows were right in direction but flat: with the moon 18 % fro
 the figure's height. It moves 47 % now (88 % with a low moon, none with a moon in the middle). At dusk it gives 0.10 and only a faint shadow under the feet. In the blue hour
 the sky is still too light for it. A figure has one shadow, its strongest light's. A fire of the effects lights figures
 but casts no shadow, as before, so beside it the moon's faint shadow shows.
+
+## On the emulators
+2027-01-02, Android 14, the real shader on OpenGL ES, a phone (Pixel 7) and a tablet (Pixel Tablet, 2560 × 1600 px, 60 Hz).
+The frames are in [effects](effects.md#the-lights-that-take-a-share-on-the-android-tablet-emulator-2027-01-02).
+
+- **Speed: nothing lost at the tablet's own size.** 56 cases, two runs per build: +0.8 frames in 4 s on average. The
+  heaviest scene went from 214.5 to 241 frames.
+- **The first build was slower, and the cause was not the shader.** The heaviest scene lost a tenth of its frames (at four
+  times the pixels a third). Switched off one by one, the shader and the moon's light cost nearly nothing; the glows over
+  the lamp, the window and the moon did, because they were drawn with `BlendMode.screen`. Where the GPU can't read the
+  picture back, Impeller copies the whole of it for each such draw. The same light in two plain draws (`modulate`, then
+  `plus`) needs no copy, and the blurs of a cut-out light are now drawn once instead of in every frame.
+- **The picture stayed the same:** 30 scenes before and after that change differ by at most 0.3 of 255 on average, and by
+  3 to 14 in a handful of pixels inside a moon or a lamp. No step back to variant B was needed.
+- **Same look as on the host.** Four night scenes, photographed on the tablet and in the picture test: the two without a
+  fire differ by 0.2 and 0.3 of 255 on average. The two with fires differ by 2.3 and 4.3, where the flames and their
+  flicker are at another moment; beside the fires the colours are equal.
+- **The moon lights a plain night there too:** in the kitchen story, played as outdoors, the sun travels to 184°, then the
+  moon in the window takes over (73°, strength 0.15) and lights the child.
 
 ## Recommendation: D
 
@@ -275,8 +294,8 @@ golden shows a glowing lamp, window or moon.
 **Open for the owner:** D or B; whether the golden moon is right; whether the faint glow of a lamp by day is enough.
 
 ## Not checked
-These notes are of round 2; the same holds as built. No device or emulator run and no frame rate. The pictures are stills; the flicker of a fire was looked at frame by
-frame, not as a film. All numbers are set by eye on made-up drawings; the grey paper is a made-up photo too. D's sprites
+No real phone or tablet, only Android emulators on the Mac's GPU. The pictures are stills; the flicker of a fire was looked
+at frame by frame, not as a film. All numbers are set by eye on made-up drawings; the grey paper is a made-up photo too. D's sprites
 were not tried with a story's other glows (a magic glow on a figure is not changed).
 
 ## How to repeat it
