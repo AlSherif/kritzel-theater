@@ -64,7 +64,8 @@ expect "^the emulator's process has ended$"
 
 # It starts with the action's options, answers and has settled; the hook's end doesn't end it.
 run 0 start
-expect '^emulator started again after [0-9]+s, settled after 0s'
+# The clock may tick over while it settles.
+expect '^emulator started again after [0-9]+s, settled after [01]s'
 if [ "$(cat "$work/emulator.calls")" != "-port 5999 -avd test -no-window -camera-back none" ]; then
   fail "start: the emulator got '$(cat "$work/emulator.calls")'"
 fi
