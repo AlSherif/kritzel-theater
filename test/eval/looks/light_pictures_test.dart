@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -44,6 +45,12 @@ const _wolf = RoleId('wolf');
 const _meadow = DrawingRef('demo-meadow');
 const _kitchen = DrawingRef('boy-in-the-kitchen');
 const _camp = DrawingRef('night-camp-with-moon');
+
+/// Pencil on paper in grey shade; the photo lies on its side and is turned upright here.
+const _greyPaper = DrawingRef('dog-on-a-rug-sideways');
+
+/// The moon cut out of the made-up night camp by its true mask.
+const _moon = FigureRef('made-up-moon');
 
 const _three = [
   Placement(role: _fox, at: StagePoint(0.25, 0.85)),
@@ -180,10 +187,102 @@ final _cases = <String, _Case>{
       PlateLight(SpriteBox(x - 0.04, y - 0.08, x + 0.04, y + 0.08),
           LightWords('lamp', glow: [colour])),
   ]),
+  // A drawn moon as a layer of its own beside a drawn lamp: their glows are drawn over the grade.
+  'moon-and-lamp': _case(_night, const [], lights: [
+    LayerLight(_moon, LightWords('moon'), x: 0.3, y: 0.3, scale: 0.34),
+    PlateLight(const SpriteBox(0.62, 0.4, 0.7, 0.55), LightWords('lamp')),
+  ]),
+  'grey-paper': _case(
+      _night,
+      [
+        _effect('fire:flames', at: const StagePoint(0.68, 0.9)),
+        _effect('light:lamp', at: const StagePoint(0.36, 0.3), strength: 1),
+      ],
+      drawing: _greyPaper,
+      figures: const [
+        Placement(role: _owl, at: StagePoint(0.55, 0.9)),
+      ]),
+  // The campfire again, twelve steps of 1/12 s in a row (`_frames`).
+  'flicker': _case(
+      _night,
+      [
+        _effect('fire:flames',
+            at: const StagePoint(0.5, 0.9), settings: const {'size': 'big'}),
+      ],
+      figures: _six),
+  'drawn-lamp-by-day': _case(
+      SceneLook(time: LookIds.day, weather: LookIds.clear), const [],
+      lights: [_lamp]),
   'glow-by-day': _case(SceneLook(time: LookIds.day, weather: LookIds.clear), [
     _effect('light:lamp', at: const StagePoint(0.45, 0.5), strength: 1),
   ]),
 };
+
+/// Scenes photographed more than once, a step of 1/12 s apart.
+const _frames = {'flicker': 12};
+
+/// Pictures made from the made-up photos before the first scene plays (a test's own clock never
+/// finishes an image's work).
+final _made = <String, Uint8List>{};
+
+Future<ui.Image> _decode(String path) async =>
+    (await (await ui.instantiateImageCodec(File(path).readAsBytesSync()))
+            .getNextFrame())
+        .image;
+
+Future<Uint8List> _painted(
+    int width, int height, void Function(Canvas canvas) paint) async {
+  final recorder = ui.PictureRecorder();
+  paint(Canvas(recorder));
+  final image = await recorder.endRecording().toImage(width, height);
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  return png!.buffer.asUint8List();
+}
+
+Future<void> _makePictures() async {
+  if (_made.isNotEmpty) return;
+  const photos = 'test/fixtures/drawings/photos';
+  final grey = await _decode('$photos/${_greyPaper.id}.jpg');
+  _made[_greyPaper.id] = await _painted(grey.height, grey.width, (canvas) {
+    canvas
+      ..translate(grey.height.toDouble(), 0)
+      ..rotate(math.pi / 2)
+      ..drawImage(grey, Offset.zero, Paint());
+  });
+  // The camp's sheet corners (truth.json), near enough a rectangle for a moon.
+  final camp = await _decode('$photos/${_camp.id}.jpg');
+  final mask = await _decode('$photos/${_camp.id}/masks/5.png');
+  final sheet = Rect.fromLTRB(0.053 * camp.width, 0.075 * camp.height,
+      0.965 * camp.width, 0.95 * camp.height);
+  const moon = Rect.fromLTRB(0.05, 0.04, 0.18, 0.25);
+  Rect of(Rect area) => Rect.fromLTRB(
+      area.left + moon.left * area.width,
+      area.top + moon.top * area.height,
+      area.left + moon.right * area.width,
+      area.top + moon.bottom * area.height);
+  const size = Size(260, 310);
+  _made[_moon.id] =
+      await _painted(size.width.toInt(), size.height.toInt(), (canvas) {
+    final all = Offset.zero & size;
+    canvas
+      ..saveLayer(all, Paint())
+      ..drawImageRect(camp, of(sheet), all, Paint())
+      ..saveLayer(
+          all,
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..colorFilter = const ColorFilter.matrix(
+                [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0]))
+      ..drawImageRect(
+          mask,
+          of(Offset.zero & Size(mask.width.toDouble(), mask.height.toDouble())),
+          all,
+          Paint())
+      ..restore()
+      ..restore();
+  });
+}
 
 /// The demo drawings and the made-up photos, with the lights of [scene].
 class _Images implements TheaterImages {
@@ -195,6 +294,7 @@ class _Images implements TheaterImages {
 
   @override
   Future<FigureImage?> figure(FigureRef figure) async {
+    if (_made[figure.id] case final made?) return FigureImage(made);
     final image = await _demo.figure(figure);
     if (image == null || figure.id != 'demo-owl' || !scene.magicOwl) {
       return image;
@@ -206,8 +306,9 @@ class _Images implements TheaterImages {
 
   @override
   Future<Uint8List?> drawing(DrawingRef drawing) async => drawing != _meadow
-      ? File('test/fixtures/drawings/photos/${drawing.id}.jpg')
-          .readAsBytesSync()
+      ? _made[drawing.id] ??
+          File('test/fixtures/drawings/photos/${drawing.id}.jpg')
+              .readAsBytesSync()
       : _demo.drawing(drawing);
 
   @override
@@ -287,6 +388,7 @@ void main() {
       await tester.runAsync(() async {
         // The shader's probe draws real images, which a test's own clock never finishes.
         await loadGradeShader();
+        await _makePictures();
         await images.drawing(scene.drawing);
         for (final f in ['fox', 'owl', 'hedgehog', 'tree', 'oak']) {
           await images.figure(FigureRef('demo-$f'));
@@ -332,16 +434,24 @@ void main() {
         await tester.pump(const Duration(microseconds: 83333));
         await breathe();
       }
-      await tester.runAsync(() async {
-        final boundary =
-            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        final image = await boundary.toImage();
-        final png = await image.toByteData(format: ui.ImageByteFormat.png);
-        image.dispose();
-        File('$out/$name.png')
-          ..createSync(recursive: true)
-          ..writeAsBytesSync(png!.buffer.asUint8List());
-      });
+      final frames = _frames[name] ?? 1;
+      for (var f = 0; f < frames; f++) {
+        if (f > 0) {
+          await tester.pump(const Duration(microseconds: 83333));
+          await breathe();
+        }
+        final frame = frames == 1 ? '' : '-${'$f'.padLeft(2, '0')}';
+        await tester.runAsync(() async {
+          final boundary =
+              key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final image = await boundary.toImage();
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          image.dispose();
+          File('$out/$name$frame.png')
+            ..createSync(recursive: true)
+            ..writeAsBytesSync(png!.buffer.asUint8List());
+        });
+      }
       // ignore: avoid_print
       print('LIGHT_PICTURE $name: '
           '${[
