@@ -520,3 +520,6 @@ Going back: the old lock entries and `version: 3`. No family data is involved.
 - T7 (2027-01-02), before T6 by the coordinator's order: ADR-0045 written, ADR-0021, 0025 and 0042 amended, architecture, module pages,
   `fdroid/README.md`, `TASKS.md` and the log updated; docs validator conformant (5 known warnings). Left: `CLAUDE.md`'s "Build & test" lines, handed
   to the coordinator as a patch, because an agent doesn't change that file on another agent's word; `FIRST_DRAFT.md`, once the owner has listened.
+- T6, iOS size (2027-01-02): unsigned release `Runner.app` of 23bc59bd: 250.3 MB installed, **182.1 MB packed** (before: 305, the plan's
+  estimate: 181), 230 with the code unpacked. Models 138.3 of it. `check_release_bundle.py --without-impressum` passes, all pinned files as
+  locked. Build 7.5 min at a load of 15 to 23.
