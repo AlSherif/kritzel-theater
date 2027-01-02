@@ -175,12 +175,13 @@ limit of the sum did not convince the owner ("they look better but not quitr rig
   and without an edge. Spots and patches keep their edge, and the dark keeps `darkFade`.
 - Colours mix by their squared channels and squared shares, held by a soft maximum: near a red lamp the place is red, and
   no curved edge shows where red meets blue. Outside the dark a light's colour is deeper where its share is small.
-- A hot core lies over the drawing as a screen term. By day a light only tints its place a little.
+- A hot core lies over the drawing as a screen term; several cores meet by the same soft maximum. By day there is no
+  core, and a light only tints its place a little.
 - **One rule.** `practicalShare` (pure Dart) is the falloff of the fallback without shader filters, of the choice of the
   six lights and of `lightLevelAt`. A test holds its numbers and code against the shader. The rule that made fires beside
   each other share their strength (`shareFireLight`) is gone: shares cannot add up past the whole.
-- The glow sprites above the grade (`LightGlow`) are screened in a deeper tone, and a cut-out light is drawn itself over
-  its halo. The sun and the stars keep their added light.
+- The glow sprites above the grade (`LightGlow`) are screened in a deeper tone, and a cut-out light's halo leaves its
+  shape out, so the drawing and a figure in front of it stay seen; the moon's own drawing shines over its halo. The sun and the stars keep their added light.
 
 **A drawn moon is the key of a time without one.** `night` and `dusk` have a key of strength 0, so a drawn moon glowed
 but lit nothing and cast nothing (the owner noticed it). Now:

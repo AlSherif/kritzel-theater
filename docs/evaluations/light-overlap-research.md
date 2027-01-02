@@ -213,11 +213,11 @@ Each pair: left now, right as built.
 | One strong glow: fox and owl | 120 | 89 | 70 | 82 | 75 |
 | Sky visibly lit by one lamp | 36 % | 33 % | 28 % | 37 % | 32 % |
 | Largest flicker step above a fire | 6.4 | 5.4 | 3.6 | 2.6 | 2.0 |
-| Arithmetic per pixel, six lights | 333 | 544 | 426 | 662 | 484 |
+| Arithmetic per pixel, six lights | 333 | 544 | 426 | 662 | 502 |
 
 - Sunset and the sunny day change by one step of 255 at most, pitch black by 1.0 on average (28 at most, in the lamp's
   disc). Practically no white (250 and more) is left in the night scenes: at most
-  31 of 1.44 million pixels.
+  31 of 1.44 million pixels. A moon still shines through a figure or a cloud in front of it, as before.
 - The smaller glow costs brightness: figures beside a light are 6 to 16 % darker than in B, and brighter than in C.
 - The lamp's very middle is a little brighter than D's and still paler than C's (253, 239, 198). More would wash out the
   strokes of a drawn lamp, which are fainter than today already.
