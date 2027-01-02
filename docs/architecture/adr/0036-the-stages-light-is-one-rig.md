@@ -161,3 +161,19 @@ the travelling key and the key's shadows. Where it differs from the decision abo
   `offered: false`, so no writer word pointed at a time the writer was not offered. Plan
   [writer-lights](../../plans/m5-lights-stage-8-writer-lights.md) (2026-12-28) offered every time and gave each its
   words; `time:morning` names `morning` since then (before: `sunrise`), "dawn" names `dawn` and "dusk" `dusk`.
+
+## Amendment (2027-01-02): the soft light limit
+The owner, 2027-01-02, asked "Should Opus build the soft light limit for night scenes as a small fix, with pictures for
+you before it goes in?": "yes". The sum in "Colour of a pixel" let a lamp, a glow and a fire close together bleach the
+drawing to white. `withPracticals` in `stage_grade.frag` now limits it, per place:
+- **Only lights that overlap.** Nothing changes up to 1 (the drawing as drawn) and up to what the ambient, the key and
+  the brightest practical give the place together. A scene with no or one practical, by day or at night, is the same to
+  the pixel; so are a storm's flash, the sun and the moon.
+- **Soft.** What the other practicals add beyond that rolls off within 0.15:
+  `start + 0.15 × (1 − e^((start − peak) ÷ 0.15))`, as steep as the sum where it sets in, so no edge shows.
+- **The hue stays.** The brightest channel is limited and the other two scale with it. Limiting each channel by itself
+  would turn three fires white.
+- **The light is limited, not the lit picture**, so the lines and the strokes of a drawing keep their contrast, and the
+  figures, the floor and the shadows on it get the same light.
+- **No new uniform, no new pass.** Without shader filters the fallback's multiply layer already stops at the drawing as
+  drawn. The halos, flames and light bodies drawn above the grade are not limited: a drawn moon still shines white.

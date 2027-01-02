@@ -453,7 +453,8 @@ wires them in: `TheaterGame` holds `StageEffects.back` (behind the figures) and 
   `FocusMarker`, `MagicGlow` and `ColourWash` since plan lights-and-toolkit): `StageGrade` (the image-filter shader
   `shaders/stage_grade.frag` over the scenery and the figures: since plan
   [light-rig](../plans/m5-lights-stage-2-light-rig.md) the scene's light rig in one pass (drawing × (the ambient pair
-  mixed by height + the key by its side falloff + up to six practicals, the night's pools among them) × level, then
+  mixed by height + the key by its side falloff + up to six practicals, the night's pools among them, softly limited where they
+  overlap, `withPracticals`) × level, then
   the rig's and the look's saturation and contrast, the mood tint, hue bands, split tone, the weather's fog veil and
   sky band, the edge glow from the key's side, the shade around the speaker or a focus, the vignette; 114 floats of
   uniforms, `StageGrade.uniformFloats`); a change of rig eases over `fadeSeconds` through `mixRigs`; a multiply,
@@ -499,7 +500,8 @@ and after are in the [comparison](../evaluations/effect-looks.md).
   smokes and trails key by their role or point. `LightingSteps.fireLight` gives a fire's light: one more candidate for
   the practicals (`choosePracticals`: the strongest stay), read each frame from `Fire.glow` or `Trail.glow`. The grade adds its
   lights up, so fires beside each other share theirs (`shareFireLight`): a lone fire keeps its strength, several
-  together light about as much as one. Lamps and glows still add up, so a fire beside them can bleach pale paper.
+  together light about as much as one. Where any practicals overlap, the shader limits their sum softly
+  ([ADR-0036](../architecture/adr/0036-the-stages-light-is-one-rig.md), "Amendment (2027-01-02)").
 - **Movement** comes only from `update`, so the player's pause holds every one of them. A `Trail` reads its figure's
   box and foot each frame, emits from a speed of 40 units a second, ignores a jump and ends by itself 0.2 s after the
   role has left. Under reduced motion the tongues stand and fade.
