@@ -51,27 +51,32 @@ abstract final class MaterialRecipes {
 
   /// Dust in every [form], [scale] times the normal one (owner, 2027-01-01: more yellow, beige,
   /// brown, "like multiple tiny clouds that disperse faster"): many small puffs of sand, beige
-  /// and brown that start apart from each other, grow fast while they thin out and stay low at
-  /// the ground. [directed] when it flies somewhere.
+  /// and brown that come up from the ground apart from each other, grow fast while they thin out
+  /// and stay low. [directed] when it flies somewhere.
   static LitRecipe dust(EffectForm form,
       {double scale = 1, bool directed = false}) {
     final s = scale;
     final thrown = form.throws;
     final (count, speed, size, life) = switch (form) {
-      EffectForm.lasting => (36, (30.0, 80.0), (10 * s, 18 * s), (0.8, 1.3)),
-      EffectForm.once => (22, (30.0, 80.0), (10 * s, 18 * s), (0.8, 1.3)),
-      EffectForm.burst => (36, (90 * s, 440 * s), (10 * s, 19 * s), (.8, 1.08)),
+      EffectForm.lasting => (40, (30.0, 76.0), (10 * s, 18 * s), (0.7, 1.1)),
+      EffectForm.once => (22, (30.0, 76.0), (10 * s, 18 * s), (0.7, 1.1)),
+      EffectForm.burst => (36, (90 * s, 440 * s), (10 * s, 19 * s), (.66, .88)),
       EffectForm.impact => (
           28,
           (90 * s, 440 * s),
           (10 * s, 19 * s),
-          (.8, 1.08)
+          (.66, .88)
         ),
-      EffectForm.trail => (44, (20 * s, 90 * s), (8 * s, 15 * s), (0.5, 0.9)),
+      EffectForm.trail => (52, (20 * s, 90 * s), (8 * s, 15 * s), (0.45, 0.8)),
     };
     return LitRecipe(
       kind: LitKind.dust,
       count: count,
+      // The last clouds linger low over the ground (owner, 2027-01-02).
+      layers: const [
+        LitLayer(share: 0.68),
+        LitLayer(share: 0.32, speed: 0.35, life: 1.24),
+      ],
       speed: speed,
       spread: directed
           ? 100
@@ -79,7 +84,7 @@ abstract final class MaterialRecipes {
               ? 176
               : 140,
       lift: thrown ? 0.34 : 1,
-      gravity: thrown ? 70 : 45,
+      gravity: thrown ? 30 : 22,
       drag: thrown ? (3.4, 3.4) : (1.6, 1.6),
       size: size,
       life: life,
@@ -89,7 +94,11 @@ abstract final class MaterialRecipes {
       apart: 1.2,
       puff: dustLook,
       burst: thrown || form == EffectForm.once,
-      window: form == EffectForm.once ? onceWindow : 0,
+      window: form == EffectForm.once
+          ? onceWindow
+          : thrown
+              ? 0.08
+              : 0,
       blend: LitBlend.over,
     );
   }
@@ -219,7 +228,7 @@ abstract final class MaterialRecipes {
     );
   }
 
-  /// The points, drops, flakes and bubbles of [material] in [form], as [paper]: how many, their
+  /// The points, drops and bubbles of [material] in [form], as [paper]: how many, their
   /// speed, fan, gravity, drag, size and life. Water [drips] from who, or is a fountain.
   static LitRecipe pieces(
       EffectMaterial material, EffectForm form, double s, double fan,
@@ -251,14 +260,6 @@ abstract final class MaterialRecipes {
         (46, (380, 820), wide, 1150, 0.0, (13, 24), (1.7, 1.8)),
       (EffectMaterial.water, _) => //
         (30, (220, 460), 100.0, 1150, 0.0, (13, 24), (1.7, 1.8)),
-      (EffectMaterial.snow, EffectForm.burst) => //
-        (24, (240, 900), fan, 620, 1.5, (14, 30), (0.6, 1.1)),
-      (EffectMaterial.snow, EffectForm.impact) => //
-        (22, (240, 900), fan, 620, 1.5, (14, 30), (0.6, 1.1)),
-      (EffectMaterial.snow, EffectForm.trail) => //
-        (12, (60, 190), 110.0, 420, 1.5, (9, 17), (0.4, 0.8)),
-      (EffectMaterial.snow, _) => //
-        (40, (60, 120), 50.0, 0, 0.0, (9, 18), (1.9, 2.9)),
       (_, EffectForm.burst) => //
         (34, (320, 1200), fan, -170, 2.8, (24, 58), (0.8, 1.7)),
       (_, EffectForm.impact) => // most pop at once
@@ -268,15 +269,12 @@ abstract final class MaterialRecipes {
       _ => //
         (20, (60, 120), 36.0, -12, 0.0, (24, 58), (1.5, 2.8)),
     };
-    final heavy =
-        material == EffectMaterial.water || material == EffectMaterial.snow;
-    final k = form.throws || heavy && !(form.stays && gravity == 0) ? s : 1;
+    final k = form.throws || material == EffectMaterial.water ? s : 1;
     return LitRecipe(
       kind: switch (material) {
         EffectMaterial.stars => LitKind.risingStars,
         EffectMaterial.sparkles => LitKind.sparkle,
         EffectMaterial.water => LitKind.drop,
-        EffectMaterial.snow => LitKind.clump,
         _ => LitKind.bubble,
       },
       count: count ?? n,
@@ -295,7 +293,6 @@ abstract final class MaterialRecipes {
       },
       sway: switch (material) {
         EffectMaterial.bubbles => (6, 20),
-        EffectMaterial.snow when form.stays => (16, 42),
         _ => (0, 0),
       },
       swayHz: (0.28, 0.65),
@@ -333,33 +330,50 @@ abstract final class MaterialRecipes {
         blend: LitBlend.over,
       );
 
-  /// The powder that hangs where snow was hit or kicked up.
-  static LitRecipe powder(EffectForm form, double s, double spread) {
-    final (n, speed, size, life) = switch (form) {
-      EffectForm.burst => (26, (40, 420), (22, 44), (0.5, 1.1)),
-      EffectForm.trail => (24, (20, 90), (16, 32), (0.4, 0.9)),
-      _ => (18, (40, 420), (22, 44), (0.5, 1.1)),
+  /// White snow in [form] (owner, 2027-01-02: "use white snow maybe a few more particles and i
+  /// little sparkle"): a few clumps among many fine grains. Thrown, it flies up as a spray of
+  /// powder, falls softly and lies on the ground for a moment; else it falls as flakes of
+  /// several sizes.
+  static LitRecipe snow(EffectForm form, double s, double fan) {
+    final (n, speed, spread, gravity, drag, size, life) = switch (form) {
+      EffectForm.burst => //
+        (112, (160, 1000), fan, 420, 2.9, (15, 28), (1.0, 1.6)),
+      EffectForm.impact => //
+        (100, (160, 940), fan, 460, 2.9, (15, 28), (0.9, 1.4)),
+      EffectForm.trail => //
+        (64, (50, 260), 120.0, 420, 2.2, (11, 20), (0.6, 1.1)),
+      _ => //
+        (64, (60, 120), 50.0, 0, 0.0, (14, 23), (1.9, 2.9)),
     };
+    final k = form.stays ? 1.0 : s;
     return LitRecipe(
-      kind: LitKind.smoke,
+      kind: LitKind.clump,
       count: n,
-      speed: (speed.$1 * s, speed.$2 * s),
+      layers: form.stays
+          ? const [
+              LitLayer(share: 0.4, size: 0.36, speed: 0.8),
+              LitLayer(share: 0.35, size: 0.62),
+              LitLayer(share: 0.25),
+            ]
+          : const [
+              LitLayer(share: 0.66, size: 0.28, speed: 1.4),
+              LitLayer(share: 0.24, size: 0.48),
+              LitLayer(share: 0.1, speed: 0.8),
+            ],
+      speed: (speed.$1 * k, speed.$2 * k),
       spread: spread,
-      gravity: 30,
-      drag: (3.2, 3.2),
+      gravity: gravity.toDouble(),
+      drag: (drag, drag),
       size: (size.$1 * s, size.$2 * s),
       life: life,
-      alpha: 0.95,
-      grow: 1.1,
-      puff: powderLook,
+      sway: form.stays ? (16, 42) : (0, 0),
+      swayHz: (0.28, 0.65),
+      glint: 0.22,
+      settles: form.stays ? 0 : 0.7,
       burst: form.throws,
       blend: LitBlend.over,
     );
   }
-
-  /// White with a cool blue shade, so it shows on light paper.
-  static const PuffLook powderLook =
-      PuffLook([0xFFC2D2E9, 0xFFB6C8E2], edgeShare: 0.6, dense: true);
 }
 
 /// The materials' own colours (the toolkit's presets have the same).
@@ -374,7 +388,36 @@ const List<int> confettiColours = [
 /// The size of what a figure [scale] times the normal height leaves behind.
 double trailScale(double scale) => scale.clamp(0.45, 1.7).toDouble();
 
-/// What a trail of smoke, flames or sparks leaves behind, [s] times the normal size.
+/// How long a flame a trail of fire left on the ground burns on (seconds), and how far apart
+/// they stand (stage units at the normal size).
+const (double, double) groundFlameLife = (1.5, 2);
+const double groundFlameGap = 24;
+
+/// The small flames a trail of fire leaves standing on the ground, and the embers that rise from
+/// them as they go out, [s] times the normal size.
+LitRecipe groundFlames(double s) => LitRecipe(
+      kind: LitKind.flame,
+      count: 42,
+      size: (25 * s, 40 * s),
+      life: groundFlameLife,
+      blend: LitBlend.over,
+      grow: -0.62,
+      stands: true,
+    );
+LitRecipe groundEmbers(double s) => LitRecipe(
+      kind: LitKind.ember,
+      count: 9,
+      speed: (30 * s, 75 * s),
+      spread: 50,
+      size: (6 * s, 10 * s),
+      life: (0.5, 1),
+      sway: (4, 10),
+      swayHz: (0.4, 0.9),
+      blend: LitBlend.glow,
+    );
+
+/// What a trail of smoke, flames (behind who flies) or sparks leaves behind, [s] times the
+/// normal size.
 LitRecipe trailRecipe(EffectMaterial material, double s) => switch (material) {
       EffectMaterial.smoke => LitRecipe(
           kind: LitKind.smoke,

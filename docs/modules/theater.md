@@ -142,7 +142,8 @@ paper looks still there): `weather` 5,615 (3,168 before) with a mark of 7,000 (t
 After plan [effect-forms](../plans/m5-single-effect-forms.md) (2027-01-02): `weather` 6,970 of its 7,000 (5,488 before), so
 its named cut was taken in the same plan, a pure move: the engine (`LitParticles`, `LitPaper`, `LitField`, the atlases,
 how a field is described and the light it takes) is the part `particles`, below the recipes. Right after it: `weather`
-4,069, `particles` 2,956 (no mark: setting one is the owner's decision). The rainbow's colour ramps left the atlas
+4,069, `particles` 2,956 (no mark: setting one is the owner's decision). After the owner's
+looks of the same day: `weather` 4,213, `particles` 3,047. The rainbow's colour ramps left the atlas
 (`BowRamps` in `weather`); every recipe, wind's included, stayed in `weather`.
 After the part `captions` (the named cut of plan [design-settings-theater](../plans/m5-themes-design-13-design-settings-theater.md), a pure
 move out of `stage`, 2026-12-31, after plan [player-pause](../plans/m5-single-player-pause.md); `wc -l`, `*.g.dart` left out): `theater`
@@ -514,7 +515,9 @@ and after are in the [comparison](../evaluations/effect-looks.md).
   together light about as much as one. Lamps and glows still add up, so a fire beside them can bleach pale paper.
 - **Movement** comes only from `update`, so the player's pause holds every one of them. A `Trail` reads its figure's
   box and foot each frame, emits from a speed of 40 units a second, ignores a jump and ends by itself 0.2 s after the
-  role has left. Under reduced motion the tongues stand and fade.
+  role has left. Under reduced motion the tongues stand and fade. Fire's trail leaves its flames on the ground (`_flame`,
+  one every 24 units of the way) unless the figure flies; its stop is `burnOut`, which waits until they have burnt down,
+  so its light has a key of its own; only a scene's end cuts them off.
 - **Budget.** Every tongue, ember, spark and puff comes out of the stage's one `ParticleBudget` (150 an effect, 300 a
   stage); the detail levels thin them ([effects catalog](../effects-catalog.md#detail-levels-adr-0037)).
 - **Bursts.** The script knows the bursts and their lengths (`StageEffectStep.burstLengths`, `TimingDefaults`); a test

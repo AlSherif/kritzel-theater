@@ -86,14 +86,15 @@ enum LitBlend {
   static const double glowDark = 0.35;
 }
 
-/// One depth layer of a field: its [share] of the particles, factors on their [speed], [size]
-/// and [alpha], and whether it stands [behind] the figures (the far layer).
+/// One depth layer of a field: its [share] of the particles, factors on their [speed], [size],
+/// [alpha] and [life], and whether it stands [behind] the figures (the far layer).
 final class LitLayer {
   const LitLayer({
     required this.share,
     this.speed = 1,
     this.size = 1,
     this.alpha = 1,
+    this.life = 1,
     this.behind = false,
   });
 
@@ -101,6 +102,7 @@ final class LitLayer {
   final double speed;
   final double size;
   final double alpha;
+  final double life;
   final bool behind;
 }
 
@@ -143,6 +145,8 @@ final class LitRecipe {
     this.apart = 0,
     this.window = 0,
     this.casing = false,
+    this.stands = false,
+    this.settles = 0,
     this.puff = PuffLook.smoke,
   });
 
@@ -187,8 +191,14 @@ final class LitRecipe {
   /// life (a material that comes once, plan effect-forms).
   final double window;
 
-  /// Whether a spark has a dark casing by day, so it shows on light paper.
+  /// Whether a spark has a darker rim by day, so it shows on light paper.
   final bool casing;
+
+  /// Whether a flame stands on its foot where it was left and flickers there, instead of flying.
+  final bool stands;
+
+  /// How long a flake lies on the ground before it is gone (seconds; 0: it never lands).
+  final double settles;
 
   /// How a puff is coloured.
   final PuffLook puff;
@@ -214,6 +224,10 @@ final class LitRecipe {
               1,
               (count * detail.particleFactor * (0.25 + 0.75 * intensity))
                   .round()));
+
+  /// The longest a particle lives (seconds).
+  double get longest =>
+      life.$2 * layers.fold(1.0, (a, l) => math.max(a, l.life));
 
   /// Whether glints play at [detail].
   bool glintsAt(DetailBudget detail) => glint > 0 && detail.glints;
@@ -244,6 +258,7 @@ final class LitRecipe {
               speed: l.speed,
               size: l.size,
               alpha: l.alpha,
+              life: l.life,
               behind: l.behind),
       ],
     );
@@ -290,6 +305,8 @@ final class LitRecipe {
         apart: apart,
         window: window ?? this.window,
         casing: casing,
+        stands: stands,
+        settles: settles,
         puff: puff,
       );
 }

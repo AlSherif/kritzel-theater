@@ -165,17 +165,17 @@ int sparkColourAt(double age) {
   return mix(0xFFFFAA3C, 0xFFD73C1E, (k - 0.45) / 0.55);
 }
 
-/// The colour of a spark's dark casing by day, and its core's at [age]: yellow from the start,
-/// so it shows on light paper.
-const int sparkCasing = 0xFFB8360E;
+/// A spark by day, on light paper (owner, 2027-01-02: "too orange by day"): its thin darker rim,
+/// its body at [age] (bright yellow to gold, a touch of orange only as it dies) and its hot core.
+const int sparkCasing = 0xFFD29A00, daySparkCore = 0xFFFFFDEE;
 int daySparkColourAt(double age) {
   final k = age.clamp(0.0, 1.0);
-  return k < 0.45
-      ? ParticleLight._mix(0xFFFFE04A, 0xFFFFA32E, k / 0.45)
-      : ParticleLight._mix(0xFFFFA32E, 0xFFD73C1E, (k - 0.45) / 0.55);
+  return k < 0.8
+      ? ParticleLight._mix(0xFFFFE838, 0xFFFFD034, k / 0.8)
+      : ParticleLight._mix(0xFFFFD034, 0xFFFF9F2E, (k - 0.8) / 0.2);
 }
 
-/// How much of a spark's casing is left at [age]: it holds longer than the core.
+/// How much of a spark's rim is left at [age]: it holds longer than the core.
 double sparkCasingAt(double age) => 1 - math.pow(age.clamp(0.0, 1.0), 4) * 1.0;
 
 /// The colour of a flame tongue [age] (0..1 of its life): yellow, orange, red; the inner ones

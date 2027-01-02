@@ -234,10 +234,10 @@ colour against the blue light, so it stays brown. (Numbers of 2027-01-02, after 
 | Puff at birth, stays and once | 26–46 units | 10–18 | under a half |
 | Puff at birth, burst and impact | 26–46 | 10–19 | under a half |
 | Puff at birth, trail | 20–40 | 8–15 | under a half |
-| Puffs alive: stays, once, burst, impact, trail | 30, 15, 16, 16, 32 | 36, 22, 36, 28, 44 | more |
-| Life, stays and once | 2.2–3.6 s | 0.8–1.3 s | under a half |
-| Life, burst and impact | 0.8–1.4 s | 0.8–1.08 s, seen for about 0.9 | ends sooner |
-| Life, trail | 1–2 s | 0.5–0.9 s | under a half |
+| Puffs alive: stays, once, burst, impact, trail | 30, 15, 16, 16, 32 | 40, 22, 36, 28, 52 | more |
+| Life, stays and once | 2.2–3.6 s | 0.7–1.1 s, the low third to 1.36 | under a half |
+| Life, burst and impact | 0.8–1.4 s | 0.66–0.88 s, the low third to 1.09 | ends sooner |
+| Life, trail | 1–2 s | 0.45–0.8 s, the low third to 1 | under a half |
 | Spreading | 2.2 to 2.8 times its size over its whole life | 2.5 times in the first half of it, thinning in the second | faster |
 | Rise | climbs all its life | at most 60 units above the ground, then sinks | staying and once: under a third; the other forms: under a half |
 | Joined up | puffs overlap into one column | puffs start at least 1.2 widths apart, so gaps show | separate |
@@ -537,3 +537,24 @@ plan's materials and forms and on the seam under "The stage".
   diagram, page, `CLAUDE.md`, ADR-0023's amendment, the entries' guard). `weather` 4,069 lines (6,970 before), `particles`
   2,956, no mark for it (the owner's decision). Behaviour unchanged: the rig's dust frames are the same pixel for pixel
   before and after; theater and architecture tests pass.
+- The looks after the owner's words (sheets `sparks`, `fire`, `dust`, `snow` and `old-new-round-2`; the earlier ones kept
+  as `*-v2.png`). `weather` 4,213 lines, `particles` 3,047. Decisions:
+  - **Sparks by day:** yellow to gold, a nearly white core, a thin golden rim (`sparkCasing` `#D29A00` instead of a dark
+    orange); orange only in the last fifth. The night frames are the same pixel for pixel.
+  - **Fire trail:** a flame every 24 units of the way stands on the ground at the feet for 1.5 to 2 s, shrinks and ends in a
+    few embers; `Trail.burnOut` lets them burn out after the trail's stop or the role's leaving, their light (at most
+    0.7 of a flying trail's) with them; a scene's end cuts them off. Who flies: more than 60 units above its foot line,
+    or its feet above 0.6 of the picture's height (the writer is told the ground is at 0.7 to 0.95): flames in the air as
+    before. At lean and minimal the flames stand farther apart. Fire's other forms are the same pixel for pixel.
+  - **Dust:** starts on the ground line; a third of the clouds is slow, lives 1.24 times as long and lingers low. The
+    others live a little shorter, so the whole stays as short as before in `burst` and `impact`; "The dust beside the
+    smoke" has the new numbers.
+  - **Snow:** the powder puffs are gone; one recipe (`MaterialRecipes.snow`) of many fine grains and a few clumps, which
+    come down and lie on the ground for up to 0.7 s; flakes melt instead of fading (see-through snow looks grey); glints
+    at the full level only. Pieces: 112, 100, 64, 64 and 32 (burst, impact, trail, stays, once), more than the plan's 60 a
+    cell, as the owner asked; the caps of 150 and 300 hold. `weather:snow` is unchanged.
+  - The writer's hint of `trail:fire` ("a rocket") is the writer's words and stays until the batch's last plan.
+- Checks: `flutter test test/features/theater test/features/stories/script test/architecture test/tool` 1,540 passed, 43
+  skipped; analyze, format, boundaries, SPDX and the docs validator clean. The goldens of CI to write anew: the 18 `forms-*`, and `effect-bursts-*`
+  and now `effect-fire-*` (six each; the fox walks there with a trail of fire). Handed back with the sheets; the device
+  part (phone and tablet tests, "Measure all" twice) has not run yet and waits for the looks to be final.

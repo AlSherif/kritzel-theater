@@ -9,14 +9,19 @@ import '../../effects/effects.dart';
 import '../../particles/particles.dart';
 import '../domain/fire.dart';
 import '../domain/material_looks.dart';
+import '../domain/material_recipes.dart'
+    show groundFlameGap, groundFlameLife, trailScale;
 import 'stage_effects.dart';
 
 /// The trail a moving figure leaves behind (plans effect-looks, T3, and effect-forms): the cell
-/// `trail` of its [material], whose pieces start behind it and stay where they were left. It reads the figure's place from
+/// `trail` of its [material], whose pieces start behind it and stay where they were left. Fire
+/// leaves small flames standing on the ground that burn on for a moment, also once the trail is
+/// over ([burnOut]); only behind a figure that flies they stay in the air (owner, 2027-01-02). It
+/// reads the figure's place from
 /// [figure] each frame (its box on the stage, and its foot in the picture, which a pan of the
 /// view leaves alone; null: the role is away) and emits only while the figure moves: a trail
 /// behind a figure that stands shows nothing. A jump (a new place at once) is no move. [onGone]
-/// is called when the role has left; the trail then fades and removes itself.
+/// is called when the role has left; the trail then goes out and removes itself.
 class Trail extends PositionComponent implements LitField {
   Trail(this.effects,
       {required this.material,
@@ -43,6 +48,11 @@ class Trail extends PositionComponent implements LitField {
   /// units a second).
   static const double slowest = 40, fastest = 9000;
 
+  /// How high above its foot line a figure flies (stage units), and the height in the picture
+  /// above which nobody stands on the ground (a share of it: the ground is usually at 0.7 to
+  /// 0.95).
+  static const double _inTheAir = 60, _ground = 0.6;
+
   /// How long the role may be away before the trail ends (seconds).
   static const double _away = 0.2;
 
@@ -57,7 +67,12 @@ class Trail extends PositionComponent implements LitField {
   /// across the figure as it turns.
   double _light = 0;
   ui.Offset? _lightAt;
-  bool _stopping = false, _gone = false;
+  bool _stopping = false, _over = false;
+
+  /// Where flames burn on the ground and for how long already (seconds), the oldest first, and
+  /// how far the figure went since the last.
+  final List<(ui.Offset, double)> _flames = [];
+  double _walked = 0, _gap = groundFlameGap;
 
   @override
   int get alive => _fields.fold(0, (a, f) => a + f.alive);
@@ -68,13 +83,53 @@ class Trail extends PositionComponent implements LitField {
   /// Whether the figure moves now (so the trail emits).
   bool get moving => _speed.distance >= slowest;
 
-  /// Where it is left now and how strongly (a trail of fire lights the stage there); null once
-  /// the figure has stood for a moment.
-  FireGlow? get glow {
-    final box = _last, at = _lightAt;
-    if (box == null || at == null || _light <= 0 || _stopping) return null;
-    return (x: at.dx, y: at.dy, radius: box.height * 1.5, strength: _light);
+  /// Whether a trail of fire's figure flies, so its flames stay in the air behind it.
+  bool get _flies {
+    final box = _last, foot = _foot;
+    return box == null ||
+        foot == null ||
+        foot.dy < StageGeometry.height * _ground ||
+        foot.dy - box.bottom > _inTheAir;
   }
+
+  /// Where it is left now and how strongly (a trail of fire lights the stage there, also where
+  /// flames burn on the ground); null once the figure has stood for a moment.
+  FireGlow? get glow {
+    final box = _last;
+    if (box == null || _stopping) return null;
+    final at = _lightAt ?? ui.Offset.zero;
+    final air = _lightAt == null ? 0.0 : _light;
+    final low = _burning;
+    if (air <= 0 && low == null) return null;
+    if (low == null) {
+      return (x: at.dx, y: at.dy, radius: box.height * 1.5, strength: air);
+    }
+    final to = low.at + (at - low.at) * (air / (air + low.strength));
+    return (
+      x: to.dx,
+      y: to.dy,
+      radius: box.height * 1.5,
+      strength: math.max(air, low.strength)
+    );
+  }
+
+  /// The middle of the flames on the ground and how strongly they shine together: fainter than
+  /// flames in the air, and less with each that burns down.
+  ({ui.Offset at, double strength})? get _burning {
+    var sum = 0.0;
+    var at = ui.Offset.zero;
+    for (final (place, age) in _flames) {
+      final left = 1 - age / groundFlameLife.$2;
+      sum += left;
+      at += place * left;
+    }
+    return sum <= 0.01
+        ? null
+        : (at: at / sum, strength: math.min(0.7, sum * 0.09));
+  }
+
+  /// The trail is over, but flames on the ground burn out first; then it removes itself.
+  void burnOut() => _over = true;
 
   @override
   void stop() {
@@ -90,6 +145,7 @@ class Trail extends PositionComponent implements LitField {
     final scale = sizeFactor *
         (at?.height ?? StageGeometry.figureHeight) /
         StageGeometry.figureHeight;
+    _gap = groundFlameGap * trailScale(scale);
     final bounds = ui.Rect.fromLTWH(
         -300, -300, StageGeometry.width + 600, StageGeometry.height + 600);
     for (final (i, layer)
@@ -99,7 +155,11 @@ class Trail extends PositionComponent implements LitField {
         final light? => effects.lit(light,
             area: at ?? ui.Rect.zero,
             bounds: bounds,
-            emitter: _emit,
+            emitter: switch (light) {
+              LitRecipe(stands: true) => _flame,
+              LitRecipe(kind: LitKind.ember) => _ember,
+              _ => _emit,
+            },
             tint: tint,
             directionDeg: layer.heading,
             ground: () => _last?.bottom,
@@ -149,7 +209,8 @@ class Trail extends PositionComponent implements LitField {
 
   ({ui.Offset at, ui.Offset carried})? _emit() {
     final at = _last;
-    if (at == null || !moving) return null;
+    if (at == null || !moving || _over) return null;
+    if (material == EffectMaterial.fire && !_flies) return null;
     // What lies on the ground flies up along it, light things from all of the back.
     final low = _low;
     final spread = low
@@ -172,8 +233,48 @@ class Trail extends PositionComponent implements LitField {
     );
   }
 
+  /// The next flame on the ground, at the feet of who walks: one a few steps from the last.
+  ({ui.Offset at, ui.Offset carried})? _flame() {
+    final box = _last, foot = _foot;
+    final gap = _gap;
+    if (box == null || foot == null || _over || _flies || _walked < gap) {
+      return null;
+    }
+    _walked = math.min(_walked - gap, gap);
+    final way = _speed.distance < 1 ? ui.Offset.zero : _speed / _speed.distance;
+    // Behind its feet, in the depth of the ground they stand on.
+    final at = ui.Offset(
+        foot.dx -
+            way.dx * box.width * 0.25 +
+            (_random.nextDouble() - 0.5) * gap * 0.7,
+        foot.dy - 8 + (_random.nextDouble() - 0.5) * 20);
+    _flames.add((at, 0));
+    return (at: at, carried: ui.Offset.zero);
+  }
+
+  /// The next ember: from a flame that goes out.
+  ({ui.Offset at, ui.Offset carried})? _ember() {
+    final old = [
+      for (final (at, age) in _flames)
+        if (age > groundFlameLife.$1 * 0.8) at
+    ];
+    return old.isEmpty
+        ? null
+        : (
+            at: old[_random.nextInt(old.length)] - const ui.Offset(0, 8),
+            carried: ui.Offset.zero
+          );
+  }
+
   @override
   void update(double dt) {
+    for (final (i, (at, age)) in _flames.indexed) {
+      _flames[i] = (at, age + dt * pace);
+    }
+    _flames.removeWhere((f) => f.$2 >= groundFlameLife.$2);
+    if (_over && !_stopping && isLoaded && _flames.isEmpty && alive == 0) {
+      stop();
+    }
     if (_stopping) {
       if (_fields.every((f) => (f as Component).isRemoved)) {
         removeFromParent();
@@ -185,11 +286,9 @@ class Trail extends PositionComponent implements LitField {
       _missing += dt;
       _speed = ui.Offset.zero;
       _easeLight(dt);
-      if (_missing >= _away && !_gone) {
-        _gone = true;
-        final gone = onGone;
-        stop();
-        gone?.call();
+      if (_missing >= _away && !_over) {
+        burnOut();
+        onGone?.call();
       }
       return;
     }
@@ -201,14 +300,17 @@ class Trail extends PositionComponent implements LitField {
     final step = (now.foot - before) / dt;
     final jumped = step.distance > fastest;
     _speed = jumped ? ui.Offset.zero : _speed * 0.5 + step * 0.5;
+    if (moving) _walked += (now.foot - before).distance;
     if (jumped) _light = 0;
     _easeLight(dt);
   }
 
   void _easeLight(double dt) {
-    _light = (_light + (moving ? dt : -dt) / 0.3).clamp(0.0, 1.0);
+    final shines =
+        moving && !_over && (material != EffectMaterial.fire || _flies);
+    _light = (_light + (shines ? dt : -dt) / 0.3).clamp(0.0, 1.0);
     final at = _last;
-    if (at == null || !moving) return;
+    if (at == null || !shines) return;
     final to = _behind(at), from = _lightAt;
     _lightAt = from == null || _light <= dt / 0.3
         ? to

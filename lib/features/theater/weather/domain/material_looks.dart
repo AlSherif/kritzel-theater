@@ -193,6 +193,10 @@ List<MaterialLayer> materialLayers(EffectMaterial material, EffectForm form,
           ],
         EffectForm.trail => [
             MaterialLayer.light(trailRecipe(material, s), intensity: 1),
+            MaterialLayer.light(groundFlames(s),
+                start: LayerStart.ground, intensity: 1),
+            MaterialLayer.light(groundEmbers(s),
+                start: LayerStart.ground, intensity: 1),
           ],
         _ => const [],
       };
@@ -235,12 +239,12 @@ List<MaterialLayer> materialLayers(EffectMaterial material, EffectForm form,
           MaterialLayer.light(recipe, intensity: 1)
         else if (stays)
           MaterialLayer.light(recipe,
-              start: LayerStart.ground, wide: 210 * s, high: 46)
+              start: LayerStart.ground, wide: 210 * s, high: 28 * s)
         else
           MaterialLayer.light(recipe,
-              start: LayerStart.middle,
-              wide: (form == EffectForm.burst ? 250 : 190) * s,
-              high: 42 * s),
+              start: LayerStart.ground,
+              wide: (form == EffectForm.burst ? 310 : 240) * s,
+              high: 34 * s),
       ];
     case EffectMaterial.hearts:
       return [
@@ -317,13 +321,8 @@ List<MaterialLayer> materialLayers(EffectMaterial material, EffectForm form,
       ];
     case EffectMaterial.snow:
       return [
-        if (form == EffectForm.burst || form == EffectForm.impact)
-          MaterialLayer.light(MaterialRecipes.powder(form, s, fan),
-              start: LayerStart.middle, wide: 60 * s, high: 40 * s),
-        if (form == EffectForm.trail)
-          MaterialLayer.light(MaterialRecipes.powder(form, s, 120),
-              intensity: 1),
-        MaterialLayer.light(lot(MaterialRecipes.pieces(material, form, s, fan)),
+        MaterialLayer.light(lot(MaterialRecipes.snow(form, s, fan)),
+            intensity: form == EffectForm.trail ? 1 : null,
             start: stays ? LayerStart.above : LayerStart.middle,
             heading: stays ? 90 : null),
       ];

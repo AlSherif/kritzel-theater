@@ -43,6 +43,8 @@ typedef _Run = ({
   double top,
   int most,
   double nearest,
+  double lowest,
+  List<ui.Offset> last,
 });
 
 Future<_Run> _run(
@@ -79,14 +81,22 @@ Future<_Run> _run(
   final start =
       thrown && material != EffectMaterial.dust ? _who.center.dy : _ground;
   var top = 0.0, most = 0, nearest = double.infinity;
+  // How far above the ground one starts at most, and the last ones of a lot.
+  var lowest = 0.0;
+  var last = <ui.Offset>[];
   for (var i = 0; i < 960; i++) {
     x += 1.25;
     game.update(1 / 240);
     final now = lit.debugPuffs;
     most = math.max(most, now.length);
+    if (now.isNotEmpty && now.length <= 4) {
+      last = [for (final p in now) p.at];
+    }
     for (final (n, p) in now.indexed) {
       top = math.max(top, start - p.at.dy);
       if (p.age > 1 / 230) continue;
+      lowest = math.max(lowest, (p.at - p.way * p.age).dy - start);
+      lowest = math.max(lowest, start - (p.at - p.way * p.age).dy);
       for (final (m, q) in now.indexed) {
         if (m == n) continue;
         // Where both were as this one started.
@@ -104,10 +114,12 @@ Future<_Run> _run(
   effects.dispose();
   return (
     size: (recipe.size.$1 + recipe.size.$2) / 2,
-    longest: recipe.life.$2,
+    longest: recipe.longest,
     top: top,
     most: most,
     nearest: nearest,
+    lowest: lowest,
+    last: last,
   );
 }
 
@@ -132,6 +144,16 @@ void main() {
             form == EffectForm.lasting || form == EffectForm.once ? 1 / 3 : 0.5;
         expect(dust.top, lessThanOrEqualTo(smoke.top * share));
         expect(dust.nearest, greaterThan(1.19));
+        // It comes up from the ground line, and the last clouds linger there (owner, 2027-01-02:
+        // "Dust should also come up from the floor and linger a bit near the floor").
+        expect(dust.lowest, lessThanOrEqualTo(20));
+        if (form != EffectForm.lasting) {
+          expect(dust.last, isNotEmpty);
+          for (final p in dust.last) {
+            // No lower than where they start.
+            expect(_ground - p.dy, inInclusiveRange(-20, 32));
+          }
+        }
       });
     }
 
@@ -203,14 +225,25 @@ void main() {
   });
 
   group('sparks by day', () {
-    test('keep a dark casing on light paper for most of their life', () {
+    test('are bright yellow with a pale core in a thin golden rim, not orange',
+        () {
       for (var age = 0.0; age <= 0.7; age += 0.05) {
         final drawn = over(sparkCasing, _paper, sparkCasingAt(age));
         expect(colourDistance(drawn, _paper), greaterThanOrEqualTo(40),
             reason: 'at $age');
       }
+      // Owner, 2027-01-02: "The sparks are too orange by day."
+      for (final colour in [
+        sparkCasing,
+        daySparkCore,
+        for (var age = 0.0; age <= 0.8; age += 0.1) daySparkColourAt(age),
+      ]) {
+        expect(hueAndSaturation(colour).$1, inInclusiveRange(40, 62),
+            reason: colour.toRadixString(16));
+      }
       expect(hueAndSaturation(daySparkColourAt(0)).$2, greaterThan(0.6),
           reason: 'yellow, not white');
+      expect(colourDistance(daySparkCore, 0xFFFFFFFF), lessThan(10));
     });
 
     testWithFlameGame(
@@ -218,7 +251,7 @@ void main() {
         (game) async {
       for (final (recipe, light, cells) in [
         for (final form in [EffectForm.burst, EffectForm.impact])
-          (materialLayers(EffectMaterial.sparks, form).single.light!, 'day', 4),
+          (materialLayers(EffectMaterial.sparks, form).single.light!, 'day', 5),
         (
           materialLayers(EffectMaterial.sparks, EffectForm.burst).single.light!,
           'night',
@@ -236,7 +269,10 @@ void main() {
         game.update(0.1);
         expect(p.debugDrawn.single, p.alive * cells);
         expect(
-            p.debugColours(0).any((c) => c & 0xFFFFFF == 0xB8360E), cells == 4);
+            p
+                .debugColours(0)
+                .any((c) => c & 0xFFFFFF == sparkCasing & 0xFFFFFF),
+            cells == 5);
         p.removeFromParent();
         await game.ready();
         effects.dispose();

@@ -159,7 +159,11 @@ trail at once (these parts key by where they are); any other step of the same id
   (2000 K, a 25 % flicker, as wide as the fire); sparks and a spark impact flash one for their length; a trail of
   sparks glows softly. A burst's light stays within the audience's flash limit. Dust, smoke and paper give no light:
   the rig lights them.
-- **Trails** are left only while the figure moves; a figure that stands or jumps to a new place leaves none.
+- **Trails** are left only while the figure moves; a figure that stands or jumps to a new place leaves none. Fire
+  leaves small flames standing on the ground where the figure went; they burn on for 1.5 to 2 s, the oldest go out first
+  with a few embers, also after the trail's end or once the figure has left, and their faint light goes with them. Only
+  behind a figure that flies (well above its foot line, or its feet above 0.6 of the picture's height) the flames stay in
+  the air (owner, 2027-01-02).
 - **Code.** `StageEffectPlayer._playMaterial`, `weather/presentation/` `Fire`, `Trail`, `materials.dart`,
   `weather/domain/fire.dart`; the bursts' lengths for the script `StageEffectStep.burstLengths`.
 
@@ -178,7 +182,7 @@ its id, written in brackets below. **Not offered to the writer yet.**
 
 | Material | `lasting` | `once` | `burst` | `impact` | `trail` | Light |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fire` | flames (`fire`) | flames flare up and die, a few embers | a ball of fire (`fire:burst`) | tongues and sparks, then a wisp of dark smoke | tongues (`trail:fire`) | as the source `fire` |
+| `fire` | flames (`fire`) | flames flare up and die, a few embers | a ball of fire (`fire:burst`) | tongues and sparks, then a wisp of dark smoke | small flames on the ground that burn down, in the air behind who flies (`trail:fire`) | as the source `fire` |
 | `smoke` | a rising column (`smoke`) | one wisp | a big round ball | a puff (`impact:smoke`) | puffs (`trail:smoke`) | – |
 | `sparks` | a sparkler | a short spray | all around and up (`sparks`) | along the hit (`impact:sparks`) | `trail:sparks` | warm, 0.3 to 0.8 |
 | `dust` | tiny clouds at the feet | a few | low, to both sides (`dust`) | low, where it hits (`impact:dust`) | behind the feet (`trail:dust`) | – |
@@ -188,15 +192,21 @@ its id, written in brackets below. **Not offered to the writer yet.**
 | `paper` | confetti rain | a handful falls | confetti (`magic:confetti`) | scraps (`impact:paper`) | scraps whirl up | – |
 | `leaves` | fall and circle | a handful falls | a heap thrown up | a heap hit | whirl up behind the feet | – |
 | `water` | who drips; at a place a fountain | a few drops well up | drops to all sides | a puddle's crown and wide rings | drops from the heels | – |
-| `snow` | flakes swirl down | a few flakes | clumps and powder | a snowball: clumps and powder | powder and clumps behind the feet | – |
+| `snow` | white flakes of several sizes swirl down | a few flakes | a spray of fine white grains and a few clumps; some lie on the ground for a moment | a snowball: the same spray, upward | kicked up behind the feet | – |
 | `bubbles` | rise, sway and pop | a few | rush out | large ones, most pop at once | rise behind (a diver) | – |
 
 - **Dust is not smoke** (owner, 2027-01-01): sand, beige and brown, tiny clouds with a darker soft rim,
-  apart from each other, low at the ground, gone in about a second; smoke is grey, one large soft cloud that rises for two to three.
+  apart from each other, that come up from the ground line, the last ones lingering low over it, gone in about a
+  second; smoke is grey, one large soft cloud that rises for two to three.
+- **Sparks by day** are bright yellow to pale gold with a nearly white core and a thin golden rim, a touch of orange only
+  as they die; at night they are light, as before (owner, 2027-01-02: "too orange by day").
+- **Snow is white** (owner, 2027-01-02: no "grey smoke cloud"): no powder puffs; a thin cool shade on a flake's lower
+  side shows it on light paper, flakes melt instead of turning see-through, and a few tiny cold glints sparkle at the
+  full level, ice-blue by day. The weather's snow (`weather:snow`) is another recipe and unchanged.
 - **Light.** A burst's or a hit's light stays within the audience's flash limit; the soft lights are candidates for the
   practicals like a fire's (ADR-0036).
 - **Code.** `weather/domain/material_looks.dart` (`materialLayers`, `materialGlow`), `material_recipes.dart`,
-  `weather/presentation/materials.dart` (`MaterialField`), `material_pieces.dart`, `trail.dart`;
+  `weather/presentation/materials.dart` (`MaterialField`), `trail.dart`, `particles/presentation/material_pieces.dart`;
   `stage/presentation/material_plays.dart` plays a pair from plain values, with or without a story step;
   `looks/domain/effect_materials.dart` crosses the lists.
 
@@ -413,8 +423,8 @@ does at each level here.
 | Blurred glow passes | on | on | off (plan weather-renderers) |
 | Practical lights | 6 | 4 | 3 (plan light-sources-and-shapes) |
 | Flames | tongues, embers, bloom | tongues, bloom | tongues (plan effect-looks; asked-for sparks and smoke play at every level, thinned) |
-| Fire breath, fire burst, dust, smoke, sparks, trails | ×1, bloom on fire | ×0.6, bloom on fire | ×0.35 (plan effect-looks) |
-| Drops, snow clumps, bubbles | ×1, a drop's ring on the ground, a bubble's pop | ×0.6, no rings or pops | ×0.35, no rings or pops (plan effect-forms) |
+| Fire breath, fire burst, dust, smoke, sparks, trails (flames on the ground too: farther apart) | ×1, bloom on fire | ×0.6, bloom on fire | ×0.35 (plan effect-looks) |
+| Drops, snow clumps, bubbles | ×1, a drop's ring on the ground, a bubble's pop, snow's glints | ×0.6, no rings, pops or glints | ×0.35, no rings, pops or glints (plan effect-forms) |
 | Lit paper | 8 frames a half turn, glints | 4 frames | 2 frames (plan effect-looks) |
 | Contour glows (pitch black) | baked at a quarter of the figure's size | an eighth | an eighth |
 | Asked-for stars | on (breathing) | on | on |

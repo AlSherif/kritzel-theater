@@ -131,10 +131,12 @@ class LitParticles extends PositionComponent implements LitField {
   int get _cells => switch (recipe.kind) {
         LitKind.snow => _glints ? 2 : 1,
         LitKind.dust || LitKind.smoke => recipe.puff.dense ? 3 : 2,
-        LitKind.sparks => recipe.casing ? 4 : 1,
+        LitKind.sparks => recipe.casing ? 5 : 1,
+        LitKind.flame => recipe.stands ? 2 : 1,
         LitKind.fireflies || LitKind.risingStars => 3,
         LitKind.sparkle when recipe.blend == LitBlend.glow => 2,
-        LitKind.drop || LitKind.clump => 2,
+        LitKind.drop => 2,
+        LitKind.clump => _glints ? 4 : 2,
         _ => 1,
       };
 
@@ -164,7 +166,7 @@ class LitParticles extends PositionComponent implements LitField {
   int _started = 0;
   double _stopClock = 0;
 
-  static const int _drop = 0, _splash = 1, _bounced = 2;
+  static const int _drop = 0, _splash = 1, _bounced = 2, _lies = 3;
 
   /// [duration] on the field's own clock.
   double? get _ends => duration == null ? null : duration! * pace;
@@ -286,7 +288,7 @@ class LitParticles extends PositionComponent implements LitField {
     _sway[slot] = _between(recipe.sway) * l.size.clamp(0.5, 2.1);
     _swayHz[slot] = _between(recipe.swayHz);
     final speed = _between(recipe.speed) * l.speed;
-    _life[slot] = _between(recipe.life);
+    _life[slot] = _between(recipe.life) * l.life;
     final h = area.height;
     ui.Offset? start() => emitted != null
         ? emitted.at
@@ -336,6 +338,10 @@ class LitParticles extends PositionComponent implements LitField {
           _glintT[slot] =
               _glints && _random.nextDouble() < recipe.glint ? 1 : 0;
           if (recipe.onlyRings) _what[slot] = _splash;
+        case LitKind.clump when recipe.settles > 0:
+          if (ground?.call() case final line?) {
+            _land[slot] = line + (_random.nextDouble() - 0.4) * 18;
+          }
         default:
       }
     } else {
@@ -467,6 +473,16 @@ class LitParticles extends PositionComponent implements LitField {
     _size[i] *= drop ? ringWidth : 0.6 + 0.4 * recipe.layers[_layer[i]].speed;
   }
 
+  /// The flake in slot [i] has come down: it lies there for a moment.
+  void _settle(int i) {
+    _what[i] = _lies;
+    _vx[i] = 0;
+    _vy[i] = 0;
+    _y[i] = _land[i];
+    _sway[i] = 0;
+    _life[i] = math.min(recipe.longest, _age[i] + recipe.settles);
+  }
+
   @override
   void update(double dt) => _advance(dt * pace);
 
@@ -480,10 +496,11 @@ class LitParticles extends PositionComponent implements LitField {
             ? _target
             : math.min(_target, (_clock / window * _target).ceil());
         while (_started < due) {
+          // One that found no room tries again while the lot is starting.
+          if (!_spawn() && _clock < window) break;
           _started++;
-          _spawn();
         }
-        final ends = _ends ?? (recipe.burst ? window + recipe.life.$2 : null);
+        final ends = _ends ?? (recipe.burst ? window + recipe.longest : null);
         if (ends != null && _clock >= ends) _stopping = true;
       } else {
         // A steady stream: new drops as fast as they leave, never more than the target.
@@ -520,20 +537,20 @@ class LitParticles extends PositionComponent implements LitField {
     for (var i = 0; i < _capacity; i++) {
       if (!_alive[i]) continue;
       _age[i] += dt;
-      if (_what[i] != _splash && !reduceMotion) {
+      if (_what[i] != _splash && _what[i] != _lies && !reduceMotion) {
         _vy[i] += recipe.gravity * dt;
         if (drag.$1 > 0) _vx[i] *= math.max(0, 1 - drag.$1 * dt);
         if (drag.$2 > 0) _vy[i] *= math.max(0, 1 - drag.$2 * dt);
         _x[i] += _vx[i] * dt;
         _y[i] += _vy[i] * dt;
       }
-      if (recipe.kind == LitKind.snow &&
+      if ((recipe.kind == LitKind.snow || recipe.kind == LitKind.clump) &&
           _glints &&
           !recipe.layers[_layer[i]].behind) {
         if (_glintT[i] > 0) {
           _glintT[i] = math.max(0, _glintT[i] - dt);
         } else if (_random.nextDouble() < dt * recipe.glint) {
-          _glintT[i] = 0.14;
+          _glintT[i] = _glintSeconds;
         }
       }
       var gone = false;
@@ -543,11 +560,13 @@ class LitParticles extends PositionComponent implements LitField {
         if (_x[i] - r > bounds.right) _x[i] = bounds.left - r;
         if (_x[i] + r < bounds.left) _x[i] = bounds.right + r;
       } else if (!reduceMotion) {
-        if (_what[i] == _splash) {
+        if (_what[i] == _splash || _what[i] == _lies) {
           gone = _age[i] >= _life[i];
         } else if (_vy[i] > 0 &&
             _y[i] >= _land[i] &&
-            (_land[i] < area.bottom + 1 || recipe.kind == LitKind.drop)) {
+            (_land[i] < area.bottom + 1 ||
+                recipe.kind == LitKind.drop ||
+                recipe.settles > 0)) {
           if (recipe.kind == LitKind.hail && _what[i] == _drop) {
             _y[i] = _land[i];
             _vy[i] = -_vy[i] * recipe.bounce;
@@ -559,6 +578,8 @@ class LitParticles extends PositionComponent implements LitField {
                   _splashes &&
                   !recipe.layers[_layer[i]].behind) {
             _toSplash(i);
+          } else if (recipe.settles > 0) {
+            _settle(i);
           } else {
             gone = true;
           }
@@ -697,21 +718,29 @@ class LitParticles extends PositionComponent implements LitField {
           angle = math.atan2(_vy[i], _vx[i]) - math.pi / 2;
           alpha = 1 - k * k;
           if (recipe.casing && !dark) {
-            // On light paper: a dark orange casing under a yellow core, half as wide again, each
-            // with a round head.
-            final width = _size[i] * 1.5;
-            final long = math.max(length * 1.5, width * 5);
+            // On light paper: a yellow streak with a round head and a nearly white core, in a
+            // thin darker rim.
+            final width = _size[i] * 1.7;
+            final long = math.max(length * 1.6, width * 5);
             final shell = born * sparkCasingAt(k);
+            final own = daySparkColourAt(k);
             final head = atlas.rectOf(WeatherSprite.sharpDisc);
             final middle = WeatherAtlas.anchorOf(WeatherSprite.sharpDisc);
-            scale = streak(width * 1.5, long);
-            _put(layer, cell, anchor, x, y, angle, scale, sparkCasing, shell);
-            _put(layer, head, middle, x, y, 0, width * 2.3 / head.width,
-                sparkCasing, shell);
-            _put(layer, head, middle, x, y, 0, width * 1.5 / head.width,
-                daySparkColourAt(k), shell);
-            scale = streak(width * 0.8, long * 0.9);
-            colour = daySparkColourAt(k);
+            void disc(double wide, int colour) => _put(
+                layer, head, middle, x, y, 0, wide / head.width, colour, shell);
+            final rim = streak(width * 1.05, long);
+            _put(layer, cell, anchor, x, y, angle, rim, sparkCasing, shell);
+            disc(width * 2, sparkCasing);
+            final body = streak(width * 0.95, long * 0.96);
+            _put(layer, cell, anchor, x, y, angle, body, own, shell);
+            disc(width * 1.7, own);
+            // The core cools away.
+            cell = head;
+            anchor = middle;
+            angle = 0;
+            scale = width * 1.35 * (1 - 0.5 * k) / head.width;
+            colour = daySparkCore;
+            alpha = sparkCasingAt(k) * (1 - 0.4 * k);
           } else {
             scale = streak(_size[i], length);
             colour = sparkColourAt(k);
@@ -811,6 +840,24 @@ class LitParticles extends PositionComponent implements LitField {
           angle = light.towardLight + math.pi / 2;
           colour = light.puffEdge(own, puff);
           alpha *= 0.8;
+        case LitKind.flame when recipe.stands:
+          // It springs up, shrinks where it stands and flickers; its pale core inside it.
+          final k = (age / life).clamp(0.0, 1.0);
+          final w = _phase[i] + _clock * 2 * math.pi;
+          final flicker = reduceMotion
+              ? 1.0
+              : 1 + 0.13 * math.sin(w * 2.3) + 0.09 * math.sin(w * 3.7 + i);
+          scale = _size[i] *
+              math.min(1.0, 0.3 + age / 0.25) *
+              (1 + recipe.grow * k) *
+              flicker /
+              cell.width;
+          angle = reduceMotion ? 0 : 0.17 * math.sin(w * 1.1 + i);
+          alpha *= 0.95 * _outAt(age, life, 0.2);
+          _put(layer, cell, anchor, x, y, angle, scale,
+              flameColourAt(0.05 + 0.6 * k), alpha * born);
+          scale *= 0.55;
+          colour = flameColourAt(0.1 + 0.7 * k, core: true);
         case LitKind.flame:
           _wander(i, (dx, dy) => x += dx * math.min(1.0, age / life * 2));
           final k = (age / life).clamp(0.0, 1.0);
@@ -869,13 +916,25 @@ class LitParticles extends PositionComponent implements LitField {
             x += dx;
             y += dy;
           });
+          final there = born * _outAt(age, life, 0.25);
           putClump(_piece(layer), light,
               own: _tint(i, snowShade),
               x: x,
               y: y,
-              size: _size[i],
-              angle: _phase[i] + (reduceMotion ? 0 : age * 1.2),
-              alpha: alpha * born * _outAt(age, life, 0.25));
+              // It melts away rather than fading: see-through snow looks grey.
+              size: _size[i] * math.sqrt(there),
+              angle: _phase[i] +
+                  (reduceMotion || _what[i] == _lies ? 0 : age * 1.2),
+              alpha: alpha * math.min(1.0, there * 4));
+          if (_glintT[i] > 0) {
+            putGlint(_piece(layer), light,
+                x: x,
+                y: y,
+                size: 9 + _size[i] * 0.3,
+                alpha: born *
+                    math.sin((_glintT[i] / _glintSeconds).clamp(0.0, 1.0) *
+                        math.pi));
+          }
           continue;
       }
       alpha *= born;
@@ -883,7 +942,8 @@ class LitParticles extends PositionComponent implements LitField {
       // A flake's sparkle: a glint in the key's colour for a tenth of a second.
       if (recipe.kind == LitKind.snow && _glintT[i] > 0 && piece == null) {
         final g = atlas.rectOf(WeatherSprite.glint);
-        final q = math.sin((_glintT[i] / 0.14).clamp(0.0, 1.0) * math.pi);
+        final q =
+            math.sin((_glintT[i] / _glintSeconds).clamp(0.0, 1.0) * math.pi);
         _put(layer, g, WeatherAtlas.anchorOf(WeatherSprite.glint), x, y, 0,
             (7 + _size[i] * 2.4) * 2 / g.width, light.sparkle, q);
       }
@@ -902,6 +962,9 @@ class LitParticles extends PositionComponent implements LitField {
           scale,
           colour,
           alpha);
+
+  /// How long a flake sparkles (seconds): a flake of the weather only flashes.
+  double get _glintSeconds => recipe.kind == LitKind.clump ? 0.32 : 0.14;
 
   /// Whether the stage is dark enough that a glow is added light ([LitBlend.glow]).
   bool _dark = false;

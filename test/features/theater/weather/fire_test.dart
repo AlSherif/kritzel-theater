@@ -346,14 +346,111 @@ void main() {
       }
 
       run(60, 6);
-      expect(strength, 1);
+      expect(strength, closeTo(0.7, 0.01), reason: 'fainter than in the air');
       expect(trail.glow!.x, lessThan(x));
-      run(60, -6);
+      run(150, -6);
       expect(trail.glow!.x, greaterThan(x), reason: 'behind it again');
       run(60, 0);
+      expect(strength, inInclusiveRange(0.05, 0.69), reason: 'burning down');
+      run(70, 0);
       expect(trail.glow, isNull);
       trail.removeFromParent();
       await game.ready();
+      effects.dispose();
+    });
+
+    /// A trail of fire behind a figure whose foot is at [y], [up] units above its foot line.
+    Trail fireTrail(StageEffects effects, double Function() x,
+            {double y = 700, double up = 0, double pace = 1}) =>
+        Trail(effects,
+            material: EffectMaterial.fire,
+            pace: pace,
+            figure: () => (
+                  box: ui.Rect.fromLTWH(x() - 100, y - 300 - up, 200, 300),
+                  foot: ui.Offset(x(), y)
+                ));
+    List<LitParticles> fields(Trail t) =>
+        t.children.whereType<LitParticles>().toList();
+    LitParticles ground(Trail t) =>
+        fields(t).singleWhere((f) => f.recipe.stands);
+    LitParticles air(Trail t) => fields(t)
+        .singleWhere((f) => f.recipe.kind == LitKind.flame && !f.recipe.stands);
+
+    testWithFlameGame(
+        'of fire stands on the ground where the figure went, burns on and goes '
+        'out the oldest first', (game) async {
+      for (final level in StageDetail.values) {
+        final effects = StageEffects()
+          ..light = _night
+          ..detail = DetailBudget.of(level);
+        var x = 300.0;
+        final trail = fireTrail(effects, () => x);
+        await game.ensureAdd(trail);
+        void run(int frames, double step) {
+          for (var i = 0; i < frames; i++) {
+            x += step;
+            game.update(1 / 60);
+          }
+        }
+
+        run(70, 5);
+        final flames = ground(trail);
+        expect(air(trail).alive, 0, reason: 'nothing in the air');
+        final there = [for (final p in flames.debugPuffs) p.at];
+        expect(there.length, greaterThan(5), reason: '$level');
+        for (final p in there) {
+          expect(p.dy, closeTo(692, 11), reason: 'on the ground');
+        }
+        expect(flames.debugPuffs.every((p) => p.way == ui.Offset.zero), isTrue);
+        // It turns round and goes away: what burns stays where it is.
+        run(20, -5);
+        expect(there.where([for (final p in flames.debugPuffs) p.at].contains),
+            hasLength(greaterThan(there.length ~/ 2)));
+        final light = trail.glow!.strength;
+        trail.burnOut();
+        x = 1400;
+        run(30, 0);
+        expect(flames.alive, greaterThan(0), reason: 'burns on');
+        expect(trail.glow!.strength, lessThan(light));
+        expect(trail.glow!.x, lessThan(700), reason: 'its light stays there');
+        var embers = 0;
+        for (var i = 0; i < 140 && trail.isMounted; i++) {
+          embers += fields(trail)
+              .singleWhere((f) => f.recipe.kind == LitKind.ember)
+              .alive;
+          game.update(1 / 60);
+          await Future<void>.value();
+        }
+        expect(embers, greaterThan(0));
+        for (var i = 0; i < 90 && trail.isMounted; i++) {
+          game.update(1 / 60);
+          await Future<void>.value();
+        }
+        expect(trail.isMounted, isFalse, reason: 'burnt out');
+        expect(effects.budget.used, 0);
+        effects.dispose();
+      }
+    });
+
+    testWithFlameGame(
+        'of fire stays in the air behind a figure that flies, by its arc or high '
+        'in the picture', (game) async {
+      final effects = StageEffects()..light = _night;
+      for (final (y, up) in [(700.0, 140.0), (360.0, 0.0)]) {
+        var x = 300.0;
+        final trail = fireTrail(effects, () => x, y: y, up: up);
+        await game.ensureAdd(trail);
+        for (var i = 0; i < 40; i++) {
+          x += 6;
+          game.update(1 / 60);
+        }
+        expect(ground(trail).alive, 0);
+        expect(air(trail).alive, greaterThan(5));
+        expect(trail.glow!.strength, 1);
+        trail.removeFromParent();
+        await game.ready();
+      }
+      expect(effects.budget.used, 0);
       effects.dispose();
     });
 

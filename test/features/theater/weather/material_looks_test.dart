@@ -9,7 +9,7 @@ import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kritzel_theater/features/theater/effects/effects.dart';
 import 'package:kritzel_theater/features/theater/weather/domain/material_looks.dart';
-import 'package:kritzel_theater/features/theater/weather/domain/material_recipes.dart';
+import 'package:kritzel_theater/features/theater/particles/domain/lit_recipe.dart';
 import 'package:kritzel_theater/features/theater/particles/domain/particle_light.dart';
 import 'package:kritzel_theater/features/theater/particles/presentation/lit_field.dart';
 import 'package:kritzel_theater/features/theater/particles/presentation/lit_paper.dart';
@@ -84,7 +84,11 @@ void main() {
         // The old cells keep their numbers (sparks 64, a fire's trail).
         final most = switch ((form, material)) {
           (_, EffectMaterial.sparks) => 64,
-          (EffectForm.trail, EffectMaterial.fire) => 64,
+          // Flames in the air or on the ground, never both, and a few embers.
+          (EffectForm.trail, EffectMaterial.fire) => 40 + 42 + 9,
+          // Many fine grains (owner, 2027-01-02: "maybe a few more particles").
+          (EffectForm.once, EffectMaterial.snow) => 32,
+          (_, EffectMaterial.snow) => 112,
           (EffectForm.lasting, _) => 40,
           (EffectForm.once, EffectMaterial.fire) => 30,
           (EffectForm.once, _) => 24,
@@ -374,9 +378,80 @@ void main() {
         expect(colourDistance(shown[s]!, paper), greaterThanOrEqualTo(25),
             reason: '$s');
       }
-      for (final colour in MaterialRecipes.powderLook.colours) {
+    });
+
+    test('snow is white with a thin cool shade, never a grey cloud', () {
+      for (final form in EffectForm.values) {
+        final recipe = materialLayers(EffectMaterial.snow, form).single.light!;
+        expect(recipe.kind, LitKind.clump, reason: '$form');
+        final sizes = recipe.layers.map((l) => l.size);
         expect(
-            colourDistance(_day.puff(colour), paper), greaterThanOrEqualTo(20));
+            sizes.reduce(math.max) / sizes.reduce(math.min), greaterThan(2.5),
+            reason: '$form: flakes of several sizes');
+      }
+      for (final size in [5.0, 12.0, 26.0]) {
+        final drawn = <(double, int)>[];
+        putClump(
+            (sprite, x, y, angle, scale, colour, alpha) =>
+                drawn.add((scale * 26, colour)),
+            _day,
+            x: 0,
+            y: 0,
+            size: size,
+            angle: 0,
+            alpha: 1);
+        final [(shade, cool), (body, white)] = drawn;
+        expect(body, size);
+        expect(shade - body, lessThanOrEqualTo(4.5), reason: 'a thin shade');
+        expect(colourDistance(white, 0xFFFFFFFF), lessThan(12));
+        final (hue, saturation) = hueAndSaturation(cool);
+        expect(hue, inInclusiveRange(200, 225));
+        expect(saturation, greaterThan(0.25), reason: 'cool, not grey');
+      }
+    });
+
+    testWithFlameGame(
+        'thrown snow comes down and lies on the ground for a moment, with a few '
+        'glints at full only', (game) async {
+      for (final level in StageDetail.values) {
+        final effects = StageEffects()
+          ..light = _day
+          ..detail = DetailBudget.of(level);
+        final field = await _play(
+            game,
+            _field(effects, EffectMaterial.snow, EffectForm.impact,
+                at: _who.bottomCenter & ui.Size.zero));
+        final snow = field.fields.single as LitParticles;
+        var lying = 0, glints = 0;
+        final atRest = <ui.Offset, int>{};
+        for (var i = 0; i < 90; i++) {
+          game.update(1 / 60);
+          lying = 0;
+          for (final p in snow.debugPuffs) {
+            if (p.way != ui.Offset.zero) continue;
+            lying++;
+            expect(p.at.dy, closeTo(_who.bottom, 12));
+            atRest.update(p.at, (n) => n + 1, ifAbsent: () => 1);
+          }
+          glints = math.max(
+              glints,
+              [
+                for (var l = 0; l < snow.layers; l++)
+                  snow.debugColours(l).where((c) => c & 0xFFFFFF == 0x4FA3EE)
+              ].expand((c) => c).length);
+        }
+        expect(atRest.length, greaterThan(snow.target ~/ 4), reason: '$level');
+        expect(atRest.values.reduce(math.max), greaterThan(20));
+        if (level == StageDetail.full) {
+          expect(glints, inInclusiveRange(1, 20));
+        } else {
+          expect(glints, 0);
+        }
+        expect(lying, lessThanOrEqualTo(snow.target));
+        field.removeFromParent();
+        await game.ready();
+        expect(effects.budget.used, 0);
+        effects.dispose();
       }
     });
 

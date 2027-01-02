@@ -181,9 +181,14 @@ void main() {
       game.resumeEngine();
       await advance(game, const Duration(milliseconds: 600));
       game.animate(const ExitStep(fox, toward: StageDirection.right));
-      await advance(game, const Duration(seconds: 4));
+      await advance(game, const Duration(seconds: 2));
       expect(game.figures[fox], isNull);
       expect(game.effectPlayer.playing, isEmpty);
+      // What it left on the ground burns out, with its light.
+      expect(trail.alive, greaterThan(0));
+      expect(game.lightingSteps.effectPracticals, hasLength(1));
+      await advance(game, const Duration(seconds: 3));
+      expect(game.lightingSteps.effectPracticals, isEmpty);
       expect(_all<Trail>(game), isEmpty);
       expect(game.effects.budget.used, 0);
     });

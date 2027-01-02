@@ -14,7 +14,7 @@ typedef PutPiece = void Function(WeatherSprite sprite, double x, double y,
 
 /// The colours of water, of snow's shade and of a bubble's rim (from one to the other).
 const int waterColour = 0xFF4F9FC8,
-    snowShade = 0xFFA9BFD8,
+    snowShade = 0xFF7FABE4,
     bubbleRim = 0xFF6FA3D6,
     bubbleRimTurned = 0xFFB58AD0;
 
@@ -100,8 +100,9 @@ void putBubble(PutPiece put, ParticleLight light,
   put(WeatherSprite.bubble, x, y, angle, size * grown / 43, rim, alpha);
 }
 
-/// A clump of snow [size] wide turned by [angle]: white, with a cool shade below; a tinted one
-/// has a light top over its [own] colour.
+/// A flake or clump of snow [size] wide turned by [angle]: white, with a thin cool shade on its
+/// lower side, which alone shows it on light paper; in the dark it needs none. A tinted one has a
+/// light top over its [own] colour.
 void putClump(PutPiece put, ParticleLight light,
     {int own = snowShade,
     required double x,
@@ -109,17 +110,27 @@ void putClump(PutPiece put, ParticleLight light,
     required double size,
     required double angle,
     required double alpha}) {
-  final scale = size / 26;
-  final body = _wet(light, own);
-  put(WeatherSprite.clump, x, y, angle, scale * 1.16, body, alpha);
-  put(
-      WeatherSprite.clump,
-      x - size * 0.05,
-      y - size * 0.1,
-      angle,
-      scale * 0.84,
-      own == snowShade
-          ? light.snow
-          : ParticleLight.mixed(body, light.snow, 0.5),
-      alpha);
+  final plain = own == snowShade;
+  final white =
+      ParticleLight.mixed(light.snow, 0xFFFFFFFF, 0.65 * light.inTheDark);
+  final edge = (size * 0.09).clamp(1.3, 2.2);
+  final shade = ParticleLight.mixed(
+      _wet(light, own), white, 0.7 * light.darkness.clamp(0.0, 1.0));
+  put(WeatherSprite.clump, x + edge * 0.35, y + edge * 0.6, angle,
+      (size + edge * 2) / 26, shade, alpha);
+  put(WeatherSprite.clump, x, y, angle, size * (plain ? 1 : 0.8) / 26,
+      plain ? white : ParticleLight.mixed(shade, white, 0.5), alpha);
+}
+
+/// A tiny cold glint [size] wide: white light in the dark, by day an ice-blue star with a white
+/// heart, since white light can't show on paper.
+void putGlint(PutPiece put, ParticleLight light,
+    {required double x,
+    required double y,
+    required double size,
+    required double alpha}) {
+  final day = light.darkness < 0.35;
+  put(WeatherSprite.glint, x, y, 0, size * (day ? 2.2 : 3) / 64,
+      day ? 0xFF4FA3EE : 0xFFE1F0FF, alpha);
+  put(WeatherSprite.glint, x, y, 0, size * 1.3 / 64, 0xFFFFFFFF, alpha);
 }

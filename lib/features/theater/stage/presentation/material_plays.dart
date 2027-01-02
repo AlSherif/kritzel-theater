@@ -350,15 +350,20 @@ final class MaterialPlays {
   }
 
   /// The trail of [material] behind [who] while it moves; it ends with its stop, or by itself
-  /// once the role has left the stage ([_onGone] hears its [key]). Returns its stop.
+  /// once the role has left the stage ([_onGone] hears its [key]). Flames it left on the ground
+  /// burn out first, with their light. Returns its stop.
   void Function()? _trail(EffectMaterial material, RoleId who, double strength,
       double size, List<int> colours, String key, int seed) {
     final steps = lighting.steps;
     late final Trail trail;
+    final fire = material == EffectMaterial.fire;
+    // Flames that burn on keep their light when a new trail takes the key.
+    final light = fire ? '$key#$seed' : key;
     void stop() {
+      if (fire) return trail.burnOut();
       steps
         ..stopParticles(trail)
-        ..endEffectWash(key);
+        ..endEffectWash(light);
     }
 
     trail = Trail(effects, material: material, figure: () {
@@ -376,11 +381,11 @@ final class MaterialPlays {
     steps.playField(trail);
     final glow = materialGlow(material, EffectForm.trail);
     if (glow != null) {
-      final fire = material == EffectMaterial.fire;
-      steps.fieldLight(key, () => trail.glow,
+      steps.fieldLight(light, () => trail.glow,
           colour: fire ? null : colours.firstOrNull ?? glow.colour,
           flicker: fire || material == EffectMaterial.sparks,
           strongest: fire ? 0.55 + 0.4 * strength : glow.strongest);
+      trail.removed.then((_) => steps.endEffectWash(light));
     }
     return stop;
   }
