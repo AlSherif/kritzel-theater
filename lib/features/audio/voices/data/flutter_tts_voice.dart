@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:kritzel_theater/core/pausable_timer.dart';
 
 import '../domain/spoken_line.dart';
 import '../domain/voice_choice.dart';
@@ -23,7 +24,7 @@ import 'voice_preferences.dart';
 /// owner's iPhone, 2026-12-19). Without a suitable local voice the platform's default voice for
 /// the language speaks; a network voice is never set. It throws [VoiceUnavailable] when the
 /// language isn't available, the engine doesn't answer within [setupTimeout], the engine reports
-/// an error or speaking fails.
+/// an error, speaking fails, or the engine never reports the line's end ([lineLimit]).
 ///
 /// The adapter completes a line itself on [stop] and on the engine's error callback, because the
 /// plugin doesn't complete a pending `speak` there on every platform (iOS never answers a stopped
@@ -44,6 +45,7 @@ class FlutterTtsVoice implements VoiceSource {
     VoicePreferences? preferences,
     VoiceCatalog? catalog,
     this.setupTimeout = const Duration(seconds: 10),
+    this.lineLimit = longestLine,
   })  : _tts = tts ?? FlutterTts(),
         _preferences = preferences ?? VoicePreferences(),
         _catalogOverride = catalog;
@@ -61,6 +63,18 @@ class FlutterTtsVoice implements VoiceSource {
 
   /// Longest wait for the engine while preparing a line (engine start, language, pitch, rate).
   final Duration setupTimeout;
+
+  /// How long speaking a text may take, pauses not counted, before the engine counts as stuck.
+  final Duration Function(String text) lineLimit;
+
+  /// 30 s more than the slowest voice needs (half the normal rate: about 7 letters a second), so
+  /// only an engine that never reports the end gets there, not a slow device.
+  static Duration longestLine(String text) =>
+      const Duration(seconds: 30) +
+      const Duration(milliseconds: 200) * text.length;
+
+  /// Runs while a line is spoken.
+  PausableTimer? _limit;
 
   Future<void>? _setUp;
   Completer<void>? _line;
@@ -120,6 +134,11 @@ class FlutterTtsVoice implements VoiceSource {
     // At most one line at a time: a new line ends the previous one.
     _finish(_line);
     final spoken = _line = Completer<void>();
+    _limit = PausableTimer(lineLimit(line.text), () {
+      _finish(spoken,
+          error: const VoiceUnavailable('the engine never ended the line'));
+      _tts.stop().ignore();
+    });
     _speakNow(spoken, line.text);
     return spoken.future;
   }
@@ -157,6 +176,7 @@ class FlutterTtsVoice implements VoiceSource {
   Future<void> pause() async {
     if (_paused) return;
     _paused = true;
+    _limit?.pause();
     if (_line == null) return;
     final ask = _speaks;
     try {
@@ -174,6 +194,7 @@ class FlutterTtsVoice implements VoiceSource {
   Future<void> resume() async {
     if (!_paused) return;
     _paused = false;
+    _limit?.resume();
     final waiting = _resumed;
     _resumed = null;
     waiting?.complete();
@@ -262,6 +283,8 @@ class FlutterTtsVoice implements VoiceSource {
     if (identical(line, _line)) {
       _line = null;
       _sent = null;
+      _limit?.cancel();
+      _limit = null;
     }
     if (error == null) {
       line.complete();

@@ -444,11 +444,12 @@ jobs:
             || echo 'emulator ended, exit status' $? >> ${{ env.EMULATOR_LOG }}
           disable-animations: true
           # The action stops at the first failing line, so the second line runs only after a green shard: it ends
-          # the emulator itself, because the action's own "Terminate Emulator" once hung for 43 min after a green
-          # suite and failed the job (Platform run 49552306294); the action's later kill then finds no emulator.
+          # the emulator for certain. An emulator that only says it quits keeps the action from ending until the
+          # step's time limit, which fails a green job (Platform runs 49552306294 and 53235686044). The action's own
+          # `adb emu kill` afterwards then finds no emulator; it only logs that error.
           script: |
             .github/scripts/run_integration_tests.sh emulator-5554 build/screenshots/android-${{ matrix.slug }}
-            timeout 60 adb -s emulator-5554 emu kill || true
+            .github/scripts/android_emulator.sh stop emulator-5554
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -850,7 +851,7 @@ jobs:
             adb -s emulator-5554 shell settings put global hide_error_dialogs 1
             .github/scripts/android_settle.sh emulator-5554
             python3 .github/scripts/check_release_start.py emulator-5554 "$APK" build/release-start
-            timeout 60 adb -s emulator-5554 emu kill || true
+            .github/scripts/android_emulator.sh stop emulator-5554
       - name: Upload the evidence (logcat, screen, UI dump)
         if: ${{ !cancelled() && steps.start.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
